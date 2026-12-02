@@ -1,0 +1,2794 @@
+SBSS - Capstone Project Document Page 1
+CAPSTONE PROJECT REPORT
+Summary Report 7 - Capstone Project Document
+Child Guard - School Bus Safety System: An platform 
+digitizes the school bus pickup-dropoff process.
+– Hanoi, April 2026 –
+
+SBSS - Capstone Project Document Page 2
+Table of Contents
+Acknowledgement..................................................................................................................................5
+Definition and Acronyms ......................................................................................................................6
+I. Project Introduction......................................................................................................................10
+1. Overview...............................................................................................................................10
+1.1 Project Information.......................................................................................................10
+1.2 Project Team.................................................................................................................10
+2. Product Background..............................................................................................................11
+2.1 Global Overview ..........................................................................................................11
+2.1.1. Student transportation is not merely transportation – but a “life safety chain” .11
+2.1.2. Risks do not stem solely from traffic accidents.................................................11
+2.1.3. Pickup points and end-of-route moments – where risks most frequently arise .12
+2.1.4. The risk of “children left on buses” – a global issue regardless of country.......12
+2.1.5. Why laws, procedures, and training are not sufficient.......................................13
+2.1.6. Global technology trends in student transportation ...........................................13
+2.2 Viet Nam Background..................................................................................................13
+2.2.1. Real Incidents of Children Left on School Buses in Vietnam ...........................13
+2.2.2. Regulatory Response and Implementation Challenges......................................14
+2.2.3. Emerging Technical Requirements and Digitalization Foundation ...................17
+2.2.4. Market Demand & User Pain Points..................................................................20
+2.3. Conclusion – Why the SBSS is needed.......................................................................22
+3. Existing Solutions.................................................................................................................24
+3.1 ParentEye......................................................................................................................24
+3.2 Yatis .............................................................................................................................26
+3.3 School Bus Tracker ......................................................................................................27
+4. Business Opportunity............................................................................................................29
+4.1 Market Gap Analysis....................................................................................................29
+4.2 Business Opportunity and Market Expansion ..............................................................29
+4.3 Regulatory Drivers.......................................................................................................30
+4.4 Target Market and Scalability ......................................................................................31
+5. Product Vision ......................................................................................................................31
+5.1 Growth Opportunity .....................................................................................................31
+5.2 Benefits Expected from the System .............................................................................32
+5.3 Long-term vision ..........................................................................................................32
+6. Project Scope & Limitations.................................................................................................34
+6.1 Features Tree ................................................................................................................34
+6.2 Major Features..............................................................................................................34
+6.3 In & Out of Scope ........................................................................................................36
+6.4 Limitations & Exclusions.............................................................................................37
+II. Project Management Plan ...........................................................................................................40
+1. Management Approach
+Figure 2.1 : Management Approach ........................................................................................40
+III. Software Requirement Specification.........................................................................................41
+
+SBSS - Capstone Project Document Page 3
+1.1 System Context...................................................................................................................41
+Description ............................................................................................................42
+1.2 Main Workflows.................................................................................................................43
+1.2.4 Trip From Home To School Execution Flow............................................................44
+2.1. User Requirements.............................................................................................................47
+2.1.1 Generation - Specification.........................................................................................47
+2.1.2 Actors........................................................................................................................47
+2.1.3 Use Case Diagrams ...................................................................................................49
+2.1.3.1 UCs for User....................................................................................................49
+2.1.3.2 Use case for Mobile Actors..............................................................................50
+2.1.3.2.1 UCs for Teacher .....................................................................................50
+2.1.3.2.2 UCs for Parent........................................................................................51
+2.1.3.2.3 UCs for Bus Monitor..............................................................................52
+2.1.3.2.4 UCs for Driver........................................................................................53
+2.1.3.3 Use case for Webapp .......................................................................................54
+2.1.3.3.1 UCs for Guest.........................................................................................54
+2.1.3.3.2 UCs for School Moderator .....................................................................54
+2.1.3.3.3 UCs for School Admin ...........................................................................56
+2.1.3.3.4 UCs for Provider ....................................................................................57
+2.1.3.3.5 UCs for Admin .......................................................................................58
+3. Functional Requirements......................................................................................................58
+3.1.1 Screens Flow .............................................................................................................58
+3.1.1.1 Screens Flow for Admin ..................................................................................60
+3.1.1.2 Screens Flow for School Organization ............................................................60
+3.1.1.3 Screens Flow for Driver...................................................................................61
+3.1.1.4 Screens Flow for Bus Monitor.........................................................................61
+3.1.1.5 Screens Flow for Parent...................................................................................62
+3.1.1.6 Screens Flow for Teacher ...............................................................................62
+3.1.3 Non-screen Functions................................................................................................63
+3.1.4 Entity Relationship Diagram.....................................................................................64
+IV. Software Design Description ....................................................................................................68
+1. System Design ......................................................................................................................68
+1.1 System Architecture .....................................................................................................68
+1.1.1 Technology Architecture Diagram .....................................................................68
+1.1.2 Software Architecture Diagram..........................................................................68
+1.2 Package Diagram..........................................................................................................70
+1.2.1 Backend Package Diagram .................................................................................70
+1.2.2 Frontend Package Diagram.................................................................................72
+1.2.3 Mobile Package Diagram....................................................................................75
+2. Database Design....................................................................................................................77
+3. Detailed Design.....................................................................................................................81
+Overall Class diagram ........................................................................................................81
+3.1 Trip Home To School...................................................................................................81
+3.1.1 Driver Start Trip..................................................................................................81
+Class diagram........................................................................................................81
+
+SBSS - Capstone Project Document Page 4
+Sequence diagram .................................................................................................82
+3.1.2 Monitor Mark Stop And CheckIn .......................................................................83
+Class diagram........................................................................................................83
+Sequence diagram .................................................................................................84
+3.1.3 Monitor CheckOut At School And End Trips ....................................................85
+Class diagram........................................................................................................85
+Sequence diagram .................................................................................................86
+3.2 Trip School To Home...................................................................................................87
+3.2.1 Driver Start Trip..................................................................................................87
+Class diagram........................................................................................................87
+Sequence diagram .................................................................................................88
+3.2.2 Monitor Pupil Boarding At School.....................................................................89
+Class diagram........................................................................................................89
+Sequence diagram .................................................................................................90
+3.2.3 Driver Complete Trip.........................................................................................91
+Class diagram........................................................................................................91
+Sequence diagram .................................................................................................92
+3.3 Bus Checking ...............................................................................................................92
+3.3.1 Driver Pre-trip Checklist.....................................................................................92
+Class diagram........................................................................................................92
+Sequence diagram .................................................................................................93
+V. Software Testing Documentation ...............................................................................................93
+1. Test Strategy .........................................................................................................................93
+1.1 Test Levels ...................................................................................................................93
+1.2 Supporting Tools..........................................................................................................96
+2. Test Plan ...............................................................................................................................97
+2.1.Test Environment .........................................................................................................97
+VI. Release Package & User Guides...............................................................................................98
+1. Installation Guides................................................................................................................98
+1.1 System Requirements...................................................................................................98
+2. Mobile App User Guide........................................................................................................99
+2.1 Trip Execution Flow....................................................................................................99
+Conclusion.....................................................................................................................................107
+Acknowledgement
+The journey to the culmination of this project was paved with formidable challenges, yet we were never 
+destined to traverse this path alone. We have been profoundly fortunate to be flanked by extraordinary 
+individuals whose unwavering support and invaluable assistance have been our guiding light. To each 
+
+SBSS - Capstone Project Document Page 5
+of them, we extend our most profound gratitude; this triumph is as much theirs as it is ours, for without 
+their contributions, this endeavor would have remained an unrealized vision.
+Foremost among these pillars of support is our esteemed supervisor, Mr. Nguyen Cuong Manh. We 
+extend our deepest reverence for his brilliant guidance, boundless encouragement, and steadfast 
+mentorship. His visionary feedback and meticulous critiques were the crucible in which the true caliber 
+and direction of our work were forged. We equally wish to honor the distinguished stakeholders of FPT 
+Education, whose profound insights and sage advice greatly illuminated our undertaking.
+Furthermore, we are deeply indebted to the distinguished lecturers and the vibrant community of FPT 
+University. The wealth of knowledge and vital skills they imparted served as the bedrock upon which 
+this entire enterprise was built. We also extend our heartfelt appreciation to our fellow students and the 
+esteemed alumni of FPT University. Their shared wisdom and spirited encouragement provided a 
+relentless source of motivation that propelled us forward.
+Beyond the academic sphere, we reserve our most intimate and enduring gratitude for our families and 
+friends. Their unyielding support, boundless patience, and unwavering belief in our potential have been 
+our greatest source of inspiration and fortitude. They were the silent architects of our perseverance.
+Ultimately, this project stands not merely as a testament to our own dedication, but as a monument to 
+the collective brilliance, effort, and benevolence of all these remarkable individuals and organizations.
+
+SBSS - Capstone Project Document Page 6
+Definition and Acronyms 
+Acronym Definition
+AI Artificial Intelligence
+API Application Program Interface
+ASP Active Server Pages
+AWS Amazon Web Services
+BA Business Analysis
+BL Business Logic
+BLE Bluetooth Low Energy
+BM Business Management
+BR Business Rule
+CCTV Closed-Circuit Television
+CD Continuous Deployment
+CI Continuous Integration
+CLI Command Line Interface
+CP Capstone Project
+CRUD Create, Read, Update, Delete
+CSV Comma-Separated Values
+EF Entity Framework
+ERD Entity Relationship Diagram
+
+SBSS - Capstone Project Document Page 7
+ERP Enterprise Resource Planning
+ETA Estimated Time of Arrival
+FAQ Frequently Asked Questions
+GPS Global Positioning System
+GUI Graphical User Interface
+HTTP Hypertext Transfer Protocol
+ID Identifier
+IDE Integrated Development Environment
+IOT Internet of Things
+JPG Joint Photographic Experts Group
+JSON JavaScript Object Notation
+JWT JSON Web Token
+LM Language Model
+LMS Learning Management System
+LTS Long-Term Support
+MF Main Flow
+MM Millimeter
+MSG Message
+NET .NET Framework
+
+SBSS - Capstone Project Document Page 8
+NFC Near Field Communication
+NHTSA National Highway Traffic Safety Administration
+NLP Natural Language Processing
+ORM Object-Relational Mapping
+PM Project Manager
+PNG Portable Network Graphics
+PWA Progressive Web App
+PWM Psychology website
+QH15 Quốc hội khóa 15 (National Assembly 15th)
+QR Quick Response
+RAG Retrieval-Augmented Generation
+RAM Random Access Memory
+RBAC Role-Based Access Control
+REST Representational State Transfer
+RFID Radio Frequency Identification
+SA System Architecture
+SBSS School Bus Safety System
+SDD Software Design Description
+SDK Software Development Kit
+
+SBSS - Capstone Project Document Page 9
+SM Scrum Master
+SMS Short Message Service
+SMTP Simple Mail Transfer Protocol
+SPMP Software Project Management Plan
+SQL Structured Query Language
+SRS Software Requirement Specification
+UAT User Acceptance Test
+UC Use Case
+UI User Interface
+URL Uniform Resource Locator
+UTCID Unit Test Case ID
+UX User Experience
+VM Virtual Machine
+Table 1.0.1: Definition and Acronyms Table
+
+SBSS - Capstone Project Document Page 10
+I. Project Introduction
+1. Overview
+Child Guard – School Bus Safety System is an attendance and monitoring platform designed to 
+digitize and enforce the school bus pickup–dropoff process. The system ensures that boarding, drop-off, 
+and end-of-trip confirmations are strictly followed, while providing transparent, real-time information 
+to parents and schools about student status and bus location. With independent supervision through logs 
+and audits, along with early-warning alerts for risks such as students left on the bus, missing check-ins, 
+or technical issues, Child Guard addresses critical safety gaps. By combining a WebApp, Mobile/PWA, 
+backend services, the solution helps prevent tragic incidents, supports compliance with safety 
+regulations, and protects children who may be vulnerable due to age, fatigue, or limited self-awareness. 
+A completely direct solution can be provided for schools.
+1.1 Project Information
+● Project English Name: Child Guard - School Bus Safety System
+● Project Vietnamese Name: Hệ thống an toàn cho xe đưa đón học sinh Child Guard
+● Project Code: SBSS 
+● Group Name: SEP490 - G25
+● Software Type: Webapp, Mobile App
+1.2 Project Team
+Team
+Full Name Role Email Mobile
+Do Hoang Anh Leader anhdhhe181538@fpt.edu.vn 0866641038
+Nguyen Tuan Anh Member anhtnhe186469@fpt.edu.vn 0968010104
+Do Viet Anh Member anhdvhe173475@fpt.edu.vn 0372620552
+Ngo Anh Quan Member quannahe176058@fpt.edu.vn 0368694875
+Dong Nhat Quang Member quangdnhe180789@fpt.edu.vn 0763221204
+Table 1.2 -1 Project Team
+Supervisor
+Full Name Role Email
+Nguyen Cuong Manh Supervisor manhnc5@fpt.edu.vn
+Table 1.2 -2 Supervisor
+
+SBSS - Capstone Project Document Page 11
+2. Product Background
+2.1 Global Overview
+2.1.1. Student transportation is not merely transportation – but a “life safety chain”
+On a global scale, school bus transportation has long ceased to be viewed merely as a conventional 
+transportation service. In documents from transportation authorities, safety organizations, and 
+educational systems across the United States, Europe, and Asia, student transportation is regarded as a 
+“safety chain” – a continuous life safety chain consisting of multiple tightly interdependent links. This 
+chain begins at home, includes pickup points, boarding, transit, disembarking, and ends with the safe 
+handover of students at school or to their guardians.
+The distinctive characteristic of this safety chain lies in the nature of its users – children, who are a 
+vulnerable group lacking sufficient ability to protect themselves, react appropriately, or handle 
+emergencies. Children are highly dependent on adults and on how procedures are organized, monitored, 
+and executed. If just one link in the chain is broken, the consequences may include serious health 
+damage or even death.
+Therefore, in many international traffic safety documents, student transportation is classified as a 
+“critical safety operation” – operational activities requiring a high level of control, comparable to sectors 
+such as aviation, healthcare, or hazardous industries, where human errors can lead to irreversible 
+consequences.
+2.1.2. Risks do not stem solely from traffic accidents
+A common misconception is that the greatest risks associated with school buses arise from traffic 
+accidents, speed, or collisions on the road. However, evidence presented in reports by the NHTSA 
+(National Highway Traffic Safety Administration – USA) and many international traffic safety 
+organizations paints a different picture.
+Ref: https://www.nhtsa.gov/school-bus-safety/keeping-children-safe
+Most serious risks involving students do not occur while the bus is traveling at high speed, but instead 
+arise during boarding, disembarking, and especially at the end of the route. These incidents typically 
+stem from operational process errors, excessive reliance on memory and individual awareness, and the 
+absence of independent confirmation mechanisms and post-trip reconciliation.
+In the “Safe School Bus Stops & Routes” documentation, the NHTSA emphasizes that many accidents 
+and serious incidents are not caused by speed or traffic conditions, but by the lack of standardized 
+procedures and the absence of a final control system to detect and prevent errors. This explains why 
+many incidents occur even when no traffic accidents take place, and why, after each incident, 
+responsibility is often shifted among drivers, teachers, and schools. When there is no operational data 
+and no confirmation logs, determining who acted correctly and who made mistakes becomes extremely 
+difficult.
+Ref: https://www.nhtsa.gov/planning-safer-school-bus-stops-and-routes
+
+SBSS - Capstone Project Document Page 12
+2.1.3. Pickup points and end-of-route moments – where risks most frequently arise
+Safety studies conducted in the United States, Japan, and Europe consistently reveal a common pattern: 
+the moments when students board and disembark from the bus are the most dangerous phases in the 
+entire transportation chain. In particular, the end-of-route stage is the most error-prone if there is no 
+mandatory checklist, no vehicle-empty confirmation step, and no system for reconciling student 
+attendance lists.
+In real-world operations, it only takes one student falling asleep on the bus, one teacher assuming that 
+“everyone is already off,” or one driver believing that “everything is done” for the entire safety chain to 
+completely collapse. This represents a systemic weakness of traditional operational models, in which 
+too many critical factors are entrusted to human memory and individual caution.
+2.1.4. The risk of “children left on buses” – a global issue regardless of country
+One of the most silent yet dangerous risks in student transportation is children being left behind on buses 
+after a route has ended. Medical and safety studies indicate that the temperature inside a closed vehicle 
+can rise to 50–70°C within just 30 to 60 minutes, especially under hot weather conditions. Young 
+children are unable to escape on their own, and fatalities may occur due to heatstroke, oxygen 
+deprivation, or severe dehydration. Combined with psychological factors such as fear and panic—where 
+children may scream or cry—the safe survival window is further shortened.
+Notably, most of these incidents do not result from intentional misconduct, but from work pressure, 
+memory lapses, and the absence of a mandatory “vehicle empty check” step.
+Globally, numerous serious cases have been recorded across countries with vastly different levels of 
+development and educational systems.
+In Japan, in 2021 in Fukuoka, a 5-year-old boy died after being left on a kindergarten bus for 
+approximately 9 hours due to heatstroke
+Ref: https://www.japantimes.co.jp/news/2021/07/29/national/child-left-bus-fukuoka/
+In 2022, in Shizuoka, a 3-year-old girl also died after being left on a bus for more than 5 hours
+Ref: https://www.bbc.com/news/world-asia-62873588
+Following these incidents, Japan mandated the installation of warning devices and tightened end-ofroute inspection procedures at educational institutions.
+In Qatar, in 2022, a 4-year-old girl died after being left on a school bus under outdoor temperatures 
+exceeding 40°C
+Ref: https://www.aljazeera.com/news/2022/9/15/qatar-school-bus-child-death
+In Oman, similar incidents occurred in Muttrah (2014) and Bid Bid (2015), resulting in the deaths of 
+multiple kindergarten children
+Ref: https://www.bbc.com/news/world-middle-east-33259397
+China also recorded a case in 2019 in which a 4-year-old boy died after being left on a bus for 
+approximately 3 hours
+
+SBSS - Capstone Project Document Page 13
+Ref: https://www.scmp.com/news/china/society/article/3017361/china-school-bus-child-left
+In Australia, although not resulting in fatalities, multiple cases of children being left on buses for 30–
+40 minutes led to school closures and investigations into operational procedures
+Ref: https://www.abc.net.au/news/2023-02-21/child-left-on-bus-investigation/101995610
+These cases demonstrate that the issue is not specific to any single country or level of development, but 
+rather represents a systemic risk when student transportation is not controlled using appropriate tools.
+2.1.5. Why laws, procedures, and training are not sufficient
+After each incident, the common response of many countries is to tighten individual accountability, 
+issue new regulations, and enhance training and reminders. However, real-world evidence shows that 
+these measures cannot fully eliminate risk. Humans can still make mistakes, especially under high 
+workload pressure and repetitive operational routines. When there is no real-time data and no 
+operational evidence, early detection of errors and post-incident accountability tracing become nearly 
+impossible.
+As a result, many countries have shifted toward an approach that combines regulations, procedures, and 
+technology, where technology serves as the “last safety net” – an additional defensive layer designed to 
+detect and prevent human errors before consequences occur.
+2.1.6. Global technology trends in student transportation
+Modern Smart School Bus or Student Transportation Safety Systems worldwide are designed to reduce 
+reliance on human memory and enhance control through digital systems. These systems typically 
+integrate technologies such as electronic attendance via QR codes, RFID, or facial recognition; 
+recording of time, location, and operational evidence; automatic reconciliation of student boarding and 
+disembarking lists for each route; alerts for missing or incorrect student counts; and mechanisms that 
+prevent route completion without confirmation that the vehicle is empty. In addition, all actions are 
+recorded as audit logs to support accountability tracing in the event of incidents.
+2.2 Viet Nam Background
+2.2.1. Real Incidents of Children Left on School Buses in Vietnam
+In Vietnam, serious incidents related to children being left on school buses demonstrate that this risk is 
+entirely real. In 2019, in Hanoi, the case of a first-grade student at Gateway International School who 
+died after being left on a school bus for approximately nine hours shocked public opinion
+Ref:https://vnexpress.net/khoi-to-vu-an-be-lop-1-truong-gateway-chet-vi-bi-bo-quen-tren-xe3964061.html
+In the same year, in Bac Ninh, a three-year-old child was left on a school bus for eight hours and was 
+fortunately rescued
+Ref:https://vietnamnet.vn/bo-quen-tre-tren-o-to-dua-don-hoc-sinh-noi-dau-moi-tu-bai-hoc-cuve-tac-trach-2287089.html
+
+SBSS - Capstone Project Document Page 14
+Most recently, in 2024, a five-year-old boy in Thai Binh died after being left on a school bus for eleven 
+hours under hot weather conditions
+Ref: https://vnexpress.net/be-5-tuoi-tu-vong-do-bi-bo-quen-tren-xe-dua-don-4705460.html
+These incidents indicate that this is not an isolated occurrence, but rather a manifestation of a systemic 
+risk when student transportation activities are not controlled by effective digital tools.
+2.2.2. Regulatory Response and Implementation Challenges
+In response to recurring incidents involving the safety of preschool children and students during school 
+transportation, Vietnam has progressively constructed a multi-layered legal framework spanning 
+primary legislation, government decrees, and ministerial directives. This framework collectively assigns 
+obligations to vehicle operators, educational institutions, transport enterprises, and supervising 
+personnel — yet its practical enforcement continues to face systemic challenges.
+Legislative Foundation
+At the primary legislative level, two laws enacted in 2024 form the cornerstone of the regulatory regime. 
+The Road Law (Law No. 35/2024/QH15), under Article 70, formally defines school transportation as 
+the use of automobiles to transport preschool children and students between their place of residence and 
+educational institutions, or for participation in other activities (Clause 1, Article 70, Law No. 
+35/2024/QH15). The law further distinguishes two organizational models: (1) self-organized 
+transportation by educational institutions, which must comply with internal transport regulations, and 
+(2) transportation contracted to commercial transport enterprises, which must fulfill commercial 
+passenger transport licensing requirements (Clause 2, Article 70, Law No. 35/2024/QH15). This 
+distinction is critical, as it establishes differentiated compliance pathways and accountability structures 
+depending on who operates the vehicle.
+The Law on Road Traffic Order and Safety (Law No. 36/2024/QH15) provides the most comprehensive 
+technical and operational requirements. Under Article 46, commercial vehicles used exclusively for 
+transporting preschool children and students must satisfy all of the following conditions:
+Meet all general road vehicle conditions stipulated under Article 35 of the same law, including 
+mandatory vehicle registration, license plates, technical safety certification, and environmental 
+protection standards (Point a, Clause 1, Article 46, Law No. 36/2024/QH15);
+Be equipped with image-recording devices capturing children on board, as well as an anti-abandonment 
+warning system designed to prevent children from being left unattended on the vehicle after a trip 
+concludes (Point a, Clause 1, Article 46, Law No. 36/2024/QH15);
+Not exceed a service life of 20 years (Point a, Clause 1, Article 46, Law No. 36/2024/QH15);
+Be painted in government-prescribed exterior colors to ensure clear visual identification (Point a, 
+Clause 1, Article 46, Law No. 36/2024/QH15);
+For vehicles specifically transporting preschool children or primary school students, provide ageappropriate seat belts or child safety seats conforming to applicable legal standards (Point b, Clause 1, 
+Article 46, Law No. 36/2024/QH15).
+
+SBSS - Capstone Project Document Page 15
+In parallel, Article 10, Clause 3 of Law No. 36/2024/QH15 establishes a general traffic rule prohibiting 
+children under 10 years of age and below 1.35 meters in height from being seated in the front row 
+alongside the driver, except in vehicles with only a single row of seats. Drivers are further obligated to 
+use and instruct passengers in the use of appropriate child safety restraint devices (Clause 3, Article 10, 
+Law No. 36/2024/QH15).
+Supervisory Personnel Requirements
+Beyond vehicle standards, the law imposes strict personnel requirements on school transportation 
+operations. Article 46, Clause 3 mandates that a minimum of one supervising attendant must be present 
+on every vehicle transporting preschool children or primary school students throughout the entire 
+journey. For vehicles with a seating capacity of 29 or more seats — excluding the driver's seat —
+carrying 27 or more young children, at least two attendants are required. Both the attendant and the 
+driver share joint responsibility for verifying that all children have disembarked before leaving the 
+vehicle, and neither party is permitted to exit the vehicle while any child remains on board (Clause 3, 
+Article 46, Law No. 36/2024/QH15). Additionally, drivers of school transport vehicles must possess a 
+minimum of two years of professional experience in passenger transport operations (Clause 4, Article 
+46, Law No. 36/2024/QH15).
+Regarding driver working hours, Article 64 of Law No. 36/2024/QH15 stipulates that drivers of 
+commercial transport vehicles may not exceed 10 hours of driving per day or 48 hours per week, and 
+must not drive continuously for more than 4 consecutive hours without rest (Clause 1, Article 64, Law 
+No. 36/2024/QH15). Both the transport enterprise and the individual driver are jointly responsible for 
+compliance with these limits (Clause 2, Article 64, Law No. 36/2024/QH15).
+Institutional Responsibilities
+Educational institutions are not passive actors under this framework. Article 46, Clause 5 explicitly 
+requires each educational institution to develop its own internal safety procedures governing student 
+pick-up and drop-off operations, to train drivers and supervisory attendants to thoroughly understand 
+and properly execute those procedures, and to bear direct legal responsibility for ensuring road traffic 
+order and safety in all transportation it organizes (Clause 5, Article 46, Law No. 36/2024/QH15). The
+law also provides that school transport vehicles shall be afforded priority treatment in traffic flow 
+management, stop and parking arrangements within school zones, and at designated stops along 
+established pick-up and drop-off routes (Clause 6, Article 46, Law No. 36/2024/QH15).
+Decree-Level Implementation
+At the sub-legislative level, Decree No. 151/2024/NĐ-CP supplements the primary law by specifying 
+physical identification requirements for school transport vehicles. Article 30 mandates that dedicated 
+commercial school buses must be painted entirely in deep yellow on their exterior, and must display 
+clearly recognizable identification signage on the front and both lateral sides of the vehicle above the 
+windows, marking the vehicle as one designated for transporting preschool children or students (Clause 
+1, Article 30, Decree No. 151/2024/NĐ-CP). For mixed-use commercial vehicles that combine regular 
+passenger transport with school pick-up and drop-off services, the same identifying signage must be 
+displayed on the front and both sides, though full deep-yellow exterior painting is not required (Clause 
+2, Article 30, Decree No. 151/2024/NĐ-CP).
+Decree No. 158/2024/NĐ-CP further operationalizes safety management obligations for transport 
+enterprises. Under Article 11, Clause 3, the safety management unit of a transport enterprise is required 
+
+SBSS - Capstone Project Document Page 16
+— before assigning any new journey to a driver — to coordinate with other internal departments to 
+ensure that driver scheduling complies with the continuous driving time limits, daily and weekly driving 
+hour caps, and mandatory rest periods prescribed under Article 64 of Law No. 36/2024/QH15 (Point c, 
+Clause 3, Article 11, Decree No. 158/2024/NĐ-CP). Prior to each trip, Clause 4 requires the safety 
+management unit or designated operations supervisor to verify the driver's license, vehicle technical 
+inspection certificate, and vehicle registration documents, and to conduct alcohol and narcotic substance 
+testing where testing equipment is available (Point c, Clause 4, Article 11, Decree No. 158/2024/NĐCP).
+For internal transport units specifically, Clause 10 of Article 11 mandates ongoing monitoring and 
+systematic consolidation of driver and vehicle activity data throughout the transportation of staff, 
+preschool children, students, and goods (Clause 10, Article 11, Decree No. 158/2024/NĐ-CP). The 
+decree further specifies that internal transport units must record and track vehicle mileage to inform 
+scheduled maintenance planning, maintain consolidated records of maintenance and repair outcomes 
+for each vehicle, and compile comprehensive logs of all traffic safety incidents occurring during 
+transport operations (Point d, Clause 10, Article 11, Decree No. 158/2024/NĐ-CP). Drivers are 
+additionally obligated to physically inspect the passenger compartment upon completing each route or 
+work shift to confirm that no passengers — particularly children — remain on board before exiting the 
+vehicle (Point c, Clause 10, Article 11, Decree No. 158/2024/NĐ-CP).
+Concerning contracted school transport operations, Article 7, Clause 7 of Decree No. 158/2024/NĐ-CP 
+requires transport enterprises providing contracted passenger services — including the transportation of 
+preschool children, students, and staff — to execute a written transport contract with the hiring party. 
+Drivers are strictly limited to picking up and dropping off passengers only at the locations specified 
+within that contract, and must transport only the designated passengers as stipulated (Point b, Clause 
+7, Article 7, Decree No. 158/2024/NĐ-CP).
+Implementation Challenges
+Despite the breadth and specificity of this regulatory framework, significant implementation gaps persist 
+in practice. First, while the law mandates the installation of image-recording devices and antiabandonment warning systems on school transport vehicles (Point a, Clause 1, Article 46, Law No. 
+36/2024/QH15), neither the law nor its implementing decrees prescribe a centralized or standardized 
+platform for real-time monitoring of these devices. As a result, verification of compliance remains 
+largely reactive — typically triggered only after a safety incident has already occurred — rather than 
+operating as a continuous preventive mechanism.
+Second, the requirement for supervising attendants to physically verify that all children have exited the 
+vehicle before departing (Clause 3, Article 46, Law No. 36/2024/QH15) relies entirely on manual 
+human judgment. This process is inherently susceptible to oversight errors, attendant fatigue, and 
+miscommunication between drivers and attendants, particularly on high-frequency multi-stop routes 
+involving large numbers of young children at varying drop-off points.
+Third, while Decree No. 158/2024/NĐ-CP requires internal transport units to maintain records of 
+vehicle and driver activity (Clause 10, Article 11, Decree No. 158/2024/NĐ-CP), no standardized 
+digital system or unified data format is prescribed. Consequently, the quality and completeness of 
+record-keeping varies widely across institutions and operators, undermining the consistency and 
+reliability of data available for regulatory audits and post-incident accountability tracing.
+
+SBSS - Capstone Project Document Page 17
+Fourth, the dual-model structure established by Article 70 of the Road Law (Law No. 35/2024/QH15)
+— distinguishing self-organized institutional transport from contracted commercial transport — creates 
+divergent compliance environments governed by different regulatory standards. This structural 
+divergence complicates unified oversight by regulatory authorities and makes inter-agency 
+accountability tracing significantly more difficult when safety failures occur across organizational 
+boundaries.
+Taken together, these gaps underscore the pressing need for an integrated technology platform capable 
+of automating trip logging, real-time student attendance verification, end-of-trip child detection, driver 
+compliance monitoring, and incident reporting — shifting the compliance paradigm from retrospective 
+accountability toward proactive, data-driven prevention in alignment with the intent of the existing legal 
+framework.
+References:
+- Law No. 35/2024/QH15: file, link
+- Law No. 36/2024/QH15: file, link
+- Decree No. 151/2024/NĐ-CP: file, link
+- Decree No. 158/2024/NĐ-CP: file, link
+2.2.3. Emerging Technical Requirements and Digitalization Foundation
+Building upon the legal framework established in Section 2.2.2, Vietnam's regulatory evolution has 
+extended beyond defining roles and responsibilities to mandating concrete technical infrastructure on 
+school transport vehicles. This shift signals a deliberate policy direction: that human compliance alone 
+is insufficient, and that physical monitoring systems must be embedded into the transportation process 
+itself.
+What the Regulations Specifically Require
+The most technically substantive provision is found in Article 46, Clause 1 of Law No. 36/2024/QH15, 
+which stipulates that commercial vehicles used exclusively for transporting preschool children and 
+students must be equipped with image-recording devices capturing children on board, and with an antiabandonment warning system designed to prevent children from being left unattended after a trip 
+concludes. This single provision introduces two distinct technical obligations: continuous visual 
+surveillance of the passenger compartment throughout the journey, and an active end-of-trip alert 
+mechanism triggered specifically to address the scenario that has caused multiple fatalities in Vietnam.
+At the decree level, Decree No. 47/2022/NĐ-CP — amending Decree No. 10/2020/NĐ-CP on 
+commercial road transport — further specifies that passenger transport vehicles with eight or more seats, 
+excluding the driver, must install cameras covering both the passenger cabin and the driver's position, 
+with image data retained continuously for a minimum of 24 hours for routes under 500 kilometers, and 
+a minimum of 72 hours for routes of 500 kilometers or more. These retention windows are not incidental 
+— they define the evidentiary window within which authorities can reconstruct events following a 
+reported incident. In parallel, Decree No. 10/2020/NĐ-CP requires all commercial passenger vehicles 
+to be fitted with GPS journey-monitoring devices capable of transmitting real-time location data to the 
+Vietnam Directorate for Roads, establishing a mandatory layer of geospatial traceability over every 
+operating trip.
+
+SBSS - Capstone Project Document Page 18
+Decree No. 158/2024/NĐ-CP further adds operational data obligations. Internal transport units must 
+continuously monitor and consolidate driver and vehicle activity data throughout student transportation 
+operations, record and track vehicle mileage for maintenance planning, maintain comprehensive logs of 
+all safety incidents, and ensure drivers physically inspect the passenger compartment at the end of every 
+route or shift to confirm no child remains on board before exiting the vehicle (Clause 10, Article 11, 
+Decree No. 158/2024/NĐ-CP). Transport enterprises providing contracted school services are 
+additionally required to execute written transport contracts specifying exact pick-up and drop-off 
+locations, and drivers must strictly limit passenger loading and unloading to those contracted points 
+only (Clause 7, Article 7, Decree No. 158/2024/NĐ-CP).
+Taken together, the regulatory framework mandates that every school transport vehicle must satisfy 
+three concurrent technical conditions: it must be tracked geospatially throughout the journey; it must 
+have its passenger cabin continuously recorded on video; and it must produce a verified confirmation 
+that no child remains aboard after the trip is complete. These are not aspirational standards — they carry 
+legal force and create direct institutional liability for educational establishments and transport operators 
+alike.
+What These Technical Requirements Must Ensure — and Where They Fall Short
+The legislative intent behind these technical mandates is clear: to create an objective, hardware-based 
+layer of accountability that operates independently of human memory, attention, or communication. A 
+GPS transmitter does not forget to note a route deviation. A camera does not fail to record what happens 
+in the cabin. An anti-abandonment alarm does not overlook a sleeping child in the rear seat. In this 
+respect, the mandated hardware represents a meaningful advance over purely procedural requirements 
+that rely entirely on human execution.
+However, a critical analysis of the regulatory framework reveals that the mandated hardware alone 
+cannot close the safety gap. The GPS device prescribed under Decree No. 10/2020/NĐ-CP transmits 
+location data to the Vietnam Directorate for Roads — a government monitoring body — but does not 
+feed that data into any school-level operational system, does not generate alerts for parents, and does 
+not interface with student attendance records. The camera system required under Law No. 
+36/2024/QH15 and Decree No. 47/2022/NĐ-CP records footage and retains it for post-incident review, 
+but does not perform real-time analysis, does not verify whether a specific student has boarded or 
+alighted, and does not integrate with any attendance reconciliation process. The anti-abandonment 
+warning system alerts to a child's physical presence on the vehicle, but only after the trip has concluded 
+and the driver has already left — at which point the harm may already have begun.
+Furthermore, as identified in Section 2.2.2, Decree No. 158/2024/NĐ-CP requires internal transport 
+units to maintain logs and records, but prescribes no standardized digital format, no unified platform, 
+and no real-time submission mechanism. The result is a compliance landscape in which data exists in 
+fragmented forms — GPS logs held by a government agency, camera footage stored on an isolated 
+onboard recorder, attendance records kept on paper by a supervising attendant — without any 
+mechanism to integrate, cross-reference, or act upon that data in real time.
+The fundamental gap, therefore, is not between regulation and hardware — the hardware is increasingly 
+mandated and deployed — but between hardware that records events and a system that manages 
+processes. Recording that a child was on a bus does not confirm that the child safely exited at the correct 
+stop. Storing 72 hours of footage does not tell a parent that their child has arrived at school. Transmitting 
+
+SBSS - Capstone Project Document Page 19
+GPS coordinates to a government server does not alert a school administrator that a vehicle has deviated 
+from its planned route.
+The System's Solution
+The School Bus Safety System (SBSS) is designed specifically to bridge this gap, not by replacing the 
+legally mandated hardware infrastructure, but by constructing the process management layer that the 
+regulatory framework requires but does not specify.
+On geospatial tracking, the system leverages the GPS capability embedded in the smartphones of drivers 
+and supervising attendants to capture and broadcast real-time location data within the application 
+ecosystem. This approach complements the hardware GPS transmitter required by Decree No. 
+10/2020/NĐ-CP — which serves the government's monitoring function — while simultaneously 
+feeding location data into the school's operational dashboard, the parent-facing tracking interface, and 
+the system's route deviation detection logic. The two GPS streams serve different but complementary 
+purposes: one satisfies the regulatory reporting obligation, the other powers real-time operational 
+decision-making at the institutional level.
+On student attendance, the system replaces the manual headcount and handwritten list — currently the 
+only mechanism for verifying whether a specific student has boarded or alighted — with a digital checkin and check-out workflow executed by the supervising attendant at each stop. Each recorded event 
+carries a precise timestamp and the GPS coordinates of the vehicle at the moment of recording, 
+producing an immutable, auditable attendance log that satisfies both the spirit of Article 46 of Law No. 
+36/2024/QH15 and the record-keeping obligations of Decree No. 158/2024/NĐ-CP in a standardized, 
+retrievable format.
+On end-of-trip safety verification, the system implements a mandatory digital checklist that the driver 
+must complete before the trip can be closed on the platform. This directly operationalizes the obligation 
+under Point c, Clause 10, Article 11 of Decree No. 158/2024/NĐ-CP for drivers to physically confirm 
+no passenger remains on board, transforming a procedural requirement into an enforced system gate. 
+Until the checklist is completed and submitted, the trip remains flagged as active in the system —
+creating institutional accountability that does not depend on the driver's individual memory or diligence.
+On parent communication, the system delivers automated push notifications at each material event in 
+the student's journey: when the vehicle departs, when it approaches the student's designated stop, when 
+the student is confirmed to have boarded or alighted, and when the trip is formally closed. This directly 
+addresses the absence of real-time parental visibility identified as a systemic pain point in Section 2.2.4, 
+and eliminates the reliance on phone calls, verbal messages, and manual relay chains that currently 
+characterize parent-school communication in school transport operations.
+On institutional oversight, the system consolidates all trip logs, attendance records, route data, and 
+incident reports into a centralized, queryable database — addressing the fragmentation identified as a 
+core enforcement gap in Section 2.2.2. This architecture positions schools to respond to regulatory 
+inspections, internal audits, and post-incident investigations with verifiable, time-stamped digital 
+records, rather than reconstructed paper documentation.
+In this way, the SBSS does not attempt to substitute for the cameras, GPS hardware, or antiabandonment alarms that the law mandates on the vehicle. Rather, it operationalizes those mandates 
+into a coherent process control system — ensuring that the data generated by hardware devices is 
+
+SBSS - Capstone Project Document Page 20
+actively used to manage safety in real time, rather than passively stored for reactive retrieval after harm 
+has already occurred.
+2.2.4. Market Demand & User Pain Points
+A field survey conducted at Newton School in Hanoi provides practical insights into the current school 
+bus operation process in Vietnam. The findings reveal that although the existing process follows a 
+structured workflow similar to the proposed system, it is heavily dependent on manual coordination and 
+lacks technological support.
+Currently, parents register their children’s bus usage through the homeroom teacher, who then forwards 
+the information to the school administration. Based on these registrations, the school manually assigns 
+buses and drivers. This multi-step process relies entirely on verbal communication, handwritten 
+documents, and fragmented record-keeping, making it time-consuming and prone to errors.
+A reality interview of homeroom teachers, drivers at Everest School (Ha Noi) shows the same procedure 
+of registering a school bus for children and the process of working a school bus with many routes and 
+stops as Newton School.
+Figure 2.2 - 1 Everest School’s School Bus
+For more detailed, please visit our proof folder: Everest School
+During daily operations, a supervising teacher or staff member is assigned to accompany students on 
+the bus. Student attendance is recorded manually, and photos are taken during pick-up and drop-off as 
+proof of presence. However, these records are not centralized in a digital system, resulting in limited 
+traceability and difficulty in real-time monitoring. In addition, training sessions for students, drivers, 
+
+SBSS - Capstone Project Document Page 21
+teachers, and bus supervisors are conducted manually, requiring significant time and coordination 
+efforts.
+These practices expose several key pain points: high operational workload for school staff, lack of realtime visibility for parents and administrators, increased risk of miscommunication, and limited ability 
+to respond promptly to incidents. The absence of an integrated digital solution highlights a clear demand 
+for a system that can automate registration, attendance tracking, monitoring, and communication, 
+thereby improving efficiency, safety, and transparency in school bus management in Vietnam.
+a) Students
+Risk of being left on the bus: Students, especially young children, are fully dependent on adult 
+supervision during pick-up and drop-off. Without an automated end-of-trip check, a child who falls 
+asleep or is overlooked may be left on the bus undetected. As documented in multiple real incidents in 
+Vietnam and globally, this situation can rapidly become life-threatening due to extreme heat buildup 
+inside a closed vehicle.
+Inability to self-protect in emergency situations: Young children lack the physical ability, cognitive 
+capacity, and emotional readiness to respond to emergencies such as being stranded on a bus, a route 
+deviation, or a vehicle breakdown. Their safety is entirely contingent on the reliability of the surrounding 
+operational system.
+b) Drivers
+No mandatory digital end-of-trip inspection: There is no system-enforced checklist requiring drivers to 
+confirm the vehicle is empty at the end of each trip. The absence of this mandatory step means that the 
+most critical safety check — verifying no child remains on board — depends entirely on individual 
+awareness, which is vulnerable to oversight under routine operational pressure.
+No evidence of compliance in the event of incidents: When a safety incident occurs, drivers have limited 
+means to demonstrate that they followed correct procedures. The absence of operational logs means 
+responsibility is often disputed or unfairly attributed. As noted in NHTSA documentation, when there 
+is no confirmation data, determining accountability becomes extremely difficult for all parties involved.
+Inaccurate or late student lists: Daily changes in student attendance — such as absences, early 
+dismissals, or parent pick-ups — are communicated through informal channels such as verbal messages 
+or phone calls. Drivers often do not receive updated lists in time, increasing the risk of waiting 
+unnecessarily at stops or failing to account for a student who should not be on the bus.
+c) Parents
+No real-time visibility into their child’s transportation status: Parents currently have no way to know 
+whether their child has boarded the bus, where the vehicle is at any given time, or when it will arrive. 
+Any concern requires a phone call to the teacher or driver, which is disruptive and often goes 
+unanswered during active trips.
+Cumbersome absence reporting process: Notifying the school that a child will not be using the bus on a 
+given day requires parents to contact the homeroom teacher directly, who must then relay the 
+information to school administration and the driver. This multi-step chain is slow, prone to 
+miscommunication, and frequently results in drivers waiting at stops for students who are not coming.
+
+SBSS - Capstone Project Document Page 22
+Delayed or absent notification in abnormal situations: When the bus is delayed, takes an unexpected 
+route, or encounters an incident, parents are often the last to be informed. The lack of automated alerting 
+means that abnormal situations go unreported until someone manually decides to make a call, by which 
+point significant time may have passed.
+d) School Administration
+High manual operational workload: Route planning, student-to-bus assignment, daily schedule 
+coordination, and driver briefings are all performed manually. As the number of routes, vehicles, and 
+students grows, the administrative burden increases disproportionately, leading to errors and delays in 
+operations.
+No centralized data for oversight and auditing: Attendance records, trip logs, and incident reports are 
+maintained in fragmented, non-digital formats across different staff members. When a regulatory 
+inspection or incident investigation occurs, schools are unable to quickly retrieve reliable data, creating 
+significant legal and reputational exposure.
+Inability to respond promptly to incidents: Without real-time monitoring of vehicle locations and student 
+statuses, school administrators have no early warning capability. Incidents such as route deviations, 
+delays, or missing students are only discovered after the fact, limiting the school’s ability to take 
+preventive or corrective action in time.
+Legal and reputational risk under tightening regulations: As Vietnam’s regulatory requirements for 
+school transportation become increasingly stringent under Laws No. 35 and 36/2024/QH15 and 
+implementing decrees, schools that continue to rely on manual systems face growing legal liability. A 
+single documented safety failure can result in regulatory penalties, loss of parental trust, and lasting 
+reputational damage to the institution.
+2.3. Conclusion – Why the SBSS is needed
+The evidence assembled across Sections 2.1 and 2.2 converges on a single, unavoidable conclusion: 
+student transportation safety cannot be achieved through regulation and physical hardware alone. It 
+requires a continuous, data-driven process management system capable of verifying compliance at every 
+stage of every trip, in real time, without dependence on any individual's memory, attention, or judgment.
+Globally, the pattern is consistent. Countries with mature child transport safety regimes — the United 
+States, the United Kingdom, Japan — have progressively moved from purely procedural standards 
+toward technology-enforced verification systems, precisely because documented evidence across 
+decades demonstrates that human oversight, however well-intentioned, is structurally insufficient when 
+managing large numbers of young children across high-frequency, multi-stop routes under operational 
+time pressure. As Section 2.1 establishes, child fatalities and injuries in school transport continue to 
+occur in jurisdictions with strong regulatory frameworks, precisely because those frameworks cannot 
+prevent the human errors that technology can detect, flag, and eliminate.
+In Vietnam, the urgency is acute. The deaths of a six-year-old at Gateway International School in Hanoi 
+in 2019 and a five-year-old in Thai Binh in 2024, both left on school buses for extended periods in 
+extreme heat, are not anomalies. They are documented evidence of a systemic vulnerability that persists 
+despite the presence of supervising attendants, institutional procedures, and — in the case of Gateway 
+— formal internal safety protocols. The lesson these incidents teach is not that the adults involved were 
+
+SBSS - Capstone Project Document Page 23
+uniquely negligent, but that a system that relies on human vigilance alone will fail, predictably and 
+repeatedly, under the ordinary pressures of routine operations.
+Vietnam's legislative response — culminating in Laws No. 35 and 36/2024/QH15 and their 
+implementing decrees — represents the most comprehensive regulatory framework the country has yet 
+enacted for school transport safety. It mandates cameras, GPS tracking, anti-abandonment alarms, 
+supervising attendants, written contracts, driver hour limits, and institutional accountability. It is a 
+framework that, if fully enforced, would represent a substantial improvement over prior practice. Yet as 
+Section 2.2.2 demonstrates, the framework contains four structural implementation gaps that no amount 
+of regulatory text can close on its own: the absence of a real-time monitoring platform for mandated 
+devices; the reliance on manual human judgment for end-of-trip child verification; the lack of a 
+standardized digital record-keeping system; and the compliance divergence between self-organized and 
+contracted transport models.
+These gaps are not the result of policy failure. They are the natural consequence of a regulatory paradigm 
+that defines what must be installed and what procedures must be followed, but does not — and arguably 
+cannot — mandate how those requirements are integrated into a coherent, real-time operational system 
+at the institutional level. That integration is precisely what technology must provide.
+The SBSS is designed to fill this role. It does not seek to replace the legal framework, nor to duplicate 
+the hardware infrastructure the framework requires. It seeks to operationalize both — to take the GPS 
+device, the camera system, the anti-abandonment alarm, the supervising attendant's checklist, and the 
+institutional attendance record, and connect them into a single, continuous process control loop in which 
+each stage of a student's journey generates verifiable, timestamped evidence of safety compliance. When 
+a child boards the bus, the system records it. When the bus deviates from its planned route, the system 
+flags it. When the trip concludes and a driver attempts to close the route without completing the end-oftrip verification checklist, the system prevents closure. When a child's check-out is not recorded within 
+the expected window after arrival at the destination, the system generates an alert. When a parent needs 
+to know where their child is, the system tells them without requiring any human intermediary.
+This is the paradigm shift that both global evidence and Vietnam's own tragic incidents demand: from 
+retrospective accountability, in which systems reconstruct what went wrong after harm has already 
+occurred, to proactive, data-driven prevention, in which the system detects the preconditions for harm 
+and intervenes before it materializes. Cameras and GPS devices, however mandated and however 
+faithfully maintained, record the past. The SBSS is designed to protect the present — and, by doing so 
+consistently across every trip, every route, and every student, to make the future of school transportation 
+in Vietnam demonstrably safer than what any prior generation of regulation or hardware has been able 
+to achieve alone.
+
+SBSS - Capstone Project Document Page 24
+3. Existing Solutions
+3.1 ParentEye
+Figure 3.1 -1 Parent Eye
+Description:
+ParentsEye is a GPS-based student bus tracking system that integrates multiple features to support safety 
+and school transportation management. The system includes separate applications for parents, drivers, 
+and school administrators, connecting with GPS devices and cameras to provide real-time information 
+on bus routes, alerts, ETA (estimated arrival time), and student status.
+Link: https://parentseye.in/
+Main features:
+● Live tracking : real-time GPS location tracking
+● Student identification (RFID/BLE):accurately identifies students boarding/alighting the bus
+● Boarding/De-boarding alerts : instant notification when students board or alight
+● ETA (Estimated Time of Arrival) : estimated arrival time at the pick-up/drop-off point.
+● Geofencing : alerts when the bus enters/exits a safe zone
+● Attendance tracking : automatic attendance tracking for each trip
+● Route & trip management: route, schedule, and journey management
+Pros:
+● Accurate identification of each student on the bus using RFID/BLE → reduces the risk of 
+leaving children behind.
+● Boarding/deboarding notifications are provided for each student, not just based on the bus 
+status.
+● Onboard surveillance cameras enhance security control.
+● Geofencing alerts when the bus deviates from the permitted route.
+● Automatic attendance: the school knows exactly which students are present on each trip.
+
+SBSS - Capstone Project Document Page 25
+● Centralized management dashboard: manages routes, buses, students, and trip history.
+● Reduced reliance on manual driver confirmation.
+● Real-time vehicle tracking + accurate ETA.
+● Transparent information: know whether your child has boarded or disembarked the bus.
+● Higher peace of mind compared to systems that only track the bus.
+Cons:
+● Requires GPS devices + RFID/BLE tags + cameras, increasing hardware and maintenance 
+costs.
+● Not suitable for small schools or those with limited budgets.
+● Based on real-world reviews on app stores, the app sometimes malfunctions, freezes, fails to 
+update location accurately, or operates unreliably on some devices.
+● Requires a separate GPS device mounted on the vehicle and possibly a 4G camera, which 
+increases initial deployment costs compared to using only the app.
+● The system focuses on vehicle tracking and pick-up/drop-off alerts but does not use RFID or 
+BLE to accurately identify each student boarding/alighting, so detailed data may sometimes be 
+missing if parents/schools want complete attendance statistics. (Based on analysis of similar 
+systems)
+● The application requires permission to access location and location data, which may raise 
+concerns among some parents about location data security.
+3.2 Yatis
+Figure 3.2 -1 Yatis
+Description:
+Yatis is a GPS- and IoT-based school bus management and tracking system that focuses heavily on 
+student safety and boarding/alighting control. The system not only tracks bus routes in real time but also 
+
+SBSS - Capstone Project Document Page 26
+accurately identifies each student via RFID/BLE, combined with surveillance cameras, minimizing the 
+risk of children being left behind on the bus.
+The system provides a platform for multiple users, including parents, drivers, and schools, through an 
+application and management dashboard.
+Link: http://yatis.io
+Main features:
+● Live tracking : real-time bus location tracking using GPS
+● Student identification (RFID/BLE) : receive notifications when children get on/off the bus.
+● ETA (Estimated Time of Arrival) : estimated arrival time at stops.
+● Geofencing : alerts when the bus enters/exits a safe zone.
+● Leave/route requests : request a leave or route change via the app
+● Bus route view, attendance : view the route and track attendance.
+Pros:
+● Real-time vehicle location tracking: helps parents know exactly where the vehicle is and 
+reduces anxiety.
+● Pick-up & drop-off alerts: receive notifications immediately when students board or 
+disembark, increasing safety.
+● Geofencing: set up safe zones (such as residential areas or school grounds) and receive 
+notifications when the vehicle enters/exits those zones.
+● 4G CCTV Camera: a dashcam helps detect and handle security situations.
+● Accurate ETA: parents know the arrival time of the vehicle at the stop in advance to plan for 
+pick-up and drop-off.
+● Flexible Request Management: parents can submit requests for absences or route changes via 
+the app.
+● Intuitive Application: easy to use even for those with limited tech knowledge.
+● Admin Dashboard: easily track all routes, students, and schedules.
+● Stop and Route Management: helps schools optimize transportation operations.
+Cons:
+● Requires GPS devices + RFID/BLE tags + cameras, increasing hardware and maintenance 
+costs.
+● Not suitable for small schools or those with limited budgets.
+● If students forget their RFID/BLE tags, boarding/deboarding data may be inaccurate.
+● BLE tags are battery-dependent and require regular maintenance.
+● The system is more complex than ParentsEye and requires a technical team for operation and 
+support.
+● Longer initial deployment time.
+
+SBSS - Capstone Project Document Page 27
+● Loss of network connection → tracking data and alerts may be slow.
+● Cameras require high bandwidth, easily affecting transmission quality.
+● Collecting vehicle location data + student information + camera video requires strict data 
+management.
+● Parents may be concerned about the storage and use of personal data.
+3.3 School Bus Tracker
+Figure 3.3 -1 School Bus Tracker
+Description:
+School Bus Tracker is a GPS-based system for tracking and managing school buses, incorporating 
+boarding/alighting confirmation and safety alerts to ensure students are monitored throughout their 
+journey from home to school and back.
+The system focuses on real-time monitoring of bus routes, helping parents track the bus's movement 
+and assisting schools in effectively managing school transportation.
+Depending on the deployment configuration, School Bus Tracker can integrate RFID or manual 
+confirmation mechanisms, combined with surveillance cameras, to enhance student safety.
+The system provides a platform for multiple users, including parents, drivers, and schools, through a 
+mobile application and management dashboard.
+Link: https://schoolbustrackerapp.com/
+Main features:
+● Live tracking : real-time tracking of bus location using GPS
+● Boarding/De-boarding status: recording student boarding/de-boarding status
+● ETA (Estimated Time of Arrival): forecasting arrival time at pick-up/drop-off points
+● Geofencing: alerts when the bus enters or leaves a safe zone 
+● Attendance tracking: supports attendance tracking per trip (automatic or semi-automatic)
+● Route & trip management: managing routes, schedules, and journey history
+
+SBSS - Capstone Project Document Page 28
+Pros:
+● Real-time vehicle location tracking helps parents and schools monitor vehicle movement.
+● Boarding/deboarding notifications reduce the risk of students being left behind.
+● Geofencing helps detect vehicles deviating from their designated route or leaving safe zones.
+● Camera integration is possible to increase security monitoring.
+● No RFID/BLE deployment is required for each student → reduces hardware costs.
+● Applicable to schools of various sizes, especially small and medium-sized schools.
+● The system is simpler than complex IoT solutions.
+● Real-time vehicle tracking and ETA help parents manage pick-up and drop-off times 
+proactively.
+● Clear information on vehicle and student status.
+● Simple, user-friendly interface.
+Cons:
+● Without RFID/BLE, identifying students boarding/alighting the bus relies on manual 
+confirmation by the driver.
+● Accurate identification of each student is not guaranteed in all cases.
+● It does not automatically detect if a student is still on the bus without additional confirmation.
+● Compared to Yatis, the ability to monitor individual student safety is limited.
+● Loss of network connection can cause tracking data and ETA to be slow or inaccurate.
+● Accuracy depends on the quality of the GPS device installed on the bus.
+● Loss of network connection → tracking data and alerts may be slow.
+● Cameras require high bandwidth, which can easily affect transmission quality.
+● Collecting vehicle location data and student information needs to be strictly managed.
+● Parents may be concerned if the data is not clearly protected.
+4. Business Opportunity
+4.1 Market Gap Analysis
+In the current context, ensuring the safety of students during school bus transportation has become 
+increasingly critical, particularly following a number of serious incidents that have raised public concern 
+and placed significant pressure on educational institutions. However, the solutions currently available 
+in the market still suffer from substantial limitations and fragmentation. Most existing systems focus on 
+only a single aspect—such as GPS tracking, surveillance cameras, or manual attendance—without 
+providing an integrated approach to comprehensively monitor routes, student status, and operational 
+procedures.
+Monitoring is often not conducted in real time, data is fragmented and difficult to trace, which makes it 
+challenging for schools to manage operations effectively. Parents lack transparent and timely 
+information, while drivers and transport operators have limited means to demonstrate compliance with 
+
+SBSS - Capstone Project Document Page 29
+safety procedures. Furthermore, many existing solutions are not designed to scale or to meet 
+increasingly stringent regulatory requirements related to student safety. These limitations clearly 
+indicate a significant market gap for a comprehensive, integrated, and reliable student transportation 
+safety management system capable of addressing safety, transparency, and accountability for all 
+stakeholders involved.
+4.2 Business Opportunity and Market Expansion
+In Vietnam, school bus transportation services have become well established, particularly in the two 
+largest urban centers—Hanoi and Ho Chi Minh City—where the concentration of schools and students 
+is the highest nationwide. According to reports from regulatory authorities and specialized media 
+outlets, Hanoi currently has more than 2,000 school buses in operation, serving kindergartens, primary 
+schools, and various private and international schools. Meanwhile, the city has nearly 3,000 educational 
+institutions in total, indicating that a substantial proportion of schools have already adopted school bus 
+services.
+This reflects a growing and sustained demand for safe student transportation solutions in densely 
+populated urban areas, where the distance between home and school is increasing and many parents are 
+unable to personally escort their children. In Ho Chi Minh City, although the scale of school bus usage 
+is smaller than in Hanoi, the trend remains evident. Statistics show that 123 schools across 15 districts 
+have officially signed contracts with transportation providers to operate school bus services, serving 
+tens of thousands of students daily. This figure should be viewed in the context of approximately 2,300–
+2,500 schools citywide, indicating that organized school bus services are currently concentrated mainly 
+in private, international, and centrally located schools.
+In addition to officially contracted services, there are also many semi-formal or informal transportation 
+arrangements organized by parents or groups of schools, which remain largely unmanaged and 
+unrecorded. These observations demonstrate that the school bus market in Hanoi and Ho Chi Minh City 
+is already operational and established, rather than a purely emerging or hypothetical demand. However, 
+most schools currently only utilize transportation services without adopting a centralized technological 
+system to comprehensively manage safety-related factors such as student lists per trip, student status on 
+board, vehicle routes, and data traceability in the event of incidents.
+This gap between real operational needs and current management capabilities creates a clear business 
+opportunity for SBSS. With hundreds of schools already using school bus services in the two largest 
+cities, SBSS does not need to create a new operational model; instead, it focuses on standardizing, 
+digitizing, and enhancing the safety of an existing one. Implementing SBSS enables schools to improve 
+control, increase transparency for parents, and establish reliable data records to demonstrate compliance 
+with safety responsibilities. At the same time, as public attention to school bus incidents intensifies and 
+regulatory requirements become stricter, the demand for specialized safety monitoring systems like 
+SBSS is expected to continue growing, providing favorable conditions for future expansion and 
+development.
+4.3 Regulatory Drivers
+Student transportation by motor vehicles in Vietnam is directly governed by the legal framework on 
+road traffic and passenger transportation, with the Road Traffic Law serving as the core regulatory 
+instrument. Under Articles 46 and 70 of the Road Traffic Law, vehicles used for passenger transport 
+must meet technical safety standards, and drivers must satisfy licensing, health, and operational 
+
+SBSS - Capstone Project Document Page 30
+requirements. For school transportation, these regulations are applied with greater rigor due to the 
+vulnerable nature of child passengers.
+Schools and transport operators are responsible for organizing student pick-up and drop-off at 
+designated locations, ensuring the correct identification and number of students, and maintaining safety 
+throughout the journey. Beyond vehicle and driver requirements, the legal framework also emphasizes 
+the responsibility of schools and service providers in managing and supervising transportation activities. 
+Schools are not merely contractual parties but bear responsibility for monitoring, coordinating, and 
+responding to incidents related to student safety.
+This responsibility necessitates clear and reliable data on vehicle routes, student lists per trip, pick-up 
+and drop-off times, and student status during transport, in order to support inspections, audits, and 
+incident investigations. As regulatory oversight becomes increasingly stringent, manual management 
+methods or fragmented reporting mechanisms are no longer sufficient to fulfill legal obligations.
+Without a dedicated management and monitoring system such as SBSS, schools and transport operators 
+face significant risks. These include safety risks stemming from the lack of real-time student monitoring, 
+legal risks due to insufficient evidence of compliance during inspections or incident investigations, and 
+reputational risks, as a single school bus incident can severely damage public trust and parental 
+confidence. In this context, SBSS functions as a compliance-support tool, helping schools and transport 
+operators meet safety and accountability requirements while reducing legal and operational risks.
+4.4 Target Market and Scalability
+SBSS targets educational institutions that organize or collaborate in providing school bus transportation 
+services, including kindergartens, primary schools, lower secondary schools, and upper secondary 
+schools. In the initial phase, private schools, international schools, and medium-to-large urban schools 
+represent the most suitable customer segment due to their high demand for transportation services and 
+heightened sensitivity to safety concerns from parents and the public. Transportation companies 
+contracted to provide school bus services also constitute direct or indirect customers, as they require 
+tools to manage fleets, demonstrate compliance, and meet oversight requirements imposed by schools.
+During the early deployment stage, SBSS can focus on major urban areas such as Hanoi and Ho Chi 
+Minh City, where school bus services are already widely used. Successful implementation in these cities 
+allows the system to demonstrate practical effectiveness while laying the groundwork for expansion to 
+other provinces and cities as urbanization and residential development increase demand for student 
+transportation. SBSS is also well suited for multi-campus school systems, where centralized and 
+standardized transportation safety management is essential.
+From a scalability perspective, SBSS is designed to be flexible and modular, enabling expansion in 
+terms of schools, vehicles, routes, and users without altering the system’s core architecture. The 
+platform can support operations ranging from a single school with a small number of vehicles to largescale deployments involving multiple schools and fleets across districts or provinces. As usage scales, 
+SBSS maintains centralized management, clear role-based access control, and synchronized data, 
+ensuring effective oversight at higher operational levels.
+In the long term, SBSS is not limited to school transportation management alone. It has the potential to 
+integrate additional features related to school operations and student safety, such as student information 
+systems, parent communication portals, and existing educational management platforms. This 
+
+SBSS - Capstone Project Document Page 31
+expansion capability enables SBSS to grow both in depth and breadth, meeting evolving market needs 
+while establishing a sustainable foundation for long-term development.
+5. Product Vision
+5.1 Growth Opportunity
+In the context of Vietnam’s accelerated digital transformation, ensuring student safety has become a 
+critical requirement, especially in school transportation services. Recent incidents related to student 
+pick-up and drop-off operations have revealed significant limitations in traditional, manual management 
+methods, which rely heavily on human memory and individual responsibility and lack effective crosschecking mechanisms.
+At the same time, the rapid development of technologies such as IoT, RFID/NFC, artificial 
+intelligence, and real-time monitoring systems creates strong opportunities for applying digital 
+solutions to transportation safety management. Educational institutions—particularly kindergartens, 
+primary schools, and schools providing bus services—are increasingly seeking systems that can support 
+centralized supervision, early risk detection, and transparent accountability.
+The School Bus Safety Management System is positioned to address this growing demand. By 
+digitizing and standardizing the entire pick-up and drop-off process, the system enables schools to 
+proactively prevent risks rather than merely respond to incidents after they occur. Real-time monitoring 
+and automated alerts help ensure that safety procedures are consistently followed throughout each 
+journey.
+5.2 Benefits Expected from the System
+User Group Key Benefits
+Pupils Improved safety during both pick-up and drop-off activities; 
+reduced risk of being left on the bus; a more stable, secure, and wellmanaged transportation experience.
+Parents Real-time visibility into their children’s transportation status; 
+greater peace of mind and confidence in the school’s transportation 
+system; timely alerts and notifications in case of unusual situations 
+or incidents. 
+Drivers & Bus Monitor Clear and standardized operating procedures; system-supported 
+checklists, reminders, and attendance tools; reduced reliance on 
+memory and manual coordination; lower risk of operational 
+mistakes and personal liability.
+School Administration Centralized management of school bus operations; reduced 
+dependence on paper-based processes and manual reporting; easier 
+monitoring, auditing, and incident investigation; improved 
+transparency, control, and accountability
+Provider Better coordination with schools in managing vehicles, drivers, 
+routes, and trip schedules; improved service quality and operational 
+consistency; clearer performance tracking; reduced disputes through 
+
+SBSS - Capstone Project Document Page 32
+more transparent operational records.
+Table 5.2 -1 Expected Benefits
+5.3 Long-term vision
+In the long term, the School Bus Safety Management System is envisioned to evolve into a 
+comprehensive smart transportation safety platform for educational institutions. Beyond basic pickup and drop-off monitoring, the system can be expanded with advanced capabilities, including:
+● Integrated IoT devices provide faster and more reliable attendance tracking, enhancing bus trip 
+management with real-time data updates that can be transferred directly to parents.
+● AI-based behavior analysis with support of IoT devices, enabling the detection of abnormal or 
+potentially dangerous situations inside the vehicle, such as unattended students, prolonged 
+inactivity, or unexpected behavior patterns.
+● Emergency response and incident management, featuring automated escalation workflows, 
+real-time alerts, and direct communication channels with school administrators, parents, drivers, 
+and emergency services.
+● Data analytics and intelligent reporting, providing long-term insights into safety performance, 
+operational efficiency, and risk patterns to support evidence-based decision-making and 
+continuous policy improvement.
+● Integration with school information systems, such as student management systems, attendance 
+platforms, academic portals, and parent communication tools, creating a unified digital 
+ecosystem for school operations.
+However, in the initial phase, the system deliberately maintains a clear and focused scope. It is 
+designed as a simple, reliable, and secure school bus safety management solution, dedicated to 
+supporting schools in Vietnam in preventing critical safety incidents and improving day-to-day 
+transportation oversight.
+By prioritizing stability, usability, and compliance with data protection and privacy principles, the 
+system establishes a solid technical and organizational foundation. This approach ensures that 
+immediate, tangible value is delivered to schools and families, while also enabling future expansion into 
+a broader smart transportation and safety platform.
+
+SBSS - Capstone Project Document Page 33
+6. Project Scope & Limitations
+6.1 Features Tree
+Figure 6.1 -1 Features Tree
+Detail: Features Tree
+6.2 Major Features
+Code Feature Name Description
+MF-01 User Management & 
+Access Control
+System-wide user account management, including 
+creating/editing/locking/deleting accounts; role-based 
+access control (RBAC); management of roles and 
+permissions; authentication for login/logout; and 
+personal profile management. The system ensures 
+
+SBSS - Capstone Project Document Page 34
+strong security and strict access control for each type of 
+user.
+MF-02 School Management Management of school information and organizational 
+structure, including: pupil management (CRUD 
+operations, class assignment), parent management, 
+parent–student association, classroom structure 
+management, and personnel management (drivers, bus 
+monitor , teachers). The system provides a centralized 
+database to support all shuttle bus operations.
+MF-03 Route Management Management of student pick-up and drop-off routes, 
+including creating, editing, and deleting routes; managing 
+pick-up and drop-off points such as addresses, coordinates, 
+and estimated times; scheduling bus trips; and assigning 
+vehicles, drivers, bus attendants, and students to each route. 
+The system supports route planning, route visualization, and 
+route distance/duration estimation based on map services, 
+while route definition and stop ordering remain 
+administrator-controlled.
+MF-04 Trip Execution & 
+Attendence
+Management of the trip execution process, including: 
+starting and ending trips; checking students in and out 
+of the bus; reconciling planned versus actual passenger 
+lists; confirming trip completion; and mandatory endof-trip vehicle inspection. All data is logged and locked 
+from editing after the trip is completed.
+MF-05 Real-time Tracking & 
+Monitoring The system supports GPS-based live tracking of vehicles, 
+including map display, route progress, stop status, and trip 
+status monitoring. It also provides tracking-related 
+operational views for authorized school users.
+MF-06 Notification System The system provides in-app notifications and selected 
+operational alerts for relevant users. It supports notification 
+history, unread tracking, and event-driven operational 
+communication.
+MF-07 Incident & Issue 
+Management
+The system supports incident recording, update, 
+classification, status tracking, review, and reporting for 
+operational issues such as absences, delays, technical 
+problems, and other trip-related exceptions.
+MF-08 Reporting & 
+Analytics The system supports selected operational reports, dashboard 
+summaries, charts, and export functions for attendance, 
+incidents, and other implemented business areas.
+
+SBSS - Capstone Project Document Page 35
+MF-09 Chatbot AI (NLP) The system includes an AI chatbot that uses NLP to answer 
+frequently asked questions and support selected information 
+lookup tasks within the configured knowledge scope and data 
+access permissions.
+MF-10 Face Detection & 
+Identity The system supports face registration and face-assisted 
+attendance for pupils and staff. It is designed to 
+improve attendance efficiency, but it should be treated 
+as an assisted mechanism rather than a fully 
+autonomous attendance solution.
+MF-11 Audit Log The system records supported user actions and data changes 
+for traceability, monitoring, and administrative review 
+through audit log functionality.
+MF-12 Vehicle Management The system manages vehicles used in shuttle operations, 
+including vehicle information, status, and assignment-related 
+data, so that each vehicle can be tracked clearly in 
+operational workflows.
+MF-13 Trip Scheduling & 
+Management
+Enables assigning trips to specific vehicles, drivers, and 
+supervisors, ensuring each trip has responsible 
+personnel and proper transportation resources.
+Table 6.2 -1 Major Features
+6.3 In & Out of Scope 
+In Scope Out Of Scope
+RBAC systems to ensure only authorized users 
+with right permissions can do action with 
+features
+Legal validation, issuance, or certification of 
+transportation business licenses, vehicle 
+inspection certificates, or other official 
+compliance documents.
+Basic School management features, core data for 
+whole systems
+Integrate with external existed school LMS 
+System
+
+SBSS - Capstone Project Document Page 36
+In Scope Out Of Scope
+Route tracking and management for manage 
+route, visualize in Web/Mobile app
+Validation of legal transportation business 
+licenses
+Manage the vehicle trip process and student 
+attendance including vehicle management.
+Integrate with IOT device with AI automation 
+scan for final bus inspection and taking student 
+attendance
+In app notification system to deliver realtime 
+information.
+Support multi-channel notification like: 
+Telegram, Signal, Messenger, SMS, …
+AI Chatbot utilizing NLP to answer predefined, 
+frequently asked questions.
+Develop completely school ERP with scores 
+management, time table, …
+System that continuously records throughout the 
+entire passenger cabin during the journey.
+Table 6.3 -1 In & Out of Scope
+6.4 Limitations & Exclusions
+Code Limitation Category Limitation Description
+LM-01 Dependence on network 
+connectivity
+Real-time features (GPS tracking, notifications, alerts) 
+require a stable internet connection. In remote or 
+underserved areas without network coverage, data 
+synchronization may be delayed.
+LM-02 GPS accuracy limitations The system uses the built-in GPS functionality of the 
+user’s smartphone to determine the vehicle’s location. 
+Under normal outdoor conditions, GPS accuracy is 
+approximately ±5–15 meters. However, accuracy may 
+decrease significantly when the device is inside tunnels, 
+parking garages, areas with dense high-rise buildings, or 
+during adverse weather conditions due to signal 
+obstruction or multipath interference.
+Since the system relies on consumer-grade smartphone 
+GPS technology rather than specialized high-precision 
+positioning equipment, it is not suitable for use cases 
+that require absolute or centimeter-level positioning 
+accuracy.
+LM-03 Does not replace human 
+responsibility
+The system is only a SUPPORTING TOOL for 
+enforcing operational procedures. Ultimate legal 
+responsibility remains with the driver, bus attendant, 
+school, and transportation service provider. The system 
+cannot prevent intentional human misconduct.
+LM-04 Does not replace mandatory 
+equipment
+The system is supplementary and does not replace 
+legally required equipment such as Ministry of 
+Transport–certified vehicle tracking devices, child antiforgotten warning systems, or dashboard cameras. These 
+devices must still be fully installed in accordance with 
+regulations.
+
+SBSS - Capstone Project Document Page 37
+Code Limitation Category Limitation Description
+LM-05 No automatic operational 
+intervention
+The system does not automatically assign drivers, 
+change routes, or suspend vehicles without approval 
+from the school administrator. All operational decisions 
+remain human-driven.
+LM-06 Does not issue legal licenses 
+or certifications
+The system only manages compliance records and 
+provides expiration reminders. It does not act as a legal 
+representative and does not issue transportation business 
+licenses, vehicle inspection certificates, or any other 
+official certifications. Legal compliance remains the 
+responsibility of the school or transportation enterprise.
+LM-07 No integration with external 
+systems
+The system operates independently and does not 
+integrate with school ERP systems, accounting systems, 
+or campus-wide surveillance cameras in the initial phase. 
+APIs for integration may be developed upon request.
+LM-08 No Automatic Route 
+Optimization
+The system does not automatically generate or optimize 
+bus routes based on student locations, traffic conditions, 
+or distance algorithms. All route creation and 
+modification must be performed manually by school 
+administrators. Automatic route optimization is out of 
+scope for the current release.
+LM-09 AI Face Detection Accuracy 
+Depends on Conditions
+The Face Detection feature may produce inaccurate 
+results in low-light environments, when students wear 
+hats or masks, or when camera resolution is insufficient. 
+Manual confirmation by the bus attendant remains 
+required and the feature should not be solely relied upon 
+for safety-critical identity verification.
+LM-10 Chatbot AI limited to 
+predefined knowledge scope
+The AI Chatbot (MF-09) uses NLP to respond to 
+frequently asked questions but is limited to the 
+knowledge base it has been trained on. It cannot handle 
+complex, ambiguous, or highly contextual queries. For 
+edge cases or urgent safety situations, users must contact 
+school administrators or relevant personnel directly.
+LM-11 No IoT or RFID/BLE 
+hardware integration
+In the current phase, SBSS does not integrate with IoT 
+devices, RFID readers, or BLE tags for automated 
+student identification and attendance scanning. Student 
+check-in/check-out relies on manual confirmation 
+through the mobile application by the bus attendant or 
+driver. Automated hardware-based attendance (as 
+available in solutions such as Yatis or ParentEye) is 
+planned as a long-term enhancement but is explicitly out 
+of scope for the initial release.
+LM-12 Notification limited to in-app 
+channels only
+In the current phase, alerts and notifications are 
+delivered exclusively through the SBSS mobile/web 
+application. Multi-channel notification delivery via 
+external platforms such as SMS, Telegram, Messenger, 
+Signal, or email is not supported. Users must have the 
+
+SBSS - Capstone Project Document Page 38
+Code Limitation Category Limitation Description
+application installed and active to receive timely alerts.
+LM-13 Map provider dependency Map rendering, reverse geocoding, and route 
+visualization depend on third-party map service 
+providers. If the provider experiences downtime, rate 
+limiting, degraded performance, or API changes, maprelated features may become unavailable, delayed, or 
+less accurate
+LM-14 Face enrollment limitation Face-assisted attendance requires prior face profile 
+registration and acceptable image quality during 
+enrollment. If the enrolled images are insufficient, 
+outdated, low-resolution, or captured under poor 
+conditions, recognition accuracy may decrease and 
+manual confirmation may still be required.
+LM-15 Offline mode limitation The current release does not guarantee full offline 
+operation. Based on the current codebase, the mobile 
+application stores certain local state and credentials, but 
+no complete offline-first synchronization workflow is 
+implemented. When connectivity is unavailable or 
+unstable, some actions may fail, be delayed, or require 
+reconnection before completion
+LM-16 No automated passengerpresence detection in final 
+bus inspection
+In the current release, the system may require bus staff 
+to capture photographic evidence of the vehicle interior 
+during final inspection, but it does not automatically 
+detect or verify whether any person remains inside the 
+passenger cabin. Final confirmation remains the 
+responsibility of the bus monitor and driver.
+LM-17 LM-17 Face processing is 
+not fully on-device The current mobile implementation does not support a 
+fully on-device face registration and attendance 
+workflow. Final registration and verification still depend 
+on backend or external AI service processing.
+Table 6.4 -1 Limitations & Exclusions
+
+SBSS - Capstone Project Document Page 39
+II. Project Management Plan
+1. Management Approach
+Figure 2.1 : Management Approach
+Project Process
+The development of the Safe Bus System, which focuses on student safety monitoring, real-time vehicle 
+tracking, and information connectivity between schools and parents, requires a flexible and sustainable 
+project management approach. After careful evaluation, the project team adopted a hybrid development 
+model that combines Iterative and Incremental methods.
+Under this model, the system is divided into multiple functional subsystems. Each module is developed 
+through several iterations, in which planning, implementation, testing, and evaluation activities are 
+continuously performed. This approach enables gradual system improvement, risk reduction, and 
+effective adaptation throughout the project lifecycle.
+We have described our Project Management Plan more detailed in:
+- Report 2: Concentrate to Project Management
+- Report 7: All of project report
+III. Software Requirement Specification
+1.1 System Context
+The School Bus Safety System is composed of two complementary applications designed to cover 
+every aspect of school bus operations, from ground-level execution to high-level management.
+
+SBSS - Capstone Project Document Page 40
+The Mobile App serves users who are physically involved in the daily transportation process. Drivers 
+receive trip and route information, then send back trip confirmations and incident reports. Bus 
+Monitors use the app to take pupil attendance and log any issues that arise during the journey. Parents 
+can track their child's trip in real time and view profile information, while Teachers manage pupil lists 
+and submit absence applications. To support these functions, the Mobile App integrates with several 
+external services — a GPS Device for real-time location tracking, a Face Recognition Service for 
+verifying the identity of pupils and bus staff, the Map Provider Track Asia for routing and ETA 
+calculations, and a Chatbot RAG Service that answers user queries on demand.
+The Web App, on the other hand, serves administrators and managers who oversee operations from a 
+distance. The System Admin has the broadest access, managing schools, providers, users, and the 
+chatbot's knowledge base. School Admins handle school-specific configurations and user 
+management, while School Moderators monitor trip execution, vehicles, and schedules. Providers —
+the companies supplying buses and drivers — use the web app to view their assigned trips and manage 
+their fleet. The Web App also connects to the Map Provider for trip analytics, Gmail for sending 
+automated notifications, and the Chatbot RAG Service for operational support.
+External 
+Entity
+Input to System Data 
+Flow
+Output from System 
+Data Flow Description
+System Admin
+School Management Info, 
+Provider Management 
+Info, User Management 
+Info, Chatbot RAG 
+Knowledge
+Audit Logs, Incident 
+Info,School Registration 
+Info
+Manages the entire 
+system, users, and 
+system-wide data.
+School Admin
+School Information, 
+School User Management 
+Info
+Trip Execution 
+Analytics
+Manages school-specific 
+data and monitors trip 
+performance.
+School 
+Moderator
+Vehicle Management Info, 
+Trip Management Info
+Trip Execution 
+Analytics, Trip Related 
+Informations
+Plans and monitors trips, 
+vehicles, and daily 
+operations.
+Provider
+Vehicle Management Info, 
+Driver Management Info, 
+Trip Management Info, 
+Incident Management Info
+Trip Execution Info, 
+School Assigned Info
+Manages transport 
+resources and 
+coordinates with 
+assigned schools.
+Gmail Mail Metadata Mail Information
+Handles sending and 
+receiving email 
+notifications.
+Map Provider 
+(Track Asia)
+Location Metadata, ETA 
+Result
+Route Metadata, 
+Location Request
+Provides map services, 
+routing, and ETA 
+calculation.
+Chatbot RAG 
+Service
+Question Answers, 
+Resource Requests
+User Questions, System 
+Resources
+Supports intelligent 
+Q&A using system 
+knowledge base.
+Table 1.1 - Context Diagram Description For WebApp
+
+SBSS - Capstone Project Document Page 41
+Description
+External Entity Input to System Data 
+Flow
+Output from System 
+Data Flow Description
+Driver
+Trip Start Information, 
+Incident Information, Trip 
+Complete Confirmation
+Trip Information, Route 
+Information
+Executes trips and 
+reports trip status and 
+incidents.
+Bus Monitor
+Trip Complete 
+Confirmation, Pupil 
+Attendance, Incident 
+Information
+Pupil List, Trip 
+Information
+Monitors pupils during 
+trips and records 
+attendance.
+Teacher Pupil Absence Information
+Pupil Absence 
+Application, Pupil 
+Attendance, 
+Pupil/Parent List, Car 
+Information, Trip 
+Information
+Reports pupil absence 
+and tracks attendancerelated data.
+Parent Pupil Face Profile, Pupil 
+Absence Information
+Pupil Trip Information, 
+Own/Pupil Profile Info
+Tracks child trip 
+information and 
+manages absence 
+requests.
+GPS Device Device Speed Calculation 
+Result, Location Metadata Request Information
+Provides real-time 
+location and speed data 
+for tracking.
+Map Provider 
+(Track Asia)
+Location Metadata, ETA 
+Result
+Route Metadata, 
+Location Request
+Provides map services, 
+routing, and ETA 
+calculation.
+Chatbot RAG 
+Service
+Question Answers, 
+Resource Requests
+User Questions, System 
+Resources
+Supports intelligent 
+Q&A using system 
+knowledge base.
+Face 
+Recognition 
+Service
+Pupil Face Profile 
+Embedding, Driver/Bus 
+Monitor Face Profile 
+Embedding
+Driver/Bus Monitor 
+Attendance Evidence, 
+Student Attendance 
+Evidence
+Verifies identities and 
+supports attendance 
+using face recognition.
+Table 1.2 Context Diagram Description For App
+We have described our System Context more detailed in:
+Report 3: Concentrate to System Requirement
+Report 7: All of project report 
+
+SBSS - Capstone Project Document Page 42
+1.2 Main Workflows
+The design section in the full report has 10 flows; in this report, we illustrate one flow.
+1.2.4 Trip From Home To School Execution Flow
+Figure 1.2.4 Trip From Home To School Execution Flow
+Detail
+
+SBSS - Capstone Project Document Page 43
+Step Step Name Detailed Description Role Note
+1
+Driver Checkin Flow
+Driver performs the check-in 
+process before the trip begins, 
+including vehicle inspection and 
+pre-trip checklist
+Driver Sub-flow; Start of the 
+main flow
+2
+Bus Monitor 
+Check-in Flow
+Bus Monitor performs their own 
+check-in process simultaneously 
+with the driver
+Bus 
+Monitor
+Sub-flow; runs in 
+parallel with Step 1
+3 Start Trip Driver officially starts the trip after 
+both check-ins are completed Driver Triggers Step 4 automatically
+4
+Send Start Trip 
+Notification
+System sends a notification to 
+relevant parties (parents, school) 
+that the trip has officially begun
+System Automated 
+notification
+5
+Is Bus 
+Location Close 
+to Stop?
+System continuously monitors the 
+bus GPS location and checks 
+whether the bus is approaching a 
+designated stop
+System
+Decision point: Yes 
+→ Step 5; No → loop 
+back to check again
+6
+Send Stops 
+Nearly Arrival 
+Notifications
+System sends advance notifications 
+to parents and pupils that the bus is 
+approaching their stop
+System Early warning 
+notification
+7
+Mark Stop as 
+Arrived
+Bus Monitor marks the current stop 
+as arrived in the system
+Bus 
+Monitor Triggers Step 8
+8
+Send Stops 
+Arrival 
+Notifications
+System sends notification 
+confirming the bus has arrived at 
+the stop
+System Arrival confirmation 
+to parents
+9
+Pupil Checkin/Check-out 
+Flow
+Bus Monitor processes pupil 
+boarding at the current stop using 
+face recognition or manual check-in
+Bus 
+Monitor Sub-flow
+10 Any Pupil 
+Absent?
+System checks whether any 
+registered pupil at this stop is absent 
+(did not board the bus)
+System
+Decision point: Yes 
+→ Step 11; No → Step 
+12
+
+SBSS - Capstone Project Document Page 44
+Step Step Name Detailed Description Role Note
+11 Send Absent 
+Notification
+System sends an absence alert 
+notification to the school and 
+parents of the absent pupil
+System Only triggered if pupil 
+is absent
+12 Any Stops 
+Remaining?
+System checks whether there are 
+more stops remaining on the route System
+Decision point: Yes 
+→ loop back to Step 
+5; No → Step 13
+13
+Send 
+Destination 
+Arrival 
+Notifications
+System sends notification to school 
+and parents confirming the bus has 
+arrived at the final destination 
+(school)
+System End of route 
+notification
+14
+Pupil Checkin/Check-out 
+Flow
+Bus Monitor processes pupil 
+disembarkation at the school 
+destination
+Bus 
+Monitor
+Sub-flow; final stop 
+check-out
+15
+Attendance 
+Reconciliation 
+Flow
+System performs attendance 
+reconciliation, comparing expected 
+vs actual pupil count on the bus
+System Sub-flow; safety 
+verification step
+16
+Submit a Rearof-Vehicle 
+Photo
+Driver takes and submits a photo of 
+the rear of the vehicle to confirm no 
+pupils are left behind on the bus.
+Driver Final safety check; 
+end of flow
+Table 1.2.4 Trip From Home To School Execution Flow Description
+We have described our System Context more detailed in:
+Report 3: Concentrate to System Requirement
+Report 7: All of project report 
+
+SBSS - Capstone Project Document Page 45
+2.1. User Requirements
+2.1.1 Generation - Specification
+Figure 3.1 - Actor Extension Diagram
+Detail
+2.1.2 Actors
+# Actor Description
+1 Admin
+Platform-level system administrator who manages system configuration, 
+school management, generates reports, and monitors audit logs across all 
+schools
+2 School Admin School-level administrator who manages school organization 
+information and execution analytics for their specific school
+3 School Moderator
+School moderator who plans and manages routes, trips, stops, vehicles, 
+and drivers. Confirms trips, monitors pupil attendance, and views trip 
+execution analytics
+
+SBSS - Capstone Project Document Page 46
+# Actor Description
+4 Provider
+Provider who oversees transport operations, manages vehicles and 
+drivers, coordinates service delivery, and monitors overall trip 
+performance.
+4 Teacher
+Homeroom teacher who manages pupil applications, tracks pupil 
+attendance, views attendance evidence/status, and accesses car and trip 
+information for their class
+5 Parent
+Parent/guardian who views child trip information and manages their own 
+and child's profile information. Receives notifications about check-ins, 
+check-outs, and incidents
+6 Bus monitor
+Bus monitor (chaperone) who accompanies trips, manages pupil checkin/check-out using face recognition or manual methods, views pupil lists, 
+and accesses trip and school configuration information
+7 Driver
+Bus driver who starts/completes trips, submits pre-trip checklists, 
+captures rear vehicle photos, reports incidents, and views assigned trip 
+and vehicle information
+Table 3.1 - 7 Actor Description
+
+SBSS - Capstone Project Document Page 47
+2.1.3 Use Case Diagrams
+2.1.3.1 UCs for User
+Figure 1.3.2.3.1 - User Use Cases
+Detail
+
+SBSS - Capstone Project Document Page 48
+2.1.3.2 Use case for Mobile Actors
+2.1.3.2.1 UCs for Teacher
+Figure 1.3.2.2.1 - Teacher Use Cases
+Detail 
+
+SBSS - Capstone Project Document Page 49
+2.1.3.2.2 UCs for Parent
+Figure 1.3.2.2.2 Parent Use Cases
+Detail
+
+SBSS - Capstone Project Document Page 50
+2.1.3.2.3 UCs for Bus Monitor
+Figure 1.3.2.2.3 Bus Monitor Use Cases
+Detail
+
+SBSS - Capstone Project Document Page 51
+2.1.3.2.4 UCs for Driver
+Figure 1.3.2.2.4 : Driver Use Case
+Detail
+
+SBSS - Capstone Project Document Page 52
+2.1.3.3 Use case for Webapp
+2.1.3.3.1 UCs for Guest
+Figure 1.3.2.3.1 - Guest Use Cases
+Detail : Link
+2.1.3.3.2 UCs for School Moderator
+
+SBSS - Capstone Project Document Page 53
+Figure 1.3.2.3.2 : School Moderator Use Case
+Detail
+
+SBSS - Capstone Project Document Page 54
+2.1.3.3.3 UCs for School Admin
+Figure 1.3.2.3.3 - School Admin Use Cases
+Detail
+
+SBSS - Capstone Project Document Page 55
+2.1.3.3.4 UCs for Provider
+Figure 1.3.2.3.4 : Provider Use Case
+Detail 
+
+SBSS - Capstone Project Document Page 56
+2.1.3.3.5 UCs for Admin
+Figure 1.3.2.3.5 - Admin Use Cases
+Detail
+3. Functional Requirements
+3.1.1 Screens Flow
+Explain: Web
+
+SBSS - Capstone Project Document Page 57
+Explain: Mobile 
+
+SBSS - Capstone Project Document Page 58
+3.1.1.1 Screens Flow for Admin
+Figure 3.3 - 1 Admin Screens Flow
+3.1.1.2 Screens Flow for School Organization
+Figure 3.3 - 2 School Organization Screens Flow
+
+SBSS - Capstone Project Document Page 59
+3.1.1.3 Screens Flow for Driver
+Figure 3.3 - 3 Driver Screens Flow
+3.1.1.4 Screens Flow for Bus Monitor
+Figure 3.3 - 4 Bus Monitor Screens Flow
+
+SBSS - Capstone Project Document Page 60
+3.1.1.5 Screens Flow for Parent
+Figure 3.3 - 5 Parent Screens Flow
+3.1.1.6 Screens Flow for Teacher
+Figure 3.3 - 6 Teacher Screens Flow
+
+SBSS - Capstone Project Document Page 61
+3.1.3 Non-screen Functions
+# Feature System Function Description
+1 Email Processing Background Email Sending
+The system queues outgoing emails 
+and sends them asynchronously via 
+SMTP to avoid slowing down user 
+requests.
+2
+Notification 
+Processing
+Background Notification 
+Dispatching
+The system processes notification 
+queues, delivers real-time 
+notifications to users, retries failed 
+deliveries, and restores pending 
+notifications on restart.
+3 GPS Tracking Background GPS Log 
+Processing
+The system processes GPS logs in 
+batches, broadcasts live vehicle 
+locations through SignalR, stores 
+GPS history in the database, and 
+retries failed saves
+4 Auto Scheduling Automatic Pupil Trip 
+Assignment Generation
+The system periodically generates 
+pupil trip assignments for upcoming 
+trips while checking vehicle 
+capacity, absences, and duplicate 
+same-day assignments.
+5
+Caching
+Redis Cache Management
+The backend uses Redis to cache 
+sessions, permissions, and other 
+frequently accessed data to improve 
+performance.
+Table 3.3 - 2 Non-screen Functions Description
+
+SBSS - Capstone Project Document Page 62
+3.1.4 Entity Relationship Diagram
+Figure 3.3 - 6 ERD
+Image Detail
+# Entity Description
+1 Providers Transportation service providers that manage schools, 
+vehicles, drivers, and routes
+2 SchoolRegistrations Registration requests submitted by schools or providers to 
+join the platform
+3 Schools Schools enrolled in the system, linked to a provider or self-
+
+SBSS - Capstone Project Document Page 63
+# Entity Description
+managed
+4 Roles User roles defining access levels (e.g., Admin, Driver, 
+Parent, Bus Monitor)
+5 Permissions Granular permissions (resource + action) assigned to roles
+6 RolePermissions Junction table mapping roles to their granted permissions
+7 Users All system users across roles: admins, drivers, parents, 
+teachers, and monitors
+8 Sessions Active refresh token sessions for authenticated users
+9 Consents User consent records for terms, privacy policy, and face data 
+usage
+10 AuditLogs Audit trail of create/update/delete/login actions performed 
+by users
+11 AcademicYears Academic year periods defined per school (e.g., 2025-2026)
+12 SchoolCalendars School calendar events such as holidays, exams, and trip 
+suspensions
+13 Classes Classrooms within a school for a given academic year, 
+assigned a homeroom teacher
+14 Pupils Students registered under a school
+15 PupilEnrollments Enrollment records linking pupils to their class
+16 PupilParents Junction table linking pupils to their parent users with 
+relationship type
+17 ParentSchools Junction table linking parent users to the schools they are 
+associated with
+18 ParentSchoolInvitations Invitations sent by schools to existing parents to link to 
+additional pupils
+19 ParentSchoolInvitationPupils Pupils included in a parent school invitation
+20 SystemConfigs Global system configuration keys and their default values
+21 SchoolConfigs School-level overrides of system configuration values
+22 Quotas Resource usage limits per school (max trips, vehicles, users, 
+and pupils)
+23 Stops Physical pickup/dropoff locations used in routes
+24 Routes Named routes connecting stops with direction and distance 
+metadata
+25 RouteStops Ordered stops within a route with sequence order
+
+SBSS - Capstone Project Document Page 64
+# Entity Description
+26 PupilStops Assignment of pupils to their designated route stop for 
+boarding/alighting
+27 VehicleLicenses License type definitions required to operate certain vehicle 
+categories
+28 Vehicles Buses and vans owned or operated by schools or providers
+29 DriverLicenses Driver license records linking drivers to their vehicle license 
+type
+30 VehicleGpsLogs Real-time GPS location logs emitted by vehicles during trip 
+executions
+31 Trips Recurring trip templates linking a school, route, vehicle, 
+driver, and monitors
+32 TripScheduleds Scheduled instances of a trip on a specific date and time
+33 TripExecutions Actual real-time execution of a scheduled trip with start/end 
+timestamps
+34 TripManifests Passenger list snapshot per trip execution, recording each 
+pupil and their stop
+35 TripStopEvents Arrival and departure events recorded at each stop during a 
+trip execution
+36 TripChecklistSubmission Pre/post-trip checklist submission grouped by phase for a 
+trip execution
+37 TripChecklists Individual checklist items verified before or after a trip 
+execution
+38 PupilAbsences Absence notices submitted by parents for a pupil on a 
+specific scheduled trip
+39 PupilTripScheduled Assignment records linking pupils to specific scheduled 
+trips
+40 AttendanceRecords Pupil check-in/check-out records at route stops during trip 
+executions
+41 AttendanceReconciliations Reconciliation summaries for discrepancies found in 
+attendance records
+42 Medias Media files (photos, videos, documents) attached to various 
+system entities
+43 FaceProfiles Face embedding profiles for pupils and staff used in face 
+recognition
+44 RecognitionLogs Results of face recognition attempts during trip executions
+45 StaffAttendanceLogs Driver and monitor check-in/check-out logs per trip 
+
+SBSS - Capstone Project Document Page 65
+# Entity Description
+execution
+46 Incidents Safety incidents reported during or related to trip executions
+47 Notifications In-app notifications sent to users for trip, attendance, and 
+system events
+48 NotificationPreferences User preferences for enabling or disabling specific 
+notification types
+49 ChatbotSessions AI chatbot conversation sessions started by users
+50 ChatMessages Individual messages (user and assistant) within a chatbot 
+session
+51 ChatbotFeedbacks User ratings and comments submitted on chatbot messages
+52 ChatbotRagContexts Knowledge base chunks retrieved and used to answer a 
+chatbot message (RAG)
+53 ChatbotConfigs Configuration for the AI chatbot model, system prompt, and 
+API key
+54 KbDocuments Knowledge base documents uploaded or generated for 
+chatbot retrieval
+55 KbChunks Text chunks split from knowledge base documents for 
+vector embedding and semantic search
+Table 3.3 - 3 ERD Description
+We have described our Non-functional more detailed in:
+Report 3: Concentrate to System Requirement
+Report 7: All of project report 
+IV. Software Design Description
+1. System Design
+1.1 System Architecture
+1.1.1 Technology Architecture Diagram
+The SBSS system requires concurrent processing for real-time GPS tracking, facial recognition, and an 
+AI chatbot. Therefore, a distributed, modular architecture is preferred. ASP.NET 8 ensures high 
+performance for REST APIs and SignalR. Next.js optimizes server-side rendering for the administrative 
+dashboard. Python FastAPI is well-suited for integrating AI/ML libraries such as DeepFace and 
+LangChain. PostgreSQL with pgVector supports vector embedding storage for RAG. Docker, Nginx, 
+
+SBSS - Capstone Project Document Page 66
+and Cloudflare ensure consistent deployment and network-layer security. The entire stack is opensource, making it suitable for a student project budget and backed by strong community support.
+Figure 1.1.1.1: Technology Architecture Diagram
+Detail
+1.1.2 Software Architecture Diagram
+The team initially implemented Clean Architecture but found its complexity disproportionate to the 
+project scope. The numerous abstraction layers (Use Cases, Interfaces, Mappers) increased boilerplate 
+and slowed development given the limited timeline.
+Layered Architecture was chosen instead due to its clear vertical separation (Presentation → Business 
+Logic → Persistence), making it easier for the whole team to understand, enabling faster 
+development, and still maintaining reasonable maintainability.
+The accepted trade-off is tighter coupling between layers, which is considered suitable for a small team 
+and the timeline constraints of the SEP490.
+
+SBSS - Capstone Project Document Page 67
+Figure 1.1.2.1 - Software Architecture Diagram
+Detail 
+
+SBSS - Capstone Project Document Page 68
+1.2 Package Diagram
+1.2.1 Backend Package Diagram
+Figure 1.2.1.1 : Backend Package Diagram
+Detail
+Package Descriptions
+No Package Description
+1
+Controllers Contains API controllers that receive HTTP requests, delegate processing to 
+the BusinessLogic layer, and return HTTP responses. Each controller 
+corresponds to a specific domain module.
+2
+Conventions Defines naming conventions for API routes, JSON serialization rules, and 
+other API-level conventions to ensure consistency across all endpoints.
+3
+Extensions Contains extension methods for IServiceCollection and IApplicationBuilder 
+to register services, conTable middleware pipeline, and set up dependency 
+injection.
+4 Middlewares Contains custom middleware components for cross-cutting concerns at the 
+HTTP pipeline level such as authentication, global exception handling, and 
+request/response logging.
+5
+Services Contains Presentation-specific services such as CurrentUserService (extracts 
+user info from JWT token) and other HTTP-context-dependent services.
+6 Validators Contains FluentValidation validators for validating incoming DTOs and 
+request models before business processing. Ensures data integrity at the 
+business rule level.
+7
+Exceptions Defines business-specific exception classes (e.g., EntityNotFoundException, 
+DuplicateEntityException, BusinessRuleException) thrown when business 
+rules are violated.
+
+SBSS - Capstone Project Document Page 69
+8 Mapping Contains AutoMapper profiles that define mapping rules between Entity 
+objects (Persistence layer) and DTOs (returned to the Presentation layer).
+9
+Service / 
+Interfaces
+Contains service interface definitions (e.g., ISchoolRegistrationService, 
+ITripService, IAttendanceService). Defines the contract for business 
+operations.
+10 Service / 
+Implements
+Contains concrete implementations of service interfaces. Implements business 
+logic, orchestrates calls to repositories, and applies business rules.
+11 DTOs Contains Data Transfer Objects used to transfer data between layers. Includes 
+request DTOs (input), response DTOs (output), and ResponseDTO wrapper.
+12 Configurations Contains Entity Framework Core entity type configurations 
+(IEntityTypeConfiguration<T>) that define table mappings, column 
+constraints, indexes, and relationships.
+13 Context Contains the ApplicationDbContext class that extends DbContext. Defines 
+DbSet properties for all entities and applies configurations.
+14 Entities Contains all 53 entity classes that map directly to database tables (e.g., Users, 
+Schools, Students, Trips, AttendanceRecords, etc.).
+15 Enums Contains enumeration types used by entities (e.g., TripStatus, 
+AttendanceActionType, RegistrationStatus, RouteDirection, RoleType, 
+NotificationChannel).
+16 Interceptors Contains EF Core interceptors such as AuditableEntityInterceptor (auto-fills 
+created_at/updated_at) and SoftDeleteInterceptor (handles logical deletion).
+17 Migrations Contains EF Core database migration files that track schema changes over 
+time. Generated via dotnet ef migrations add command.
+18 Seeds Contains seed data classes for initializing reference data (e.g., system roles, 
+permissions, license classes, default configuration definitions).
+19 UnitOfWorks Contains the Unit of Work pattern implementation that wraps multiple 
+repository operations into a single database transaction.
+20 Repositories / 
+Interface
+Contains repository interface definitions (e.g., ISchoolRepository, 
+ITripRepository, IGenericRepository<T>) that abstract data access 
+operations.
+21 Repositories / 
+Implements
+Contains concrete repository implementations using EF Core. Implements 
+CRUD operations, complex queries, and data access logic.
+22 BackgroundServ
+ices
+Contains hosted background services and scheduled jobs (e.g., 
+TripReminderJob, NotificationCleanupJob) that run periodically without user 
+interaction.
+26 Constants Contains application-wide constant values such as AppConstants (system 
+defaults), ErrorMessages (standardized error strings), and ConfigKeys 
+(configuration key names).
+27 Exceptions Contains base exception classes (BaseException, ValidationException, 
+UnauthorizedException) that all layers inherit from for consistent error 
+handling.
+
+SBSS - Capstone Project Document Page 70
+28 Hashing Contains password hashing interface and BCrypt implementation for secure 
+password storage and verification.
+29 Interfaces Contains shared interface definitions (e.g., IAuditableEntity, ISoftDeletable, 
+ICurrentUserService) implemented across multiple layers.
+30 Logging Contains application logging interface and Serilog implementation for 
+structured logging across all layers.
+31 Settings Contains strongly-typed configuration classes (JwtSettings, EmailSettings, 
+StorageSettings, CacheSettings) mapped from appsettings.json.
+32 Hubs Contains SignalR hubs and related components used for real-time 
+communication between the server and connected clients.
+33 Wrappers Contains generic wrapper classes such as Result<T> (operation result), 
+PaginatedResult<T> (paginated queries), and ErrorResult for standardized 
+API responses.
+Table 1.2.1: Backend Package Diagram Table
+1.2.2 Frontend Package Diagram
+The web dashboard is organized using a feature-based modular structure rather than a purely layered 
+approach, ensuring clear separation of concerns. Specifically, types define data contracts, services 
+handle API communication, hooks encapsulate client-side business logic, schemas manage validation, 
+and components are responsible solely for rendering the UI.
+This structure aligns well with the philosophy of the Next.js App Router — keeping the app/ directory 
+as a clean entry point and preventing business logic from leaking into page components.
+The trade-off is an increased number of files, but in return, it provides better reusability and 
+maintainability, especially for teams with multiple members working in parallel.
+
+SBSS - Capstone Project Document Page 71
+Figure 1.2.2.1 - Frontend Package Diagram 
+Detail
+Package Descriptions
+No Package Description
+1 app
+Contains all Next.js App Router pages, layouts, and API route 
+handlers. Organized with route groups: (auth) for public authentication 
+pages, (main) for protected app pages grouped by domain. Also 
+includes root layout.tsx, providers.tsx, and error/not-found pages.
+e.g. (auth)/login · (main)/(school)/school/trips · api/auth
+2 components
+Reusable React UI components organized by feature domain. Shared 
+presentational components live at the root; domain-specific 
+components are grouped into subfolders. Includes layout components, 
+form components, and feature-specific UI.
+e.g. chat/ · landing/ · forms/ · map/ · incidents/
+3 services
+API communication layer that wraps all HTTP calls to the backend. 
+Each service file corresponds to a domain module. Includes two Axios 
+instances — clientApi for browser requests and serverApi for serverside requests — with token handling.
+e.g. auth.service.ts · trips.service.ts · liveTracking.service.ts
+4 hooks
+Custom React hooks (60+) that encapsulate React Query data-fetching 
+and mutation logic, abstracting the service layer from components. 
+Each hook corresponds to a domain entity or feature, exposing data, 
+loading states, and mutation functions.
+
+SBSS - Capstone Project Document Page 72
+e.g. useTrips.ts · useLiveTracking.ts · useDebounce.ts · useAuth.ts
+5 types
+Centralized TypeScript type definitions and interfaces for all domain 
+models, API response contracts, and shared data structures. Reexported through a single index.ts for clean imports across the 
+codebase.
+e.g. School.type.ts · ApiResponse.type.ts · AuthResponse.type.ts
+6 schemas
+Zod validation schemas for all form inputs and API request models. 
+Organized by domain, each schema defines field-level validation rules 
+(required, length limits, regex patterns) and is paired with its 
+TypeScript inferred type used in React Hook Form.
+e.g. auth/login.schema.ts · trips/tripForm.schema.ts · 
+schools/createSchool.schema.ts
+7 context
+React Context providers for app-level state that needs to be shared 
+across many components without prop drilling. Manages school 
+selection (with localStorage persistence) and application-level 
+notification state.
+e.g. SchoolContext.tsx · NotificationContext.tsx
+8 store
+Redux Toolkit global state store for data that requires cross-component 
+synchronization beyond what React Context handles. Currently 
+manages chat message state. Includes the Redux provider that wraps 
+the application.
+e.g. chatSlice.ts · index.ts · provider.tsx
+9 config
+Application-wide configuration objects and settings. Defines site 
+metadata, navigation structure with role-based access control, font 
+setup, React Query global defaults, and route configuration.
+e.g. site.ts · navigation.ts · queryConfig.ts · routeConfig.ts
+10 utils
+Stateless utility and helper functions used across the application. 
+Handles date/time formatting and conversion, form validation helpers, 
+and map-related utility calculations.
+e.g. DateFormatter.ts · validationHelpers.ts · mapUtils.ts
+11 lib
+Low-level integrations with browser APIs and third-party libraries. 
+Primarily manages authentication cookie operations — reading, 
+writing, and clearing access and refresh tokens stored in browser 
+cookies.
+e.g. cookies.ts — setAuthCookies · getAccessToken · 
+clearAuthCookies
+12 constants
+Application-wide constant values that avoid hardcoding magic strings 
+and numbers throughout the codebase. Contains map API keys and 
+default coordinates, URL patterns for geocoding services, and shared 
+regex patterns for validation.
+e.g. Common.ts — TRACKASIA_KEY, default coordinates · Regex.ts 
+— phone/email patterns
+Table 1.2.2: Frontend Package Diagram Table
+
+SBSS - Capstone Project Document Page 73
+1.2.3 Mobile Package Diagram
+Figure 1.2.3.1 : Mobile Package Diagram
+Package Descriptions
+No Package Description
+1 app
+Contains all Next.js App Router pages, layouts, and API route handlers. 
+Organized with route groups: (auth) for public authentication pages, (main) 
+for protected app pages grouped by domain. Also includes root layout.tsx, 
+providers.tsx, and error/not-found pages.
+e.g. (auth)/login · (main)/(school)/school/trips · api/auth
+2 components
+Reusable React UI components organized by feature domain. Shared 
+presentational components live at the root; domain-specific components 
+are grouped into subfolders. Includes layout components, form 
+components, and feature-specific UI.
+e.g. chat/ · landing/ · forms/ · map/ · incidents/
+3 services
+API communication layer that wraps all HTTP calls to the backend. Each 
+service file corresponds to a domain module. Includes two Axios instances 
+— clientApi for browser requests and serverApi for server-side requests —
+with token handling.
+e.g. auth.service.ts · trips.service.ts · liveTracking.service.ts
+4 hooks Custom React hooks (60+) that encapsulate React Query data-fetching and 
+mutation logic, abstracting the service layer from components. Each hook 
+
+SBSS - Capstone Project Document Page 74
+corresponds to a domain entity or feature, exposing data, loading states, 
+and mutation functions.
+e.g. useTrips.ts · useLiveTracking.ts · useDebounce.ts · useAuth.ts
+5 types
+Centralized TypeScript type definitions and interfaces for all domain 
+models, API response contracts, and shared data structures. Re-exported 
+through a single index.ts for clean imports across the codebase.
+e.g. School.type.ts · ApiResponse.type.ts · AuthResponse.type.ts
+6 schemas
+Zod validation schemas for all form inputs and API request models. 
+Organized by domain, each schema defines field-level validation rules 
+(required, length limits, regex patterns) and is paired with its TypeScript 
+inferred type used in React Hook Form.
+e.g. auth/login.schema.ts · trips/tripForm.schema.ts · 
+schools/createSchool.schema.ts
+7 context
+React Context providers for app-level state that needs to be shared across 
+many components without prop drilling. Manages school selection (with 
+localStorage persistence) and application-level notification state.
+e.g. SchoolContext.tsx · NotificationContext.tsx
+8 store
+Redux Toolkit global state store for data that requires cross-component 
+synchronization beyond what React Context handles. Currently manages 
+chat message state. Includes the Redux provider that wraps the application.
+e.g. chatSlice.ts · index.ts · provider.tsx
+9 config
+Application-wide configuration objects and settings. Defines site metadata, 
+navigation structure with role-based access control, font setup, React 
+Query global defaults, and route configuration.
+e.g. site.ts · navigation.ts · queryConfig.ts · routeConfig.ts
+10 utils
+Stateless utility and helper functions used across the application. Handles 
+date/time formatting and conversion, form validation helpers, and maprelated utility calculations.
+e.g. DateFormatter.ts · validationHelpers.ts · mapUtils.ts
+11 lib
+Low-level integrations with browser APIs and third-party libraries. 
+Primarily manages authentication cookie operations — reading, writing, 
+and clearing access and refresh tokens stored in browser cookies.
+e.g. cookies.ts — setAuthCookies · getAccessToken · clearAuthCookies
+12 constants
+Application-wide constant values that avoid hardcoding magic strings and 
+numbers throughout the codebase. Contains map API keys and default 
+coordinates, URL patterns for geocoding services, and shared regex 
+patterns for validation.
+e.g. Common.ts — TRACKASIA_KEY, default coordinates · Regex.ts —
+phone/email patterns
+Table 1.2.3: Mobile Package Diagram Table
+
+SBSS - Capstone Project Document Page 75
+2. Database Design
+We have describe more detailed about database design, with smaller domain for easy to read and 
+understand in our main report, in this report will just have overall diagram: report 4, report 7
+Overall
+Figure 2.1.1.2 -: Database Design
+Image Detail
+Table Descriptions
+
+SBSS - Capstone Project Document Page 76
+No Table Description
+1 AcademicYears Academic year periods defined per school (e.g., 2025-2026)
+2 AttendanceReconciliations Reconciliation summaries for discrepancies found in attendance 
+records
+3 AttendanceRecords Pupil check-in/check-out records at route stops during trip 
+executions
+4 AuditLogs Audit trail of create/update/delete/login actions performed by 
+users
+5 ChatbotConfigs Configuration for the AI chatbot model, system prompt, and API 
+key
+6 ChatbotFeedbacks User ratings and comments submitted on chatbot messages
+7 ChatbotRagContexts Knowledge base chunks retrieved and used to answer a chatbot 
+message (RAG)
+8 ChatbotSessions AI chatbot conversation sessions started by users
+9 ChatMessages Individual messages (user and assistant) within a chatbot session
+10 Classes Classrooms within a school for a given academic year, assigned a 
+homeroom teacher
+11 Consents User consent records for terms, privacy policy, and face data 
+usage
+12 DriverLicenses Driver license records linking drivers to their vehicle license type
+13 FaceProfiles Face embedding profiles for pupils and staff used in face 
+recognition
+14 Incidents Safety incidents reported during or related to trip executions
+15 KbChunks Text chunks split from knowledge base documents for vector 
+embedding and semantic search
+16 KbDocuments Knowledge base documents uploaded or generated for chatbot 
+retrieval
+17 Medias Media files (photos, videos, documents) attached to various 
+system entities
+18 NotificationPreferences User preferences for enabling or disabling specific notification 
+types
+19 Notifications In-app notifications sent to users for trip, attendance, and system 
+events
+
+SBSS - Capstone Project Document Page 77
+No Table Description
+20 ParentSchoolInvitationPupils Pupils included in a parent school invitation
+21 ParentSchoolInvitations Invitations sent by schools to existing parents to link to 
+additional pupils
+22 ParentSchools Junction table linking parent users to the schools they are 
+associated with
+23 Permissions Granular permissions (resource + action) assigned to roles
+24 Providers Transportation service providers that manage schools, vehicles, 
+drivers, and routes
+25 PupilAbsences Absence notices submitted by parents for a pupil on a specific 
+scheduled trip
+26 PupilEnrollments Enrollment records linking pupils to their class
+27 PupilParents Junction table linking pupils to their parent users with 
+relationship type
+28 Pupils Students registered under a school
+29 PupilStops Assignment of pupils to their designated route stop for 
+boarding/alighting
+30 PupilTripScheduled Assignment records linking pupils to specific scheduled trips
+31 Quotas Resource usage limits per school (max trips, vehicles, users, and 
+pupils)
+32 RecognitionLogs Results of face recognition attempts during trip executions
+33 RolePermissions Junction table mapping roles to their granted permissions
+34 Roles User roles defining access levels (e.g., Admin, Driver, Parent, 
+Bus Monitor)
+35 RouteStops Ordered stops within a route with sequence order
+36 Routes
+Named routes connecting stops with direction and distance 
+metadata
+37 SchoolCalendars School calendar events such as holidays, exams, and trip 
+suspensions
+38 SchoolConfigs School-level overrides of system configuration values
+39 SchoolRegistrations Registration requests submitted by schools or providers to join 
+the platform
+
+SBSS - Capstone Project Document Page 78
+No Table Description
+40 Schools Schools enrolled in the system, linked to a provider or selfmanaged
+41 Sessions Active refresh token sessions for authenticated users
+42 StaffAttendanceLogs Driver and monitor check-in/check-out logs per trip execution
+43 Stops Physical pickup/dropoff locations used in routes
+44 SystemConfigs Global system configuration keys and their default values
+45 TripChecklistSubmission Pre/post-trip checklist submission grouped by phase for a trip 
+execution
+46 TripChecklists Individual checklist items verified before or after a trip execution
+47 TripExecutions Actual real-time execution of a scheduled trip with start/end 
+timestamps
+48 TripManifests Passenger list snapshot per trip execution, recording each pupil 
+and their stop
+49 TripScheduleds Scheduled instances of a trip on a specific date and time
+50 TripStopEvents Arrival and departure events recorded at each stop during a trip 
+execution
+51 Trips Recurring trip templates linking a school, route, vehicle, driver, 
+and monitors
+52 Users All system users across roles: admins, drivers, parents, teachers, 
+and monitors
+53 VehicleGpsLogs Real-time GPS location logs emitted by vehicles during trip 
+executions
+54 VehicleLicenses License type definitions required to operate certain vehicle 
+categories
+55 Vehicles Buses and vans owned or operated by schools or providers
+Table 2.1: Database Description Table3. Detailed Design
+3. Detailed Design
+We have designed many Sub Class Diagrams and Sequences but in this summary report, we 
+illustrate three designs. For more please check our reports: report 4, report 7
+
+SBSS - Capstone Project Document Page 79
+Overall Class diagram
+Figure 3.1.1.1 - Class diagram 
+Detail
+3.1 Trip Home To School
+3.1.1 Driver Start Trip
+Class diagram
+Figure 3.4.2 - Driver Start Trip Class Diagram
+Detail
+
+SBSS - Capstone Project Document Page 80
+Sequence diagram
+Figure 3.4.2 - Driver Start Trip Sequence Diagram
+Detail
+
+SBSS - Capstone Project Document Page 81
+3.1.2 Monitor Mark Stop And CheckIn
+Class diagram
+Figure 3.4.2.1 - Monitor Mark Stop And CheckIn Class Diagram
+Detail
+
+SBSS - Capstone Project Document Page 82
+Sequence diagram
+Figure 3.4.2.2 - Monitor Mark Stop And CheckIn Sequence Diagram
+Detail
+
+SBSS - Capstone Project Document Page 83
+3.1.3 Monitor CheckOut At School And End Trips
+Class diagram
+Figure 3.4.3.1 - Monitor CheckOut At School And End Trips Class Diagram 
+Detail
+
+SBSS - Capstone Project Document Page 84
+Sequence diagram
+Figure 3.4.3.2 - Monitor CheckOut At School And End Trips Sequence Diagram
+Detail
+3.2 Trip School To Home
+3.2.1 Driver Start Trip
+Class diagram
+
+SBSS - Capstone Project Document Page 85
+Figure 3.5.1.1 - Driver Start Trip Class Diagram
+Detail
+Sequence diagram
+Figure 3.5.1.2 - Driver Start Trip Sequence Diagram
+Detail
+
+SBSS - Capstone Project Document Page 86
+3.2.2 Monitor Pupil Boarding At School
+Class diagram
+Figure 3.5.2.1 - Monitor Pupil Boarding At School Class Diagram
+Detail
+
+SBSS - Capstone Project Document Page 87
+Sequence diagram
+Figure 3.5.2.2 - Monitor Pupil Boarding At School Sequence Diagram
+Detail
+
+SBSS - Capstone Project Document Page 88
+3.2.3 Driver Complete Trip
+Class diagram
+Figure 3.5.3.1 - Driver Complete Trip Class Diagram
+Detail
+
+SBSS - Capstone Project Document Page 89
+Sequence diagram
+Figure 3.5.3.2 - Driver Complete Trip Sequence Diagram
+Detail
+3.3 Bus Checking
+3.3.1 Driver Pre-trip Checklist
+Class diagram
+Figure 3.6.1.1 - Driver Pre-trip Checklist Class Diagram
+Detail
+
+SBSS - Capstone Project Document Page 90
+Sequence diagram
+Figure 3.6.1.2 - Driver Pre-trip Checklist Sequence Diagram
+Detail
+V. Software Testing Documentation
+1. Test Strategy
+1.1 Test Levels
+Level 1: Unit Testing
+Property Details
+Framework xUnit v2 (.NET 9)
+Mocking Moq v4
+Assertions FluentAssertions v7
+Coverage 137 functions, 539 test cases
+Test Types Normal (N): 206, Abnormal (A): 309, 
+Boundary (B): 24
+Pass Rate 100% (539/539)
+Report File Report5_Unit Test.xlsx
+Table 5.3.2.2 -1 Test Levels
+Unit Test Module Breakdown:
+Module Functions Test Cases Normal Abnormal Boundary
+Trip & 
+Execution 17 84 28 56 0
+
+SBSS - Capstone Project Document Page 91
+Vehicle & 
+Driver 9 48 19 21 8
+Pupil & 
+Attendance 14 60 20 39 1
+Route & Stop 14 68 26 42 0
+School & 
+Academic 20 73 30 43 0
+Auth, User & 
+Others 63 206 83 108 15
+TOTAL 137 539 206 309 24
+Table 5.3.2.2 -2 Unit Test Module Breakdown
+Figure 5.3.2.2 - 2 Test Result
+Level 2: Integration Testing
+Integration tests validate the interaction between the API layer and external dependencies (database, 
+cache, email service, file storage). Tests are conducted via Postman collections targeting the deployed 
+staging environment.
+Property Details
+Tool Postman / REST Client
+Environment Staging (VPS)
+Database VPS Hosted Postgresql
+Auth Method JWT Bearer Token
+Coverage All API endpoints across 15+ controllers
+Table 5.3.2.2 - 3 Integration Testing
+Level 3: System Testing (UI)
+System tests validate end-to-end user workflows from the UI perspective. Tests are divided into Web 
+and Mobile platforms.
+Web Application Testing:
+Property Details
+
+SBSS - Capstone Project Document Page 92
+Platform React.js Web Application
+Browser Google Chrome (latest)
+Modules Tested 15 modules
+Report File Report5_Test Report_Web.xlsx
+Table 5.3.2.2 - 4 Web Application Testing
+Web Test Modules:
+Module Key Functions
+Authentication Login, Logout, Forgot/Reset Password
+Classes Management Create, Update, Delete, List classes
+Student Management Create, Import, Assign stop, Link parent
+Route Management Create route, Assign stops, Toggle status
+Stop Management Create, Update, Delete, View students at stop
+Trip Management Create trip, Create schedules, View trips
+Vehicle Management Create, Update, Change status, Delete
+User Management Create accounts, Import, View profiles
+Incident Management Create, Update, Resolve incidents
+Live Map Real-time trip tracking on map
+School Calendar Create, Update, Delete calendar events
+Academic Year Management View, Select academic years
+Dashboard System overview statistics
+Notification Management View, Mark as read, Settings
+Provider Management Create, Update, Delete, Assign schools
+Table 5.3.2.2 - 5 Web Test Modules
+Figure 5.3.2.2 - 3 Web Test Modules
+Mobile Application Testing:
+Property Details
+Platform React Native Mobile Application
+Devices Android (API 28+)
+Modules Tested 15 modules
+Report File Report5_Test Report_Mobile.xlsx
+Table 5.3.2.2 - 6 Mobile Application Testing
+Mobile Test Modules:
+
+SBSS - Capstone Project Document Page 93
+Module Key Functions
+Authentication Login, Logout, Profile management
+Absence Management Report absence, View absence history
+Parent Management View children, Consent management
+Parent Live Tracking Real-time bus tracking for parents
+Route Management View routes, Stop details
+Notification Management Push notifications, Settings
+School Invitation Accept/Decline school invitations
+Driver Management Driver profile, Vehicle info
+Driver Trip Execution Initiate, Start, Arrive, Depart, End trip
+Driver Incident Management Report incidents during trip
+Monitor Checklist Pre-trip and post-trip checklists
+Face Attendance Face check-in/check-out for pupils
+Pupil Attendance Manual check-in/check-out
+Staff Face Attendance Driver/Monitor face verification
+Monitor Reconciliation Post-trip pupil reconciliation
+Table 5.3.2.2 - 6 Mobile Test Modules
+Figure 5.3.2.2 - 4 Mobile Test Modules
+1.2 Supporting Tools
+Purpose Tool Vendor / In-house Version
+Unit Test Framework xUnit xUnit.net (Open 
+Source) 2.9.3
+Mocking Library Moq Moq (Open Source) 4.20.72
+IQueryable Mock 
+Support MockQueryable.Moq MockQueryable (Open Source) 8.0.1
+Assertion Library FluentAssertions Fluent Assertions 
+(Open Source) 8.9.0
+Input Validation FluentValidation Fluent Validation 
+(Open Source) 11.x (via BL)
+Test Data Generation
+AutoFixture / 
+AutoFixture.AutoMo
+q
+AutoFixture (Open 
+Source) 4.18.1
+Code Coverage coverlet.collector Coverlet (Open 
+Source) 6.0.4
+
+SBSS - Capstone Project Document Page 94
+IDE & Test Runner Visual Studio 2022 / 
+VS Code Microsoft 17.x / 1.x
+CI/CD Pipeline GitLab CI/CD GitLab SaaS
+API Documentation / 
+Testing
+Swagger 
+(Swashbuckle)
+Microsoft / Open 
+Source 6.x
+Test Report 
+Documentation Microsoft Excel Microsoft 365
+Version Control Git / GitLab GitLab SaaS
+Object Mapper AutoMapper Open Source 12.x (via BL)
+Backend Framework .NET 8 / ASP.NET 
+Core 8 Microsoft 8.0 LTS
+Database (Dev/Test) PostgreSQL PostgreSQL Global 
+Development Group 16.x
+ORM Entity Framework 
+Core 8 Microsoft 8.0
+Table 5.3.2.3 - 1 Supporting Tools
+2. Test Plan
+2.1.Test Environment
+The following tools and infrastructure components constitute the test environment for Sprint 5. All 
+unit tests are executed in a fully isolated environment without network or database dependencies.
+Purpose Tool / Component Provider Version / Spec
+Unit Test Execution .NET SDK + dotnet 
+test CLI Microsoft .NET 8.0 LTS
+Test Runner IDE Visual Studio 2022 Microsoft
+17.x 
+(Community/Enterpri
+se)
+Test Runner (Alt) Visual Studio Code + 
+C# Dev Kit Microsoft 1.x
+CI/CD Automated 
+Testing
+GitLab CI/CD 
+Runner GitLab Docker-based Runner
+Version Control GitLab Repository GitLab SaaS git 2.x
+Operating System 
+(Dev)
+Windows 11 / 
+macOS Sequoia Microsoft / Apple 11 / 15.x
+Backend API 
+Runtime ASP.NET Core 8 Microsoft .NET 8.0
+Database (Dev 
+environment) PostgreSQL PostgreSQL Global Dev Group 16.x
+ORM Entity Framework 
+Core Microsoft 8.0
+Web Frontend Next.js 15 + React Vercel / Meta 15.x / 18.x
+Mobile App React Native + Expo Meta / Expo SDK 52
+API Testing Tool Swagger UI 
+(Swashbuckle) Open Source 6.x
+Test Report Storage GitLab Repository / 
+Excel 365 GitLab / Microsoft SaaS / 365
+Hardware (Dev 
+machine)
+Developer 
+Workstations Group 25 Members Intel Core i7+, 16GB RAM+
+Hardware (Server) FPT University 
+Server / Cloud FPT University Linux VM, 4 vCPU, 8GB RAM
+Table 5.3.3.2 - 1 Test Environment
+
+SBSS - Capstone Project Document Page 95
+VI. Release Package & User Guides
+1. Installation Guides
+1.1 System Requirements
+Operating System:
+- Linux (Distro Ubuntu 24.04 noble) *recommended 
+(Optional: can run on Window/macOS if .NET, Node.js, Python, Docker are 
+installed)
+- For Mobile:
+• Operating system: Android 10+ or iOS 14+
+• Internet connection: 4G / 5G or stable Wi-Fi
+• GPS: Required for Driver and Bus Monitor during trips
+• Camera: Required for face-recognition attendance
+Backend:
+- .NET SDK: .NET SDK 8.0 or higher
+-
+Frontend:
+- Node.js: new LTS version (recommended >= 24.x)
+- pnpm: >= 10.x for package management
+Mobile:
+- Node.js: new LTS version (recommended >= 24.x)
+- npm for package management
+Chatbot AI RAG Service:
+- Python: 3.12 (pinned)
+Face Recognition Service:
+- Python: 3.11 (pinned)
+Database:
+- PostgresSQL (pgVector distribution with CREATE EXTENSION vector;): 18.0 or 
+higher
+Redis Cache:
+- Redis: 8.6x+ (required for session, forgot password token)
+File Storage Service:
+- Cloudinary (cloud): Cloudinary account (or equivalent service configuration) for 
+uploading tripchecklist, user avatar, …
+
+SBSS - Capstone Project Document Page 96
+Map Provider:
+- Trackasia: both v1 and v2 api
+Development tools:
+- Visual Studio 2022 (or Rider / VS Code) for .NET backend
+- VS Code + React / TypeScript extensions for frontend
+- VS Code + React Native / TypeScript extensions for mobile
+2. Mobile App User Guide
+2.1 Trip Execution Flow
+The complete workflow for executing a trip is as follows:
+Step Action
+1 The Face Check-In screen opens automatically. The front camera activates.
+2 Position your face inside the oval on screen. Look directly at the camera.
+3 Hold still for 2–3 seconds. The system scans and verifies your identity.
+4 A green success indicator appears when your identity is confirmed. The app 
+automatically advances to the Plate Check screen.
+Table 4.2.2 - 1 Preparation Trip
+
+SBSS - Capstone Project Document Page 97
+ Figure 4.2.2 - 1 - Preparation Trip Figure 4.2.2 - 2 - Check in Face
+Driver Plate Check
+Step Action
+1 The Plate Check screen shows the assigned vehicle plate number at the top.
+2
+Verify that the plate number displayed matches the physical vehicle you are about to 
+drive.
+3
+Tap [Capture Photo] to open the camera. Point the camera at the vehicle license plate 
+so the plate is clearly visible.
+4 The app automatically captures and submits the photo to the AI validation system.
+5
+If the AI confirms the plate matches, a green success message appears. Tap [Continue] 
+to proceed.
+6
+If validation fails, the app shows the detected plate value. Recheck the vehicle and 
+retake the photo.
+Table 4.2.2 - 2 Check In Plate Number Screen
+
+SBSS - Capstone Project Document Page 98
+Figure 4.2.2 - 3 - Check In Plate Number Screen
+Trip Progress Flow
+Step Action
+1 After completing face check-in and plate check, the Trip Preparation Progress screen 
+appears.
+2 Your steps section shows two items: Face Verification and Plate Check. Both should 
+now show as Completed (green checkmark).
+3 The Counterpart Status section shows the Bus Monitor's progress. Wait until the 
+monitor completes their face check-in and pre-trip checklist.
+4 The status banner updates automatically every few seconds. Pull down to force a 
+refresh.
+5 When both you and the Bus Monitor are ready, the banner changes to 'Ready to depart!' 
+and the [Start Trip] button appears in green.
+6 Tap [Start Trip] to confirm departure. GPS transmission begins automatically.
+Table 4.2.2 - 3 Trip Progress Flow
+Figure 4.2.2 - 4 - Confirm Start Trip
+During the Trip
+
+SBSS - Capstone Project Document Page 99
+Step Action
+1 After tapping [Start Trip], the Trip Execution screen loads showing all stops in order.
+2 GPS tracking is now active. The system transmits your location automatically every 
+few seconds — no action required.
+3 Each stop card shows: stop name, expected arrival time, and student count.
+4 Stops are updated automatically by the Bus Monitor as they arrive and depart. The 
+Driver does NOT operate the stop attendance — focus on driving safely.
+5 If an incident occurs, tap the red warning icon in the header to report it immediately.
+Table 4.2.2 - 4 During the Trip
+Figure 4.2.2 - 5 - Live Map During Trip
+End Trip: Face Check-Out
+Step Action
+1 When all stops are completed, tap the [End Trip] button at the bottom of the Trip 
+Execution screen.
+2 The Trip Completion screen opens. Tap [Face Check-Out].
+
+SBSS - Capstone Project Document Page 100
+3 The front camera opens. Look at the camera and wait for identity confirmation (same 
+process as check-in).
+4 After successful check-out, the step shows as Completed.
+Table 4.2.2 - 5 End Trip: Face Check-Out
+ Figure 4.2.2 - 6 - Post End Trip Figure 4.2.2 - 7 - Checkout Face
+
+SBSS - Capstone Project Document Page 101
+Figure 4.2.2 - 8 - Confirm End Trip Figure 4.2.2 - 9 - Completed Trip
+Step Screen / Action Description
+1 Initiate Trip On the Home screen, tap Initiate Trip To initiate trip
+2 Face Attendance
+Tap the trip → tap "Check In" → the camera opens → face the 
+camera → the system verifies your identity within a few 
+seconds.
+3 Confirm Vehicle
+After successful check-in, the screen shows the assigned vehicle 
+details → verify the plate number and vehicle type → tap 
+"Confirm".
+4 Pre-Trip Checklist
+A checklist screen appears → confirm each item (vehicle 
+condition, fuel, safety equipment, …) → tap "Ready to Depart".
+5 Start Trip
+Tap the "Start Trip" button → GPS turns on automatically and 
+begins transmitting your real-time location to the server.
+6 Trip Execution
+The Trip Execution screen shows the list of stops and the status 
+of each stop → update each stop as the Bus Monitor arrives and 
+departs.
+
+SBSS - Capstone Project Document Page 102
+7 Report Incident
+If an incident occurs: tap the incident icon → select incident 
+type (accident, breakdown, traffic, medical, …) → add 
+description → attach photo if needed → submit.
+8 Complete Trip
+After all stops are done, tap "End Trip" → confirm the trip 
+summary-Check Out(Watting for Busmonitor CheckoutCheckEndList) - End Trip.
+Table 4.2.2 - 6 Confirm End Trip
+Figure 4.2.2 - 10 - Create Incident
+Initiate Trip
+Step Action
+1 On the Home screen, find your trip under the Today section.
+2 Tap the [Initiate Trip] button on the trip card. The app creates a Trip Execution and 
+navigates to the Trip Preparation Progress screen.
+Table 4.2.2 - 7 - Initiate Trip
+
+SBSS - Capstone Project Document Page 103
+Conclusion
+Over the course of the past four and a half months, this capstone project has evolved from a nascent 
+concept into a fully realized and impactful achievement. This intensive journey has been a profound test 
+of our resilience, ingenuity, and academic prowess, requiring us to synthesize the wealth of theoretical 
+knowledge acquired at FPT University and apply it to complex, real-world challenges.
+Throughout this rigorous timeline, our team navigated unforeseen obstacles, engaged in meticulous 
+problem-solving, and continuously refined our approach to ensure the highest standard of excellence. 
+The culmination of this endeavor is not merely the final product we present today, but the immense 
+professional and personal growth we have experienced collectively and individually. We have 
+transitioned from students absorbing knowledge to creators executing a vision.
+As we bring this chapter to a close, we stand immensely proud of the comprehensive solutions and 
+deliverables we have developed. We are confident that the outcomes of this project will serve as a robust 
+foundation for future innovations and leave a meaningful footprint within its domain. Ultimately, this 
+capstone stands as a lasting testament to what can be achieved through unwavering dedication, 
+collaborative synergy, and a relentless pursuit of perfection.
+In closing, as we proudly present the fruits of our labor, our hearts are filled with profound appreciation. 
+We offer our deepest thanks to Mr. Nguyen Cuong Manh for his mentorship, and to our families and 
+friends for being our unwavering pillars of strength. Thank you for believing in our potential and for 
+helping us turn this ambitious vision into reality. This project stands as a lasting monument to collective 
+dedication and the relentless pursuit of perfection.

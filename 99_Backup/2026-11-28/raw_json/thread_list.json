@@ -1,0 +1,87 @@
+{
+ "sessions": [
+  {
+   "created_at": "2026-11-28T08:23:19Z",
+   "last_activity_at": "2026-11-28T08:23:24Z",
+   "session_id": "cse_018ZGuNfyamzz1PqtSHUko3x",
+   "state": "working",
+   "status": "active",
+   "status_bucket": "working",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3LPt6RGcYinoqkLEV6pjpwD",
+   "title": "Sao lưu toàn bộ dữ liệu project"
+  },
+  {
+   "created_at": "2026-11-27T07:59:26Z",
+   "last_activity_at": "2026-11-28T07:44:58Z",
+   "session_id": "cse_018ZGuNh5ZUZsvEATzrTPEBK",
+   "state": "done",
+   "status": "active",
+   "status_bucket": "completed",
+   "status_category": "completed",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3AbzoxHweaBZ5PTM67QGvdB",
+   "title": "Lên kế hoạch tài liệu SDD"
+  },
+  {
+   "created_at": "2026-11-26T11:51:31Z",
+   "last_activity_at": "2026-11-26T11:52:46Z",
+   "resolved": true,
+   "resolved_at": "2026-11-26T11:52:43Z",
+   "session_id": "cse_018ZGuNi4Q4awhFQQ3VCrvSG",
+   "state": "done",
+   "status": "active",
+   "status_bucket": "completed",
+   "status_category": "completed",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3JpWXhd9oeMyd4KCuw1oMfk",
+   "title": "Kiểm tra lại SRS đã cập nhật"
+  },
+  {
+   "created_at": "2026-11-24T20:03:32Z",
+   "last_activity_at": "2026-11-24T21:21:45Z",
+   "session_id": "cse_018ZGuNivoBNCbEAKyFRJKGv",
+   "state": "done",
+   "status": "active",
+   "status_bucket": "completed",
+   "status_category": "completed",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3CFhAC6VcMRqL5XvcezjVve",
+   "title": "Viết tài liệu 02 SRS"
+  },
+  {
+   "created_at": "2026-11-24T17:00:23Z",
+   "last_activity_at": "2026-11-24T20:40:44Z",
+   "session_id": "cse_018ZGuNhbcFehwKJSowMxpgV",
+   "state": "done",
+   "status": "active",
+   "status_bucket": "completed",
+   "status_category": "completed",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3DKAPxW4XaEZYttwSenfu4S",
+   "title": "Viết tài liệu 01 Giới thiệu dự án"
+  },
+  {
+   "created_at": "2026-11-24T16:38:53Z",
+   "last_activity_at": "2026-11-24T16:41:56Z",
+   "resolved": true,
+   "resolved_at": "2026-11-24T16:41:51Z",
+   "session_id": "cse_018ZGuNeVyqGKragF5Rrfrgy",
+   "state": "done",
+   "status": "active",
+   "status_bucket": "completed",
+   "status_category": "completed",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3XatcHmv1EMhXfZt82sYJZ1",
+   "title": "Tạo cấu trúc thư mục dự án"
+  },
+  {
+   "created_at": "2026-11-23T15:48:55Z",
+   "last_activity_at": "2026-11-23T15:51:11Z",
+   "resolved": true,
+   "resolved_at": "2026-11-24T15:09:59Z",
+   "session_id": "cse_018ZGuNiJgJ5N78sZ7fqrYMY",
+   "state": "done",
+   "status": "active",
+   "status_bucket": "completed",
+   "status_category": "completed",
+   "thread_id": "cmsg_01Nq2prD7qRNE1ERg2AchSJ3Td2aEso1q3JKnM23BzuvoT",
+   "title": "Vẽ context và sequence diagram"
+  }
+ ],
+ "total": 7
+}
