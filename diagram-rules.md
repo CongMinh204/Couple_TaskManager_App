@@ -15,11 +15,16 @@ Mọi thread vẽ hoặc sửa sơ đồ phải theo file này. Muốn đổi qu
 - Chỉ có hình tròn, ô chữ nhật, mũi tên và nhãn. Không icon, không màu, không phần "nhìn gần hơn".
 
 ## 2. Swim-lane diagram (SRS 1.2 Main Workflows)
-- Mỗi làn ngang là một vai trò, tên làn ở cột trái, mỗi làn một màu nền.
-- Bước bắt đầu và kết thúc là hình bầu dục. Bước xử lý là hình chữ nhật hoặc bầu dục, nằm trong làn của người làm bước đó.
-- Điều kiện là hình thoi, câu hỏi bên trong, hai nhánh ra có nhãn Yes và No.
-- Mũi tên nối các bước theo thứ tự; mũi tên sang làn khác khi việc chuyển cho vai trò khác. Tránh đường vòng và đường cắt qua làn không liên quan.
-- Mỗi quy trình chính một sơ đồ, đặt tên riêng (1.2.1, 1.2.2...).
+Thay quy tắc cũ ngày 04/12/2026 theo tài liệu "Quy tắc vẽ Swimlane Diagram (E-Care)" aiden gửi (https://claude.ai/artifact/LmsXw145qrkz4x4WHM2mNd). Dạng UML Activity Diagram có làn.
+- Khung: thanh tiêu đề trên cùng nền xanh nhạt, chữ đậm, tên `<Tên quy trình> Flow`, không trùng giữa các sơ đồ.
+- Làn dọc (cột), mỗi làn một tác nhân, tiêu đề làn nền trắng chữ đậm, nền làn trắng, ngăn bằng đường kẻ đen. Tác nhân người ở bên trái, làn System ngoài cùng bên phải. 2–3 làn mỗi sơ đồ; nhiều hơn thì tách Sub-flow.
+- Luồng chạy từ trên xuống; chuyển giao giữa tác nhân đi ngang qua ranh giới làn. Mỗi hình nằm gọn trong một làn.
+- Chỉ dùng 7 ký hiệu: Initial Node (chấm đen, đúng 1), Action (chữ nhật bo góc nền xanh nhạt #dae8fc viền #6c8ebf), Decision (hình thoi nền hồng nhạt #f8cecc viền #b85450), Activity Final Node (vòng tròn có chấm đen), Control Flow (mũi tên đen nét liền, đầu đặc), Guard (Yes/No trên mũi tên rời Decision), Document. Sub-flow là Action có hậu tố `(Sub-flow)`, tên trùng tiêu đề trang được gọi.
+- Nhãn tiếng Anh, Title Case. Action: `<số>. <Động từ> <Đối tượng>`; Decision: `<số>. <Điều kiện>?` (dính dấu ?). Action và Decision chung một dãy số theo luồng chính, bắt đầu từ 1. Start/End không đánh số, không chữ.
+- Mũi tên gấp góc vuông, gắn vào hình, không xuyên qua hình khác. Nhánh Yes đi tiếp luồng chính (xuống), nhánh No rẽ sang bên hoặc quay lại. Vòng lặp phải có điều kiện dừng. Tách nhiều End chỉ khi các nhánh kết thúc khác nhau. Không có hình mồ côi.
+- Chỉ dùng màu để phân loại ký hiệu, không tô màu theo tác nhân. Một font, cùng cỡ chữ; Action trong một làn căn thẳng hàng.
+- Mỗi quy trình một trang. Tên tác nhân thống nhất trên mọi sơ đồ (Owner, Viewer, Google OAuth, Web Push Service, System).
+- Checklist trước khi nộp: xem mục 8 của tài liệu gốc.
 
 ## 3. Use case diagram (SRS 1.3.2, mẫu Guest/Student)
 - Mỗi sơ đồ chỉ cho một tác nhân hoặc một luồng nghiệp vụ.
