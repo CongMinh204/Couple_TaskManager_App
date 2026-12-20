@@ -1,0 +1,66 @@
+# Cúp pồ web app
+
+Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind 4, Supabase (Postgres, Auth, RLS, pg_cron), Vercel.
+Design: SRS v1.5, SDD v1.2, mockup "Cúp pồ mockup". Plan: phase 0 (spikes) → phase 1 (M1–M6).
+
+## Run locally
+
+Needs Node 22+ and Docker.
+
+```bash
+npm install
+npm run db:start                # Supabase local (Postgres, Auth, REST), applies supabase/migrations
+cp .env.example .env.local      # fill in the values (see below)
+npm run dev
+```
+
+Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
+## Environment values
+
+| Name | Where it comes from |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | `npx supabase status` locally; Project Settings → API in Supabase |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `npx web-push generate-vapid-keys` (once; keep the same pair forever, or every device must subscribe again) |
+| `VAPID_SUBJECT` | `mailto:` address of the developer |
+| `JOB_SECRET` | `openssl rand -hex 32`; the same value goes into Supabase Vault as `job_secret` |
+| `SPIKE_ACCESS_CODE` | Phase 0 only: any code of 8+ characters, protects `/spike` |
+
+Never commit `.env.local`; on Vercel set them in Project Settings → Environment Variables.
+
+## Structure (SDD tables 12–13)
+
+```
+src/app/                 pages, layouts, API route handlers (Controllers)
+src/app/sw.ts            service worker: offline cache (Serwist) + push + notification click
+src/app/serwist/[path]   builds and serves /serwist/sw.js at build time
+src/server/              persistence, push, jobs (server-only)
+src/shared/config        typed environment values
+src/constants            colour palettes, messages
+src/lib                  client-safe helpers
+supabase/migrations      SQL migrations (tables, RLS, pg_cron)
+```
+
+`cacheComponents` is off on purpose: with it on, the Serwist route is not prerendered and would bundle
+the service worker at request time on Vercel.
+
+## Phase 0 spikes: how to run them
+
+Production needs one Supabase project and one Vercel project (both free).
+
+1. Supabase: create the project, then `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+2. Vercel: import the repository, set **Root Directory** to `04_Implement/web`, add the environment values, deploy.
+3. Supabase SQL editor (turns on the every-minute job):
+   ```sql
+   select vault.create_secret('https://<your-app>.vercel.app/api/jobs/dispatch', 'dispatch_url');
+   select vault.create_secret('<JOB_SECRET>', 'job_secret');
+   ```
+4. **S1 (iPhone push):** on each iPhone open the site in Safari → Share → Add to Home Screen, open it from the
+   home screen, go to `/spike`, enter the access code and a device name, turn notifications on, tap "1 phút",
+   then close the app and lock the phone. Pass: the notification arrives within about 2 minutes, on both phones.
+5. **S2 (every-minute job):** after 24 hours, `/spike` → "Xem nhịp tác vụ mỗi phút". Pass: about 1 440 beats, no gap.
+6. **S3 (free project pausing):** leave everything alone for 8 days without opening the app or the dashboard, then
+   check the beats again. Gaps of hours or days mean the project was paused.
+7. **S4 (Serwist with Next 16):** passed locally (see above). Confirm on Vercel that `/serwist/sw.js` returns 200.
+
+Spike tables and pages are removed before phase 1 M6.
