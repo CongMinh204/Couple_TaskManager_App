@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { DEFAULT_PALETTE } from "@/constants/palettes";
+import { Providers } from "@/components/providers";
+import { PALETTE_BOOT_SCRIPT } from "@/lib/palette-storage";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -26,9 +28,20 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" data-palette={DEFAULT_PALETTE} className={`${beVietnam.variable} h-full antialiased`}>
+    <html
+      lang="vi"
+      data-palette={DEFAULT_PALETTE}
+      suppressHydrationWarning
+      className={`${beVietnam.variable} h-full antialiased`}
+    >
+      <head>
+        {/* Applies the saved palette before the first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <SerwistProvider swUrl="/serwist/sw.js">{children}</SerwistProvider>
+        <SerwistProvider swUrl="/serwist/sw.js">
+          <Providers>{children}</Providers>
+        </SerwistProvider>
       </body>
     </html>
   );

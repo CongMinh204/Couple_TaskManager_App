@@ -36,3 +36,4 @@ jobs:
       # Starts only Postgres and applies every migration in supabase/migrations.
       - run: supabase db start
       - run: supabase db lint --level error
+      - run: supabase test db

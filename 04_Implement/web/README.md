@@ -44,6 +44,14 @@ supabase/migrations      SQL migrations (tables, RLS, pg_cron)
 `cacheComponents` is off on purpose: with it on, the Serwist route is not prerendered and would bundle
 the service worker at request time on Vercel.
 
+## Google sign-in (needed from M1)
+
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web application).
+   Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Supabase → Authentication → Sign In / Providers → Google: paste the client ID and secret, enable.
+3. Supabase → Authentication → URL Configuration: Site URL `https://<your-app>.vercel.app`,
+   redirect URLs `https://<your-app>.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback` for dev).
+
 ## Phase 0 spikes: how to run them
 
 Production needs one Supabase project and one Vercel project (both free).

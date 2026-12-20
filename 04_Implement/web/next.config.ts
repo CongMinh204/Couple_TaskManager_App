@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // esbuild at request time on Vercel. Data is fetched on the client with
   // TanStack Query (SDD 1.2.1), so this app does not rely on Cache Components.
   cacheComponents: false,
+  async redirects() {
+    return [{ source: "/", destination: "/tasks", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {
