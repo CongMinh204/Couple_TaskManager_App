@@ -5,7 +5,7 @@ export const WEEK_START_OPTIONS = [
   { value: 7, label: "Chủ Nhật" },
 ];
 
-const LEAD_LABELS: Record<(typeof LEAD_MINUTES)[number], string> = {
+export const LEAD_LABELS: Record<(typeof LEAD_MINUTES)[number], string> = {
   0: "Đúng giờ",
   5: "5 phút",
   15: "15 phút",

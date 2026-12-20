@@ -1,0 +1,100 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import type { TaskDto, TaskGroupsDto } from "@/server/dtos/task";
+import * as tasks from "@/services/tasks";
+import type { CreateTaskRequest, UpdateTaskRequest } from "@/shared/task-schema";
+
+export const taskKeys = {
+  all: ["tasks"] as const,
+  groups: (q: { ownerId?: string; labelId?: string }) => ["tasks", "groups", q.ownerId ?? "me", q.labelId ?? "all"] as const,
+  detail: (id: string) => ["tasks", "detail", id] as const,
+  labels: (ownerId?: string) => ["labels", ownerId ?? "me"] as const,
+};
+
+export function useTaskGroups(q: { ownerId?: string; labelId?: string }) {
+  return useQuery({ queryKey: taskKeys.groups(q), queryFn: () => tasks.getTaskGroups(q) });
+}
+
+export function useTask(id: string) {
+  return useQuery({ queryKey: taskKeys.detail(id), queryFn: () => tasks.getTask(id) });
+}
+
+export function useLabels(ownerId?: string) {
+  return useQuery({ queryKey: taskKeys.labels(ownerId), queryFn: () => tasks.getLabels(ownerId), staleTime: 60_000 });
+}
+
+/** Applies fn to the task in every cached list and detail. */
+function patchCachedTask(client: QueryClient, id: string, fn: (t: TaskDto) => TaskDto) {
+  client.setQueriesData<TaskGroupsDto>({ queryKey: ["tasks", "groups"] }, (old) => {
+    if (!old) return old;
+    const map = (list: TaskDto[]) => list.map((t) => (t.id === id ? fn(t) : t));
+    const today = map(old.today);
+    return {
+      ...old,
+      overdue: map(old.overdue),
+      today,
+      upcoming: map(old.upcoming),
+      progress: { done: today.filter((t) => t.status === "done").length, total: today.length },
+    };
+  });
+  client.setQueryData<TaskDto>(taskKeys.detail(id), (old) => old && fn(old));
+}
+
+/** UC-07 tick and 1a untick, shown at once and rolled back on error. */
+export function useSetTaskDone() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, done }: { id: string; done: boolean }) =>
+      done ? tasks.completeTask(id).then((r) => r.task) : tasks.uncompleteTask(id),
+    onMutate: async ({ id, done }) => {
+      await client.cancelQueries({ queryKey: taskKeys.all });
+      const snapshot = client.getQueriesData({ queryKey: taskKeys.all });
+      patchCachedTask(client, id, (t) => ({ ...t, status: done ? "done" : "todo" }));
+      return { snapshot };
+    },
+    onError: (_e, _v, ctx) => ctx?.snapshot.forEach(([key, data]) => client.setQueryData(key, data)),
+    onSettled: () => client.invalidateQueries({ queryKey: taskKeys.all }),
+  });
+}
+
+/** UC-10. */
+export function useToggleSubtask(taskId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ subtaskId, isDone }: { subtaskId: string; isDone: boolean }) =>
+      tasks.toggleSubtask(taskId, subtaskId, isDone),
+    onMutate: ({ subtaskId, isDone }) => {
+      const before = client.getQueryData<TaskDto>(taskKeys.detail(taskId));
+      patchCachedTask(client, taskId, (t) => ({
+        ...t,
+        subtasks: t.subtasks.map((s) => (s.id === subtaskId ? { ...s, isDone } : s)),
+      }));
+      return { before };
+    },
+    onError: (_e, _v, ctx) => ctx?.before && client.setQueryData(taskKeys.detail(taskId), ctx.before),
+    onSettled: () => client.invalidateQueries({ queryKey: taskKeys.all }),
+  });
+}
+
+export function useCreateTask() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateTaskRequest) => tasks.createTask(body),
+    onSuccess: (task) => {
+      client.setQueryData(taskKeys.detail(task.id), task);
+      return client.invalidateQueries({ queryKey: ["tasks", "groups"] });
+    },
+  });
+}
+
+export function useUpdateTask(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UpdateTaskRequest) => tasks.updateTask(id, body),
+    onSuccess: (task) => {
+      client.setQueryData(taskKeys.detail(id), task);
+      return client.invalidateQueries({ queryKey: taskKeys.all });
+    },
+  });
+}

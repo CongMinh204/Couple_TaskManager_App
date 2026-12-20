@@ -10,6 +10,7 @@ import { Icon, type IconName } from "@/components/ui/icons";
 import { useSession, useSettings, useUpdateSettings } from "@/hooks/use-account";
 import { utcOffsetLabel } from "@/lib/dates";
 import { forgetPalette } from "@/lib/palette-storage";
+import { Switch } from "@/components/ui/switch";
 import { signOut } from "@/services/account";
 import { LEAD_MINUTES } from "@/shared/settings-schema";
 import { LEAD_OPTIONS, timeZoneOptions, WEEK_START_OPTIONS } from "./settings-options";
@@ -251,21 +252,3 @@ function MinutesRow({ label, value, onSave }: { label: string; value: number; on
   );
 }
 
-function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className="relative h-[26px] w-11 flex-none rounded-full bg-track transition-colors duration-200 aria-checked:bg-ink"
-    >
-      <span
-        className={`absolute top-[3px] left-[3px] size-5 rounded-full bg-paper shadow transition-transform duration-200 ease-[var(--ease)] ${
-          checked ? "translate-x-[18px]" : ""
-        }`}
-      />
-    </button>
-  );
-}

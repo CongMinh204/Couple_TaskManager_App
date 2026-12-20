@@ -1,0 +1,48 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
+import { message } from "@/constants/messages";
+import type { TaskDto } from "@/server/dtos/task";
+import { usePendingDeletes } from "./pending-deletes";
+
+/**
+ * UC-08: a single task goes straight behind the Undo bar; a recurring one first asks
+ * "Chỉ lần này / Cả chuỗi" (MSG06, BR-18).
+ */
+export function useDeleteTask(onDeleted?: () => void) {
+  const { remove } = usePendingDeletes();
+  const [asking, setAsking] = useState<TaskDto | null>(null);
+
+  const request = (task: TaskDto) => {
+    if (task.seriesId) setAsking(task);
+    else {
+      remove(task, "this");
+      onDeleted?.();
+    }
+  };
+  const choose = (scope: "this" | "series") => {
+    if (asking) remove(asking, scope);
+    setAsking(null);
+    onDeleted?.();
+  };
+
+  const [title] = message("MSG06").split(":");
+  const dialog = (
+    <ConfirmDialog open={asking !== null} onClose={() => setAsking(null)}>
+      <h3 className="text-[17px] font-bold">{title}</h3>
+      <p className="text-sm text-ink-muted">{asking?.title}</p>
+      <Button variant="secondary" onClick={() => choose("this")}>
+        Chỉ lần này
+      </Button>
+      <Button className="!bg-danger !text-paper" onClick={() => choose("series")}>
+        Cả chuỗi
+      </Button>
+      <button type="button" className="h-10 text-sm font-semibold text-ink-muted" onClick={() => setAsking(null)}>
+        Hủy
+      </button>
+    </ConfirmDialog>
+  );
+  return { request, dialog };
+}
