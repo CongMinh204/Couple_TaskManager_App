@@ -1,5 +1,7 @@
 # Cúp pồ UI design v1
 
+> **Outdated.** The current mockup is https://claude.ai/artifact/9Jbj9dKvWHvrzf1tA4Ravv (3 colour palettes, no light/dark mode, pairing with an invite code). This folder is the old v1, kept for reference.
+
 Interactive mockup of every screen in the SRS (SC-01 to SC-15), plus the design system. Status: **draft, waiting for aiden's review. No app code yet.**
 
 ## How to view
