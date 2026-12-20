@@ -44,6 +44,10 @@ supabase/migrations      SQL migrations (tables, RLS, pg_cron)
 `cacheComponents` is off on purpose: with it on, the Serwist route is not prerendered and would bundle
 the service worker at request time on Vercel.
 
+## Production setup
+
+Step-by-step guide in Vietnamese: [docs/setup-supabase.md](docs/setup-supabase.md).
+
 ## Google sign-in (needed from M1)
 
 1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web application).
