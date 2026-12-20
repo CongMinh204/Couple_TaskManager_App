@@ -75,6 +75,16 @@ export function SettingsScreen() {
                 <Icon name="chevron" size={16} />
               </span>
             </Link>
+            <Link href="/settings/labels" className="flex items-center gap-3 border-t border-hairline px-3 py-[11px] hover:bg-track">
+              <span className="text-ink-muted">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z" />
+                  <circle cx="8.3" cy="8.3" r="1.3" />
+                </svg>
+              </span>
+              <span className="flex-1">Quản lý nhãn</span>
+              <Icon name="chevron" size={16} className="text-ink-muted" />
+            </Link>
           </div>
         </section>
       )}

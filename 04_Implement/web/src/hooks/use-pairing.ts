@@ -30,7 +30,7 @@ function usePairChange<T>(fn: (arg: T) => Promise<PairingDto>) {
     onSuccess: (pairing) => {
       client.setQueryData(pairingKey, pairing);
       // Drop everything cached about the other person, then reload the session.
-      client.removeQueries({ predicate: (q) => q.queryKey[0] === "partner" });
+      client.resetQueries({ predicate: (q) => ["partner", "tasks", "labels"].includes(q.queryKey[0] as string) });
       client.invalidateQueries({ queryKey: accountKeys.session });
     },
   });

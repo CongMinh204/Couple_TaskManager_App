@@ -62,13 +62,13 @@ export function focusLabel(seconds: number): string {
   return m ? `${h} giờ ${m} phút` : `${h} giờ`;
 }
 
-/** Label colour keys (BR-06) to palette colours; label management arrives with M4. */
+/** Label colour keys (BR-06) to the colours of the current palette. */
 export function labelColor(key: string): string {
   const map: Record<string, string> = {
     accent: "var(--accent)",
     "accent-2": "var(--accent-2)",
     ink: "var(--ink)",
-    danger: "var(--danger)",
+    muted: "color-mix(in srgb, var(--ink) 22%, var(--paper))",
   };
   return map[key] ?? "var(--ink-muted)";
 }

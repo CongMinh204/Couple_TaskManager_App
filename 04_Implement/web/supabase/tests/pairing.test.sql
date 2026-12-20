@@ -75,7 +75,7 @@ select is((select count(*)::int from public.users), 2, 'paired: A sees A and B')
 select is(unpair_users() ->> 'status', 'ok', 'A unpairs');
 select is((select count(*)::int from public.users), 1, 'after unpairing A sees only own profile');
 reset role;
-select is((select count(*)::int from public.users where partner_id is not null), 0, 'both links removed');
+select is((select count(*)::int from public.users where partner_id is not null and email like 'pair-%@test.local'), 0, 'both links removed');
 
 -- Lock after 5 wrong codes in 15 minutes -----------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000c1');

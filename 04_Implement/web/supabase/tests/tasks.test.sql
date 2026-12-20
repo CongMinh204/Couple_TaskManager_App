@@ -110,7 +110,7 @@ select is((select count(*)::int from public.tasks where title = 'Tưới cây' a
 insert into t_ids select 'priv', (public.create_task(jsonb_build_object(
   'title', 'Quà bí mật', 'due_date', '2027-02-14', 'is_private', true,
   'subtasks', jsonb_build_array(jsonb_build_object('title', 'Gói quà')))) ->> 'id')::uuid;
-insert into public.labels (name, color) values ('Nhà', 'olive');
+insert into public.labels (name, color) values ('Nhà', 'accent');
 insert into t_ids select 'labelA', id from public.labels where name = 'Nhà';
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000b3');

@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icons";
 import type { TaskDto } from "@/server/dtos/task";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
 import { shortDate, timeRange } from "./task-format";
+import { highlight } from "@/shared/search";
 
 const SWIPE = 88;
 
@@ -20,6 +21,7 @@ export function TaskRow({
   readOnly,
   onToggle,
   onDelete,
+  keyword,
 }: {
   task: TaskDto;
   today: string;
@@ -27,6 +29,8 @@ export function TaskRow({
   readOnly: boolean;
   onToggle: (done: boolean) => void;
   onDelete: () => void;
+  /** Search keyword to highlight in the title (SC-03 field 3). */
+  keyword?: string;
 }) {
   const done = task.status === "done";
   const [dx, setDx] = useState(0);
@@ -107,7 +111,19 @@ export function TaskRow({
           href={`/tasks/${task.id}`}
           className="flex min-w-0 flex-1 flex-col gap-[5px] rounded outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
-          <span className={`leading-[1.35] font-medium ${done ? "text-ink-muted line-through" : ""}`}>{task.title}</span>
+          <span className={`leading-[1.35] font-medium ${done ? "text-ink-muted line-through" : ""}`}>
+            {keyword
+              ? highlight(task.title, keyword).map((p, i) =>
+                  p.match ? (
+                    <mark key={i} className="rounded-sm bg-[color-mix(in_srgb,var(--accent-2)_45%,transparent)] text-inherit">
+                      {p.text}
+                    </mark>
+                  ) : (
+                    p.text
+                  ),
+                )
+              : task.title}
+          </span>
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
             <PriorityChip priority={task.priority} />
             {task.dueDate !== today && <span>Hạn {shortDate(task.dueDate)}</span>}

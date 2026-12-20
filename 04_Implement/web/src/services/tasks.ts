@@ -19,3 +19,9 @@ export const deleteTask = (id: string, scope: DeleteScope) => api<null>(deleteTa
 export const toggleSubtask = (taskId: string, subtaskId: string, isDone: boolean) =>
   api<SubtaskDto>(`/api/tasks/${taskId}/subtasks/${subtaskId}`, { method: "PATCH", json: { isDone } });
 export const getLabels = (ownerId?: string) => api<LabelDto[]>(`/api/labels${qs({ ownerId })}`);
+export const searchTasks = (q: { keyword: string; ownerId?: string; status?: "todo" | "done"; labelId?: string }) =>
+  api<TaskDto[]>(`/api/tasks/search${qs({ ...q })}`);
+export const createLabel = (body: { name: string; color: string }) => api<LabelDto>("/api/labels", { method: "POST", json: body });
+export const updateLabel = (id: string, body: { name: string; color: string }) =>
+  api<LabelDto>(`/api/labels/${id}`, { method: "PATCH", json: body });
+export const deleteLabel = (id: string) => api<null>(`/api/labels/${id}`, { method: "DELETE" });

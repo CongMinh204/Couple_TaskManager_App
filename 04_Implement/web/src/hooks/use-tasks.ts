@@ -98,3 +98,18 @@ export function useUpdateTask(id: string) {
     },
   });
 }
+
+/** UC-12–UC-14: label changes also change how tasks show (name, colour, none). */
+export function useLabelMutations() {
+  const client = useQueryClient();
+  const refresh = () =>
+    Promise.all([client.invalidateQueries({ queryKey: ["labels"] }), client.invalidateQueries({ queryKey: taskKeys.all })]);
+  return {
+    create: useMutation({ mutationFn: tasks.createLabel, onSuccess: refresh }),
+    update: useMutation({
+      mutationFn: ({ id, ...body }: { id: string; name: string; color: string }) => tasks.updateLabel(id, body),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => tasks.deleteLabel(id), onSuccess: refresh }),
+  };
+}

@@ -11,9 +11,10 @@ import type {
   TaskGroupsDto,
   TaskStatus,
 } from "@/server/dtos/task";
-import { NotFoundError, ValidationError } from "@/shared/errors/app-errors";
+import { ForbiddenError, NotFoundError, ValidationError } from "@/shared/errors/app-errors";
 import type { CreateTaskRequest, SubtaskInput } from "@/shared/task-schema";
 import { groupTasks, localDate } from "@/lib/task-groups";
+import { likePattern } from "@/shared/search";
 
 interface TaskRow {
   id: string;
@@ -139,6 +140,31 @@ export class TaskService {
     return { ...groups, readOnly: ownerId !== userId, todayDate: today };
   }
 
+  /**
+   * UC-11: title, notes, label and sub-tasks without diacritics (BR-35). Done and not-done tasks,
+   * newest due day first. The partner's private tasks never match (RLS, BR-05).
+   */
+  async searchTasks(
+    userId: string,
+    query: { keyword: string; ownerId?: string; status?: TaskStatus; labelId?: string },
+  ): Promise<TaskDto[]> {
+    const ownerId = query.ownerId ?? userId;
+    const tz = await this.ownerTimeZone(ownerId);
+    let q = this.db
+      .from("tasks")
+      .select(TASK_SELECT)
+      .eq("owner_id", ownerId)
+      .order("status", { ascending: false })
+      .order("due_date", { ascending: false })
+      .limit(100);
+    if (query.keyword.trim()) q = q.ilike("search_text", likePattern(query.keyword));
+    if (query.status) q = q.eq("status", query.status);
+    if (query.labelId) q = q.eq("label_id", query.labelId);
+    const { data, error } = await q.returns<TaskRow[]>();
+    if (error) rethrow(error);
+    return data.map((r) => toDto(r, tz));
+  }
+
   /** UC-09. */
   async getTask(id: string): Promise<TaskDto> {
     const { data, error } = await this.db.from("tasks").select(TASK_SELECT).eq("id", id).maybeSingle<TaskRow>();
@@ -147,10 +173,20 @@ export class TaskService {
     return toDto(data, await this.ownerTimeZone(data.owner_id));
   }
 
-  private async rpc(fn: string, args: Record<string, unknown>): Promise<RpcResult> {
+  /**
+   * Calls a task function. A task the caller can read but does not own is the partner's:
+   * ForbiddenError (MSG18, UC-03 4a); anything else not found is NotFoundError.
+   */
+  private async rpc(fn: string, args: Record<string, unknown>, taskId?: string): Promise<RpcResult> {
     const { data, error } = await this.db.rpc(fn, args);
     if (error) rethrow(error);
-    if ((data as RpcResult).status === "not_found") throw new NotFoundError();
+    if ((data as RpcResult).status === "not_found") {
+      if (taskId) {
+        const { data: visible } = await this.db.from("tasks").select("id").eq("id", taskId).maybeSingle();
+        if (visible) throw new ForbiddenError();
+      }
+      throw new NotFoundError();
+    }
     return data as RpcResult;
   }
 
@@ -170,45 +206,35 @@ export class TaskService {
   ): Promise<TaskDto> {
     const p = toPayload(fields);
     if (subtasks) p.subtasks = subtasks.map((s) => ({ id: s.id, title: s.title, is_done: s.isDone }));
-    await this.rpc("update_task", { p_id: id, p, p_scope: scope });
+    await this.rpc("update_task", { p_id: id, p, p_scope: scope }, id);
     return this.getTask(id);
   }
 
   /** UC-07: Done, on-time flag (BR-19) and the next occurrence (BR-13). */
   async completeTask(id: string): Promise<CompleteTaskResultDto> {
-    const { next_id } = await this.rpc("complete_task", { p_id: id });
+    const { next_id } = await this.rpc("complete_task", { p_id: id }, id);
     const [task, nextOccurrence] = await Promise.all([this.getTask(id), next_id ? this.getTask(next_id) : null]);
     return { task, nextOccurrence };
   }
 
   /** UC-07 1a. */
   async uncompleteTask(id: string): Promise<TaskDto> {
-    await this.rpc("uncomplete_task", { p_id: id });
+    await this.rpc("uncomplete_task", { p_id: id }, id);
     return this.getTask(id);
   }
 
   /** UC-08, BR-18. */
   async deleteTask(id: string, scope: DeleteScope): Promise<void> {
-    await this.rpc("delete_task", { p_id: id, p_scope: scope });
+    await this.rpc("delete_task", { p_id: id, p_scope: scope }, id);
   }
 
   /** UC-10: never completes the parent (BR-16). */
   async toggleSubtask(taskId: string, subtaskId: string, isDone: boolean): Promise<SubtaskDto> {
-    const { task_id } = await this.rpc("toggle_subtask", { p_subtask_id: subtaskId, p_done: isDone });
+    const { task_id } = await this.rpc("toggle_subtask", { p_subtask_id: subtaskId, p_done: isDone }, taskId);
     if (task_id !== taskId) throw new NotFoundError();
     const sub = (await this.getTask(taskId)).subtasks.find((s) => s.id === subtaskId);
     if (!sub) throw new NotFoundError();
     return sub;
   }
 
-  /** GET /api/labels: the label set of the owner (BR-06). */
-  async getLabels(userId: string, ownerId?: string): Promise<LabelDto[]> {
-    const { data, error } = await this.db
-      .from("labels")
-      .select("id, name, color")
-      .eq("owner_id", ownerId ?? userId)
-      .order("name");
-    if (error) throw error;
-    return data;
-  }
 }

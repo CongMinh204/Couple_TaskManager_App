@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icons";
 import { NAV_ITEMS } from "./nav-items";
 import { PaletteSync } from "./palette-sync";
+import { PartnerCacheGuard } from "./partner-cache-guard";
 
 /**
  * Phone (< 880 px): bottom tab bar. Computer: left sidebar.
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh w-full">
       <PaletteSync />
+      <PartnerCacheGuard />
       <aside className="sticky top-0 hidden h-dvh w-60 flex-none flex-col gap-1 border-r border-hairline bg-surface px-3 pt-8 min-[880px]:flex">
         <div className="px-3 pb-5 text-[22px] font-bold tracking-tight">Cúp pồ</div>
         {NAV_ITEMS.map((item) => (
