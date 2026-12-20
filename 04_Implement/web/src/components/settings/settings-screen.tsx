@@ -62,6 +62,22 @@ export function SettingsScreen() {
         </div>
       )}
 
+      {me && (
+        <section>
+          <div className={groupTitle}>Ghép cặp</div>
+          <div className={group}>
+            <Link href="/pairing" className="flex items-center gap-3 px-3 py-[11px] hover:bg-track">
+              <span className="text-ink-muted"><Icon name="people" /></span>
+              <span className="flex-1">Người ấy</span>
+              <span className="flex items-center gap-1 text-sm text-ink-muted">
+                {me.partner ? me.partner.displayName : "Chưa ghép cặp"}
+                <Icon name="chevron" size={16} />
+              </span>
+            </Link>
+          </div>
+        </section>
+      )}
+
       {settings.isError && <p className="text-sm text-danger">Không tải được cài đặt. Kéo xuống hoặc mở lại để thử lại.</p>}
 
       {data && (

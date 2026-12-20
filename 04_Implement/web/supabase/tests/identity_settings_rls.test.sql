@@ -5,8 +5,8 @@ select plan(17);
 
 -- Two people who have signed in with Google.
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
-  ('00000000-0000-0000-0000-00000000000b', 'b@example.com');
+  ('00000000-0000-0000-0000-00000000000a', 'rls-a@test.local'),
+  ('00000000-0000-0000-0000-00000000000b', 'rls-b@test.local');
 
 create function pg_temp.login(p_id uuid, p_email text) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -14,11 +14,11 @@ create function pg_temp.login(p_id uuid, p_email text) returns void language sql
 $$;
 
 -- A bootstraps own profile -------------------------------------------------
-select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'a@example.com');
+select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'rls-a@test.local');
 
 select lives_ok(
   $$ insert into public.users (id, email, display_name, time_zone)
-     values ('00000000-0000-0000-0000-00000000000a', 'a@example.com', 'aiden', 'Asia/Saigon') $$,
+     values ('00000000-0000-0000-0000-00000000000a', 'rls-a@test.local', 'aiden', 'Asia/Saigon') $$,
   'A creates own profile');
 select lives_ok(
   $$ insert into public.settings (user_id) values ('00000000-0000-0000-0000-00000000000a') $$,
@@ -31,7 +31,7 @@ select results_eq(
   'defaults follow BR-02');
 select throws_ok(
   $$ insert into public.users (id, email, display_name, time_zone)
-     values ('00000000-0000-0000-0000-00000000000b', 'b@example.com', 'x', 'UTC') $$,
+     values ('00000000-0000-0000-0000-00000000000b', 'rls-b@test.local', 'x', 'UTC') $$,
   '42501', null, 'A cannot create a profile for B');
 select throws_ok(
   $$ update public.users set partner_id = '00000000-0000-0000-0000-00000000000b'
@@ -48,17 +48,17 @@ select throws_ok(
   '23514', null, 'lead time outside the allowed list is rejected');
 
 -- B bootstraps, with a forged email --------------------------------------
-select pg_temp.login('00000000-0000-0000-0000-00000000000b', 'b@example.com');
+select pg_temp.login('00000000-0000-0000-0000-00000000000b', 'rls-b@test.local');
 select throws_ok(
   $$ insert into public.users (id, email, display_name, time_zone)
      values ('00000000-0000-0000-0000-00000000000b', 'someone@else.com', 'Linh', 'Asia/Shanghai') $$,
   '42501', null, 'email must match the signed-in Google account');
 insert into public.users (id, email, display_name, time_zone)
-  values ('00000000-0000-0000-0000-00000000000b', 'b@example.com', 'Linh', 'Asia/Shanghai');
+  values ('00000000-0000-0000-0000-00000000000b', 'rls-b@test.local', 'Linh', 'Asia/Shanghai');
 insert into public.settings (user_id, palette) values ('00000000-0000-0000-0000-00000000000b', 'diner');
 
 -- Not paired: nobody sees the other -----------------------------------------
-select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'a@example.com');
+select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'rls-a@test.local');
 select is((select count(*)::int from public.users), 1, 'unpaired: A sees only own profile');
 select is((select count(*)::int from public.settings), 1, 'A sees only own settings');
 
@@ -67,7 +67,7 @@ reset role;
 update public.users set partner_id = '00000000-0000-0000-0000-00000000000b' where id = '00000000-0000-0000-0000-00000000000a';
 update public.users set partner_id = '00000000-0000-0000-0000-00000000000a' where id = '00000000-0000-0000-0000-00000000000b';
 
-select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'a@example.com');
+select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'rls-a@test.local');
 select is((select count(*)::int from public.users), 2, 'paired: A sees own and partner profile');
 select is((select count(*)::int from public.settings), 1, 'paired: settings stay private');
 

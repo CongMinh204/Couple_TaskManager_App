@@ -33,3 +33,24 @@ export class NotFoundError extends AppError {
     super(404, "NOT_FOUND", "not found");
   }
 }
+
+/** Wrong, used, expired or own invite code (MSG24). */
+export class InvalidCodeError extends AppError {
+  constructor() {
+    super(400, "MSG24", "invalid invite code");
+  }
+}
+
+/** One of the two users already has a partner (MSG25). */
+export class AlreadyPairedError extends AppError {
+  constructor() {
+    super(409, "MSG25", "already paired");
+  }
+}
+
+/** 5 wrong codes within 15 minutes (MSG26). */
+export class LockedError extends AppError {
+  constructor() {
+    super(429, "MSG26", "too many wrong codes");
+  }
+}
