@@ -1,7 +1,7 @@
 -- Tasks, series and sub-tasks (M3, BR-05, BR-12–BR-19). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a3', 'task-a@test.local'),
@@ -71,6 +71,22 @@ select ok(public.complete_task((select id from t_ids where name = 'm3')) -> 'nex
 insert into t_ids select 'late', (public.create_task(jsonb_build_object('title', 'Cũ', 'due_date', '2026-01-01')) ->> 'id')::uuid;
 select public.complete_task((select id from t_ids where name = 'late'));
 select ok(not (select is_on_time from public.tasks where id = (select id from t_ids where name = 'late')), 'completed after the due day is late');
+
+-- Late completion of a series continues after today, not in the past ----------------
+insert into t_ids select 'od', (public.create_task(jsonb_build_object(
+  'title', 'Uống thuốc', 'due_date', '2026-01-15', 'recurrence', jsonb_build_object('repeat_type', 'daily'))) ->> 'id')::uuid;
+insert into t_ids select 'od2', (public.complete_task((select id from t_ids where name = 'od')) ->> 'next_id')::uuid;
+select is((select due_date from public.tasks where id = (select id from t_ids where name = 'od2')),
+  (now() at time zone 'Asia/Saigon')::date + 1, 'an overdue daily task continues tomorrow');
+insert into t_ids select 'om', (public.create_task(jsonb_build_object(
+  'title', 'Trả thẻ tín dụng', 'due_date', '2025-01-31', 'recurrence', jsonb_build_object('repeat_type', 'monthly', 'max_count', 2))) ->> 'id')::uuid;
+insert into t_ids select 'om2', (public.complete_task((select id from t_ids where name = 'om')) ->> 'next_id')::uuid;
+select ok((select due_date > (now() at time zone 'Asia/Saigon')::date
+             and extract(day from due_date) = least(31, extract(day from date_trunc('month', due_date) + interval '1 month - 1 day'))
+           from public.tasks where id = (select id from t_ids where name = 'om2')),
+  'an overdue monthly task continues after today on day 31 or the last day of the month');
+select is((select occurrence_count from public.recurrences r join public.tasks t on t.series_id = r.id
+           where t.id = (select id from t_ids where name = 'om2')), 2, 'skipped months do not count towards max_count');
 
 -- UC-08 delete scopes -------------------------------------------------------
 insert into t_ids select 'd1', (public.create_task(jsonb_build_object(

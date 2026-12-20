@@ -72,3 +72,15 @@ Production needs one Supabase project and one Vercel project (both free).
 7. **S4 (Serwist with Next 16):** passed locally (see above). Confirm on Vercel that `/serwist/sw.js` returns 200.
 
 Spike tables and pages are removed before phase 1 M6.
+
+## Decisions not yet in the SRS/SDD (approved 20/12/2026)
+
+These fill gaps in the documents and must be copied into the SRS/SDD at their next revision.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| R1 | Deleting a not-done recurring occurrence with "Chỉ lần này" skips it: the next occurrence is created, so the series goes on. "Cả chuỗi" deletes every not-done occurrence; done ones are kept for the statistics. | `delete_task()` |
+| R2 | Unticking a done occurrence keeps the occurrence already created after it; ticking it again does not create a second one. | `spawn_next()` |
+| R3 | Saving an edit of a recurring task asks "Chỉ lần này / Cả chuỗi". "Cả chuỗi" applies every change except the date and the sub-tasks to the other not-done occurrences. | `update_task()`, SC-05 |
+| R4 | The next occurrence is the first day of the rule after the owner's today (changes SDD 5.2.1: "due date + 1"). A daily task due 15/12 and completed 20/12 continues on 21/12. Skipped days do not count towards "Sau N lần". | `spawn_next()` |
+| D1–D7 | Partner switch, lead-time choices 0/5/15/30/60/1440 min (default 15), default priority Vừa, length limits (title 200, notes 2000, sub-task 200, label 30, habit 60, unit 20), deleting a label leaves its tasks unlabelled, partner search filtered by RLS, desktop delete by hover button and Delete key. | see plan |
