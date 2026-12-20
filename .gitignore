@@ -1,0 +1,5 @@
+99_Backup/
+*.tmp
+~$*
+Thumbs.db
+.DS_Store
