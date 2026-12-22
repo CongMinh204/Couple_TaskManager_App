@@ -1,0 +1,189 @@
+import type { TaskDto } from "@/server/dtos/task";
+import { localDate } from "./task-groups";
+
+/** Calendar maths on yyyy-MM-dd strings (SRS 2.4, SC-06). Week start: 1 = Thứ Hai … 7 = Chủ Nhật. */
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmt = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
+
+function parse(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return { y, m, d };
+}
+
+/** 0 = Chủ Nhật … 6 = Thứ Bảy. */
+export function weekdayOf(date: string): number {
+  const { y, m, d } = parse(date);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+export function addDays(date: string, n: number): string {
+  const { y, m, d } = parse(date);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return fmt(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+}
+
+export function daysInMonth(y: number, m: number): number {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/** Same day of another month; day 31 falls on the last day of a shorter month (as BR-14). */
+export function addMonths(date: string, n: number): string {
+  const { y, m, d } = parse(date);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const year = t.getUTCFullYear();
+  const month = t.getUTCMonth() + 1;
+  return fmt(year, month, Math.min(d, daysInMonth(year, month)));
+}
+
+export function monthRange(date: string): { from: string; to: string } {
+  const { y, m } = parse(date);
+  return { from: fmt(y, m, 1), to: fmt(y, m, daysInMonth(y, m)) };
+}
+
+/** The seven days containing `date`, starting on the user's first day of the week. */
+export function weekRange(date: string, weekStart: number): { from: string; to: string } {
+  const startDay = weekStart % 7; // 7 (Sunday) -> 0
+  const back = (weekdayOf(date) - startDay + 7) % 7;
+  const from = addDays(date, -back);
+  return { from, to: addDays(from, 6) };
+}
+
+/** Empty cells before the 1st, then every day of the month. */
+export function monthCells(date: string, weekStart: number): (string | null)[] {
+  const { from, to } = monthRange(date);
+  const lead = (weekdayOf(from) - (weekStart % 7) + 7) % 7;
+  const cells: (string | null)[] = Array.from({ length: lead }, () => null);
+  for (let d = from; d <= to; d = addDays(d, 1)) cells.push(d);
+  return cells;
+}
+
+export function weekDays(date: string, weekStart: number): string[] {
+  const { from } = weekRange(date, weekStart);
+  return Array.from({ length: 7 }, (_, i) => addDays(from, i));
+}
+
+const SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
+export function weekdayHeaders(weekStart: number): string[] {
+  return Array.from({ length: 7 }, (_, i) => SHORT[((weekStart % 7) + i) % 7]);
+}
+
+/** "Tháng 12, 2026" */
+export function monthTitle(date: string): string {
+  const { y, m } = parse(date);
+  return `Tháng ${m}, ${y}`;
+}
+
+/** "7/12 – 13/12" */
+export function weekTitle(date: string, weekStart: number): string {
+  const { from, to } = weekRange(date, weekStart);
+  const a = parse(from);
+  const b = parse(to);
+  return `${a.d}/${a.m} – ${b.d}/${b.m}`;
+}
+
+/**
+ * The day a task appears on, in the viewer's zone: an all-day task keeps its due day, a timed one
+ * goes by its start instant (partner view, UC-15 2a).
+ */
+export function taskDay(task: TaskDto, viewerTimeZone: string): string {
+  if (task.isAllDay || !task.startAt) return task.dueDate;
+  return localDate(new Date(task.startAt), viewerTimeZone);
+}
+
+function byTime(a: TaskDto, b: TaskDto): number {
+  if (a.isAllDay !== b.isAllDay) return a.isAllDay ? -1 : 1;
+  return (a.startAt ?? "").localeCompare(b.startAt ?? "") || a.title.localeCompare(b.title, "vi");
+}
+
+/** Tasks per day inside [from, to], all-day first then by start time. */
+export function bucketByDay(
+  tasks: TaskDto[],
+  viewerTimeZone: string,
+  from: string,
+  to: string,
+): Record<string, TaskDto[]> {
+  const days: Record<string, TaskDto[]> = {};
+  for (const task of tasks) {
+    const day = taskDay(task, viewerTimeZone);
+    if (day < from || day > to) continue;
+    (days[day] ??= []).push(task);
+  }
+  for (const list of Object.values(days)) list.sort(byTime);
+  return days;
+}
+
+/** Minutes since local midnight of an instant in a zone. */
+export function minuteOfDay(iso: string | Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).formatToParts(
+    new Date(iso),
+  );
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  return get("hour") * 60 + get("minute");
+}
+
+export interface HourBlock {
+  task: TaskDto;
+  startMin: number;
+  endMin: number;
+  /** Column among overlapping tasks, and how many columns that group has. */
+  lane: number;
+  lanes: number;
+}
+
+export interface DayStrip {
+  blocks: HourBlock[];
+  /** First and last hour line drawn (0–24). */
+  fromHour: number;
+  toHour: number;
+}
+
+const MIN_BLOCK = 30;
+
+/**
+ * SC-06 field 7: timed tasks of one day by start and end in the viewer's zone. A task that
+ * crosses midnight is cut at the day's edges; overlapping tasks share the width.
+ */
+export function dayStrip(tasks: TaskDto[], date: string, viewerTimeZone: string): DayStrip {
+  const items = tasks
+    .filter((t) => !t.isAllDay && t.startAt)
+    .map((task) => {
+      const startMin = localDate(new Date(task.startAt!), viewerTimeZone) < date ? 0 : minuteOfDay(task.startAt!, viewerTimeZone);
+      let endMin = startMin + MIN_BLOCK;
+      if (task.endAt) {
+        const endDay = localDate(new Date(task.endAt), viewerTimeZone);
+        endMin = endDay > date ? 1440 : minuteOfDay(task.endAt, viewerTimeZone);
+      }
+      return { task, startMin, endMin: Math.min(1440, Math.max(endMin, startMin + MIN_BLOCK)) };
+    })
+    .sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+
+  const blocks: HourBlock[] = [];
+  let group: HourBlock[] = [];
+  let groupEnd = -1;
+  const close = () => {
+    const lanes = group.reduce((n, b) => Math.max(n, b.lane + 1), 1);
+    for (const b of group) b.lanes = lanes;
+    blocks.push(...group);
+    group = [];
+  };
+  const laneEnds: number[] = [];
+  for (const it of items) {
+    if (it.startMin >= groupEnd) {
+      close();
+      laneEnds.length = 0;
+      groupEnd = -1;
+    }
+    let lane = laneEnds.findIndex((end) => end <= it.startMin);
+    if (lane === -1) lane = laneEnds.length;
+    laneEnds[lane] = it.endMin;
+    groupEnd = Math.max(groupEnd, it.endMin);
+    group.push({ ...it, lane, lanes: 1 });
+  }
+  close();
+
+  const first = blocks.length ? Math.floor(Math.min(...blocks.map((b) => b.startMin)) / 60) : 6;
+  const last = blocks.length ? Math.ceil(Math.max(...blocks.map((b) => b.endMin)) / 60) : 22;
+  return { blocks, fromHour: Math.min(6, first), toHour: Math.max(22, last) };
+}

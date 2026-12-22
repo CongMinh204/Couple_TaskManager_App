@@ -1,6 +1,7 @@
 import "server-only";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import type {
+  CalendarDto,
   CompleteTaskResultDto,
   DeleteScope,
   LabelDto,
@@ -13,6 +14,7 @@ import type {
 } from "@/server/dtos/task";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/shared/errors/app-errors";
 import type { CreateTaskRequest, SubtaskInput } from "@/shared/task-schema";
+import { addDays } from "@/lib/calendar";
 import { groupTasks, localDate } from "@/lib/task-groups";
 import { likePattern } from "@/shared/search";
 
@@ -138,6 +140,27 @@ export class TaskService {
       today,
     );
     return { ...groups, readOnly: ownerId !== userId, todayDate: today };
+  }
+
+  /**
+   * UC-15/UC-16: done and not-done tasks whose due day lies within two days of [from, to]. A timed task
+   * can fall on another day in the viewer's zone than its due day in the owner's zone, so the range is
+   * widened and the client picks the day (lib/calendar). The partner's private tasks never come back (RLS).
+   */
+  async getCalendar(userId: string, query: { ownerId?: string; from: string; to: string }): Promise<CalendarDto> {
+    const ownerId = query.ownerId ?? userId;
+    const tz = await this.ownerTimeZone(ownerId);
+    const { data, error } = await this.db
+      .from("tasks")
+      .select(TASK_SELECT)
+      .eq("owner_id", ownerId)
+      .gte("due_date", addDays(query.from, -2))
+      .lte("due_date", addDays(query.to, 2))
+      .order("due_date")
+      .limit(1000)
+      .returns<TaskRow[]>();
+    if (error) rethrow(error);
+    return { tasks: data.map((r) => toDto(r, tz)), readOnly: ownerId !== userId };
   }
 
   /**

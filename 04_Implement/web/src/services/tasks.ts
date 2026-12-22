@@ -1,4 +1,4 @@
-import type { CompleteTaskResultDto, DeleteScope, LabelDto, SubtaskDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
+import type { CalendarDto, CompleteTaskResultDto, DeleteScope, LabelDto, SubtaskDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
 import type { CreateTaskRequest, UpdateTaskRequest } from "@/shared/task-schema";
 import { api } from "./api-client";
 
@@ -8,6 +8,8 @@ function qs(params: Record<string, string | undefined>) {
 }
 
 export const getTaskGroups = (q: { ownerId?: string; labelId?: string }) => api<TaskGroupsDto>(`/api/tasks${qs(q)}`);
+export const getCalendar = (q: { from: string; to: string; ownerId?: string }) =>
+  api<CalendarDto>(`/api/calendar${qs(q)}`);
 export const getTask = (id: string) => api<TaskDto>(`/api/tasks/${id}`);
 export const createTask = (body: CreateTaskRequest) => api<TaskDto>("/api/tasks", { method: "POST", json: body });
 export const updateTask = (id: string, body: UpdateTaskRequest) =>

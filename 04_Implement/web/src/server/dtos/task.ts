@@ -58,6 +58,12 @@ export interface TaskGroupsDto {
   todayDate: string;
 }
 
+/** Tasks around a date range for the Calendar (UC-15, UC-16). The client assigns days in its own zone. */
+export interface CalendarDto {
+  tasks: TaskDto[];
+  readOnly: boolean;
+}
+
 export interface CompleteTaskResultDto {
   task: TaskDto;
   nextOccurrence: TaskDto | null;

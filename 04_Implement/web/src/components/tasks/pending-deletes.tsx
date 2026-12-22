@@ -52,7 +52,10 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
     } catch {
       setFailed(true); // MSG21: the task comes back
     } finally {
-      await client.invalidateQueries({ queryKey: ["tasks", "groups"] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["tasks", "groups"] }),
+        client.invalidateQueries({ queryKey: ["tasks", "calendar"] }),
+      ]);
     }
   }, [client]);
 

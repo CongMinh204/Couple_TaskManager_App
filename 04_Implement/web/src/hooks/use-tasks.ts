@@ -1,19 +1,30 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { TaskDto, TaskGroupsDto } from "@/server/dtos/task";
+import type { CalendarDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
 import * as tasks from "@/services/tasks";
 import type { CreateTaskRequest, UpdateTaskRequest } from "@/shared/task-schema";
 
 export const taskKeys = {
   all: ["tasks"] as const,
   groups: (q: { ownerId?: string; labelId?: string }) => ["tasks", "groups", q.ownerId ?? "me", q.labelId ?? "all"] as const,
+  calendar: (q: { ownerId?: string; from: string; to: string }) =>
+    ["tasks", "calendar", q.ownerId ?? "me", q.from, q.to] as const,
   detail: (id: string) => ["tasks", "detail", id] as const,
   labels: (ownerId?: string) => ["labels", ownerId ?? "me"] as const,
 };
 
 export function useTaskGroups(q: { ownerId?: string; labelId?: string }) {
   return useQuery({ queryKey: taskKeys.groups(q), queryFn: () => tasks.getTaskGroups(q) });
+}
+
+/** UC-15/UC-16: tasks around [from, to] of the person being viewed. Stays on screen while the next range loads. */
+export function useCalendar(q: { ownerId?: string; from: string; to: string }) {
+  return useQuery({
+    queryKey: taskKeys.calendar(q),
+    queryFn: () => tasks.getCalendar(q),
+    placeholderData: (previous) => previous,
+  });
 }
 
 export function useTask(id: string) {
@@ -38,6 +49,9 @@ function patchCachedTask(client: QueryClient, id: string, fn: (t: TaskDto) => Ta
       progress: { done: today.filter((t) => t.status === "done").length, total: today.length },
     };
   });
+  client.setQueriesData<CalendarDto>({ queryKey: ["tasks", "calendar"] }, (old) =>
+    old && { ...old, tasks: old.tasks.map((t) => (t.id === id ? fn(t) : t)) },
+  );
   client.setQueryData<TaskDto>(taskKeys.detail(id), (old) => old && fn(old));
 }
 
@@ -83,7 +97,10 @@ export function useCreateTask() {
     mutationFn: (body: CreateTaskRequest) => tasks.createTask(body),
     onSuccess: (task) => {
       client.setQueryData(taskKeys.detail(task.id), task);
-      return client.invalidateQueries({ queryKey: ["tasks", "groups"] });
+      return Promise.all([
+        client.invalidateQueries({ queryKey: ["tasks", "groups"] }),
+        client.invalidateQueries({ queryKey: ["tasks", "calendar"] }),
+      ]);
     },
   });
 }
