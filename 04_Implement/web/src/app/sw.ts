@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { NetworkOnly, Serwist } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -16,7 +16,11 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache,
+  runtimeCaching: [
+    // A stored answer has the server's clock of that moment: the countdown would be wrong by its age (BR-24).
+    { matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname === "/api/timer/active", handler: new NetworkOnly() },
+    ...defaultCache,
+  ],
 });
 
 /** Payload sent by the server (see src/server/push). */

@@ -95,3 +95,12 @@ C1 and C2 are approved by the project owner. The others were chosen while coding
 | C2 | The partner's side is named after the partner, "Của Linh", instead of "Của người ấy". | `ViewSwitch` |
 | C3 | A new task starts with a time (next full hour, one hour long) instead of "Cả ngày", as on the boards. | `task-form.tsx` |
 | C4 | Phones show the tab bar on the five tabs only. The screens under them go back with their own button, as on the boards. | `app-shell.tsx` |
+| T1 | A session can be paused and resumed ("Tạm dừng" is on the board, not in SDD 2.7.9 and 4.2.11): column `paused_at`, actions `pause` and `resume`. | migration `20261223000000` |
+| T2 | A custom session is focus time: it counts in "Phiên x/4", in the totals and for its task. | `isFocus()` |
+| T3 | "Phiên x/4" counts the focus sessions completed today since the last long break. | `focusDone()` |
+| T4 | A stopped session is not in the history (OI-08). The stopwatch stays on the device and is not saved (OI-09). | `TimerService`, `use-stopwatch.ts` |
+| T5 | The partner does not see a running session (OI-07). A session on a private task is shown without the task's name (OI-06). | `timer_sessions_select` |
+| T6 | The tiles are total focus time, number of sessions and average length of the current day, week or month (OI-10). | `focus-history.tsx` |
+| T7 | Deleting a session has the Undo bar and takes its time off the task. | `change_timer_session()` |
+| T8 | "Tự chạy phiên kế tiếp" starts the next session if the app is open when one ends; found later, the dialog asks. An end more than an hour old is not announced. | `session-end.tsx` |
+| T9 | `GET /api/timer/active` returns the running session, the sessions of the last 36 hours and the server's clock. The history has no `tiles`: the app adds them up. | `server/dtos/timer.ts` |

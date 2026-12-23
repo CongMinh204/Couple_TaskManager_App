@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { ViewSwitch } from "@/components/shell/view-switch";
+import { Icon } from "@/components/ui/icons";
+import { PillSwitch } from "@/components/ui/pill-switch";
+import { useSession, useSettings } from "@/hooks/use-account";
+import { useStopwatch } from "@/hooks/use-stopwatch";
+import { useTimerState } from "@/hooks/use-timer";
+import { useViewing } from "@/hooks/use-viewing";
+import { Countdown } from "./countdown";
+import { FocusHistory } from "./focus-history";
+import { Stopwatch } from "./stopwatch";
+
+type Mode = "countdown" | "stopwatch";
+const MODES: { value: Mode; label: string }[] = [
+  { value: "countdown", label: "Hẹn giờ" },
+  { value: "stopwatch", label: "Bấm giờ" },
+];
+
+/** `width` is the board's: the stopwatch is narrower than the countdown with its list. */
+function Frame({ width = "max-w-[1040px]", history = true, children }: { width?: string; history?: boolean; children?: ReactNode }) {
+  return (
+    <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
+      <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 ${width}`}>
+        <div className="flex items-center min-[880px]:gap-3">
+          <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Hẹn giờ</h1>
+          {history && (
+            <>
+              <Link href="/timer/history" aria-label="Lịch sử tập trung" className="grid size-10 place-items-center min-[880px]:hidden">
+                <Icon name="history" />
+              </Link>
+              <Link
+                href="/timer/history"
+                className="hidden h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold min-[880px]:inline-flex"
+              >
+                <Icon name="history" size={16} />
+                Lịch sử tập trung
+              </Link>
+            </>
+          )}
+        </div>
+        {children}
+      </div>
+    </main>
+  );
+}
+
+/** Shown until the account and the settings are known. */
+export function TimerLoading() {
+  return <Frame />;
+}
+
+/**
+ * SC-07 Hẹn giờ (UC-21, UC-23). Only the owner runs a timer; the partner's view of this tab is their focus
+ * history (UC-24, BR-04).
+ */
+export function TimerScreen() {
+  const askedTaskId = useSearchParams().get("task") ?? undefined;
+  const me = useSession().data;
+  const settings = useSettings().data?.settings;
+  const { readOnly } = useViewing();
+  const timer = useTimerState();
+  const watch = useStopwatch();
+  const [picked, setPicked] = useState<Mode>();
+
+  if (readOnly) {
+    return (
+      <Frame width="max-w-[760px]" history={false}>
+        <ViewSwitch />
+        <FocusHistory />
+      </Frame>
+    );
+  }
+  if (!me || !settings) return <TimerLoading />;
+
+  // The screen opens on a stopwatch that runs, and stays on it once it is stopped.
+  const watching = watch.startedAt !== null && !askedTaskId && !timer.data?.session;
+  const mode = picked ?? (watching ? "stopwatch" : "countdown");
+  if (!picked) setPicked(mode);
+  const modePill = (
+    <PillSwitch
+      label="Cách đếm"
+      value={mode}
+      options={MODES}
+      onChange={setPicked}
+      item={mode === "countdown" ? "px-3.5 py-[5px] min-[880px]:px-3" : undefined}
+    />
+  );
+
+  if (mode === "stopwatch") {
+    return (
+      <Frame width="max-w-[640px]">
+        <div className="flex flex-col gap-3.5">
+          <ViewSwitch />
+          <div className="self-center">{modePill}</div>
+          <Stopwatch />
+        </div>
+      </Frame>
+    );
+  }
+  return (
+    <Frame>
+      <ViewSwitch />
+      {timer.data ? (
+        <Countdown
+          state={timer.data}
+          settings={settings}
+          timeZone={me.timeZone}
+          askedTaskId={askedTaskId}
+          modePill={modePill}
+        />
+      ) : (
+        <>
+          {/* The stopwatch needs no network. */}
+          <div className="self-center min-[880px]:self-start">{modePill}</div>
+          {(timer.isError || timer.isPaused) && (
+            <p role="alert" className="text-[14px] text-danger">
+              Không tải được hẹn giờ. Kiểm tra kết nối rồi thử lại.
+            </p>
+          )}
+        </>
+      )}
+    </Frame>
+  );
+}

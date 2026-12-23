@@ -4,22 +4,29 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { message } from "@/constants/messages";
 import { taskKeys } from "@/hooks/use-tasks";
+import { timerKeys } from "@/hooks/use-timer";
 import type { DeleteScope, TaskDto } from "@/server/dtos/task";
+import type { TimerSessionDto } from "@/server/dtos/timer";
 import { api } from "@/services/api-client";
 import { deleteTaskUrl } from "@/services/tasks";
+import { deleteSessionUrl } from "@/services/timer";
 
 /** Time the Undo bar stays before the delete is sent (BR-17). */
 export const UNDO_MS = 5000;
 
+type Row = TaskDto | TimerSessionDto;
+
 interface Pending {
-  task: TaskDto;
-  scope: DeleteScope;
+  id: string;
+  url: string;
+  hides: (row: Row) => boolean;
 }
 
 interface PendingDeletes {
-  /** True while the task waits behind the Undo bar and must not be shown. */
-  isHidden: (task: TaskDto) => boolean;
+  /** True while the task or focus session waits behind the Undo bar and must not be shown. */
+  isHidden: (row: Row) => boolean;
   removeTask: (task: TaskDto, scope: DeleteScope) => void;
+  removeSession: (session: TimerSessionDto) => void;
 }
 
 const Ctx = createContext<PendingDeletes | null>(null);
@@ -31,8 +38,8 @@ export function usePendingDeletes(): PendingDeletes {
 }
 
 /**
- * UC-08: the task is hidden at once and the Undo bar (MSG07) shows for 5 seconds; only then is the
- * delete sent. A second delete sends the first one right away. Leaving the page sends it too.
+ * UC-08, UC-25: the row is hidden at once and the Undo bar (MSG07) shows for 5 seconds; only then is
+ * the delete sent. A second delete sends the first one right away. Leaving the page sends it too.
  */
 export function PendingDeletesProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient();
@@ -48,27 +55,44 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
     setPending(null);
     if (!p) return;
     try {
-      await api<null>(deleteTaskUrl(p.task.id, p.scope), { method: "DELETE" });
-      client.removeQueries({ queryKey: taskKeys.detail(p.task.id) });
+      await api<null>(p.url, { method: "DELETE" });
+      client.removeQueries({ queryKey: taskKeys.detail(p.id) });
     } catch {
-      setFailed(true); // MSG21: the task comes back
+      setFailed(true); // MSG21: the row comes back
     } finally {
       await Promise.all([
         client.invalidateQueries({ queryKey: ["tasks", "groups"] }),
         client.invalidateQueries({ queryKey: ["tasks", "calendar"] }),
+        client.invalidateQueries({ queryKey: timerKeys.all }),
       ]);
     }
   }, [client]);
 
-  const removeTask = useCallback(
-    (task: TaskDto, scope: DeleteScope) => {
+  const remove = useCallback(
+    (p: Pending) => {
       if (current.current) void commit();
-      current.current = { task, scope };
-      setPending({ task, scope });
+      current.current = p;
+      setPending(p);
       setFailed(false);
       timer.current = setTimeout(() => void commit(), UNDO_MS);
     },
     [commit],
+  );
+  const removeTask = useCallback(
+    (task: TaskDto, scope: DeleteScope) =>
+      remove({
+        id: task.id,
+        url: deleteTaskUrl(task.id, scope),
+        hides: (row) =>
+          row.id === task.id ||
+          (scope === "series" && !!task.seriesId && "seriesId" in row && row.seriesId === task.seriesId && row.status === "todo"),
+      }),
+    [remove],
+  );
+  const removeSession = useCallback(
+    (session: TimerSessionDto) =>
+      remove({ id: session.id, url: deleteSessionUrl(session.id), hides: (row) => row.id === session.id }),
+    [remove],
   );
 
   const undo = () => {
@@ -83,7 +107,7 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
       if (!p) return;
       current.current = null;
       clearTimeout(timer.current);
-      void fetch(deleteTaskUrl(p.task.id, p.scope), { method: "DELETE", keepalive: true });
+      void fetch(p.url, { method: "DELETE", keepalive: true });
     };
     window.addEventListener("pagehide", flush);
     return () => window.removeEventListener("pagehide", flush);
@@ -95,20 +119,11 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(id);
   }, [failed]);
 
-  const isHidden = useCallback(
-    (task: TaskDto) =>
-      !!pending &&
-      (pending.task.id === task.id ||
-        (pending.scope === "series" &&
-          !!pending.task.seriesId &&
-          task.seriesId === pending.task.seriesId &&
-          task.status === "todo")),
-    [pending],
-  );
+  const isHidden = useCallback((row: Row) => !!pending?.hides(row), [pending]);
 
   const [deleted, undoLabel] = message("MSG07").split(" · ");
   return (
-    <Ctx.Provider value={{ isHidden, removeTask }}>
+    <Ctx.Provider value={{ isHidden, removeTask, removeSession }}>
       {children}
       {(pending || failed) && (
         <div
