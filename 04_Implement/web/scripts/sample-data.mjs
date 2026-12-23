@@ -1,9 +1,10 @@
 /**
  * Sample data for trying the app by hand. Writes to the database in .env.local.
  *
- *   npm run sample -- add <email> [a|b]  add sample labels, series, tasks and sub-tasks; the two sets
- *                                      differ, so give each partner their own (default a)
- *   npm run sample -- status <email>   count sample and other tasks
+ *   npm run sample -- add <email> [a|b]  add sample labels, series, tasks, sub-tasks and timer sessions; the
+ *                                      two sets differ, so give each partner their own (default a). An
+ *                                      account whose sample tasks have no sessions yet gets only those
+ *   npm run sample -- status <email>   count the sample and the other rows
  *   npm run sample -- remove <email>   delete the sample data only
  *
  * Every sample row has an id in a reserved range (cafe0000-0000-4000-8000-…), so "remove" finds it
@@ -49,10 +50,20 @@ async function status() {
   const all = await run(db.from("tasks").select("*", { count: "exact", head: true }).eq("owner_id", user.id));
   const labels = await run(sampleRows(db.from("labels").select("*", { count: "exact", head: true })));
   const series = await run(sampleRows(db.from("recurrences").select("*", { count: "exact", head: true })));
-  return { sampleTasks: samples, sampleLabels: labels, sampleSeries: series, otherTasks: all - samples };
+  const sessions = await run(sampleRows(db.from("timer_sessions").select("*", { count: "exact", head: true })));
+  const allSessions = await run(db.from("timer_sessions").select("*", { count: "exact", head: true }).eq("owner_id", user.id));
+  return {
+    sampleTasks: samples,
+    sampleLabels: labels,
+    sampleSeries: series,
+    sampleSessions: sessions,
+    otherTasks: all - samples,
+    otherSessions: allSessions - sessions,
+  };
 }
 
 async function remove() {
+  await run(sampleRows(db.from("timer_sessions").delete()));
   const series = (await run(sampleRows(db.from("recurrences").select("id")))).map((r) => r.id);
   if (series.length) await run(db.from("tasks").delete().eq("owner_id", user.id).in("series_id", series));
   await run(sampleRows(db.from("tasks").delete())); // sub-tasks go with their task
@@ -89,6 +100,7 @@ function build() {
   const series = [];
   const tasks = [];
   const subtasks = [];
+  const sessions = [];
 
   const label = (name, color) => {
     const id = newId();
@@ -122,20 +134,56 @@ function build() {
       status: o.done ? "done" : "todo",
       completed_at: o.done ? instant(late ? next(date) : date, date === today ? "00:05" : "20:00") : null,
       is_on_time: o.done ? !late : null,
-      focus_seconds: o.focus ?? 0,
+      focus_seconds: 0, // countFocus() adds up the sessions
     });
     (o.subtasks ?? []).forEach(([name, isDone], position) =>
       subtasks.push({ id: newId(), task_id: id, title: name, is_done: isDone, position }),
     );
   };
   const next = (date) => new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  /** A completed session; `about` is a task's title. What has not ended yet is left out. */
+  const session = (type, date, time, minutes, about) => {
+    const id = newId();
+    const start = Date.parse(instant(date, time));
+    const end = start + minutes * 60_000;
+    if (end > Date.now()) return;
+    // Of a series, the occurrence of that day.
+    const named = tasks.filter((t) => t.title === `${TAG} ${about}`);
+    const at = (ms) => new Date(ms).toISOString();
+    sessions.push({
+      id,
+      owner_id: user.id,
+      task_id: (named.find((t) => t.due_date === date) ?? named[0])?.id ?? null,
+      session_type: type,
+      duration_minutes: minutes,
+      started_at: at(start),
+      ends_at: at(end),
+      completed_at: at(end),
+      status: "completed",
+    });
+  };
+  /** Pomodoros of 25 minutes with breaks of 5 between them, and a long break after the 4th. */
+  const pomodoros = (date, time, count, about) => {
+    let [h, m] = time.split(":").map(Number);
+    const add = (type, minutes, title) => {
+      session(type, date, `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, minutes, title);
+      h += Math.floor((m + minutes) / 60);
+      m = (m + minutes) % 60;
+    };
+    for (let i = 1; i <= count; i++) {
+      add("focus", 25, about);
+      if (i % 4 === 0) add("long_break", 15);
+      else if (i < count) add("short_break", 5);
+    }
+  };
 
-  if (set === "b") setB({ label, repeat, task });
-  else setA({ label, repeat, task });
-  return { labels, series, tasks, subtasks };
+  const fill = { label, repeat, task, session, pomodoros };
+  if (set === "b") setB(fill);
+  else setA(fill);
+  return { labels, series, tasks, subtasks, sessions };
 }
 
-function setA({ label, repeat, task }) {
+function setA({ label, repeat, task, session, pomodoros }) {
   const study = label("Học tập", "accent");
   const home = label("Việc nhà", "accent-2");
   const work = label("Công việc", "ink");
@@ -148,7 +196,7 @@ function setA({ label, repeat, task }) {
   // Today: all-day, timed, overlapping, done, private
   task("Đi chợ mua đồ ăn", today, { label: home, subtasks: [["Rau", true], ["Thịt", false], ["Trái cây", false]] });
   task("Uống đủ 2 lít nước", today, { priority: "low", done: "on-time" });
-  task("Ôn tập SDD", today, { time: "09:00-11:00", priority: "high", label: study, lead: 15, focus: 3000 });
+  task("Ôn tập SDD", today, { time: "09:00-11:00", priority: "high", label: study, lead: 15 });
   task("Họp nhóm đồ án", today, { time: "10:00-11:30", label: work, lead: 30, notes: "Trùng giờ với Ôn tập SDD để thử hai việc cạnh nhau." });
   task("Gọi điện cho mẹ", today, { time: "20:00-20:30", lead: 5 });
   task("Mua quà bất ngờ", today, { private: true, priority: "high", notes: "Việc riêng tư: người ấy không được thấy." });
@@ -163,10 +211,10 @@ function setA({ label, repeat, task }) {
   task("Kỷ niệm ngày quen nhau", day(35), { label: us });
 
   // Done earlier: on time and late
-  task("Nộp bài tập tuần", day(-2), { done: "on-time", label: study, focus: 5400 });
+  task("Nộp bài tập tuần", day(-2), { done: "on-time", label: study });
   task("Sửa vòi nước", day(-5), { done: "late", label: home });
   task("Chạy bộ công viên", day(-6), { time: "06:00-06:45", done: "on-time" });
-  task("Viết báo cáo SRS", day(-9), { time: "13:00-16:00", done: "on-time", label: work, focus: 9000 });
+  task("Viết báo cáo SRS", day(-9), { time: "13:00-16:00", done: "on-time", label: work });
   task("Gia hạn thẻ xe", day(-12), { done: "late", priority: "high" });
 
   // Series: tick today's occurrence to create the next one (BR-13)
@@ -179,9 +227,26 @@ function setA({ label, repeat, task }) {
   task("Tưới cây", today, { series: weekly, time: "17:00-17:15", label: home });
   const monthly = repeat("monthly", next31st());
   task("Tổng kết chi tiêu tháng", next31st(), { series: monthly, notes: "Lặp ngày 31: tháng ngắn hơn rơi vào ngày cuối tháng." });
+
+  // Timer. After the tasks: rows added by an older version of this script keep their ids.
+  pomodoros(today, "09:00", 2, "Ôn tập SDD");
+  pomodoros(today, "14:00", 1);
+  session("custom", today, "16:10", 20, "Mua quà bất ngờ"); // private: the partner sees no name
+  pomodoros(day(-1), "08:00", 4, "Học 10 từ tiếng Anh");
+  session("custom", day(-1), "20:15", 45);
+  session("custom", day(-2), "19:00", 40, "Nộp bài tập tuần");
+  session("custom", day(-3), "19:30", 50, "Nộp bài tập tuần");
+  pomodoros(day(-4), "10:00", 3);
+  session("custom", day(-6), "15:00", 90);
+  pomodoros(day(-7), "08:30", 2);
+  pomodoros(day(-9), "13:00", 6, "Viết báo cáo SRS");
+  pomodoros(day(-11), "20:00", 2);
+  session("custom", day(-13), "09:00", 60);
+  for (const [back, count] of [[17, 4], [19, 2], [24, 3], [30, 5], [33, 1], [38, 4], [45, 2], [51, 3]]) pomodoros(day(-back), "09:30", count);
+  for (const [back, minutes] of [[66, 120], [74, 45], [98, 90], [127, 60], [140, 30]]) session("custom", day(-back), "20:00", minutes);
 }
 
-function setB({ label, repeat, task }) {
+function setB({ label, repeat, task, session, pomodoros }) {
   const office = label("Đi làm", "accent");
   const gym = label("Gym", "accent-2");
   const reading = label("Đọc sách", "ink");
@@ -208,7 +273,7 @@ function setB({ label, repeat, task }) {
   // Done earlier
   task("Nộp hồ sơ thuế", day(-3), { done: "late", priority: "high", label: office });
   task("Rửa xe", day(-4), { done: "on-time" });
-  task("Chuẩn bị slide họp quý", day(-8), { time: "14:00-17:00", done: "on-time", label: office, focus: 7200 });
+  task("Chuẩn bị slide họp quý", day(-8), { time: "14:00-17:00", done: "on-time", label: office });
 
   // Series
   const daily = repeat("daily", day(-1), { occurrence_count: 2 });
@@ -216,25 +281,67 @@ function setB({ label, repeat, task }) {
   task("Đọc sách 30 phút", today, { series: daily, time: "21:00-21:30", priority: "low", label: reading });
   const weekly = repeat("weekly", day(3), { max_count: 8 });
   task("Lớp yoga", day(3), { series: weekly, time: "09:00-10:00", label: gym });
+
+  // Timer. After the tasks: rows added by an older version of this script keep their ids.
+  pomodoros(today, "08:30", 4, "Gửi báo cáo tuần");
+  session("custom", today, "14:00", 45, "Gói quà Giáng sinh"); // private: the partner sees no name
+  pomodoros(today, "16:00", 1);
+  pomodoros(day(-1), "09:00", 3);
+  session("custom", day(-1), "21:00", 30, "Đọc sách 30 phút");
+  pomodoros(day(-2), "14:00", 2);
+  pomodoros(day(-3), "08:30", 4, "Nộp hồ sơ thuế");
+  session("custom", day(-5), "20:00", 60);
+  pomodoros(day(-6), "10:00", 2);
+  session("custom", day(-8), "14:00", 60, "Chuẩn bị slide họp quý");
+  session("custom", day(-8), "15:15", 60, "Chuẩn bị slide họp quý");
+  pomodoros(day(-10), "09:00", 5);
+  pomodoros(day(-13), "15:30", 2);
+  for (const [back, count] of [[15, 3], [18, 1], [22, 4], [26, 2], [31, 4], [37, 6], [44, 3], [50, 2]]) pomodoros(day(-back), "08:45", count);
+  for (const [back, minutes] of [[62, 75], [80, 150], [101, 40], [119, 100], [146, 60]]) session("custom", day(-back), "19:30", minutes);
 }
 
 // Actions ---------------------------------------------------------------------
 
+/** Sessions for the sample tasks that are there and still have the name they were added with. */
+async function addSessions({ tasks, sessions }) {
+  const titles = new Map((await run(sampleRows(db.from("tasks").select("id, title")))).map((t) => [t.id, t.title]));
+  const known = new Set(tasks.filter((t) => titles.get(t.id) === t.title).map((t) => t.id));
+  await run(db.from("timer_sessions").insert(sessions.map((s) => (known.has(s.task_id) ? s : { ...s, task_id: null }))));
+  await countFocus();
+}
+
+/** The focus time of the sample tasks: breaks do not count (BR-26). */
+async function countFocus() {
+  const done = await run(
+    db.from("timer_sessions").select("task_id, duration_minutes").eq("owner_id", user.id).eq("status", "completed")
+      .in("session_type", ["focus", "custom"]).gte("task_id", FIRST).lte("task_id", LAST),
+  );
+  const seconds = {};
+  for (const s of done) seconds[s.task_id] = (seconds[s.task_id] ?? 0) + s.duration_minutes * 60;
+  for (const [id, focus_seconds] of Object.entries(seconds)) await run(db.from("tasks").update({ focus_seconds }).eq("id", id));
+}
+
 if (action === "add") {
   const before = await status();
-  if (before.sampleTasks || before.sampleLabels || before.sampleSeries) {
+  const started = before.sampleTasks || before.sampleLabels || before.sampleSeries;
+  if (started && before.sampleSessions) {
     console.error("This account already has sample data. Run remove first.");
     process.exit(1);
   }
   const data = build();
-  try {
-    await run(db.from("labels").insert(data.labels));
-    await run(db.from("recurrences").insert(data.series));
-    await run(db.from("tasks").insert(data.tasks));
-    await run(db.from("subtasks").insert(data.subtasks));
-  } catch (error) {
-    await remove(); // never leave half of it behind
-    throw error;
+  if (started) {
+    await addSessions(data);
+  } else {
+    try {
+      await run(db.from("labels").insert(data.labels));
+      await run(db.from("recurrences").insert(data.series));
+      await run(db.from("tasks").insert(data.tasks));
+      await run(db.from("subtasks").insert(data.subtasks));
+      await addSessions(data);
+    } catch (error) {
+      await remove(); // never leave half of it behind
+      throw error;
+    }
   }
 } else if (action === "remove") {
   await remove();
