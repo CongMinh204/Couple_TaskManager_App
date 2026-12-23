@@ -1,9 +1,10 @@
 /**
  * Sample data for trying the app by hand. Writes to the database in .env.local.
  *
- *   npm run sample -- add <email> [a|b]  add sample labels, series, tasks, sub-tasks and timer sessions; the
- *                                      two sets differ, so give each partner their own (default a). An
- *                                      account whose sample tasks have no sessions yet gets only those
+ *   npm run sample -- add <email> [a|b]  add sample labels, series, tasks, sub-tasks, timer sessions and
+ *                                      habits; the two sets differ, so give each partner their own
+ *                                      (default a). An account that has the sample tasks already gets
+ *                                      the sessions and the habits it is missing
  *   npm run sample -- status <email>   count the sample and the other rows
  *   npm run sample -- remove <email>   delete the sample data only
  *
@@ -52,17 +53,22 @@ async function status() {
   const series = await run(sampleRows(db.from("recurrences").select("*", { count: "exact", head: true })));
   const sessions = await run(sampleRows(db.from("timer_sessions").select("*", { count: "exact", head: true })));
   const allSessions = await run(db.from("timer_sessions").select("*", { count: "exact", head: true }).eq("owner_id", user.id));
+  const habits = await run(sampleRows(db.from("habits").select("*", { count: "exact", head: true })));
+  const allHabits = await run(db.from("habits").select("*", { count: "exact", head: true }).eq("owner_id", user.id));
   return {
     sampleTasks: samples,
     sampleLabels: labels,
     sampleSeries: series,
     sampleSessions: sessions,
+    sampleHabits: habits,
     otherTasks: all - samples,
     otherSessions: allSessions - sessions,
+    otherHabits: allHabits - habits,
   };
 }
 
 async function remove() {
+  await run(sampleRows(db.from("habits").delete())); // the checks go with their habit
   await run(sampleRows(db.from("timer_sessions").delete()));
   const series = (await run(sampleRows(db.from("recurrences").select("id")))).map((r) => r.id);
   if (series.length) await run(db.from("tasks").delete().eq("owner_id", user.id).in("series_id", series));
@@ -88,6 +94,9 @@ function instant(date, time) {
   return new Date(asUtc.getTime() - (local.getTime() - asUtc.getTime())).toISOString();
 }
 
+/** 1 = Monday … 7 = Sunday. */
+const weekday = (date) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+
 /** The next date that is the 31st, to try the end-of-month rule (BR-14). */
 function next31st() {
   for (let i = 0; ; i++) if (day(i).endsWith("-31")) return day(i);
@@ -101,6 +110,8 @@ function build() {
   const tasks = [];
   const subtasks = [];
   const sessions = [];
+  const habits = [];
+  const checks = [];
 
   const label = (name, color) => {
     const id = newId();
@@ -177,13 +188,43 @@ function build() {
     }
   };
 
-  const fill = { label, repeat, task, session, pomodoros };
+  /**
+   * A habit that started `since` days ago. Its due days up to yesterday, or up to `until` days ago, reached the
+   * target; `counts` has the checks of the days that differ, { 13: 5 } being five checks 13 days ago.
+   */
+  const habit = (name, icon, color, { since, until = 1, counts = {}, weekdays = [1, 2, 3, 4, 5, 6, 7], target = 1, unit = null, time = null, archived = false }) => {
+    const id = newId();
+    habits.push({
+      id,
+      owner_id: user.id,
+      name: `${TAG} ${name}`,
+      icon,
+      color,
+      weekdays,
+      daily_target: target,
+      unit,
+      reminder_time: time,
+      start_date: day(-since),
+      is_archived: archived,
+      created_at: new Date(Date.now() + habits.length).toISOString(), // the app lists them in this order
+    });
+    for (let back = since; back >= 0; back--) {
+      const date = day(-back);
+      const count = counts[back] ?? (back >= until && weekdays.includes(weekday(date)) ? target : 0);
+      if (count) checks.push({ habit_id: id, owner_id: user.id, log_date: date, count });
+    }
+  };
+
+  const fill = { label, repeat, task, session, pomodoros, habit };
   if (set === "b") setB(fill);
   else setA(fill);
-  return { labels, series, tasks, subtasks, sessions };
+  return { labels, series, tasks, subtasks, sessions, habits, checks };
 }
 
-function setA({ label, repeat, task, session, pomodoros }) {
+/** Three weekdays that are not today's, for a habit that rests today. */
+const restToday = [1, 3, 5].map((n) => ((weekday(today) - 1 + n) % 7) + 1).sort();
+
+function setA({ label, repeat, task, session, pomodoros, habit }) {
   const study = label("Học tập", "accent");
   const home = label("Việc nhà", "accent-2");
   const work = label("Công việc", "ink");
@@ -244,9 +285,17 @@ function setA({ label, repeat, task, session, pomodoros }) {
   session("custom", day(-13), "09:00", 60);
   for (const [back, count] of [[17, 4], [19, 2], [24, 3], [30, 5], [33, 1], [38, 4], [45, 2], [51, 3]]) pomodoros(day(-back), "09:30", count);
   for (const [back, minutes] of [[66, 120], [74, 45], [98, 90], [127, 60], [140, 30]]) session("custom", day(-back), "20:00", minutes);
+
+  // Habits. Last, for the same reason.
+  habit("Uống nước", "droplet", "accent-2", { since: 75, target: 8, unit: "ly", time: "09:00", counts: { 31: 6, 13: 5, 0: 5 } });
+  habit("Đọc sách", "book", "accent", { since: 40, target: 20, unit: "trang", time: "21:30", counts: { 26: 10, 7: 0 } });
+  habit("Ngủ trước 23h", "moon", "ink", { since: 30, counts: { 17: 0, 4: 0, 0: 1 } }); // done today
+  habit("Tập gym", "flame", "accent", { since: 45, weekdays: restToday, time: "17:30", counts: { 20: 0, 21: 0, 22: 0 } });
+  habit("Dậy sớm", "sun", "muted", { since: -3 }); // starts in three days
+  habit("Học tiếng Anh", "cup", "muted", { since: 80, until: 52, counts: { 70: 0, 61: 0 }, archived: true });
 }
 
-function setB({ label, repeat, task, session, pomodoros }) {
+function setB({ label, repeat, task, session, pomodoros, habit }) {
   const office = label("Đi làm", "accent");
   const gym = label("Gym", "accent-2");
   const reading = label("Đọc sách", "ink");
@@ -298,6 +347,13 @@ function setB({ label, repeat, task, session, pomodoros }) {
   pomodoros(day(-13), "15:30", 2);
   for (const [back, count] of [[15, 3], [18, 1], [22, 4], [26, 2], [31, 4], [37, 6], [44, 3], [50, 2]]) pomodoros(day(-back), "08:45", count);
   for (const [back, minutes] of [[62, 75], [80, 150], [101, 40], [119, 100], [146, 60]]) session("custom", day(-back), "19:30", minutes);
+
+  // Habits. Last, for the same reason.
+  habit("Tập yoga", "sparkle", "accent", { since: 50, time: "06:30", counts: { 28: 0, 12: 0, 0: 1 } }); // done today
+  habit("Tưới cây", "habits", "accent-2", { since: 35, target: 2, unit: "lần", counts: { 9: 1, 3: 1, 0: 1 } });
+  habit("Viết nhật ký", "history", "ink", { since: 20, time: "22:00", counts: { 1: 0 } }); // missed yesterday
+  habit("Học guitar", "timer", "muted", { since: 60, weekdays: restToday });
+  habit("Đi bộ sau bữa tối", "sun", "accent-2", { since: 90, until: 45, counts: { 66: 0 }, archived: true });
 }
 
 // Actions ---------------------------------------------------------------------
@@ -324,24 +380,28 @@ async function countFocus() {
 if (action === "add") {
   const before = await status();
   const started = before.sampleTasks || before.sampleLabels || before.sampleSeries;
-  if (started && before.sampleSessions) {
+  if (started && before.sampleSessions && before.sampleHabits) {
     console.error("This account already has sample data. Run remove first.");
     process.exit(1);
   }
   const data = build();
-  if (started) {
-    await addSessions(data);
-  } else {
-    try {
+  try {
+    if (!started) {
       await run(db.from("labels").insert(data.labels));
       await run(db.from("recurrences").insert(data.series));
       await run(db.from("tasks").insert(data.tasks));
       await run(db.from("subtasks").insert(data.subtasks));
-      await addSessions(data);
-    } catch (error) {
-      await remove(); // never leave half of it behind
-      throw error;
     }
+    if (!before.sampleSessions) await addSessions(data);
+    if (!before.sampleHabits) {
+      await run(db.from("habits").insert(data.habits));
+      await run(db.from("habit_logs").insert(data.checks));
+    }
+  } catch (error) {
+    // Never leave half of it behind.
+    if (!started) await remove();
+    else if (!before.sampleHabits) await run(sampleRows(db.from("habits").delete()));
+    throw error;
   }
 } else if (action === "remove") {
   await remove();
