@@ -1,8 +1,8 @@
 import { LEAD_MINUTES } from "@/shared/settings-schema";
 
 export const WEEK_START_OPTIONS = [
-  { value: 1, label: "Thứ Hai" },
-  { value: 7, label: "Chủ Nhật" },
+  { value: "1", label: "Thứ Hai" },
+  { value: "7", label: "Chủ Nhật" },
 ];
 
 export const LEAD_LABELS: Record<(typeof LEAD_MINUTES)[number], string> = {

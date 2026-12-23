@@ -26,7 +26,7 @@ export function CodeInput({ value, onChange, invalid }: { value: string; onChang
         maxLength={12}
         value={value}
         onChange={(e) => onChange(normalizeInviteInput(e.target.value))}
-        className="absolute inset-0 w-full cursor-text bg-transparent text-transparent caret-transparent outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+        className="absolute inset-0 w-full cursor-text rounded-lg bg-transparent text-transparent caret-transparent"
       />
     </div>
   );

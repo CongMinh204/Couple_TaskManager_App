@@ -20,11 +20,14 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "stopwatch", label: "Bấm giờ" },
 ];
 
-/** `width` is the board's: the stopwatch is narrower than the countdown with its list. */
+/**
+ * `width` is the board's: the stopwatch is narrower than the countdown with its list. Windows wider than the
+ * boards are filled instead.
+ */
 function Frame({ width = "max-w-[1040px]", history = true, children }: { width?: string; history?: boolean; children?: ReactNode }) {
   return (
-    <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
-      <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 ${width}`}>
+    <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-dvh wide:pb-7">
+      <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none wide:flex-1 ${width}`}>
         <div className="flex items-center min-[880px]:gap-3">
           <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Hẹn giờ</h1>
           {history && (
@@ -93,10 +96,9 @@ export function TimerScreen() {
   if (mode === "stopwatch") {
     return (
       <Frame width="max-w-[640px]">
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-3.5 wide:flex-1 wide:gap-4">
           <ViewSwitch />
-          <div className="self-center">{modePill}</div>
-          <Stopwatch />
+          <Stopwatch modePill={modePill} />
         </div>
       </Frame>
     );

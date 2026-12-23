@@ -105,6 +105,7 @@ export function LabelsScreen() {
               Tên
               <input
                 autoFocus
+                autoComplete="off"
                 value={editing.name}
                 maxLength={30}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })}

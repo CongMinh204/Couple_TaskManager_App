@@ -79,6 +79,11 @@ export function monthWeeks(date: string, weekStart: number): string[] {
   return days;
 }
 
+/** Six whole weeks around a month: a picker that keeps its height from month to month. */
+export function sixWeeks(date: string, weekStart: number): string[] {
+  return daysFrom(weekRange(monthRange(date).from, weekStart).from, 42);
+}
+
 const SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 /** "T7" */

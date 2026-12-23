@@ -25,6 +25,10 @@ Rule from the project owner (23/12/2026): a screen is coded exactly as its board
   order, sizes, spacing, texts, icons and which controls exist. The computer layout starts at 880px.
 - Do not add, drop, move or reword anything on your own, even when the SRS or SDD lists it. If a board lacks a
   function or a state (empty, error, loading, read-only), report it, have the board changed and approved, then code it.
+- The boards are 1280 wide. Windows from 1360px (variant `wide:`) are filled too: no large empty area beside or under
+  the content (README, C5).
+- Dates, times and lists use the pickers in `src/components/ui`, never those of the browser: they do not follow the
+  palette (README, C6).
 - Use the palette tokens in `src/app/globals.css` for colours, never fixed hex values: the app has three palettes and
   the boards show "olive".
 - When done, compare the screen with the board side by side at the same size, on web and phone, and fix every difference.

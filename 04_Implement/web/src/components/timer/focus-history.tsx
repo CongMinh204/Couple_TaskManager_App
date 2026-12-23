@@ -75,24 +75,26 @@ export function FocusHistory() {
         </p>
       )}
       {history.data && groups.length === 0 && <p className="text-[14px] text-ink-muted">Chưa có phiên nào.</p>}
-      {groups.map((g) => (
-        <section key={g.from}>
-          <h3 className="px-1 pb-1.5 text-[13px] font-semibold text-ink-muted">
-            {g.from === current ? RECENT[period][0] : g.from === previous ? RECENT[period][1] : TITLE[period](g)}
-          </h3>
-          <ul className="border-b border-hairline">
-            {g.sessions.map((s) => (
-              <SessionRow
-                key={s.id}
-                session={s}
-                timeZone={timeZone}
-                withDate={period !== "day"}
-                onDelete={readOnly || history.data?.readOnly ? undefined : () => removeSession(s)}
-              />
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className="flex flex-col gap-3.5 empty:hidden wide:grid wide:grid-cols-2 wide:items-start wide:gap-x-10 wide:gap-y-6">
+        {groups.map((g) => (
+          <section key={g.from} className="min-w-0">
+            <h3 className="px-1 pb-1.5 text-[13px] font-semibold text-ink-muted">
+              {g.from === current ? RECENT[period][0] : g.from === previous ? RECENT[period][1] : TITLE[period](g)}
+            </h3>
+            <ul className="border-b border-hairline">
+              {g.sessions.map((s) => (
+                <SessionRow
+                  key={s.id}
+                  session={s}
+                  timeZone={timeZone}
+                  withDate={period !== "day"}
+                  onDelete={readOnly || history.data?.readOnly ? undefined : () => removeSession(s)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </>
   );
 }
@@ -101,7 +103,7 @@ export function FocusHistoryScreen() {
   const { readOnly } = useViewing();
   return (
     <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
-      <div className="flex max-w-[760px] flex-col gap-3.5">
+      <div className="flex max-w-[760px] flex-col gap-3.5 wide:max-w-none">
         <div className="-ml-2 flex items-center gap-2">
           <Link href="/timer" aria-label="Quay lại" className="grid size-10 place-items-center">
             <Icon name="back" />

@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
+import { DateField } from "@/components/ui/date-field";
 import { ConfirmDialog, FormDialog } from "@/components/ui/dialog";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
+import { TimeField } from "@/components/ui/time-field";
 import { LEAD_OPTIONS } from "@/components/settings/settings-options";
 import { message } from "@/constants/messages";
+import { useSession, useSettings } from "@/hooks/use-account";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCreateTask, useLabels, useUpdateTask } from "@/hooks/use-tasks";
 import { localDate } from "@/lib/task-groups";
@@ -114,8 +118,8 @@ export function repeatChoices(wide: boolean, current: RepeatType | ""): (RepeatT
 
 const caption = "text-[13px] font-semibold text-ink-muted";
 const errorCls = "text-[13px] font-medium text-danger";
-const pill = "relative rounded-md border bg-surface px-2.5 py-[5px] text-[14px]";
-const overlay = "absolute inset-0 size-full cursor-pointer text-base opacity-0";
+/** A value in an outlined box; pressing it opens the picker. */
+const pill = "rounded-md border bg-surface px-2.5 py-[5px] text-[14px]";
 
 function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
   return (
@@ -127,26 +131,6 @@ function Row({ icon, label, children }: { icon: IconName; label: string; childre
       {children}
     </div>
   );
-}
-
-/** A value in an outlined box, with the browser's own picker lying invisibly over it. */
-function Pill({ text, invalid = false, children }: { text: string; invalid?: boolean; children: ReactNode }) {
-  return (
-    <span
-      className={`${pill} ${invalid ? "border-danger" : "border-outline"} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink`}
-    >
-      {text}
-      {children}
-    </span>
-  );
-}
-
-function openPicker(e: MouseEvent<HTMLInputElement>) {
-  try {
-    e.currentTarget.showPicker();
-  } catch {
-    // Browsers without showPicker: the field still takes the keyboard.
-  }
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -170,6 +154,8 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
   const [askScope, setAskScope] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const labels = useLabels();
+  const today = localDate(new Date(), useSession().data?.timeZone ?? "UTC");
+  const weekStart = useSettings().data?.settings.weekStart ?? 1;
   const create = useCreateTask();
   const update = useUpdateTask(task?.id ?? "");
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -255,6 +241,8 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     </Section>
   );
 
+  const timePill = `${pill} ${errors.startTime || errors.endTime ? "border-danger" : "border-outline"}`;
+
   return (
     <FormDialog
       title={task ? "Sửa việc" : "Thêm việc"}
@@ -269,12 +257,13 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           <span className={caption}>Tên việc *</span>
           <input
             ref={titleRef}
+            autoComplete="off"
             value={f.title}
             maxLength={TASK_LIMITS.title}
             onChange={(e) => set("title", e.target.value)}
             aria-invalid={!!errors.title}
             aria-describedby={errors.title ? "title-error" : undefined}
-            className="border-b border-outline bg-transparent py-1 text-[20px] font-semibold outline-none aria-invalid:border-danger"
+            className="border-b border-outline bg-transparent py-1 text-[20px] font-semibold outline-none focus:border-ink aria-invalid:border-danger"
           />
         </label>
         {errors.title && <p id="title-error" role="alert" className={`pt-1 ${errorCls}`}>{errors.title}</p>}
@@ -287,22 +276,20 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           maxLength={TASK_LIMITS.notes}
           placeholder="Thêm ghi chú"
           onChange={(e) => set("notes", e.target.value)}
-          className="box-content h-14 resize-none placeholder:text-ink-muted rounded-lg border border-outline bg-surface px-3 py-2.5 outline-none min-[880px]:h-12"
+          className="box-content h-14 resize-none placeholder:text-ink-muted rounded-lg border border-outline bg-surface px-3 py-2.5 outline-none focus:border-ink min-[880px]:h-12"
         />
       </label>
 
       <div className="overflow-hidden rounded-[10px] border border-hairline bg-surface">
         <Row icon="calendar" label="Ngày">
-          <Pill text={numericDate(f.dueDate)}>
-            <input
-              type="date"
-              aria-label="Ngày"
-              value={f.dueDate}
-              onClick={openPicker}
-              onChange={(e) => e.target.value && set("dueDate", e.target.value)}
-              className={overlay}
-            />
-          </Pill>
+          <DateField
+            label="Ngày"
+            value={f.dueDate}
+            today={today}
+            weekStart={weekStart}
+            onChange={(v) => set("dueDate", v)}
+            className={`${pill} border-outline`}
+          />
         </Row>
         {!wide && (
           <Row icon="sun" label="Cả ngày">
@@ -311,27 +298,9 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
         )}
         {!f.isAllDay && (
           <Row icon="clock" label="Giờ">
-            <Pill text={f.startTime} invalid={!!errors.startTime || !!errors.endTime}>
-              <input
-                type="time"
-                aria-label="Bắt đầu"
-                value={f.startTime}
-                onClick={openPicker}
-                onChange={(e) => e.target.value && set("startTime", e.target.value)}
-                className={overlay}
-              />
-            </Pill>
+            <TimeField label="Bắt đầu" value={f.startTime} onChange={(v) => set("startTime", v)} className={timePill} />
             –
-            <Pill text={f.endTime} invalid={!!errors.startTime || !!errors.endTime}>
-              <input
-                type="time"
-                aria-label="Kết thúc"
-                value={f.endTime}
-                onClick={openPicker}
-                onChange={(e) => e.target.value && set("endTime", e.target.value)}
-                className={overlay}
-              />
-            </Pill>
+            <TimeField label="Kết thúc" value={f.endTime} onChange={(v) => set("endTime", v)} className={timePill} />
           </Row>
         )}
         {wide && f.isAllDay && (
@@ -345,13 +314,13 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           <p role="alert" className={`px-3 pb-2.5 text-right ${errorCls}`}>{errors.endTime ?? errors.startTime}</p>
         )}
         <Row icon="bell" label="Nhắc trước">
-          <Pill text={LEAD_OPTIONS.find((o) => o.value === f.lead)?.label ?? ""}>
-            <select aria-label="Nhắc trước" value={f.lead} onChange={(e) => set("lead", e.target.value)} className={overlay}>
-              {LEAD_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </Pill>
+          <SelectField
+            label="Nhắc trước"
+            value={f.lead}
+            options={LEAD_OPTIONS}
+            onChange={(v) => set("lead", v)}
+            className={`${pill} border-outline`}
+          />
         </Row>
       </div>
 

@@ -7,18 +7,20 @@ import { useState, type ReactNode } from "react";
 import { PALETTES, type Palette } from "@/constants/palettes";
 import { message } from "@/constants/messages";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { SelectField } from "@/components/ui/select-field";
 import { useSession, useSettings, useUpdateSettings } from "@/hooks/use-account";
 import { utcOffsetLabel } from "@/lib/dates";
 import { forgetPalette } from "@/lib/palette-storage";
 import { Switch } from "@/components/ui/switch";
+import { TimeField } from "@/components/ui/time-field";
 import { signOut } from "@/services/account";
 import { LEAD_MINUTES } from "@/shared/settings-schema";
 import { LEAD_OPTIONS, timeZoneOptions, WEEK_START_OPTIONS } from "./settings-options";
 
 const groupTitle = "px-1 pb-1.5 text-[12px] font-semibold uppercase tracking-[.06em] text-ink-muted";
 const group = "overflow-hidden rounded-[10px] border border-hairline bg-surface";
-const selectClass =
-  "max-w-[55%] cursor-pointer appearance-none truncate rounded-md bg-transparent py-1 pr-1 text-right text-sm text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink";
+const valueClass = "flex max-w-[60%] items-center gap-1 rounded-md text-right text-sm text-ink-muted";
+const arrow = <Icon name="chevron" size={16} />;
 
 export function SettingsScreen() {
   const session = useSession();
@@ -133,57 +135,47 @@ export function SettingsScreen() {
             <div className={groupTitle}>Thời gian và nhắc nhở</div>
             <div className={group}>
               <Row icon="calendar" label="Ngày đầu tuần">
-                <select
-                  aria-label="Ngày đầu tuần"
-                  className={selectClass}
-                  value={data.settings.weekStart}
-                  onChange={(e) => update.mutate({ weekStart: Number(e.target.value) })}
-                >
-                  {WEEK_START_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
+                <SelectField
+                  label="Ngày đầu tuần"
+                  value={String(data.settings.weekStart)}
+                  options={WEEK_START_OPTIONS}
+                  onChange={(v) => update.mutate({ weekStart: Number(v) })}
+                  className={valueClass}
+                  after={arrow}
+                />
               </Row>
               <Row icon="globe" label="Múi giờ">
-                <select
-                  aria-label="Múi giờ"
-                  className={selectClass}
+                <SelectField
+                  label="Múi giờ"
                   value={data.timeZone}
-                  onChange={(e) => update.mutate({ timeZone: e.target.value })}
-                >
-                  {timeZoneOptions(data.timeZone).map((tz) => (
-                    <option key={tz} value={tz}>{`${tz.replace(/_/g, " ")} (${utcOffsetLabel(tz)})`}</option>
-                  ))}
-                </select>
+                  options={timeZoneOptions(data.timeZone).map((tz) => ({
+                    value: tz,
+                    label: `${tz.replace(/_/g, " ")} (${utcOffsetLabel(tz)})`,
+                  }))}
+                  onChange={(v) => update.mutate({ timeZone: v })}
+                  className={valueClass}
+                  after={arrow}
+                />
               </Row>
               <Row icon="bell" label="Nhắc trước mặc định">
-                <select
-                  aria-label="Nhắc trước mặc định"
-                  className={selectClass}
+                <SelectField
+                  label="Nhắc trước mặc định"
                   value={data.settings.defaultLeadMinutes === null ? "" : String(data.settings.defaultLeadMinutes)}
-                  onChange={(e) =>
-                    update.mutate({
-                      defaultLeadMinutes: e.target.value === "" ? null : (Number(e.target.value) as (typeof LEAD_MINUTES)[number]),
-                    })
+                  options={LEAD_OPTIONS}
+                  onChange={(v) =>
+                    update.mutate({ defaultLeadMinutes: v === "" ? null : (Number(v) as (typeof LEAD_MINUTES)[number]) })
                   }
-                >
-                  {LEAD_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
+                  className={valueClass}
+                  after={arrow}
+                />
               </Row>
               <Row icon="clock" label="Giờ nhắc việc cả ngày">
-                <input
-                  type="time"
-                  aria-label="Giờ nhắc việc cả ngày"
-                  className="rounded-md bg-transparent text-right text-sm text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink"
-                  defaultValue={data.settings.allDayReminderTime}
-                  onBlur={(e) => {
-                    const value = e.target.value;
-                    if (/^\d\d:\d\d$/.test(value) && value !== data.settings.allDayReminderTime) {
-                      update.mutate({ allDayReminderTime: value });
-                    }
-                  }}
+                <TimeField
+                  label="Giờ nhắc việc cả ngày"
+                  value={data.settings.allDayReminderTime}
+                  onChange={(v) => update.mutate({ allDayReminderTime: v })}
+                  className={valueClass}
+                  after={arrow}
                 />
               </Row>
             </div>

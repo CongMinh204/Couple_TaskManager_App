@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { labelStroke, longDate, timeRange } from "@/components/tasks/task-format";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { message } from "@/constants/messages";
 import { dayBlocks, hourRange } from "@/lib/calendar";
@@ -24,6 +26,7 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
       {blocks.map(({ task, startMin, endMin, lane, lanes }) => (
         <Link
           key={task.id}
+          data-block
           href={`/tasks/${task.id}`}
           className="absolute overflow-hidden rounded-lg border border-l-[3px] border-hairline bg-surface px-2.5 py-[5px] text-[12px]"
           style={{
@@ -52,61 +55,75 @@ export function DayPanel({
   viewerTimeZone,
   readOnly,
   loading,
+  fill = false,
 }: {
   date: string;
   tasks: TaskDto[];
   viewerTimeZone: string;
   readOnly: boolean;
   loading: boolean;
+  /** As high as its parent, with the hours scrolling inside. */
+  fill?: boolean;
 }) {
   const allDay = tasks.filter((t) => t.isAllDay);
+  const scroller = useRef<HTMLDivElement>(null);
+  // A day whose first task is late would look empty: it opens at that task.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!fill || !el) return;
+    const below = (el.querySelector("[data-block]")?.getBoundingClientRect().bottom ?? 0) - el.getBoundingClientRect().top + el.scrollTop;
+    el.scrollTop = below > el.clientHeight ? below - el.clientHeight / 2 : 0;
+  }, [fill, date, loading]);
+
   return (
-    <section aria-label="Việc của ngày đã chọn" className="flex flex-col gap-2.5 min-[880px]:gap-3">
+    <section
+      aria-label="Việc của ngày đã chọn"
+      className={`flex flex-col gap-2.5 min-[880px]:gap-3 ${fill ? "h-full" : ""}`}
+    >
       <div className="flex items-baseline justify-between">
         <h2 className="text-[16px] font-bold min-[880px]:text-[17px]">{longDate(date)}</h2>
         <span className="text-[13px] text-ink-muted">{loading ? "Đang tải…" : `${tasks.length} việc`}</span>
       </div>
 
-      {!loading && tasks.length === 0 && (
-        <div className="flex flex-col items-center gap-3 px-4 py-7 text-center text-ink-muted">
-          <span className="grid size-16 place-items-center rounded-[18px] bg-sidebar">
-            <Icon name="calendar" size={24} />
-          </span>
-          {message("MSG20")}
-          {!readOnly && (
-            <Link
-              href={`/tasks/new?date=${date}`}
-              scroll={false}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
-            >
-              <Icon name="plus" size={16} />
-              Thêm việc vào ngày này
-            </Link>
-          )}
-        </div>
-      )}
+      <div ref={scroller} className={fill ? "-mt-2 -mr-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-2 pr-3 [scrollbar-width:thin]" : "contents"}>
+        {!loading && tasks.length === 0 && (
+          <EmptyState icon="calendar" className={fill ? "flex-1 justify-center" : ""}>
+            {message("MSG20")}
+            {!readOnly && (
+              <Link
+                href={`/tasks/new?date=${date}`}
+                scroll={false}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
+              >
+                <Icon name="plus" size={16} />
+                Thêm việc vào ngày này
+              </Link>
+            )}
+          </EmptyState>
+        )}
 
-      {allDay.length > 0 && (
-        <div>
-          <div className="mb-1.5 hidden text-[13px] font-semibold text-ink-muted min-[880px]:block">Cả ngày</div>
-          <ul className="flex flex-wrap gap-1.5 min-[880px]:-my-[3px]">
-            {allDay.map((t) => (
-              <li key={t.id} className="min-w-0">
-                <Link
-                  href={`/tasks/${t.id}`}
-                  className={`block truncate rounded-lg bg-highlight px-2.5 py-1.5 text-[13px] font-medium min-[880px]:leading-4 ${
-                    t.status === "done" ? "text-ink-muted line-through" : ""
-                  }`}
-                >
-                  {t.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {allDay.length > 0 && (
+          <div>
+            <div className="mb-1.5 hidden text-[13px] font-semibold text-ink-muted min-[880px]:block">Cả ngày</div>
+            <ul className="flex flex-wrap gap-1.5 min-[880px]:-my-[3px]">
+              {allDay.map((t) => (
+                <li key={t.id} className="min-w-0">
+                  <Link
+                    href={`/tasks/${t.id}`}
+                    className={`block truncate rounded-lg bg-highlight px-2.5 py-1.5 text-[13px] font-medium min-[880px]:leading-4 ${
+                      t.status === "done" ? "text-ink-muted line-through" : ""
+                    }`}
+                  >
+                    {t.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-      {tasks.length > 0 && <HourStrip tasks={tasks} date={date} timeZone={viewerTimeZone} />}
+        {tasks.length > 0 && <HourStrip tasks={tasks} date={date} timeZone={viewerTimeZone} />}
+      </div>
     </section>
   );
 }

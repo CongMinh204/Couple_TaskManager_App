@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
 import { ChipGroup } from "@/components/ui/chip-group";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
+import { SelectField } from "@/components/ui/select-field";
 import { message } from "@/constants/messages";
 import { useTaskGroups } from "@/hooks/use-tasks";
 import { useNow, useTimerCommand, type TimerState } from "@/hooks/use-timer";
@@ -24,6 +26,7 @@ import {
 } from "@/lib/timer";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
 import { SessionRow } from "./session-row";
+import { TimerCard } from "./timer-card";
 import { TYPE_LABELS, usualMinutes, type TimerSettings } from "./timer-format";
 
 const TYPES: SessionType[] = ["focus", "short_break", "long_break", "custom"];
@@ -47,7 +50,7 @@ function Ring({
   const total = minutes * 60_000;
   const left = session ? Math.min(total, timeLeft(session, now)) : total;
   return (
-    <div className="relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px]">
+    <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,100dvh-464px,440px)]">
       <svg
         viewBox="0 0 260 260"
         fill="none"
@@ -68,7 +71,7 @@ function Ring({
       </svg>
       <div className="relative text-center">
         <div className="text-[13px] text-ink-muted">{TYPE_LABELS[type]}</div>
-        <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[60px]">
+        <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[20cqw]">
           {countdownText(left)}
         </div>
         <div className="text-[13px] text-ink-muted">
@@ -94,11 +97,11 @@ function TaskCard({ title }: { title: string }) {
   );
 }
 
-const card = "flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3";
+const card = "flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3 wide:w-full wide:max-w-[520px]";
 const button =
   "flex h-[50px] min-w-[128px] items-center justify-center gap-2 rounded-[14px] font-semibold disabled:opacity-50 min-[880px]:h-12 min-[880px]:rounded-xl";
 
-/** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers. */
+/** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers: as high as the timer on wide windows. */
 export function Countdown({
   state,
   settings,
@@ -137,9 +140,11 @@ export function Countdown({
     "Hôm nay": groups.today.filter((t) => t.status === "todo"),
     "Sắp tới": groups.upcoming,
   };
-  const tasks = todo && Object.entries(todo).map(([name, list]) => ({ name, list: list.filter((t) => !isHidden(t)) }));
+  const tasks = Object.entries(todo ?? {}).flatMap(([group, list]) =>
+    list.filter((t) => !isHidden(t)).map((t) => ({ ...t, group })),
+  );
   const wanted = picked ?? taskToContinue(recent)?.id;
-  const chosen = tasks?.flatMap((g) => g.list).find((t) => t.id === wanted);
+  const chosen = tasks.find((t) => t.id === wanted);
 
   const start = () => {
     unlockEndSound();
@@ -158,32 +163,37 @@ export function Countdown({
   };
 
   return (
-    <div className="flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:flex-wrap min-[880px]:items-start min-[880px]:gap-6">
-      <section aria-label="Hẹn giờ" className="flex min-w-0 flex-col gap-3.5 min-[880px]:flex-[1_1_420px]">
-        <div className="self-center min-[880px]:self-start">{modePill}</div>
-        <ChipGroup
-          label="Loại phiên"
-          value={type}
-          options={TYPES.map((t) => ({ value: t, label: t === "custom" ? TYPE_LABELS[t] : `${TYPE_LABELS[t]} ${usual[t]}` }))}
-          onChange={setChoice}
-          disabled={!!session}
-          className="justify-center min-[880px]:justify-start"
-        />
-        {!session && choice === "custom" && (
-          <div className="flex flex-col items-center gap-1 text-[13px] min-[880px]:items-start">
-            <label className="flex items-center gap-2">
-              Số phút
-              <input
-                inputMode="numeric"
-                value={custom}
-                onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                aria-invalid={invalid}
-                className="w-14 rounded-md border border-outline bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-ink aria-[invalid=true]:border-danger"
-              />
-            </label>
-            {invalid && <p className="text-danger">{message("MSG19")}</p>}
-          </div>
-        )}
+    <div className="flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:flex-wrap min-[880px]:items-start min-[880px]:gap-6 wide:flex-1 wide:flex-nowrap wide:items-stretch wide:gap-5">
+      <TimerCard
+        label="Hẹn giờ"
+        modePill={<div className="self-center min-[880px]:self-start wide:self-center">{modePill}</div>}
+        className="min-[880px]:flex-[1_1_420px]"
+      >
+        <div className="flex flex-col gap-3.5 wide:flex-row wide:flex-wrap wide:justify-center">
+          <ChipGroup
+            label="Loại phiên"
+            value={type}
+            options={TYPES.map((t) => ({ value: t, label: t === "custom" ? TYPE_LABELS[t] : `${TYPE_LABELS[t]} ${usual[t]}` }))}
+            onChange={setChoice}
+            disabled={!!session}
+            className="justify-center min-[880px]:justify-start"
+          />
+          {!session && choice === "custom" && (
+            <div className="flex flex-col items-center gap-1 text-[13px] min-[880px]:items-start">
+              <label className="flex items-center gap-2">
+                Số phút
+                <input
+                  inputMode="numeric"
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                  aria-invalid={invalid}
+                  className="w-14 rounded-md border border-outline bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-ink aria-[invalid=true]:border-danger"
+                />
+              </label>
+              {invalid && <p className="text-danger">{message("MSG19")}</p>}
+            </div>
+          )}
+        </div>
         <Ring session={session} type={type} minutes={minutes} skew={skew} position={cyclePosition(type, focusDone(today))} />
         <div className="flex justify-center gap-2.5">
           {session ? (
@@ -226,35 +236,24 @@ export function Countdown({
               </Link>
             )
           : isFocus(choice) && (
-              <label className={`relative ${card} has-focus-visible:outline-2 has-focus-visible:outline-ink`}>
+              <SelectField
+                label="Việc đang tập trung"
+                value={chosen?.id ?? ""}
+                options={[
+                  { value: "", label: "Không gắn việc" },
+                  ...tasks.map((t) => ({ value: t.id, label: t.title, group: t.group })),
+                ]}
+                onChange={setPicked}
+                className={`${card} text-left`}
+              >
                 <TaskCard title={chosen?.title ?? "Không gắn việc"} />
-                <select
-                  aria-label="Việc đang tập trung"
-                  value={chosen?.id ?? ""}
-                  onChange={(e) => setPicked(e.target.value)}
-                  className="absolute inset-0 size-full cursor-pointer opacity-0"
-                >
-                  <option value="">Không gắn việc</option>
-                  {tasks?.map(
-                    ({ name, list }) =>
-                      list.length > 0 && (
-                        <optgroup key={name} label={name}>
-                          {list.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.title}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ),
-                  )}
-                </select>
-              </label>
+              </SelectField>
             )}
-      </section>
+      </TimerCard>
 
       <section
         aria-label="Phiên hôm nay"
-        className="hidden min-w-0 flex-[1_1_374px] flex-col gap-1 rounded-[10px] border border-hairline bg-surface p-4 min-[880px]:flex"
+        className="hidden min-w-0 flex-[1_1_374px] flex-col gap-1 rounded-[10px] border border-hairline bg-surface p-4 min-[880px]:flex wide:flex-[2_1_0]"
       >
         <div className="flex items-center justify-between">
           <b className="text-[15px]">Hôm nay</b>
@@ -262,11 +261,19 @@ export function Countdown({
             {hoursMinutes(totals.minutes)} · {totals.count} phiên
           </span>
         </div>
-        <ul>
-          {today.map((s) => (
-            <SessionRow key={s.id} session={s} timeZone={timeZone} />
-          ))}
-        </ul>
+        {today.length > 0 ? (
+          <div className="wide:relative wide:-mr-2 wide:min-h-60 wide:flex-1">
+            <ul className="[scrollbar-width:thin] wide:absolute wide:inset-0 wide:overflow-y-auto wide:pr-2">
+              {today.map((s) => (
+                <SessionRow key={s.id} session={s} timeZone={timeZone} />
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <EmptyState icon="timer" className="wide:flex-1 wide:justify-center">
+            Chưa có phiên nào hôm nay
+          </EmptyState>
+        )}
       </section>
     </div>
   );

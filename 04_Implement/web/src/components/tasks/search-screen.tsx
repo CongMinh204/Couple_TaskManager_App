@@ -59,7 +59,7 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
         </button>
         <form
           role="search"
-          className="flex h-11 flex-1 items-center gap-2 rounded-[10px] border border-hairline bg-surface px-3"
+          className="flex h-11 flex-1 items-center gap-2 rounded-[10px] border border-hairline bg-surface px-3 focus-within:border-ink"
           onSubmit={(e) => {
             e.preventDefault();
             remember();
@@ -72,6 +72,7 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
           <input
             autoFocus
             type="search"
+            autoComplete="off"
             aria-label="Tìm việc"
             placeholder="Tìm việc, ghi chú, nhãn…"
             value={keyword}

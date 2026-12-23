@@ -95,6 +95,8 @@ C1 and C2 are approved by the project owner. The others were chosen while coding
 | C2 | The partner's side is named after the partner, "Của Linh", instead of "Của người ấy". | `ViewSwitch` |
 | C3 | A new task starts with a time (next full hour, one hour long) instead of "Cả ngày", as on the boards. | `task-form.tsx` |
 | C4 | Phones show the tab bar on the five tabs only. The screens under them go back with their own button, as on the boards. | `app-shell.tsx` |
+| C5 | Windows from 1360 px fill their width (the boards are 1280 px wide). The month shows the names of the tasks under the header of the week view, the timer and the list of today are two cards of equal height, and the history has two columns. | `wide-month.tsx`, `timer-card.tsx`, `focus-history.tsx` |
+| C6 | Dates, times and lists are picked in cards of the app: those of the browser do not follow the palette. A closed field looks as on the boards. Scrollbars, the selection and the focus ring follow the palette too. | `components/ui/popover.tsx`, `globals.css` |
 | T1 | A session can be paused and resumed ("Tạm dừng" is on the board, not in SDD 2.7.9 and 4.2.11): column `paused_at`, actions `pause` and `resume`. | migration `20261223000000` |
 | T2 | A custom session is focus time: it counts in "Phiên x/4", in the totals and for its task. | `isFocus()` |
 | T3 | "Phiên x/4" counts the focus sessions completed today since the last long break. | `focusDone()` |

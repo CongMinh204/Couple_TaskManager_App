@@ -20,6 +20,7 @@ import {
   bucketByDay,
   monthRange,
   monthTitle,
+  monthWeeks,
   rangeTitle,
   taskDay,
   threeDays,
@@ -32,6 +33,7 @@ import { MiniMonth } from "./mini-month";
 import { MonthGrid } from "./month-grid";
 import { TaskSummary } from "./task-summary";
 import { TimeGrid } from "./time-grid";
+import { WideMonth } from "./wide-month";
 
 type View = "month" | "week" | "days";
 const VIEWS: { value: View; label: string }[] = [
@@ -41,6 +43,8 @@ const VIEWS: { value: View; label: string }[] = [
 ];
 /** Names of one step back and forth. */
 const STEP: Record<View, string> = { month: "Tháng", week: "Tuần", days: "3 ngày" };
+/** Wider than the computer boards (1280), whose month would leave the rest of the window empty. */
+const WIDE = "(min-width: 1360px)";
 
 /**
  * The view and the day. They are also written to the address, so that coming back from a task or
@@ -79,11 +83,13 @@ export function CalendarLoading() {
 /**
  * SC-06 Lịch (UC-15, UC-16, UC-17) of the person being viewed. Computers: a month with the picked day
  * beside it, or a week; phones: a month with the day under it, a week, or 3 days (their usual view).
+ * On wide windows the month has the frame of the week and fills the window.
  */
 export function CalendarScreen() {
   const session = useSession().data;
   const weekStart = useSettings().data?.settings.weekStart ?? 1;
   const phone = !useMediaQuery("(min-width: 880px)");
+  const wide = useMediaQuery(WIDE);
   const viewing = useViewing();
   const { isHidden } = usePendingDeletes();
   const place = useCalendarPlace();
@@ -104,8 +110,10 @@ export function CalendarScreen() {
   // A computer has room for the whole week where a phone shows 3 days.
   const view: View = !phone && place.view === "days" ? "week" : (place.view ?? usual);
 
-  const days = view === "week" ? weekDays(day, weekStart) : threeDays(day);
-  const { from, to } = view === "month" ? monthRange(day) : { from: days[0], to: days[days.length - 1] };
+  const days =
+    view === "month" ? monthWeeks(day, weekStart) : view === "week" ? weekDays(day, weekStart) : threeDays(day);
+  // Only the wide month also shows the tasks of the days around it.
+  const { from, to } = view === "month" && !wide ? monthRange(day) : { from: days[0], to: days[days.length - 1] };
   const calendar = useCalendar({ ownerId: viewing.ownerId, from, to });
   if (!session) return <CalendarLoading />;
 
@@ -150,7 +158,16 @@ export function CalendarScreen() {
       onDelete={() => del.request(open)}
     />
   );
-  const month = (
+  const month = wide ? (
+    <WideMonth
+      day={day}
+      days={days}
+      today={today}
+      weekStart={weekStart}
+      tasksByDay={tasksByDay}
+      onPick={(date) => go({ date })}
+    />
+  ) : (
     <MonthGrid
       day={day}
       today={today}
@@ -166,6 +183,7 @@ export function CalendarScreen() {
       viewerTimeZone={timeZone}
       readOnly={readOnly}
       loading={calendar.isPending || calendar.isPlaceholderData}
+      fill={wide}
     />
   );
 
@@ -194,7 +212,7 @@ export function CalendarScreen() {
     );
   }
 
-  if (view === "month") {
+  if (view === "month" && !wide) {
     const card = "flex min-w-0 flex-[1_1_380px] flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-4";
     return (
       <main className="flex w-full max-w-[1112px] flex-col gap-4 px-9 pt-7 pb-12">
@@ -230,10 +248,12 @@ export function CalendarScreen() {
   if (!phone) {
     const arrow = "grid size-9 place-items-center rounded-lg";
     return (
-      <main className="flex min-w-0 flex-col gap-3.5 px-6 pt-6 pb-8">
-        <SidebarExtra>
-          <MiniMonth days={days} today={today} weekStart={weekStart} onPick={(date) => go({ date })} />
-        </SidebarExtra>
+      <main className={`flex min-w-0 flex-col gap-3.5 px-6 pt-6 ${view === "week" ? "pb-8" : "h-dvh min-h-[620px] pb-6"}`}>
+        {view === "week" && (
+          <SidebarExtra>
+            <MiniMonth days={days} today={today} weekStart={weekStart} onPick={(date) => go({ date })} />
+          </SidebarExtra>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
           <ViewPill compact />
@@ -253,19 +273,28 @@ export function CalendarScreen() {
           <button type="button" onClick={goToday} className={todayButton}>
             Hôm nay
           </button>
-          <button type="button" aria-label="Tuần trước" onClick={() => step(-1)} className={arrow}>
+          <button type="button" aria-label={`${STEP[view]} trước`} onClick={() => step(-1)} className={arrow}>
             <Icon name="back" />
           </button>
-          <button type="button" aria-label="Tuần sau" onClick={() => step(1)} className={arrow}>
+          <button type="button" aria-label={`${STEP[view]} sau`} onClick={() => step(1)} className={arrow}>
             <Icon name="chevron" />
           </button>
-          <b aria-live="polite" className="flex-1 text-[18px] whitespace-nowrap">{rangeTitle(from, to)}</b>
+          <b aria-live="polite" className="flex-1 text-[18px] whitespace-nowrap">
+            {view === "week" ? rangeTitle(from, to) : monthTitle(day)}
+          </b>
           <PillSwitch label="Kiểu xem" value={view} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
         </div>
         {failed}
-        <div className="overflow-x-auto">
-          <div className="min-w-[760px] pt-1">{grid(summary)}</div>
-        </div>
+        {view === "week" ? (
+          <div className="overflow-x-auto">
+            <div className="min-w-[760px] pt-1">{grid(summary)}</div>
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 gap-5">
+            {month}
+            <div className="w-[clamp(360px,27vw,480px)] flex-none rounded-[10px] border border-hairline bg-surface p-4">{dayPanel}</div>
+          </div>
+        )}
         {del.dialog}
       </main>
     );
