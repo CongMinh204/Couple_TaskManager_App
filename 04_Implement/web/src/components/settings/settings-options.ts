@@ -1,4 +1,4 @@
-import { LEAD_MINUTES } from "@/shared/settings-schema";
+import { END_BELLS, LEAD_MINUTES, type EndBell } from "@/shared/settings-schema";
 
 export const WEEK_START_OPTIONS = [
   { value: "1", label: "Thứ Hai" },
@@ -19,6 +19,15 @@ export const LEAD_OPTIONS: { value: string; label: string }[] = [
   { value: "", label: "Không nhắc" },
   ...LEAD_MINUTES.map((m) => ({ value: String(m), label: LEAD_LABELS[m] })),
 ];
+
+/** "Chuông báo" (UC-22). */
+export const BELL_LABELS: Record<EndBell, string> = {
+  single: "Một tiếng ngân",
+  two_notes: "Hai nốt",
+  wind_chime: "Chuông gió",
+  off: "Tắt chuông",
+};
+export const BELL_OPTIONS = END_BELLS.map((value) => ({ value, label: BELL_LABELS[value] }));
 
 export function timeZoneOptions(current: string): string[] {
   const all = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];

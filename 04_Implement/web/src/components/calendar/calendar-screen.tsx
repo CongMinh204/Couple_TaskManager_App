@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SettingsLink } from "@/components/shell/page-header";
+import { AccountMenu } from "@/components/shell/account-menu";
 import { SidebarExtra } from "@/components/shell/sidebar-extra";
 import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
 import { useDeleteTask } from "@/components/tasks/delete-task";
@@ -307,7 +307,7 @@ export function CalendarScreen() {
       <div className="flex flex-col gap-2.5 px-3.5 pt-11 pb-2">
         <div className="flex items-center">
           <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
-          <SettingsLink size="size-11" />
+          <AccountMenu className="grid size-11 flex-none place-items-center" />
         </div>
         <ViewPill compact />
         <ViewNote />

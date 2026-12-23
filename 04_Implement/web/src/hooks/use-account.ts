@@ -1,15 +1,17 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import type { SettingsDto } from "@/server/dtos/session";
-import { getSession, getSettings, updateSettings } from "@/services/account";
+import { getSession, getSettings, saveAvatar, signOut, updateSettings } from "@/services/account";
 import type { UpdateSettingsRequest } from "@/shared/settings-schema";
-import { applyPalette } from "@/lib/palette-storage";
+import { applyPalette, forgetPalette } from "@/lib/palette-storage";
 
 export const accountKeys = {
   session: ["session"] as const,
   settings: ["settings"] as const,
 };
+export const pairingKey = ["pairing"] as const;
 
 export function useSession() {
   return useQuery({ queryKey: accountKeys.session, queryFn: getSession, staleTime: 5 * 60_000 });
@@ -29,7 +31,13 @@ export function useSettings() {
 /** Optimistic settings update: the palette changes at once (UC-35), rolled back on error. */
 export function useUpdateSettings() {
   const client = useQueryClient();
+  /** An answer does not know about the changes that are still on their way. */
+  const isLast = () => client.isMutating({ mutationKey: accountKeys.settings }) === 1;
   return useMutation({
+    networkMode: "always",
+    mutationKey: accountKeys.settings,
+    // One after the other, so that the last change also is the last one saved.
+    scope: { id: "settings" },
     mutationFn: (patch: UpdateSettingsRequest) => updateSettings(patch),
     onMutate: async (patch) => {
       await client.cancelQueries({ queryKey: accountKeys.settings });
@@ -50,9 +58,37 @@ export function useUpdateSettings() {
         applyPalette(context.previous.settings.palette);
       }
     },
-    onSuccess: (data) => {
-      client.setQueryData(accountKeys.settings, data);
-      if (data.timeZone) client.invalidateQueries({ queryKey: accountKeys.session });
+    onSuccess: async (data, patch) => {
+      if (isLast()) client.setQueryData(accountKeys.settings, data);
+      // The time zone and the name of the partner are also in these.
+      if (patch.timeZone || patch.partnerNickname !== undefined) await refreshPeople(client);
+    },
+  });
+}
+
+const refreshPeople = (client: ReturnType<typeof useQueryClient>) =>
+  Promise.all([
+    client.invalidateQueries({ queryKey: accountKeys.session }),
+    client.invalidateQueries({ queryKey: pairingKey }),
+  ]);
+
+/** The user's new picture, already cropped. It is on every screen once this is done. */
+export function useSaveAvatar() {
+  const client = useQueryClient();
+  return useMutation({ networkMode: "always", mutationFn: saveAvatar, onSuccess: () => refreshPeople(client) });
+}
+
+/** UC-02: nothing of the user stays on the device. */
+export function useSignOut() {
+  const router = useRouter();
+  const client = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: signOut,
+    onSettled: () => {
+      client.clear();
+      forgetPalette();
+      router.replace("/login");
     },
   });
 }

@@ -24,7 +24,7 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
       className={`flex min-w-0 rounded-full bg-track p-[3px] min-[880px]:max-w-[426px] ${compact ? "min-[880px]:inline-flex" : ""}`}
     >
       <button type="button" className={btn} aria-pressed={viewing === "me"} onClick={() => setViewing("me")}>
-        <Avatar name={me.displayName} size={22} />
+        <Avatar name={me.displayName} src={me.avatarUrl} size={22} />
         <span className="whitespace-nowrap">Của tôi</span>
       </button>
       <button
@@ -34,7 +34,7 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
         title={partner.displayName}
         onClick={() => setViewing("partner")}
       >
-        <Avatar name={partner.displayName} size={22} partner />
+        <Avatar name={partner.ownName} src={partner.avatarUrl} size={22} partner />
         <span className="truncate">Của {partner.displayName}</span>
       </button>
     </div>

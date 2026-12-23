@@ -10,6 +10,11 @@ export interface LabelDto {
   color: string;
 }
 
+/** A label in Settings, with the number of the owner's tasks that have it. */
+export interface CountedLabelDto extends LabelDto {
+  taskCount: number;
+}
+
 export interface SubtaskDto {
   id: string;
   title: string;

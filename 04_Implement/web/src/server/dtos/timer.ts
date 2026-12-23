@@ -1,3 +1,5 @@
+import type { Priority, RepeatType } from "./task";
+
 /** SDD 4.3.21–4.3.24. Times are UTC ISO strings. */
 export type SessionType = "focus" | "short_break" | "long_break" | "custom";
 export type SessionStatus = "running" | "completed" | "stopped";
@@ -19,7 +21,6 @@ export interface TimerSessionDto {
   /** Set while the session is paused. */
   pausedAt: string | null;
   status: SessionStatus;
-  /** Also null for the partner when the task is private. */
   task: TaskRefDto | null;
 }
 
@@ -34,15 +35,55 @@ export interface TimerStateDto {
 
 export type HistoryPeriod = "day" | "week" | "month";
 
-/** Sessions of one day, week or month, newest first. The days are the viewer's. */
-export interface SessionGroupDto {
-  from: string;
-  to: string;
-  sessions: TimerSessionDto[];
+export interface HistoryTaskDto {
+  id: string;
+  title: string;
+  priority: Priority;
+  /** Occurrences of a series share these; both are null for a task that does not repeat. */
+  seriesId: string | null;
+  repeat: RepeatType | null;
 }
 
-/** Focus History (SC-08). The tiles are the totals of the group with the reference day. */
+/** A completed focus session. */
+export interface HistorySessionDto {
+  id: string;
+  type: "focus" | "custom";
+  minutes: number;
+  startedAt: string;
+  endsAt: string;
+  task: HistoryTaskDto | null;
+  /** The partner's task is private: all that is told about it (BR-05). */
+  isPrivate: boolean;
+}
+
+/** Focus History (SC-08): one day, week or month. The days are the viewer's. */
 export interface FocusHistoryDto {
-  groups: SessionGroupDto[];
+  from: string;
+  to: string;
+  /** Newest first. */
+  sessions: HistorySessionDto[];
+  /** Days with a focus session: the closest one before and after these, and the last of all. */
+  previous: string | null;
+  next: string | null;
+  latest: string | null;
   readOnly: boolean;
+}
+
+/** The partner's running or paused focus session (SC-07, partner's view). */
+export interface PartnerSessionDto {
+  id: string;
+  type: "focus" | "custom";
+  minutes: number;
+  startedAt: string;
+  endsAt: string;
+  pausedAt: string | null;
+  task: { id: string; title: string; priority: Priority } | null;
+  isPrivate: boolean;
+}
+
+export interface PartnerTimerDto {
+  /** Null also when the partner does not share their timer. */
+  session: PartnerSessionDto | null;
+  /** The server's clock, as in TimerStateDto. */
+  now: string;
 }

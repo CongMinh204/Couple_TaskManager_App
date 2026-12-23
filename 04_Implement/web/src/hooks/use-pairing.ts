@@ -3,9 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PairingDto } from "@/server/dtos/session";
 import { createInvite, getPairing, joinPair, unpair } from "@/services/pairing";
-import { accountKeys } from "./use-account";
-
-export const pairingKey = ["pairing"] as const;
+import { accountKeys, pairingKey } from "./use-account";
 
 export function usePairing() {
   return useQuery({ queryKey: pairingKey, queryFn: getPairing });
@@ -14,6 +12,7 @@ export function usePairing() {
 export function useCreateInvite() {
   const client = useQueryClient();
   return useMutation({
+    networkMode: "always",
     mutationFn: createInvite,
     onSuccess: (invite) =>
       client.setQueryData<PairingDto>(pairingKey, (old) =>
@@ -26,12 +25,14 @@ export function useCreateInvite() {
 function usePairChange<T>(fn: (arg: T) => Promise<PairingDto>) {
   const client = useQueryClient();
   return useMutation({
+    networkMode: "always",
     mutationFn: fn,
-    onSuccess: (pairing) => {
+    onSuccess: async (pairing) => {
       client.setQueryData(pairingKey, pairing);
-      // Drop everything cached about the other person, then reload the session.
-      client.resetQueries({ predicate: (q) => ["partner", "tasks", "labels"].includes(q.queryKey[0] as string) });
-      client.invalidateQueries({ queryKey: accountKeys.session });
+      // The nickname belongs to one partner only.
+      void client.invalidateQueries({ queryKey: accountKeys.settings });
+      // PartnerCacheGuard clears what is cached about the other person when the partner changes.
+      await client.invalidateQueries({ queryKey: accountKeys.session });
     },
   });
 }

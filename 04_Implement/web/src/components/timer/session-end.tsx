@@ -6,8 +6,11 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icons";
 import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
+import { useMusicWithSession } from "@/hooks/use-focus-music";
 import { timerKeys, useTimerCommand, useTimerState, type TimerState } from "@/hooks/use-timer";
 import { playEndSound, unlockEndSound } from "@/lib/end-sound";
+import { musicGoesOn, musicHere, musicNotHere } from "@/lib/focus-music";
+import { onEveryTap } from "@/lib/taps";
 import { localDate } from "@/lib/task-groups";
 import { CYCLE, focusDone, isFocus, nextType, startedOn, taskToContinue, timeLeft } from "@/lib/timer";
 import type { TimerSessionDto } from "@/server/dtos/timer";
@@ -23,10 +26,11 @@ const TEXTS: Record<Next, { said: string; action: string }> = {
 };
 
 /**
- * UC-22 while the app is open, on every screen: saves the session at its end, then vibrates, plays a sound
- * and proposes the next session (SC-07 "Hết giờ"), or starts it when Settings say so.
+ * UC-22 while the app is open, on every screen: plays the music of the session, saves the session at its end,
+ * then vibrates, rings the bell and proposes the next session (SC-07 "Hết giờ"), or starts it when Settings say so.
  */
 export function SessionEnd() {
+  useMusicWithSession();
   const client = useQueryClient();
   const timeZone = useSession().data?.timeZone;
   const settings = useSettings().data?.settings;
@@ -44,7 +48,14 @@ export function SessionEnd() {
     const now = client.getQueryData<TimerState>(timerKeys.state);
     if (!settings || !now) return;
     const task = isFocus(type) ? taskToContinue(now.recent) : null;
-    startNext.mutate({ action: "start", type, minutes: usualMinutes(settings)[type], task }, { onSuccess: () => setNext(undefined) });
+    startNext.mutate(
+      { action: "start", type, minutes: usualMinutes(settings)[type], task },
+      { onSuccess: () => setNext(undefined), onError: musicNotHere },
+    );
+  };
+  const startByTap = (type: Next) => {
+    musicHere(null, isFocus(type) && settings?.focusMusic ? settings.skippedSongs : null);
+    start(type);
   };
 
   const finish = useEffectEvent(async (ended: TimerSessionDto) => {
@@ -61,19 +72,21 @@ export function SessionEnd() {
     const today = startedOn(now.recent, localDate(new Date(Date.now() + now.skew), timeZone), timeZone);
     const type = nextType(ended.type, focusDone(today));
     navigator.vibrate?.([300, 150, 300]);
-    playEndSound();
-    if (settings.autoStartNext && late < MINUTE) start(type);
-    else setNext(type);
+    playEndSound(settings.endBell);
+    if (settings.autoStartNext && late < MINUTE) {
+      musicGoesOn(ended.id);
+      start(type);
+    } else setNext(type);
   });
 
   useEffect(() => {
     if (!ready || !session || session.pausedAt) return;
     const id = setTimeout(() => void finish(session), timeLeft(session, Date.now() + skew));
     // The page may have been loaded again since the tap on "Bắt đầu".
-    window.addEventListener("pointerdown", unlockEndSound, { once: true });
+    const stopUnlocking = onEveryTap(() => void unlockEndSound());
     return () => {
       clearTimeout(id);
-      window.removeEventListener("pointerdown", unlockEndSound);
+      stopUnlocking();
     };
   }, [ready, session, skew]);
 
@@ -92,7 +105,7 @@ export function SessionEnd() {
           <div className="flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => start(next)}
+              onClick={() => startByTap(next)}
               disabled={startNext.isPending}
               className="flex h-[46px] items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-paper disabled:opacity-50"
             >

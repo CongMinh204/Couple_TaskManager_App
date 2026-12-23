@@ -1,12 +1,35 @@
-/** Initial in a circle; partner avatars use the second accent (mockup). */
-export function Avatar({ name, size = 44, partner = false }: { name: string; size?: number; partner?: boolean }) {
+/** Sizes at which the initial is not 15px. */
+const LETTER: Record<number, number> = { 22: 11, 32: 13, 112: 46 };
+
+/**
+ * The picture of a person, or the first letter of their own name in a circle, also when they have a nickname. The
+ * partner's has the second accent (mockup).
+ */
+export function Avatar({
+  name,
+  src,
+  size,
+  partner = false,
+}: {
+  name: string;
+  src?: string | null;
+  size: number;
+  partner?: boolean;
+}) {
   return (
     <span
       aria-hidden
-      className={`grid flex-none place-items-center rounded-full font-bold ${partner ? "bg-accent-2 text-ink" : "bg-ink text-on-ink"}`}
-      style={{ width: size, height: size, fontSize: Math.round(size * (size < 30 ? 0.5 : 0.4)) }}
+      className={`relative grid flex-none place-items-center overflow-hidden rounded-full font-bold ${
+        partner ? "bg-accent-2 text-ink" : "bg-ink text-on-ink"
+      }`}
+      style={{ width: size, height: size, fontSize: LETTER[size] ?? 15 }}
     >
+      {/* Shows until the picture is there, and offline. */}
       {name.trim().charAt(0).toUpperCase() || "?"}
+      {src && (
+        // eslint-disable-next-line @next/next/no-img-element -- already small, and only the signed-in user may read it
+        <img key={src} src={src} alt="" className="absolute inset-0 size-full object-cover" />
+      )}
     </span>
   );
 }

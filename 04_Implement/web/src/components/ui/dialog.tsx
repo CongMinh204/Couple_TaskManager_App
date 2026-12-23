@@ -40,13 +40,19 @@ export function ConfirmDialog({
   );
 }
 
+/** Dialogs that hold the page still; one can open over another. */
+let locks = 0;
+
 /** Stops the page behind from scrolling, and keeps it in place when its scrollbar goes away. */
-function useScrollLock() {
+export function useScrollLock() {
   useEffect(() => {
     const root = document.documentElement;
-    document.body.style.paddingRight = `${window.innerWidth - root.clientWidth}px`;
-    root.style.overflow = "hidden";
+    if (++locks === 1) {
+      document.body.style.paddingRight = `${window.innerWidth - root.clientWidth}px`;
+      root.style.overflow = "hidden";
+    }
     return () => {
+      if (--locks > 0) return;
       root.style.overflow = "";
       document.body.style.paddingRight = "";
     };

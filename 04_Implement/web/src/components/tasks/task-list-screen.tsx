@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PageHeader, SettingsLink } from "@/components/shell/page-header";
+import { AccountMenu } from "@/components/shell/account-menu";
+import { PageHeader } from "@/components/shell/page-header";
 import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
 import { useLabels, useSetTaskDone, useTaskGroups } from "@/hooks/use-tasks";
@@ -90,7 +91,7 @@ export function TaskListScreen() {
                     <Icon name="plus" size={16} />
                     Thêm việc
                   </Link>
-                  <SettingsLink always />
+                  <AccountMenu className="grid size-11 flex-none place-items-center min-[880px]:hidden" />
                 </>
               )
             }
@@ -99,7 +100,7 @@ export function TaskListScreen() {
 
           <Link
             href={`/tasks/search${ownerId ? `?owner=${ownerId}` : ""}`}
-            className="flex h-[42px] items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink-muted"
+            className="flex h-11 items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink-muted"
           >
             <Icon name="search" size={18} />
             Tìm việc, ghi chú, nhãn…

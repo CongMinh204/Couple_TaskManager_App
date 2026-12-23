@@ -11,6 +11,7 @@ export const taskKeys = {
   calendar: (q: { ownerId?: string; from: string; to: string }) =>
     ["tasks", "calendar", q.ownerId ?? "me", q.from, q.to] as const,
   detail: (id: string) => ["tasks", "detail", id] as const,
+  completed: ["tasks", "completed"] as const,
   labels: (ownerId?: string) => ["labels", ownerId ?? "me"] as const,
 };
 
@@ -131,17 +132,35 @@ export function useUpdateTask(id: string) {
   });
 }
 
+/** How many tasks "Xóa việc đã hoàn thành" would delete. */
+export function useCompletedCount() {
+  return useQuery({ queryKey: taskKeys.completed, queryFn: tasks.countCompletedTasks });
+}
+
+/** UC-36. */
+export function useDeleteCompletedTasks() {
+  const client = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: tasks.deleteCompletedTasks,
+    // They were also in the counts of the labels, and on the sessions.
+    onSuccess: () =>
+      Promise.all(["tasks", "labels", "timer"].map((name) => client.invalidateQueries({ queryKey: [name] }))),
+  });
+}
+
 /** UC-12–UC-14: label changes also change how tasks show (name, colour, none). */
 export function useLabelMutations() {
   const client = useQueryClient();
   const refresh = () =>
     Promise.all([client.invalidateQueries({ queryKey: ["labels"] }), client.invalidateQueries({ queryKey: taskKeys.all })]);
   return {
-    create: useMutation({ mutationFn: tasks.createLabel, onSuccess: refresh }),
+    create: useMutation({ networkMode: "always", mutationFn: tasks.createLabel, onSuccess: refresh }),
     update: useMutation({
+      networkMode: "always",
       mutationFn: ({ id, ...body }: { id: string; name: string; color: string }) => tasks.updateLabel(id, body),
       onSuccess: refresh,
     }),
-    remove: useMutation({ mutationFn: (id: string) => tasks.deleteLabel(id), onSuccess: refresh }),
+    remove: useMutation({ networkMode: "always", mutationFn: (id: string) => tasks.deleteLabel(id), onSuccess: refresh }),
   };
 }

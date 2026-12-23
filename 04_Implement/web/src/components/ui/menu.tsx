@@ -7,11 +7,18 @@ import { Popover } from "./popover";
 export function Menu({
   field,
   label,
+  width = "w-[184px]",
+  look = "rounded-xl p-1.5",
+  move,
   onClose,
   children,
 }: {
   field: RefObject<HTMLElement | null>;
   label: string;
+  width?: string;
+  /** As for Popover. */
+  look?: string;
+  move?: readonly [number, number];
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -19,7 +26,7 @@ export function Menu({
   useEffect(() => ref.current?.focus(), []);
 
   return (
-    <Popover field={field} onClose={onClose}>
+    <Popover field={field} look={look} move={move} onClose={onClose}>
       <div
         ref={ref}
         role="menu"
@@ -39,8 +46,7 @@ export function Menu({
           e.preventDefault();
           items.at(to % items.length)?.focus();
         }}
-        // 6px around the commands: the card has 12.
-        className="-m-1.5 w-[184px] outline-none"
+        className={`outline-none ${width}`}
       >
         {children}
       </div>

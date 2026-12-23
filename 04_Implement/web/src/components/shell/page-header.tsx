@@ -1,6 +1,4 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/icons";
 
 /** Large title used by the tab screens (mockup: 30 px bold, date underneath). */
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
@@ -12,15 +10,6 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
       </div>
       {action}
     </div>
-  );
-}
-
-/** Phones reach Settings from here; on computers the sidebar has it, and Hôm nay shows both (mockup). */
-export function SettingsLink({ always = false, size = "size-10" }: { always?: boolean; size?: string }) {
-  return (
-    <Link href="/settings" aria-label="Cài đặt" className={`grid ${size} place-items-center rounded-lg hover:bg-track ${always ? "" : "min-[880px]:hidden"}`}>
-      <Icon name="gear" />
-    </Link>
   );
 }
 

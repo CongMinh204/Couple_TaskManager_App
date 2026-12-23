@@ -1,6 +1,5 @@
 import type {
   HistoryPeriod,
-  SessionGroupDto,
   SessionType,
   TaskRefDto,
   TimerAction,
@@ -98,7 +97,7 @@ export function applyCommand<T extends TimerStateDto>(state: T, command: TimerCo
 }
 
 /** Focus time and number of focus sessions. */
-export function focusTotals(sessions: TimerSessionDto[]): { minutes: number; count: number } {
+export function focusTotals(sessions: Pick<TimerSessionDto, "type" | "minutes">[]): { minutes: number; count: number } {
   const focus = sessions.filter((s) => isFocus(s.type));
   return { minutes: focus.reduce((sum, s) => sum + s.minutes, 0), count: focus.length };
 }
@@ -114,21 +113,4 @@ export function periodRange(period: HistoryPeriod, date: string, weekStart: numb
   if (period === "month") return monthRange(addMonths(date, -back));
   const day = addDays(date, -back);
   return { from: day, to: day };
-}
-
-/** Sessions (newest first) by day, week or month of the given zone. */
-export function groupSessions(
-  sessions: TimerSessionDto[],
-  period: HistoryPeriod,
-  weekStart: number,
-  timeZone: string,
-): SessionGroupDto[] {
-  const groups: SessionGroupDto[] = [];
-  for (const session of sessions) {
-    const day = localDate(new Date(session.startedAt), timeZone);
-    const last = groups[groups.length - 1];
-    if (last && last.from <= day) last.sessions.push(session);
-    else groups.push({ ...periodRange(period, day, weekStart), sessions: [session] });
-  }
-  return groups;
 }

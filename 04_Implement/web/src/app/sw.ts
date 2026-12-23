@@ -18,7 +18,12 @@ const serwist = new Serwist({
   navigationPreload: true,
   runtimeCaching: [
     // A stored answer has the server's clock of that moment: the countdown would be wrong by its age (BR-24).
-    { matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname === "/api/timer/active", handler: new NetworkOnly() },
+    {
+      matcher: ({ sameOrigin, url }) => sameOrigin && ["/api/timer/active", "/api/timer/partner"].includes(url.pathname),
+      handler: new NetworkOnly(),
+    },
+    // The address of a picture changes with it, so the browser's own cache keeps it.
+    { matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/api/avatars/"), handler: new NetworkOnly() },
     ...defaultCache,
   ],
 });
@@ -64,6 +69,11 @@ self.addEventListener("notificationclick", (event) => {
       return self.clients.openWindow(url);
     })(),
   );
+});
+
+// The browser streams the songs itself, in parts: a service worker in between breaks that on iPhones.
+self.addEventListener("fetch", (event) => {
+  if (new URL(event.request.url).pathname.startsWith("/music/")) event.stopImmediatePropagation();
 });
 
 serwist.addEventListeners();

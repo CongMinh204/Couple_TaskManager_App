@@ -38,6 +38,7 @@ src/server/              persistence, push, jobs (server-only)
 src/shared/config        typed environment values
 src/constants            colour palettes, messages
 src/lib                  client-safe helpers
+public/music             songs for focus sessions, with their sources and licences in credits.txt
 supabase/migrations      SQL migrations (tables, RLS, pg_cron)
 ```
 
@@ -96,17 +97,17 @@ coding and wait for a confirmation.
 | C2 | The partner's side is named after the partner, "Của Linh", instead of "Của người ấy". | `ViewSwitch` |
 | C3 | A new task starts with a time (next full hour, one hour long) instead of "Cả ngày", as on the boards. | `task-form.tsx` |
 | C4 | Phones show the tab bar on the five tabs only. The screens under them go back with their own button, as on the boards. | `app-shell.tsx` |
-| C5 | Windows from 1360 px fill their width (the boards are 1280 px wide). The month shows the names of the tasks under the header of the week view, the timer and the list of today are two cards of equal height, and the history has two columns. | `wide-month.tsx`, `timer-card.tsx`, `focus-history.tsx` |
+| C5 | Windows from 1360 px fill their width (the boards are 1280 px wide). The month shows the names of the tasks under the header of the week view, and the timer and the list of today are two cards of equal height. | `wide-month.tsx`, `timer-card.tsx` |
 | C6 | Dates, times and lists are picked in cards of the app: those of the browser do not follow the palette. A closed field looks as on the boards. Scrollbars, the selection and the focus ring follow the palette too. | `components/ui/popover.tsx`, `globals.css` |
 | T1 | A session can be paused and resumed ("Tạm dừng" is on the board, not in SDD 2.7.9 and 4.2.11): column `paused_at`, actions `pause` and `resume`. | migration `20261223000000` |
 | T2 | A custom session is focus time: it counts in "Phiên x/4", in the totals and for its task. | `isFocus()` |
 | T3 | "Phiên x/4" counts the focus sessions completed today since the last long break. | `focusDone()` |
 | T4 | A stopped session is not in the history (OI-08). The stopwatch stays on the device and is not saved (OI-09). | `TimerService`, `use-stopwatch.ts` |
-| T5 | The partner does not see a running session (OI-07). A session on a private task is shown without the task's name (OI-06). | `timer_sessions_select` |
-| T6 | The tiles are total focus time, number of sessions and average length of the current day, week or month (OI-10). | `focus-history.tsx` |
+| T5 | The partner sees a focus session while it runs or is paused, unless "Chia sẻ phiên đang chạy" is off (OI-07). Not breaks, and not the stopwatch. Of a private task they only see "Việc riêng tư", in the history too (OI-06). | `partner_timer_session()` |
+| T6 | The history shows where the time went instead of a list of sessions with tiles (OI-10): a bar for each task, the one with the most time first, then "Việc riêng tư" and "Không gắn việc". The occurrences of a repeating task share a bar. Breaks are left out. | `lib/focus-history.ts`, `focus-bars.tsx` |
 | T7 | Deleting a session has the Undo bar and takes its time off the task. | `change_timer_session()` |
 | T8 | "Tự chạy phiên kế tiếp" starts the next session if the app is open when one ends; found later, the dialog asks. An end more than an hour old is not announced. | `session-end.tsx` |
-| T9 | `GET /api/timer/active` returns the running session, the sessions of the last 36 hours and the server's clock. The history has no `tiles`: the app adds them up. | `server/dtos/timer.ts` |
+| T9 | `GET /api/timer/active` returns the running session, the sessions of the last 36 hours and the server's clock. `GET /api/timer/sessions` returns one day, week or month without `tiles`, and the closest days around it that have a session. | `server/dtos/timer.ts` |
 | H1 | Streaks are worked out when a habit is read, not stored (SDD 2.7.10): a stored one would still show after a missed day. | `lib/habits.ts`, view `habit_history` |
 | H2 | "Hoàn thành" is the share of the due days since the start date that were done, rounded down. Today counts once it is done (OI-12). The days in the archive count as missed. | `completionRate()` |
 | H3 | The list has every active habit, those due today first; the others say "Hôm nay nghỉ" or "Bắt đầu 20/12". "x/y xong hôm nay" counts only the ones due today and is left out when there are none. | `habit-list-screen.tsx`, `habit-card.tsx` |
@@ -120,3 +121,19 @@ coding and wait for a confirmation.
 | H11 | Edit, archive or restore, and delete are a ⋯ menu on phones and three buttons on computers. Archiving stays on the screen, which then takes no checks; deleting asks first (MSG13) and goes back to the list. | `habit-actions.tsx`, `delete-habit.tsx` |
 | H12 | In the calendar of a habit the weekdays it is not meant for have no background. | `habit-month.tsx` |
 | H13 | On the partner's habits the note is "Chỉ xem · ngày tính theo múi giờ của Linh": days are not moved to another zone (H7). | `view-switch.tsx` |
+
+### Added 24/12/2026
+
+Approved by the project owner: the mockup shows them. T5, T6 and T9 were changed on the same day.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| T10 | The history opens with the latest day, week or month that has a session, and its arrows skip the empty ones. It shows 8 tasks at first. A row opens its sessions; in a month with more than 8 of them only the latest day is unfolded. | `use-shown-history.ts`, `focus-task.tsx` |
+| T11 | A saved session can be given another task, or none. Its time goes along. | `move_timer_session()` |
+| T12 | Music plays while a focus session runs, in the tab where it was started, in random order. It comes up at the start and goes down before the end; an iPhone does not let a page set the volume, so there it just begins and stops. After a reload the browser waits for a tap. | `lib/focus-music.ts` |
+| T13 | A soft bell rings once at the end of a focus session and of a break, "Hai nốt" unless another one or none is chosen. With the app closed or the phone locked it may not ring until M6 sends notifications. | `lib/end-sound.ts` |
+| S1 | Settings is a window over any screen, opened from the menu behind the user's picture, with popups for what needs more than a switch. Its place is in the address (`#settings/timer/bell`), so Back closes it. Pairing, labels and the export are parts of it; `/settings` and `/pairing` lead there. | `components/settings/`, `lib/address.ts` |
+| S2 | People upload their own picture; without one their first letter shows, not the photo from Google. The browser crops it to 384 px, and the partner sees it too. | table `avatars`, `photo-popup.tsx` |
+| S3 | A nickname replaces the partner's name in the whole app, only for the one who gave it. Unpairing forgets it. | `settings.partner_nickname` |
+| S4 | Deleting the completed tasks keeps their focus sessions, which are then without a task. | `delete_completed_tasks()` |
+| S5 | The export is made in the browser: one JSON file, or a zip with a CSV for each table. | `lib/export.ts` |

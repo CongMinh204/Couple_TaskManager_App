@@ -1,4 +1,13 @@
-import type { CalendarDto, CompleteTaskResultDto, DeleteScope, LabelDto, SubtaskDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
+import type {
+  CalendarDto,
+  CompleteTaskResultDto,
+  CountedLabelDto,
+  DeleteScope,
+  LabelDto,
+  SubtaskDto,
+  TaskDto,
+  TaskGroupsDto,
+} from "@/server/dtos/task";
 import type { CreateTaskRequest, UpdateTaskRequest } from "@/shared/task-schema";
 import { api, queryString } from "./api-client";
 
@@ -14,7 +23,9 @@ export const uncompleteTask = (id: string) => api<TaskDto>(`/api/tasks/${id}/com
 export const deleteTaskUrl = (id: string, scope: DeleteScope) => `/api/tasks/${id}?scope=${scope}`;
 export const toggleSubtask = (taskId: string, subtaskId: string, isDone: boolean) =>
   api<SubtaskDto>(`/api/tasks/${taskId}/subtasks/${subtaskId}`, { method: "PATCH", json: { isDone } });
-export const getLabels = (ownerId?: string) => api<LabelDto[]>(`/api/labels${queryString({ ownerId })}`);
+export const countCompletedTasks = () => api<{ count: number }>("/api/tasks/completed");
+export const deleteCompletedTasks = () => api<{ count: number }>("/api/tasks/completed", { method: "DELETE" });
+export const getLabels = (ownerId?: string) => api<CountedLabelDto[]>(`/api/labels${queryString({ ownerId })}`);
 export const searchTasks = (q: { keyword: string; ownerId?: string; status?: "todo" | "done"; labelId?: string }) =>
   api<TaskDto[]>(`/api/tasks/search${queryString({ ...q })}`);
 export const createLabel = (body: { name: string; color: string }) => api<LabelDto>("/api/labels", { method: "POST", json: body });

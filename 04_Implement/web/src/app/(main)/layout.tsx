@@ -1,3 +1,4 @@
+import { SettingsWindow } from "@/components/settings/settings-window";
 import { AppShell } from "@/components/shell/app-shell";
 import { PendingDeletesProvider } from "@/components/tasks/pending-deletes";
 import { SessionEnd } from "@/components/timer/session-end";
@@ -9,6 +10,7 @@ export default function MainLayout({ children, modal }: LayoutProps<"/">) {
       <PendingDeletesProvider>
         {children}
         {modal}
+        <SettingsWindow />
         <SessionEnd />
       </PendingDeletesProvider>
     </AppShell>

@@ -1,19 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { InviteCodeDto, PairingDto, PartnerDto } from "@/server/dtos/session";
-import { AlreadyPairedError, InvalidCodeError, LockedError, UnauthorizedError } from "@/shared/errors/app-errors";
-import { maskEmail } from "@/shared/invite-code";
+import { AlreadyPairedError, InvalidCodeError, LockedError } from "@/shared/errors/app-errors";
+import { ProfileService } from "./profile-service";
 
 type RpcStatus = "ok" | "MSG24" | "MSG25" | "MSG26";
-
-interface UserRow {
-  id: string;
-  email: string;
-  display_name: string;
-  avatar_url: string | null;
-  time_zone: string;
-  partner_id: string | null;
-}
 
 function throwForStatus(status: RpcStatus): void {
   if (status === "MSG24") throw new InvalidCodeError();
@@ -30,38 +21,19 @@ export class PairingService {
 
   /** The partner, or the active invite code (created when there is none). */
   async getPairing(userId: string): Promise<PairingDto> {
-    const { data: users, error } = await this.db
-      .from("users")
-      .select("id, email, display_name, avatar_url, time_zone, partner_id")
-      .returns<UserRow[]>();
-    if (error) throw error;
-    const me = users.find((u) => u.id === userId);
-    if (!me) throw new UnauthorizedError();
-
-    const partner = me.partner_id ? users.find((u) => u.id === me.partner_id) : undefined;
+    const { partner } = await new ProfileService(this.db).getSessionUser(userId);
     if (partner) {
       const { data: invite } = await this.db
         .from("pair_invites")
         .select("used_at")
         .not("used_at", "is", null)
         .or(
-          `and(inviter_id.eq.${me.id},used_by.eq.${partner.id}),and(inviter_id.eq.${partner.id},used_by.eq.${me.id})`,
+          `and(inviter_id.eq.${userId},used_by.eq.${partner.id}),and(inviter_id.eq.${partner.id},used_by.eq.${userId})`,
         )
         .order("used_at", { ascending: false })
         .limit(1)
         .maybeSingle<{ used_at: string }>();
-      return {
-        paired: true,
-        partner: {
-          id: partner.id,
-          displayName: partner.display_name,
-          avatarUrl: partner.avatar_url,
-          timeZone: partner.time_zone,
-          maskedEmail: maskEmail(partner.email),
-        },
-        pairedAt: invite?.used_at ?? null,
-        invite: null,
-      };
+      return { paired: true, partner, pairedAt: invite?.used_at ?? null, invite: null };
     }
 
     const invite = await this.inviteFrom("ensure_invite");
@@ -80,13 +52,13 @@ export class PairingService {
     return { code: data.code, expiresAt: new Date(data.expires_at).toISOString() };
   }
 
-  /** UC-40 step 3: the inviter's name and avatar, without pairing. */
+  /** UC-40 step 3: the inviter's name, without pairing. */
   async previewInvite(code: string): Promise<PartnerDto> {
     const { data, error } = await this.db.rpc("preview_invite", { p_code: code });
     if (error) throw error;
     throwForStatus(data.status);
     const p = data.partner;
-    return { id: p.id, displayName: p.display_name, avatarUrl: p.avatar_url, timeZone: p.time_zone };
+    return { id: p.id, displayName: p.display_name, ownName: p.display_name, avatarUrl: null, timeZone: p.time_zone };
   }
 
   /** UC-40 step 6: links both users in one transaction. */

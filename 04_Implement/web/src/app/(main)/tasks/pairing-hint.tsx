@@ -1,21 +1,27 @@
 "use client";
 
-import Link from "next/link";
 import { Icon } from "@/components/ui/icons";
 import { useSession } from "@/hooks/use-account";
+import { openSettings } from "@/hooks/use-settings-place";
 
-/** Shown on the Tasks tab while the user has no partner (SC-16 is reachable from here). */
+/** Shown while the user has no partner (SC-16 is reachable from here). */
 export function PairingHint() {
   const { data } = useSession();
   if (!data || data.partner) return null;
   return (
-    <Link
-      href="/pairing"
-      className="flex items-center gap-2 rounded-[10px] border border-hairline bg-surface px-3 py-2.5 text-[13px] text-ink-muted hover:bg-track"
+    <button
+      type="button"
+      onClick={() => openSettings("pairing")}
+      className="flex w-full max-w-[520px] items-center gap-2.5 rounded-[10px] border border-hairline bg-surface px-3 py-2.5 text-left text-[13px] hover:bg-track"
     >
-      <Icon name="people" size={16} />
-      <span className="flex-1">Ghép cặp với người ấy để xem việc của nhau.</span>
+      <span className="grid size-8 flex-none place-items-center rounded-full bg-highlight">
+        <Icon name="people" size={17} />
+      </span>
+      <span className="flex-1">
+        <b className="block">Ghép cặp với người ấy</b>
+        <span className="block text-[12px] text-ink-muted">Để hai bạn xem được ngày của nhau</span>
+      </span>
       <Icon name="chevron" size={16} />
-    </Link>
+    </button>
   );
 }

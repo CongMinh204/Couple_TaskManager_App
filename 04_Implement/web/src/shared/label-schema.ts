@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-/** Colour keys of the current palette (SC-14 mockup swatches). */
-export const LABEL_COLORS = ["accent", "accent-2", "ink", "muted"] as const;
+/** Colour keys of the current palette, in the order of the swatches (board "Sửa nhãn"). */
+export const LABEL_COLORS = ["accent-2", "accent", "muted", "ink"] as const;
 export type LabelColor = (typeof LABEL_COLORS)[number];
+
+export const LABEL_NAME_MAX = 30;
 
 /** LabelRequest (SDD 4.3.12). Name required (MSG02), at most 30 characters (D3). */
 export const labelSchema = z
   .object({
-    name: z.string().trim().min(1, "MSG02").max(30, "MSG02"),
+    name: z.string().trim().min(1, "MSG02").max(LABEL_NAME_MAX, "MSG02"),
     color: z.enum(LABEL_COLORS),
   })
   .strict();

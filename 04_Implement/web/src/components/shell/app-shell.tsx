@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
 import { useSession } from "@/hooks/use-account";
 import { utcOffsetLabel } from "@/lib/dates";
+import { AccountMenu } from "./account-menu";
 import { NAV_ITEMS } from "./nav-items";
 import { PaletteSync } from "./palette-sync";
 import { PartnerCacheGuard } from "./partner-cache-guard";
@@ -30,7 +31,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh w-full">
       <PaletteSync />
       <PartnerCacheGuard />
-      <aside className="sticky top-0 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 min-[880px]:flex">
+      {/* Over the screen beside it, for the menu that is wider than this. */}
+      <aside className="sticky top-0 z-20 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 min-[880px]:flex">
         <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] font-bold">
           <Logo width={32} /> Cúp pồ
         </div>
@@ -46,28 +48,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
         <div ref={setSlot} className="mt-5 px-1.5 empty:hidden" />
-        <Link
-          href="/settings"
-          aria-label="Cài đặt"
-          aria-current={isActive("/settings") ? "page" : undefined}
-          className="mt-auto flex items-center gap-2.5 rounded-lg bg-track p-2.5 text-[13px] aria-[current=page]:font-semibold"
-        >
-          {me ? (
-            <>
-              <Avatar name={me.displayName} size={32} />
-              <span className="min-w-0">
-                <span className="block truncate">{me.displayName}</span>
-                <span className="block truncate text-[11px] font-normal text-ink-muted">
-                  {me.timeZone} · {utcOffsetLabel(me.timeZone)}
-                </span>
+        {me && (
+          <AccountMenu sidebar className="mt-auto flex items-center gap-2.5 rounded-lg bg-track p-2.5 text-left text-[13px]">
+            <Avatar name={me.displayName} src={me.avatarUrl} size={32} />
+            <span className="min-w-0">
+              <span className="block truncate">{me.displayName}</span>
+              <span className="block truncate text-[11px] text-ink-muted">
+                {me.timeZone} · {utcOffsetLabel(me.timeZone)}
               </span>
-            </>
-          ) : (
-            <>
-              <Icon name="gear" /> Cài đặt
-            </>
-          )}
-        </Link>
+            </span>
+          </AccountMenu>
+        )}
       </aside>
 
       <div

@@ -6,7 +6,7 @@ import { message } from "@/constants/messages";
 import { taskKeys } from "@/hooks/use-tasks";
 import { timerKeys } from "@/hooks/use-timer";
 import type { DeleteScope, TaskDto } from "@/server/dtos/task";
-import type { TimerSessionDto } from "@/server/dtos/timer";
+import type { HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
 import { api } from "@/services/api-client";
 import { deleteTaskUrl } from "@/services/tasks";
 import { deleteSessionUrl } from "@/services/timer";
@@ -14,7 +14,7 @@ import { deleteSessionUrl } from "@/services/timer";
 /** Time the Undo bar stays before the delete is sent (BR-17). */
 export const UNDO_MS = 5000;
 
-type Row = TaskDto | TimerSessionDto;
+type Row = TaskDto | TimerSessionDto | HistorySessionDto;
 
 interface Pending {
   id: string;
@@ -26,7 +26,7 @@ interface PendingDeletes {
   /** True while the task or focus session waits behind the Undo bar and must not be shown. */
   isHidden: (row: Row) => boolean;
   removeTask: (task: TaskDto, scope: DeleteScope) => void;
-  removeSession: (session: TimerSessionDto) => void;
+  removeSession: (id: string) => void;
 }
 
 const Ctx = createContext<PendingDeletes | null>(null);
@@ -90,8 +90,7 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
     [remove],
   );
   const removeSession = useCallback(
-    (session: TimerSessionDto) =>
-      remove({ id: session.id, url: deleteSessionUrl(session.id), hides: (row) => row.id === session.id }),
+    (id: string) => remove({ id, url: deleteSessionUrl(id), hides: (row) => row.id === id }),
     [remove],
   );
 

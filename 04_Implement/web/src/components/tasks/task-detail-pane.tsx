@@ -44,7 +44,7 @@ export function TaskDetailPane({
   return (
     <aside
       aria-label="Chi tiết việc"
-      className="sticky top-0 flex h-dvh w-[380px] flex-none flex-col gap-3.5 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-10"
+      className="sticky top-0 flex h-dvh w-[360px] flex-none flex-col gap-3.5 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-10"
     >
       <div className="text-[13px] text-ink-muted">Chi tiết việc</div>
       <div className="flex items-start gap-3">

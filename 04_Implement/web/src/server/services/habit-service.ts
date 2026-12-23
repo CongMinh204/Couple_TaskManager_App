@@ -2,7 +2,7 @@ import "server-only";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { completionRate, doneDays, streaks, weeklyDone } from "@/lib/habits";
 import { localDate } from "@/lib/task-groups";
-import type { HabitDetailDto, HabitDto, HabitListDto } from "@/server/dtos/habit";
+import type { HabitDetailDto, HabitDto, HabitListDto, HabitLogDto } from "@/server/dtos/habit";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/shared/errors/app-errors";
 import type { CheckInRequest, HabitColor, HabitIcon, HabitRequest } from "@/shared/habit-schema";
 
@@ -99,6 +99,23 @@ export class HabitService {
     // Neither the caller nor their partner (RLS).
     if (!today) throw new NotFoundError();
     return { habits: habits.data.map((row) => toDto(row, today)), today, readOnly: ownerId !== userId };
+  }
+
+  /** Every habit of the caller with all its days, for the export (UC-37). */
+  async getAll(userId: string): Promise<{ habits: HabitDto[]; logs: ({ habitId: string } & HabitLogDto)[] }> {
+    const [habits, todays] = await Promise.all([
+      this.db.from("habit_history").select(COLUMNS).eq("owner_id", userId).order("created_at").returns<HabitRow[]>(),
+      this.todays(),
+    ]);
+    if (habits.error) throw habits.error;
+    return {
+      habits: habits.data.map((row) => toDto(row, todays.get(userId)!)),
+      logs: habits.data.flatMap((row) =>
+        Object.entries(row.logs)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, count]) => ({ habitId: row.id, date, count })),
+      ),
+    };
   }
 
   /** UC-29. `month` is yyyy-MM, the owner's current one by default. The weeks are the viewer's. */

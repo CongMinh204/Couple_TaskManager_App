@@ -3,23 +3,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { applyCommand, type TimerCommand } from "@/lib/timer";
-import type { HistoryPeriod, TimerStateDto } from "@/server/dtos/timer";
+import type { FocusHistoryDto, HistoryPeriod, HistoryTaskDto, TimerStateDto } from "@/server/dtos/timer";
 import * as timer from "@/services/timer";
 import { useSession } from "./use-account";
 import { taskKeys } from "./use-tasks";
 
-type HistoryQuery = { ownerId?: string; period: HistoryPeriod; date: string };
+/** Without a date: the latest day, week or month with a focus session. */
+type HistoryQuery = { ownerId?: string; period: HistoryPeriod; date?: string };
 
 export const timerKeys = {
   all: ["timer"] as const,
   state: ["timer", "state"] as const,
-  history: (q: HistoryQuery) => ["timer", "history", q.ownerId ?? "me", q.period, q.date] as const,
+  partner: ["timer", "partner"] as const,
+  histories: ["timer", "history"] as const,
+  history: (q: HistoryQuery) => ["timer", "history", q.ownerId ?? "me", q.period, q.date ?? "latest"] as const,
 };
 
 /** `skew` is the server's clock minus this device's, in ms. */
 export type TimerState = TimerStateDto & { skew: number };
 
-const withSkew = (state: TimerStateDto): TimerState => ({ ...state, skew: Date.parse(state.now) - Date.now() });
+const withSkew = <T extends { now: string }>(state: T) => ({ ...state, skew: Date.parse(state.now) - Date.now() });
 
 /** The user's own timer. Read again when the app comes back to the front: another device may have changed it. */
 export function useTimerState() {
@@ -57,9 +60,22 @@ export function useTimerCommand() {
       client.setQueryData(timerKeys.state, state);
       if (state.recent[0]?.id === before?.recent[0]?.id) return;
       // A session was completed: it is in the history, and its time on the task.
-      void client.invalidateQueries({ queryKey: ["timer", "history"] });
+      void client.invalidateQueries({ queryKey: timerKeys.histories });
       void client.invalidateQueries({ queryKey: taskKeys.all });
     },
+  });
+}
+
+/** How often to look whether the partner has started, paused or ended a session. */
+const LOOK_MS = 10_000;
+
+/** The partner's focus session, while this screen is in front. */
+export function usePartnerTimer(partnerId: string | undefined) {
+  return useQuery({
+    queryKey: timerKeys.partner,
+    queryFn: () => timer.getPartnerTimer().then(withSkew),
+    enabled: !!partnerId,
+    refetchInterval: LOOK_MS,
   });
 }
 
@@ -70,6 +86,31 @@ export function useFocusHistory(q: HistoryQuery) {
     queryKey: timerKeys.history(q),
     queryFn: () => timer.getFocusHistory(q),
     enabled: session.isSuccess,
+  });
+}
+
+/** UC-25: the time of a saved session goes to another task or to none. Shown at once and taken back on error. */
+export function useMoveSession() {
+  const client = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: ({ id, task }: { id: string; task: HistoryTaskDto | null }) => timer.moveSession(id, task?.id ?? null),
+    onMutate: async ({ id, task }) => {
+      await client.cancelQueries({ queryKey: timerKeys.histories });
+      const before = client.getQueriesData<FocusHistoryDto>({ queryKey: timerKeys.histories });
+      client.setQueriesData<FocusHistoryDto>(
+        { queryKey: timerKeys.histories },
+        (old) => old && { ...old, sessions: old.sessions.map((s) => (s.id === id ? { ...s, task } : s)) },
+      );
+      return { before };
+    },
+    onError: (_error, _move, context) => context?.before.forEach(([key, data]) => client.setQueryData(key, data)),
+    // The time is also on the tasks.
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: timerKeys.all }),
+        client.invalidateQueries({ queryKey: taskKeys.all }),
+      ]),
   });
 }
 

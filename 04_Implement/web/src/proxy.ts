@@ -49,5 +49,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip static files, the service worker and the manifest.
-  matcher: ["/((?!_next/static|_next/image|serwist/|icons/|favicon.ico|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image|serwist/|icons/|music/|favicon.ico|manifest.webmanifest).*)"],
 };

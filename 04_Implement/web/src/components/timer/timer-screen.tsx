@@ -11,7 +11,7 @@ import { useStopwatch } from "@/hooks/use-stopwatch";
 import { useTimerState } from "@/hooks/use-timer";
 import { useViewing } from "@/hooks/use-viewing";
 import { Countdown } from "./countdown";
-import { FocusHistory } from "./focus-history";
+import { PartnerTimer } from "./partner-timer";
 import { Stopwatch } from "./stopwatch";
 
 type Mode = "countdown" | "stopwatch";
@@ -57,8 +57,8 @@ export function TimerLoading() {
 }
 
 /**
- * SC-07 Hẹn giờ (UC-21, UC-23). Only the owner runs a timer; the partner's view of this tab is their focus
- * history (UC-24, BR-04).
+ * SC-07 Hẹn giờ (UC-21, UC-23). Only the owner runs a timer; the partner's view of this tab shows the session
+ * they are in and their focus history (UC-24, BR-04).
  */
 export function TimerScreen() {
   const askedTaskId = useSearchParams().get("task") ?? undefined;
@@ -71,9 +71,9 @@ export function TimerScreen() {
 
   if (readOnly) {
     return (
-      <Frame width="max-w-[760px]" history={false}>
+      <Frame history={false}>
         <ViewSwitch />
-        <FocusHistory />
+        <PartnerTimer />
       </Frame>
     );
   }

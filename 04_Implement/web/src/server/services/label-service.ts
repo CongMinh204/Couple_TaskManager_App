@@ -1,6 +1,6 @@
 import "server-only";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import type { LabelDto } from "@/server/dtos/task";
+import type { CountedLabelDto, LabelDto } from "@/server/dtos/task";
 import { NotFoundError, ValidationError } from "@/shared/errors/app-errors";
 import type { LabelRequest } from "@/shared/label-schema";
 
@@ -14,10 +14,15 @@ function rethrow(error: PostgrestError): never {
 export class LabelService {
   constructor(private readonly db: SupabaseClient) {}
 
-  async getLabels(ownerId: string): Promise<LabelDto[]> {
-    const { data, error } = await this.db.from("labels").select("id, name, color").eq("owner_id", ownerId).order("name");
+  async getLabels(ownerId: string): Promise<CountedLabelDto[]> {
+    const { data, error } = await this.db
+      .from("labels")
+      .select("id, name, color, tasks(count)")
+      .eq("owner_id", ownerId)
+      .order("name")
+      .returns<(LabelDto & { tasks: { count: number }[] })[]>();
     if (error) rethrow(error);
-    return data;
+    return data.map(({ tasks, ...label }) => ({ ...label, taskCount: tasks[0]?.count ?? 0 }));
   }
 
   async createLabel(req: LabelRequest): Promise<LabelDto> {

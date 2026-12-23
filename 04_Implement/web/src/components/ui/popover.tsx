@@ -6,17 +6,17 @@ const GAP = 6;
 const EDGE = 8;
 
 /** Under the field with the right edges in line, over it where there is no room, and always inside the window. */
-function place(field: HTMLElement, card: HTMLElement) {
+function place(field: HTMLElement, card: HTMLElement, [right, down]: readonly [number, number]) {
   const at = field.getBoundingClientRect();
   const windowWidth = document.documentElement.clientWidth;
   // Never narrower than before: a filtered list would pull its edge away from under the pointer.
   card.style.minWidth = `${Math.min(Math.max(at.width, card.offsetWidth), windowWidth - 2 * EDGE)}px`;
   const { offsetWidth: width, offsetHeight: height } = card;
   const lowest = window.innerHeight - EDGE - height;
-  const under = at.bottom + GAP;
-  const over = at.top - GAP - height;
+  const under = at.bottom + GAP + down;
+  const over = at.top - GAP - height + down;
   card.style.top = `${under <= lowest ? under : over >= EDGE ? over : Math.max(EDGE, lowest)}px`;
-  card.style.left = `${Math.max(EDGE, Math.min(at.right, windowWidth - EDGE) - width)}px`;
+  card.style.left = `${Math.max(EDGE, Math.min(at.right, windowWidth - EDGE) - width) + right}px`;
 }
 
 /** Scrolls the list around an item (its `relative` parent), and nothing else, until the item shows. */
@@ -38,12 +38,18 @@ export function reveal(item: HTMLElement | null | undefined, middle = false) {
 export function Popover({
   field,
   label,
+  look = "rounded-xl p-3",
+  move: [right, down] = [0, 0],
   onClose,
   children,
 }: {
   field: RefObject<HTMLElement | null>;
   /** Names the card as a dialog, for pickers that take the focus. */
   label?: string;
+  /** Corners of the card and the space inside it. */
+  look?: string;
+  /** Pixels to the right and down from the usual place. */
+  move?: readonly [number, number];
   onClose: (cancel: boolean) => void;
   children: ReactNode;
 }) {
@@ -55,7 +61,7 @@ export function Popover({
     const anchor = field.current;
     if (!card || !anchor) return;
     const move = () => {
-      if (anchor.getClientRects().length) place(anchor, card);
+      if (anchor.getClientRects().length) place(anchor, card, [right, down]);
       // The window has got so wide that the screen shows other controls instead.
       else close(false);
     };
@@ -72,7 +78,7 @@ export function Popover({
       window.removeEventListener("resize", move);
       window.removeEventListener("scroll", move, true);
     };
-  }, [field]);
+  }, [field, right, down]);
 
   useEffect(() => {
     const away = (e: Event) => {
@@ -105,7 +111,7 @@ export function Popover({
       onMouseDown={(e) => {
         if (!(e.target as Element).closest("button, input")) e.preventDefault();
       }}
-      className="fixed top-0 left-0 z-30 rounded-xl bg-popover p-3 text-left text-[14px] font-normal text-ink shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--ink)_50%,transparent)]"
+      className={`fixed top-0 left-0 z-30 bg-popover text-left text-[14px] font-normal text-ink shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--ink)_50%,transparent)] ${look}`}
     >
       {children}
     </div>

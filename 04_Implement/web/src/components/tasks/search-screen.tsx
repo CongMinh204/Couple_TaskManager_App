@@ -12,7 +12,7 @@ import type { TaskStatus } from "@/server/dtos/task";
 import { searchTasks } from "@/services/tasks";
 import { useDeleteTask } from "./delete-task";
 import { usePendingDeletes } from "./pending-deletes";
-import { labelColor } from "./task-format";
+import { labelStroke } from "./task-format";
 import { TaskRow } from "./task-row";
 
 const chip =
@@ -96,7 +96,7 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
         ))}
         {labels.data?.map((l) => (
           <button key={l.id} type="button" className={chip} aria-pressed={labelId === l.id} onClick={() => setLabelId(labelId === l.id ? undefined : l.id)}>
-            <span className="size-2 rounded-full" style={{ background: labelColor(l.color) }} />
+            <span className="size-2 rounded-full" style={{ background: labelStroke(l.color) }} />
             {l.name}
           </button>
         ))}

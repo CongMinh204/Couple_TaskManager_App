@@ -8,9 +8,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
 import { message } from "@/constants/messages";
+import { useFocusMusic } from "@/hooks/use-focus-music";
 import { useTaskGroups } from "@/hooks/use-tasks";
 import { useNow, useTimerCommand, type TimerState } from "@/hooks/use-timer";
 import { unlockEndSound } from "@/lib/end-sound";
+import { musicHere, musicNotHere } from "@/lib/focus-music";
 import { localDate } from "@/lib/task-groups";
 import {
   countdownText,
@@ -31,6 +33,25 @@ import { TYPE_LABELS, usualMinutes, type TimerSettings } from "./timer-format";
 
 const TYPES: SessionType[] = ["focus", "short_break", "long_break", "custom"];
 const AROUND = 754; // 2π × 120
+const BARS = [8, 14, 18, 11, 16, 9, 13];
+
+/** The song of the session. Its bars lie still while it cannot be heard. */
+function NowPlaying({ title, playing }: { title: string; playing: boolean }) {
+  return (
+    <div className={`mt-[7px] flex flex-col items-center gap-0.5 min-[880px]:mt-2.5 ${playing ? "" : "text-ink-muted"}`}>
+      <span aria-hidden="true" className="flex h-[18px] items-center gap-[3px]">
+        {BARS.map((height, i) => (
+          <i
+            key={i}
+            className={`block w-[3px] rounded-[2px] bg-current ${playing ? "animate-[equalizer_1.1s_ease-in-out_infinite] motion-reduce:animate-none" : ""}`}
+            style={playing ? { height, animationDuration: `${1.1 + 0.17 * (i % 4)}s`, animationDelay: `${-0.23 * i}s` } : { height: 4 }}
+          />
+        ))}
+      </span>
+      <span className="max-w-40 truncate text-[13px] font-semibold min-[880px]:max-w-[190px]">{title}</span>
+    </div>
+  );
+}
 
 /** SC-07 field 4: the time left, as a ring that empties. Without a session it is full. */
 function Ring({
@@ -39,12 +60,15 @@ function Ring({
   minutes,
   skew,
   position,
+  children,
 }: {
   session: TimerSessionDto | null;
   type: SessionType;
   minutes: number;
   skew: number;
   position: number;
+  /** Under the place in the cycle. */
+  children?: ReactNode;
 }) {
   const now = useNow(!!session && !session.pausedAt) + skew;
   const total = minutes * 60_000;
@@ -77,6 +101,7 @@ function Ring({
         <div className="text-[13px] text-ink-muted">
           Phiên {position}/{CYCLE}
         </div>
+        {children}
       </div>
     </div>
   );
@@ -99,7 +124,7 @@ function TaskCard({ title }: { title: string }) {
 
 const card = "flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3 wide:w-full wide:max-w-[520px]";
 const button =
-  "flex h-[50px] min-w-[128px] items-center justify-center gap-2 rounded-[14px] font-semibold disabled:opacity-50 min-[880px]:h-12 min-[880px]:rounded-xl";
+  "flex h-[50px] min-w-24 flex-[0_1_128px] items-center justify-center gap-2 rounded-[14px] font-semibold disabled:opacity-50 min-[880px]:h-12 min-[880px]:rounded-xl";
 
 /** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers: as high as the timer on wide windows. */
 export function Countdown({
@@ -117,6 +142,7 @@ export function Countdown({
   modePill: ReactNode;
 }) {
   const command = useTimerCommand();
+  const music = useFocusMusic();
   const { isHidden } = usePendingDeletes();
   const taskGroups = useTaskGroups({});
   const groups = taskGroups.data;
@@ -147,18 +173,20 @@ export function Countdown({
   const chosen = tasks.find((t) => t.id === wanted);
 
   const start = () => {
-    unlockEndSound();
+    void unlockEndSound();
+    musicHere(null, isFocus(choice) && settings.focusMusic ? settings.skippedSongs : null);
     const task: TaskRefDto | null = isFocus(choice) && chosen ? { id: chosen.id, title: chosen.title, isDone: false } : null;
     command.mutate(
       { action: "start", type: choice, minutes, task },
       // After a break comes a focus session again.
-      { onSuccess: () => !isFocus(choice) && setChoice("focus") },
+      { onSuccess: () => !isFocus(choice) && setChoice("focus"), onError: musicNotHere },
     );
   };
   const change = (action: "pause" | "resume" | "stop") => {
     if (!session) return;
     // The same task stays picked for the next start.
     if (action === "stop" && isFocus(session.type)) setPicked(session.task?.id ?? "");
+    if (action === "resume") musicHere(session.id, isFocus(session.type) && settings.focusMusic ? settings.skippedSongs : null);
     command.mutate({ action, id: session.id });
   };
 
@@ -194,8 +222,10 @@ export function Countdown({
             </div>
           )}
         </div>
-        <Ring session={session} type={type} minutes={minutes} skew={skew} position={cyclePosition(type, focusDone(today))} />
-        <div className="flex justify-center gap-2.5">
+        <Ring session={session} type={type} minutes={minutes} skew={skew} position={cyclePosition(type, focusDone(today))}>
+          {music.on && music.song && <NowPlaying title={music.song.title} playing={music.playing} />}
+        </Ring>
+        <div className="flex w-full justify-center gap-2.5">
           {session ? (
             <>
               <button
@@ -211,6 +241,18 @@ export function Countdown({
                 <Icon name="stop" size={16} />
                 Dừng
               </button>
+              {isFocus(session.type) && (
+                <button
+                  type="button"
+                  aria-label={music.on ? "Nhạc: đang bật" : "Nhạc: đang tắt"}
+                  onClick={() => music.turn(!music.on)}
+                  className={`grid size-[50px] flex-none place-items-center rounded-[14px] min-[880px]:size-12 min-[880px]:rounded-xl ${
+                    music.on ? "bg-highlight" : "bg-track text-ink-muted"
+                  }`}
+                >
+                  <Icon name={music.on ? "note" : "noteOff"} />
+                </button>
+              )}
             </>
           ) : (
             <button

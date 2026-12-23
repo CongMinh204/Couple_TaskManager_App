@@ -16,6 +16,7 @@ import { ForbiddenError, NotFoundError, ValidationError } from "@/shared/errors/
 import type { CreateTaskRequest, SubtaskInput } from "@/shared/task-schema";
 import { addDays } from "@/lib/calendar";
 import { groupTasks, localDate } from "@/lib/task-groups";
+import { allRows } from "@/server/persistence/all-rows";
 import { likePattern } from "@/shared/search";
 
 interface TaskRow {
@@ -260,4 +261,30 @@ export class TaskService {
     return sub;
   }
 
+  /** Every task of the caller, for the export (UC-37). */
+  async getAll(userId: string): Promise<TaskDto[]> {
+    const tz = await this.ownerTimeZone(userId);
+    const rows = await allRows<TaskRow>((from, to) =>
+      this.db.from("tasks").select(TASK_SELECT).eq("owner_id", userId).order("due_date").order("id").range(from, to).returns<TaskRow[]>(),
+    );
+    return rows.map((r) => toDto(r, tz));
+  }
+
+  /** What UC-36 would delete. */
+  async countCompleted(userId: string): Promise<number> {
+    const { count, error } = await this.db
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", userId)
+      .eq("status", "done");
+    if (error) throw error;
+    return count ?? 0;
+  }
+
+  /** UC-36. Returns how many tasks were deleted. */
+  async deleteCompleted(): Promise<number> {
+    const { data, error } = await this.db.rpc("delete_completed_tasks");
+    if (error) throw error;
+    return (data as { count: number }).count;
+  }
 }

@@ -73,12 +73,12 @@ export function labelColor(key: string): string {
     accent: "var(--accent)",
     "accent-2": "var(--accent-2)",
     ink: "var(--ink)",
-    muted: "color-mix(in srgb, var(--ink) 22%, var(--paper))",
+    muted: "var(--track)",
   };
   return map[key] ?? "var(--ink-muted)";
 }
 
-/** Outline of the tag icon: the pale "muted" fill would not show as a thin line (mockup #895F30). */
+/** For something small, like the tag icon: the pale "muted" fill would not show (mockup #895F30). */
 export function labelStroke(key: string): string {
   return key === "muted" ? "var(--ink-muted)" : labelColor(key);
 }

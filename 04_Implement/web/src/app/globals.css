@@ -115,6 +115,17 @@ body {
   line-height: 1.45;
 }
 
+/* The song that plays, in the ring of the timer. */
+@keyframes equalizer {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

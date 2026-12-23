@@ -6,7 +6,6 @@ import {
   cyclePosition,
   focusDone,
   focusTotals,
-  groupSessions,
   hoursMinutes,
   lapExtremes,
   nextType,
@@ -132,21 +131,13 @@ describe("history", () => {
     session("short_break", "2026-12-12T09:30:00+07:00", 5),
     session("custom", "2026-12-12T00:10:00+07:00", 45), // still the 11th in UTC
     session("focus", "2026-12-11T23:50:00+07:00"),
-    session("focus", "2026-11-29T08:00:00+07:00"),
   ];
-  it("groups by the viewer's days", () => {
-    const groups = groupSessions(sessions, "day", 1, TZ);
-    expect(groups.map((g) => [g.from, g.sessions.length])).toEqual([["2026-12-12", 3], ["2026-12-11", 1], ["2026-11-29", 1]]);
+  it("knows the sessions of a day of the zone", () => {
     expect(startedOn(sessions, "2026-12-12", TZ)).toHaveLength(3);
   });
-  it("groups by week and month", () => {
-    expect(groupSessions(sessions, "week", 1, TZ).map((g) => [g.from, g.to, g.sessions.length])).toEqual([
-      ["2026-12-07", "2026-12-13", 4],
-      ["2026-11-23", "2026-11-29", 1],
-    ]);
-    expect(groupSessions(sessions, "month", 1, TZ).map((g) => [g.from, g.sessions.length])).toEqual([["2026-12-01", 4], ["2026-11-01", 1]]);
-  });
-  it("finds earlier periods", () => {
+  it("finds the day, week or month of a date, and earlier ones", () => {
+    expect(periodRange("week", "2026-12-12", 1)).toEqual({ from: "2026-12-07", to: "2026-12-13" });
+    expect(periodRange("month", "2026-12-12", 1)).toEqual({ from: "2026-12-01", to: "2026-12-31" });
     expect(periodRange("day", "2026-12-12", 1, 13)).toEqual({ from: "2026-11-29", to: "2026-11-29" });
     expect(periodRange("month", "2026-12-31", 1, 1)).toEqual({ from: "2026-11-01", to: "2026-11-30" });
   });

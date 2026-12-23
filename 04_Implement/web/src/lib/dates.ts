@@ -31,6 +31,30 @@ export function utcOffsetLabel(timeZone: string, at: Date = new Date()): string 
   return name.replace("GMT", "UTC");
 }
 
+/** How far the clocks of a time zone are ahead of UTC at an instant, in ms. */
+function zoneOffset(at: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - Math.floor(at / 1000) * 1000;
+}
+
+/** The instant at which a day (yyyy-MM-dd) begins in a time zone. */
+export function startOfDay(date: string, timeZone: string): Date {
+  const utc = Date.parse(`${date}T00:00:00Z`);
+  // Twice: the clocks may change between the first guess and the beginning of the day.
+  const guess = utc - zoneOffset(utc, timeZone);
+  return new Date(utc - zoneOffset(guess, timeZone));
+}
+
 /** A yyyy-MM-dd search parameter; undefined when it is missing or not a real date. */
 export function dateParam(value: string | string[] | null | undefined): string | undefined {
   return z.iso.date().safeParse(value).data;
