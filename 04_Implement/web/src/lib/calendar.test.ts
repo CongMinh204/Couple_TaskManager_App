@@ -4,13 +4,16 @@ import {
   addDays,
   addMonths,
   bucketByDay,
-  dayStrip,
+  dayBlocks,
+  hourRange,
   monthCells,
   monthRange,
+  monthWeeks,
+  rangeTitle,
   taskDay,
+  threeDays,
   weekDays,
   weekRange,
-  weekTitle,
   weekdayHeaders,
 } from "./calendar";
 
@@ -58,7 +61,6 @@ describe("date maths", () => {
 describe("week and month grids", () => {
   it("starts the week on Monday: 7/12 – 13/12/2026 contains the 12th", () => {
     expect(weekRange("2026-12-12", 1)).toEqual({ from: "2026-12-07", to: "2026-12-13" });
-    expect(weekTitle("2026-12-12", 1)).toBe("7/12 – 13/12");
   });
   it("starts the week on Sunday", () => {
     expect(weekRange("2026-12-12", 7)).toEqual({ from: "2026-12-06", to: "2026-12-12" });
@@ -79,6 +81,22 @@ describe("week and month grids", () => {
   });
   it("needs no leading cell when the month starts on the first day of the week", () => {
     expect(monthCells("2026-06-10", 1)[0]).toBe("2026-06-01"); // 1 June 2026 is a Monday
+  });
+});
+
+describe("ranges of days", () => {
+  it("shows yesterday, the day and tomorrow", () => {
+    expect(threeDays("2027-01-01")).toEqual(["2026-12-31", "2027-01-01", "2027-01-02"]);
+  });
+  it("names the months once, or both when the days cross into the next month", () => {
+    expect(rangeTitle("2026-12-07", "2026-12-13")).toBe("7 – 13 tháng 12, 2026");
+    expect(rangeTitle("2026-12-28", "2027-01-03")).toBe("28 tháng 12 – 3 tháng 1, 2027");
+  });
+  it("fills the small month with whole weeks", () => {
+    const weeks = monthWeeks("2026-12-12", 1);
+    expect([weeks.length, weeks[0], weeks.at(-1)]).toEqual([35, "2026-11-30", "2027-01-03"]);
+    // 1 February 2027 is a Monday and the month has 28 days: exactly four weeks.
+    expect(monthWeeks("2027-02-10", 1)).toHaveLength(28);
   });
 });
 
@@ -108,37 +126,37 @@ describe("bucketByDay", () => {
   });
 });
 
-describe("dayStrip", () => {
+describe("dayBlocks", () => {
   const at = (hhmm: string, day = "2026-12-12") => `${day}T${hhmm}:00.000Z`; // zone Asia/Saigon is +7
   it("places a task by its start and end in the viewer's zone", () => {
     const t = task({ isAllDay: false, startAt: at("02:00"), endAt: at("04:00") }); // 09:00–11:00 local
-    const { blocks, fromHour, toHour } = dayStrip([t], "2026-12-12", "Asia/Saigon");
+    const blocks = dayBlocks([t], "2026-12-12", "Asia/Saigon");
     expect(blocks).toHaveLength(1);
     expect(blocks[0]).toMatchObject({ startMin: 540, endMin: 660, lane: 0, lanes: 1 });
-    expect([fromHour, toHour]).toEqual([6, 22]);
+    expect(hourRange(blocks, 6, 23)).toEqual({ fromHour: 6, toHour: 23 });
   });
   it("shares the width between overlapping tasks and frees it afterwards", () => {
     const a = task({ title: "a", isAllDay: false, startAt: at("02:00"), endAt: at("04:00") });
     const b = task({ title: "b", isAllDay: false, startAt: at("03:00"), endAt: at("05:00") });
     const c = task({ title: "c", isAllDay: false, startAt: at("07:00"), endAt: at("08:00") });
-    const { blocks } = dayStrip([a, b, c], "2026-12-12", "Asia/Saigon");
+    const blocks = dayBlocks([a, b, c], "2026-12-12", "Asia/Saigon");
     const by = (title: string) => blocks.find((x) => x.task.title === title)!;
     expect([by("a").lane, by("a").lanes]).toEqual([0, 2]);
     expect([by("b").lane, by("b").lanes]).toEqual([1, 2]);
     expect([by("c").lane, by("c").lanes]).toEqual([0, 1]);
   });
-  it("cuts a task that crosses midnight at the edge of the day and widens the strip", () => {
+  it("cuts a task that crosses midnight at the edge of the day and widens the hours", () => {
     const t = task({ isAllDay: false, startAt: at("16:00"), endAt: at("20:00") }); // 23:00 on the 12th → 03:00 on the 13th, local
-    const first = dayStrip([t], "2026-12-12", "Asia/Saigon").blocks[0];
+    const [first] = dayBlocks([t], "2026-12-12", "Asia/Saigon");
     expect([first.startMin, first.endMin]).toEqual([1380, 1440]);
-    const next = dayStrip([t], "2026-12-13", "Asia/Saigon");
-    expect([next.blocks[0].startMin, next.blocks[0].endMin]).toEqual([0, 180]);
-    expect(next.fromHour).toBe(0);
+    const next = dayBlocks([t], "2026-12-13", "Asia/Saigon");
+    expect([next[0].startMin, next[0].endMin]).toEqual([0, 180]);
+    expect(hourRange([first, ...next], 6, 22)).toEqual({ fromHour: 0, toHour: 24 });
   });
   it("gives a very short task a readable height and ignores all-day tasks", () => {
     const short = task({ isAllDay: false, startAt: at("02:00"), endAt: at("02:05") });
     const allDay = task({ isAllDay: true });
-    const { blocks } = dayStrip([short, allDay], "2026-12-12", "Asia/Saigon");
+    const blocks = dayBlocks([short, allDay], "2026-12-12", "Asia/Saigon");
     expect(blocks).toHaveLength(1);
     expect(blocks[0].endMin - blocks[0].startMin).toBe(30);
   });

@@ -27,8 +27,23 @@ export function useCalendar(q: { ownerId?: string; from: string; to: string }) {
   });
 }
 
+/** A task that is already in a list on screen opens at once, while the current version loads. */
 export function useTask(id: string) {
-  return useQuery({ queryKey: taskKeys.detail(id), queryFn: () => tasks.getTask(id) });
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: taskKeys.detail(id),
+    queryFn: () => tasks.getTask(id),
+    placeholderData: () => listedTask(client, id),
+  });
+}
+
+function listedTask(client: QueryClient, id: string): TaskDto | undefined {
+  const groups = client.getQueriesData<TaskGroupsDto>({ queryKey: ["tasks", "groups"] });
+  const calendars = client.getQueriesData<CalendarDto>({ queryKey: ["tasks", "calendar"] });
+  return [
+    ...groups.flatMap(([, g]) => (g ? [...g.overdue, ...g.today, ...g.upcoming] : [])),
+    ...calendars.flatMap(([, c]) => c?.tasks ?? []),
+  ].find((t) => t.id === id);
 }
 
 export function useLabels(ownerId?: string) {

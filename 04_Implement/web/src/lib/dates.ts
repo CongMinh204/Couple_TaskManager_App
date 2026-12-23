@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
 /** Parts of an instant as seen in an IANA time zone. */
@@ -27,4 +29,9 @@ export function utcOffsetLabel(timeZone: string, at: Date = new Date()): string 
       .formatToParts(at)
       .find((p) => p.type === "timeZoneName")?.value ?? "GMT";
   return name.replace("GMT", "UTC");
+}
+
+/** A yyyy-MM-dd search parameter; undefined when it is missing or not a real date. */
+export function dateParam(value: string | string[] | null | undefined): string | undefined {
+  return z.iso.date().safeParse(value).data;
 }

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { PartnerDto } from "@/server/dtos/session";
 import { useSession } from "./use-account";
 
-/** "Của tôi" or "Của người ấy" (UC-03), shared by every tab for this browser tab's session. */
+/** "Của tôi" or "Của (partner's name)" (UC-03), shared by every tab for this browser tab's session. */
 type Viewing = "me" | "partner";
 const KEY = "cuppo-viewing";
 const listeners = new Set<() => void>();

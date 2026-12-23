@@ -12,18 +12,18 @@ import { usePendingDeletes } from "./pending-deletes";
  * "Chỉ lần này / Cả chuỗi" (MSG06, BR-18).
  */
 export function useDeleteTask(onDeleted?: () => void) {
-  const { remove } = usePendingDeletes();
+  const { removeTask } = usePendingDeletes();
   const [asking, setAsking] = useState<TaskDto | null>(null);
 
   const request = (task: TaskDto) => {
     if (task.seriesId) setAsking(task);
     else {
-      remove(task, "this");
+      removeTask(task, "this");
       onDeleted?.();
     }
   };
   const choose = (scope: "this" | "series") => {
-    if (asking) remove(asking, scope);
+    if (asking) removeTask(asking, scope);
     setAsking(null);
     onDeleted?.();
   };

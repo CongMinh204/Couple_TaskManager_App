@@ -58,12 +58,33 @@ export function monthCells(date: string, weekStart: number): (string | null)[] {
   return cells;
 }
 
+function daysFrom(from: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => addDays(from, i));
+}
+
 export function weekDays(date: string, weekStart: number): string[] {
-  const { from } = weekRange(date, weekStart);
-  return Array.from({ length: 7 }, (_, i) => addDays(from, i));
+  return daysFrom(weekRange(date, weekStart).from, 7);
+}
+
+/** Yesterday, the day and tomorrow (phone view "3 ngày"). */
+export function threeDays(date: string): string[] {
+  return daysFrom(addDays(date, -1), 3);
+}
+
+/** The whole weeks that cover a month, with the days of the months around it. */
+export function monthWeeks(date: string, weekStart: number): string[] {
+  const { from, to } = monthRange(date);
+  const days = weekDays(from, weekStart);
+  while (days[days.length - 1] < to) days.push(...daysFrom(addDays(days[days.length - 1], 1), 7));
+  return days;
 }
 
 const SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
+/** "T7" */
+export function weekdayLabel(date: string): string {
+  return SHORT[weekdayOf(date)];
+}
 
 export function weekdayHeaders(weekStart: number): string[] {
   return Array.from({ length: 7 }, (_, i) => SHORT[((weekStart % 7) + i) % 7]);
@@ -75,12 +96,11 @@ export function monthTitle(date: string): string {
   return `Tháng ${m}, ${y}`;
 }
 
-/** "7/12 – 13/12" */
-export function weekTitle(date: string, weekStart: number): string {
-  const { from, to } = weekRange(date, weekStart);
+/** "7 – 13 tháng 12, 2026"; "30 tháng 11 – 6 tháng 12, 2026" when the days run into the next month. */
+export function rangeTitle(from: string, to: string): string {
   const a = parse(from);
   const b = parse(to);
-  return `${a.d}/${a.m} – ${b.d}/${b.m}`;
+  return `${a.d}${a.m === b.m ? "" : ` tháng ${a.m}`} – ${b.d} tháng ${b.m}, ${b.y}`;
 }
 
 /**
@@ -132,20 +152,13 @@ export interface HourBlock {
   lanes: number;
 }
 
-export interface DayStrip {
-  blocks: HourBlock[];
-  /** First and last hour line drawn (0–24). */
-  fromHour: number;
-  toHour: number;
-}
-
 const MIN_BLOCK = 30;
 
 /**
  * SC-06 field 7: timed tasks of one day by start and end in the viewer's zone. A task that
  * crosses midnight is cut at the day's edges; overlapping tasks share the width.
  */
-export function dayStrip(tasks: TaskDto[], date: string, viewerTimeZone: string): DayStrip {
+export function dayBlocks(tasks: TaskDto[], date: string, viewerTimeZone: string): HourBlock[] {
   const items = tasks
     .filter((t) => !t.isAllDay && t.startAt)
     .map((task) => {
@@ -182,8 +195,13 @@ export function dayStrip(tasks: TaskDto[], date: string, viewerTimeZone: string)
     group.push({ ...it, lane, lanes: 1 });
   }
   close();
+  return blocks;
+}
 
-  const first = blocks.length ? Math.floor(Math.min(...blocks.map((b) => b.startMin)) / 60) : 6;
-  const last = blocks.length ? Math.ceil(Math.max(...blocks.map((b) => b.endMin)) / 60) : 22;
-  return { blocks, fromHour: Math.min(6, first), toHour: Math.max(22, last) };
+/** First and last hour line to draw: the usual hours, widened to the earliest and latest task. */
+export function hourRange(blocks: HourBlock[], from: number, to: number): { fromHour: number; toHour: number } {
+  return {
+    fromHour: Math.min(from, ...blocks.map((b) => Math.floor(b.startMin / 60))),
+    toHour: Math.max(to, ...blocks.map((b) => Math.ceil(b.endMin / 60))),
+  };
 }

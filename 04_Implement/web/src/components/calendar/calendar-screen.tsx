@@ -1,216 +1,325 @@
 "use client";
 
-import { useState } from "react";
-import { PageHeader, SettingsLink } from "@/components/shell/page-header";
-import { ViewSwitch } from "@/components/shell/view-switch";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { SettingsLink } from "@/components/shell/page-header";
+import { SidebarExtra } from "@/components/shell/sidebar-extra";
+import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
 import { useDeleteTask } from "@/components/tasks/delete-task";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
-import { longDate } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
-import { message } from "@/constants/messages";
+import { PillSwitch } from "@/components/ui/pill-switch";
 import { useSession, useSettings } from "@/hooks/use-account";
-import { useCalendar, useSetTaskDone } from "@/hooks/use-tasks";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useCalendar } from "@/hooks/use-tasks";
 import { useViewing } from "@/hooks/use-viewing";
 import {
   addDays,
   addMonths,
   bucketByDay,
-  monthCells,
   monthRange,
   monthTitle,
+  rangeTitle,
+  taskDay,
+  threeDays,
   weekDays,
-  weekRange,
-  weekTitle,
-  weekdayHeaders,
 } from "@/lib/calendar";
+import { dateParam } from "@/lib/dates";
 import { localDate } from "@/lib/task-groups";
-import type { TaskDto } from "@/server/dtos/task";
 import { DayPanel } from "./day-panel";
+import { MiniMonth } from "./mini-month";
+import { MonthGrid } from "./month-grid";
+import { TaskSummary } from "./task-summary";
+import { TimeGrid } from "./time-grid";
 
-type Mode = "month" | "week";
+type View = "month" | "week" | "days";
+const VIEWS: { value: View; label: string }[] = [
+  { value: "month", label: "Tháng" },
+  { value: "week", label: "Tuần" },
+  { value: "days", label: "3 ngày" },
+];
+/** Names of one step back and forth. */
+const STEP: Record<View, string> = { month: "Tháng", week: "Tuần", days: "3 ngày" };
 
-const segment =
-  "rounded-full px-3 py-[5px] text-[13px] font-medium text-ink-muted aria-pressed:bg-paper aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:shadow-sm";
+/**
+ * The view and the day. They are also written to the address, so that coming back from a task or
+ * reloading shows the same days. `null` is the default: the device's usual view, and today.
+ */
+function useCalendarPlace() {
+  const params = useSearchParams();
+  // Read once: a form open over the calendar has an address of its own.
+  const [place, setPlace] = useState(() => ({
+    view: VIEWS.find((v) => v.value === params.get("view"))?.value ?? null,
+    date: dateParam(params.get("date")) ?? null,
+  }));
+  const go = (to: Partial<{ view: View; date: string | null }>) => {
+    const next = { ...place, ...to };
+    setPlace(next);
+    const query = new URLSearchParams();
+    if (next.view) query.set("view", next.view);
+    if (next.date) query.set("date", next.date);
+    window.history.replaceState(null, "", `/calendar${query.size ? `?${query}` : ""}`);
+  };
+  return { ...place, go };
+}
 
-function DayButton({
-  date,
-  selected,
-  today,
-  count,
-  tall,
-  heading,
-  onSelect,
-}: {
-  date: string;
-  selected: boolean;
-  today: boolean;
-  count: number;
-  tall?: boolean;
-  heading?: string;
-  onSelect: () => void;
-}) {
-  const day = Number(date.slice(8));
+const title = "text-[30px] font-bold tracking-[-0.02em]";
+const todayButton = "inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold whitespace-nowrap";
+
+/** Shown until the account is known: it decides the time zone, and the device the layout. */
+export function CalendarLoading() {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      aria-current={today ? "date" : undefined}
-      aria-label={`${longDate(date)}${count ? `, ${count} việc` : ", không có việc"}`}
-      className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ink ${
-        tall ? "h-16" : "h-[46px]"
-      }`}
-    >
-      {heading && <span className="text-[11px] font-semibold text-ink-muted">{heading}</span>}
-      <span
-        className={`grid size-[38px] place-items-center rounded-full text-sm ${
-          selected
-            ? "bg-ink font-bold text-paper"
-            : today
-              ? "font-bold shadow-[inset_0_0_0_1.5px_var(--ink)]"
-              : "font-medium"
-        }`}
-      >
-        {day}
-      </span>
-      <span
-        aria-hidden="true"
-        className={`size-1 rounded-full bg-ink-muted ${count ? "opacity-100" : "opacity-0"} ${tall ? "" : "absolute bottom-0.5"}`}
-      />
-    </button>
+    <main className="px-[18px] pt-11 min-[880px]:px-9 min-[880px]:pt-7">
+      <h1 className={`${title} leading-[1.15]`}>Lịch</h1>
+    </main>
   );
 }
 
-/** SC-06 Lịch (UC-15, UC-16, UC-17): month or week of the person being viewed and the selected day. */
+/**
+ * SC-06 Lịch (UC-15, UC-16, UC-17) of the person being viewed. Computers: a month with the picked day
+ * beside it, or a week; phones: a month with the day under it, a week, or 3 days (their usual view).
+ */
 export function CalendarScreen() {
   const session = useSession().data;
   const weekStart = useSettings().data?.settings.weekStart ?? 1;
-  const { ownerId, readOnly } = useViewing();
+  const phone = !useMediaQuery("(min-width: 880px)");
+  const viewing = useViewing();
   const { isHidden } = usePendingDeletes();
-  const setDone = useSetTaskDone();
-  const del = useDeleteTask();
+  const place = useCalendarPlace();
+  const [openId, setOpenId] = useState<string>();
+  const del = useDeleteTask(() => setOpenId(undefined));
 
-  const viewerTz = session?.timeZone ?? "UTC";
-  const today = localDate(new Date(), viewerTz);
-  const [mode, setMode] = useState<Mode>("month");
-  const [picked, setPicked] = useState<string | null>(null);
-  const day = picked ?? today;
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("dialog[open]") && setOpenId(undefined);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openId]);
 
-  const { from, to } = mode === "month" ? monthRange(day) : weekRange(day, weekStart);
-  const calendar = useCalendar({ ownerId, from, to });
-  const visible: TaskDto[] = (calendar.data?.tasks ?? []).filter((t) => !isHidden(t));
-  const byDay = bucketByDay(visible, viewerTz, from, to);
-  const dayTasks = byDay[day] ?? [];
+  const timeZone = session?.timeZone ?? "UTC";
+  const today = localDate(new Date(), timeZone);
+  const day = place.date ?? today;
+  const usual: View = phone ? "days" : "month";
+  // A computer has room for the whole week where a phone shows 3 days.
+  const view: View = !phone && place.view === "days" ? "week" : (place.view ?? usual);
 
-  const step = (dir: 1 | -1) => setPicked(mode === "month" ? addMonths(day, dir) : addDays(day, 7 * dir));
-  const nav = "grid size-10 place-items-center rounded-lg text-ink hover:bg-track";
+  const days = view === "week" ? weekDays(day, weekStart) : threeDays(day);
+  const { from, to } = view === "month" ? monthRange(day) : { from: days[0], to: days[days.length - 1] };
+  const calendar = useCalendar({ ownerId: viewing.ownerId, from, to });
+  if (!session) return <CalendarLoading />;
 
-  return (
-    <main className="mx-auto flex w-full max-w-[720px] flex-col gap-3.5 px-[18px] pt-12 pb-28 min-[880px]:max-w-[1040px] min-[880px]:pb-10">
-      <PageHeader title="Lịch" action={<SettingsLink />} />
-      <div className="min-[880px]:max-w-[420px]">
+  const readOnly = viewing.readOnly || (calendar.data?.readOnly ?? false);
+  const tasks = (calendar.data?.tasks ?? []).filter((t) => !isHidden(t));
+  const tasksByDay = bucketByDay(tasks, timeZone, from, to);
+  const open = tasks.find((t) => t.id === openId && taskDay(t, timeZone) >= from && taskDay(t, timeZone) <= to);
+
+  const go = (to: Parameters<typeof place.go>[0]) => {
+    setOpenId(undefined);
+    place.go(to);
+  };
+  const step = (dir: 1 | -1) =>
+    go({ date: view === "month" ? addMonths(day, dir) : addDays(day, dir * days.length) });
+  const showDay = (date: string) => go({ view: "month", date });
+  const goToday = () => go({ date: null });
+
+  const failed = calendar.isError && (
+    <p role="alert" className="text-center text-[14px] text-danger">
+      Không tải được lịch.
+    </p>
+  );
+  const grid = (detail?: React.ReactNode) => (
+    <TimeGrid
+      days={days}
+      today={today}
+      tasksByDay={tasksByDay}
+      timeZone={timeZone}
+      phone={phone}
+      openId={open?.id}
+      onOpen={setOpenId}
+      onPickDay={showDay}
+      detail={detail}
+    />
+  );
+  const summary = open && (
+    <TaskSummary
+      task={open}
+      timeZone={timeZone}
+      readOnly={readOnly}
+      onClose={() => setOpenId(undefined)}
+      onDelete={() => del.request(open)}
+    />
+  );
+  const month = (
+    <MonthGrid
+      day={day}
+      today={today}
+      weekStart={weekStart}
+      counts={(date) => tasksByDay[date]?.length ?? 0}
+      onPick={(date) => go({ date })}
+    />
+  );
+  const dayPanel = (
+    <DayPanel
+      date={day}
+      tasks={tasksByDay[day] ?? []}
+      viewerTimeZone={timeZone}
+      readOnly={readOnly}
+      loading={calendar.isPending || calendar.isPlaceholderData}
+    />
+  );
+
+  if (view === "month" && phone) {
+    const arrow = "-m-3 p-3";
+    return (
+      <main className="flex flex-col gap-3.5 px-[18px] pt-11 pb-8">
+        <h1 className={title}>Lịch</h1>
         <ViewSwitch />
-      </div>
-
-      <div className="flex flex-col gap-5 min-[880px]:grid min-[880px]:grid-cols-2 min-[880px]:items-start">
-        <section
-          aria-label="Lịch"
-          className="flex flex-col gap-3 min-[880px]:rounded-[10px] min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div role="group" aria-label="Kiểu xem" className="inline-flex rounded-full bg-track p-[3px]">
-              <button type="button" className={segment} aria-pressed={mode === "month"} onClick={() => setMode("month")}>
-                Tháng
-              </button>
-              <button type="button" className={segment} aria-pressed={mode === "week"} onClick={() => setMode("week")}>
-                Tuần
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setPicked(null)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold"
-            >
-              <Icon name="calendar" size={16} />
-              Hôm nay
-            </button>
-          </div>
-
+        <div className="flex items-center justify-between">
+          <PillSwitch label="Kiểu xem" value={view} options={VIEWS} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
           <div className="flex items-center gap-0.5">
-            <button type="button" className={nav} aria-label={mode === "month" ? "Tháng trước" : "Tuần trước"} onClick={() => step(-1)}>
+            <button type="button" aria-label="Tháng trước" onClick={() => step(-1)} className={arrow}>
               <Icon name="back" />
             </button>
-            <b aria-live="polite" className="flex-1 text-center text-base">
-              {mode === "month" ? monthTitle(day) : weekTitle(day, weekStart)}
-            </b>
-            <button type="button" className={nav} aria-label={mode === "month" ? "Tháng sau" : "Tuần sau"} onClick={() => step(1)}>
+            <b aria-live="polite" className="relative px-1 text-[15px] whitespace-nowrap">{monthTitle(day)}</b>
+            <button type="button" aria-label="Tháng sau" onClick={() => step(1)} className={arrow}>
               <Icon name="chevron" />
             </button>
           </div>
+        </div>
+        {month}
+        {failed}
+        <div className="border-t border-hairline pt-2.5">{dayPanel}</div>
+      </main>
+    );
+  }
 
-          {mode === "month" ? (
-            <div className="grid grid-cols-7" role="group" aria-label={monthTitle(day)}>
-              {weekdayHeaders(weekStart).map((h) => (
-                <div key={h} className="pt-0.5 pb-1.5 text-center text-xs font-semibold text-ink-muted">
-                  {h}
-                </div>
-              ))}
-              {monthCells(day, weekStart).map((cell, i) =>
-                cell ? (
-                  <DayButton
-                    key={cell}
-                    date={cell}
-                    selected={cell === day}
-                    today={cell === today}
-                    count={byDay[cell]?.length ?? 0}
-                    onSelect={() => setPicked(cell)}
-                  />
-                ) : (
-                  <div key={`blank-${i}`} />
-                ),
-              )}
+  if (view === "month") {
+    const card = "flex min-w-0 flex-[1_1_380px] flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-4";
+    return (
+      <main className="flex w-full max-w-[1112px] flex-col gap-4 px-9 pt-7 pb-12">
+        <h1 className={`${title} leading-[1.15]`}>Lịch</h1>
+        <ViewSwitch />
+        <div className="flex flex-wrap items-start gap-5">
+          <section aria-label="Tháng" className={card}>
+            <div className="flex items-center justify-between">
+              <PillSwitch label="Kiểu xem" value={view} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} />
+              <button type="button" onClick={goToday} className={todayButton}>
+                <Icon name="calendar" size={16} />
+                Hôm nay
+              </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-7 gap-1" role="group" aria-label={weekTitle(day, weekStart)}>
-              {weekDays(day, weekStart).map((d, i) => (
-                <DayButton
-                  key={d}
-                  date={d}
-                  heading={weekdayHeaders(weekStart)[i]}
-                  tall
-                  selected={d === day}
-                  today={d === today}
-                  count={byDay[d]?.length ?? 0}
-                  onSelect={() => setPicked(d)}
-                />
-              ))}
+            <div className="flex items-center gap-0.5">
+              <button type="button" aria-label="Tháng trước" onClick={() => step(-1)}>
+                <Icon name="back" />
+              </button>
+              <b aria-live="polite" className="flex-1 text-center text-[16px]">{monthTitle(day)}</b>
+              <button type="button" aria-label="Tháng sau" onClick={() => step(1)}>
+                <Icon name="chevron" />
+              </button>
             </div>
-          )}
-          {calendar.isError && (
-            <p role="alert" className="text-center text-sm text-danger">
-              Không tải được lịch.
-            </p>
-          )}
-        </section>
+            {month}
+            {failed}
+          </section>
+          <div className={card}>{dayPanel}</div>
+        </div>
+      </main>
+    );
+  }
 
-        <div className="border-t border-hairline pt-3 min-[880px]:rounded-[10px] min-[880px]:border min-[880px]:bg-surface min-[880px]:p-4">
-          <DayPanel
-            date={day}
-            tasks={dayTasks}
-            isToday={day === today}
-            viewerTimeZone={viewerTz}
-            readOnly={readOnly || (calendar.data?.readOnly ?? false)}
-            loading={calendar.isPending}
-            onToggle={(task, done) => setDone.mutate({ id: task.id, done })}
-            onDelete={(task) => del.request(task)}
-          />
-          {setDone.isError && (
-            <p role="alert" className="pt-2 text-center text-sm text-danger">
-              {message("MSG21")}
-            </p>
+  if (!phone) {
+    const arrow = "grid size-9 place-items-center rounded-lg";
+    return (
+      <main className="flex min-w-0 flex-col gap-3.5 px-6 pt-6 pb-8">
+        <SidebarExtra>
+          <MiniMonth days={days} today={today} weekStart={weekStart} onPick={(date) => go({ date })} />
+        </SidebarExtra>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
+          <ViewPill compact />
+          {!readOnly && (
+            <Link
+              href={`/tasks/new?date=${day}`}
+              scroll={false}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper"
+            >
+              <Icon name="plus" size={16} />
+              Thêm việc
+            </Link>
           )}
         </div>
+        <ViewNote />
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={goToday} className={todayButton}>
+            Hôm nay
+          </button>
+          <button type="button" aria-label="Tuần trước" onClick={() => step(-1)} className={arrow}>
+            <Icon name="back" />
+          </button>
+          <button type="button" aria-label="Tuần sau" onClick={() => step(1)} className={arrow}>
+            <Icon name="chevron" />
+          </button>
+          <b aria-live="polite" className="flex-1 text-[18px] whitespace-nowrap">{rangeTitle(from, to)}</b>
+          <PillSwitch label="Kiểu xem" value={view} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+        </div>
+        {failed}
+        <div className="overflow-x-auto">
+          <div className="min-w-[760px] pt-1">{grid(summary)}</div>
+        </div>
+        {del.dialog}
+      </main>
+    );
+  }
+
+  const arrow = "grid h-9 w-11 place-items-center";
+  return (
+    // The hours scroll inside the screen, between the header and the tab bar.
+    <main className="flex h-[calc(100dvh-var(--tab-bar))] flex-col">
+      <div className="flex flex-col gap-2.5 px-3.5 pt-11 pb-2">
+        <div className="flex items-center">
+          <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
+          <SettingsLink size="size-11" />
+        </div>
+        <ViewPill compact />
+        <ViewNote />
+        <div className="flex items-center justify-between">
+          <PillSwitch label="Kiểu xem" value={view} options={VIEWS} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <button type="button" onClick={goToday} className={todayButton}>
+            Hôm nay
+          </button>
+        </div>
+        <div className="flex items-center">
+          <button type="button" aria-label={`${STEP[view]} trước`} onClick={() => step(-1)} className={arrow}>
+            <Icon name="back" />
+          </button>
+          <b aria-live="polite" className="flex-1 text-center text-[16px]">{rangeTitle(from, to)}</b>
+          <button type="button" aria-label={`${STEP[view]} sau`} onClick={() => step(1)} className={arrow}>
+            <Icon name="chevron" />
+          </button>
+        </div>
       </div>
+      {failed}
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1 pb-4 pl-1.5">{grid()}</div>
+
+      {summary ? (
+        <section
+          aria-label="Chi tiết việc"
+          className="fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--ink)_45%,transparent)]"
+        >
+          {summary}
+        </section>
+      ) : (
+        !readOnly && (
+          <Link
+            href={`/tasks/new?date=${day}`}
+            scroll={false}
+            aria-label="Thêm việc"
+            className="fixed right-[18px] bottom-[calc(var(--tab-bar)+10px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--ink)_60%,transparent)]"
+          >
+            <Icon name="plus" size={26} />
+          </Link>
+        )
+      )}
       {del.dialog}
     </main>
   );

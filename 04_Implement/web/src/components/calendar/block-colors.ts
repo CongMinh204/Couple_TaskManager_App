@@ -1,0 +1,29 @@
+import type { TaskDto } from "@/server/dtos/task";
+
+const onPaper = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, var(--paper))`;
+
+/** Fill of a task block by its label's colour key, to do and done (mockup "Lịch tuần": the done ones are paler). */
+const FILLS: Record<string, [todo: string, done: string]> = {
+  "accent-2": [onPaper("var(--accent-2)", 70), onPaper("var(--accent-2)", 18)],
+  accent: [onPaper("var(--accent)", 50), onPaper("var(--accent)", 18)],
+  muted: [onPaper("var(--ink-muted)", 23), onPaper("var(--ink-muted)", 11)],
+  ink: ["var(--ink)", onPaper("var(--ink)", 21)],
+  none: [onPaper("white", 55), onPaper("white", 20)],
+};
+
+/** Colours of a task in the week grid. Text on a coloured fill is a little darker than ink. */
+export function blockColors(task: TaskDto): { background: string; color: string } {
+  const key = task.label ? (task.label.color in FILLS ? task.label.color : "muted") : "none";
+  const done = task.status === "done";
+  return {
+    background: FILLS[key][done ? 1 : 0],
+    color: done ? "var(--ink)" : key === "ink" ? "var(--paper)" : "color-mix(in srgb, var(--ink) 85%, black)",
+  };
+}
+
+/** Outline of a block: ink around the open one, a thin line where there is no label, else a gap to its neighbours. */
+export function blockRing(task: TaskDto, open: boolean): string {
+  if (open) return "0 0 0 2px var(--paper), 0 0 0 4px var(--ink)";
+  if (task.label) return "0 0 0 1px var(--paper)";
+  return `inset 0 0 0 1px ${task.status === "done" ? "color-mix(in srgb, var(--ink) 30%, transparent)" : "var(--ink)"}`;
+}

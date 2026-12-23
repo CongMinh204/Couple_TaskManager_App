@@ -84,3 +84,14 @@ These fill gaps in the documents and must be copied into the SRS/SDD at their ne
 | R3 | Saving an edit of a recurring task asks "Chỉ lần này / Cả chuỗi". "Cả chuỗi" applies every change except the date and the sub-tasks to the other not-done occurrences. | `update_task()`, SC-05 |
 | R4 | The next occurrence is the first day of the rule after the owner's today (changes SDD 5.2.1: "due date + 1"). A daily task due 15/12 and completed 20/12 continues on 21/12. Skipped days do not count towards "Sau N lần". | `spawn_next()` |
 | D1–D7 | Partner switch, lead-time choices 0/5/15/30/60/1440 min (default 15), default priority Vừa, length limits (title 200, notes 2000, sub-task 200, label 30, habit 60, unit 20), deleting a label leaves its tasks unlabelled, partner search filtered by RLS, desktop delete by hover button and Delete key. | see plan |
+
+### Added 23/12/2026
+
+C1 and C2 are approved by the project owner. The others were chosen while coding and wait for a confirmation.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| C1 | The week in the calendar is a time grid of 7 days. Phones also have "3 ngày", which the tab opens with; computers show a small month in the sidebar. | `components/calendar/` |
+| C2 | The partner's side is named after the partner, "Của Linh", instead of "Của người ấy". | `ViewSwitch` |
+| C3 | A new task starts with a time (next full hour, one hour long) instead of "Cả ngày", as on the boards. | `task-form.tsx` |
+| C4 | Phones show the tab bar on the five tabs only. The screens under them go back with their own button, as on the boards. | `app-shell.tsx` |

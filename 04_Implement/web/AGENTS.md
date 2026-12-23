@@ -15,3 +15,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## UI code follows the mockup 100%
+
+Rule from the project owner (23/12/2026): a screen is coded exactly as its boards in the mockup
+["Cúp pồ mockup"](https://claude.ai/artifact/9Jbj9dKvWHvrzf1tA4Ravv), with nothing changed.
+
+- Read both boards of the screen before coding: `Web…` (1280 wide) and the phone board (390 × 844). Copy layout,
+  order, sizes, spacing, texts, icons and which controls exist. The computer layout starts at 880px.
+- Do not add, drop, move or reword anything on your own, even when the SRS or SDD lists it. If a board lacks a
+  function or a state (empty, error, loading, read-only), report it, have the board changed and approved, then code it.
+- Use the palette tokens in `src/app/globals.css` for colours, never fixed hex values: the app has three palettes and
+  the boards show "olive".
+- When done, compare the screen with the board side by side at the same size, on web and phone, and fix every difference.

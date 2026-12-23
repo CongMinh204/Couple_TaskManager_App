@@ -15,9 +15,10 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function SettingsLink() {
+/** Phones reach Settings from here; on computers the sidebar has it, and Hôm nay shows both (mockup). */
+export function SettingsLink({ always = false, size = "size-10" }: { always?: boolean; size?: string }) {
   return (
-    <Link href="/settings" aria-label="Cài đặt" className="grid size-10 place-items-center rounded-lg hover:bg-track min-[880px]:hidden">
+    <Link href="/settings" aria-label="Cài đặt" className={`grid ${size} place-items-center rounded-lg hover:bg-track ${always ? "" : "min-[880px]:hidden"}`}>
       <Icon name="gear" />
     </Link>
   );

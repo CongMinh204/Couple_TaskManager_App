@@ -6,6 +6,12 @@ export class ApiClientError extends Error {
   }
 }
 
+/** "?a=1&b=2" without the empty values. */
+export function queryString(params: Record<string, string | undefined>): string {
+  const s = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1])).toString();
+  return s ? `?${s}` : "";
+}
+
 /** Calls an /api route and unwraps ApiResponse<T> (SDD 1.2.1, services/ApiClient). */
 export async function api<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};

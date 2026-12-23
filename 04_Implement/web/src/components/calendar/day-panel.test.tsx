@@ -29,18 +29,14 @@ function task(over: Partial<TaskDto>): TaskDto {
   };
 }
 
-const noop = () => {};
 function render(tasks: TaskDto[], over: { readOnly?: boolean; loading?: boolean } = {}) {
   return renderToStaticMarkup(
     <DayPanel
       date="2026-12-12"
       tasks={tasks}
-      isToday={false}
       viewerTimeZone="Asia/Saigon"
       readOnly={over.readOnly ?? false}
       loading={over.loading ?? false}
-      onToggle={noop}
-      onDelete={noop}
     />,
   );
 }
@@ -74,5 +70,10 @@ describe("DayPanel", () => {
     expect(html).toContain("09:00–11:00");
     expect(html).toContain("Lịch theo giờ");
     expect(html).not.toContain("Chưa có việc nào");
+  });
+
+  it("opens a task from its block (UC-16)", () => {
+    const html = render([task({ id: "abc", isAllDay: false, startAt: "2026-12-12T02:00:00.000Z", endAt: "2026-12-12T04:00:00.000Z" })]);
+    expect(html).toContain('href="/tasks/abc"');
   });
 });

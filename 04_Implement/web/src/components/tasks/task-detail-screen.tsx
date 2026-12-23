@@ -122,7 +122,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
               <Link href={`/timer?task=${t.id}`} className="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-paper">
                 <Icon name="play" size={18} /> Bắt đầu
               </Link>
-              <Link href={`/tasks/${t.id}/edit`} className="flex h-[46px] flex-1 items-center justify-center rounded-lg bg-track font-semibold">
+              <Link href={`/tasks/${t.id}/edit`} scroll={false} className="flex h-[46px] flex-1 items-center justify-center rounded-lg bg-track font-semibold">
                 Sửa
               </Link>
               <div className="flex-1">

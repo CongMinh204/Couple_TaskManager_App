@@ -2,7 +2,7 @@ import type { Priority, RecurrenceRule, TaskDto } from "@/server/dtos/task";
 import { LEAD_LABELS } from "@/components/settings/settings-options";
 
 export const PRIORITY_LABELS: Record<Priority, string> = { high: "Cao", medium: "Vừa", low: "Thấp" };
-const REPEAT_LABELS = { daily: "Hằng ngày", weekly: "Hằng tuần", monthly: "Hằng tháng" } as const;
+export const REPEAT_LABELS = { daily: "Hằng ngày", weekly: "Hằng tuần", monthly: "Hằng tháng" } as const;
 const SHORT_WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const LONG_WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
@@ -71,4 +71,9 @@ export function labelColor(key: string): string {
     muted: "color-mix(in srgb, var(--ink) 22%, var(--paper))",
   };
   return map[key] ?? "var(--ink-muted)";
+}
+
+/** Outline of the tag icon: the pale "muted" fill would not show as a thin line (mockup #895F30). */
+export function labelStroke(key: string): string {
+  return key === "muted" ? "var(--ink-muted)" : labelColor(key);
 }

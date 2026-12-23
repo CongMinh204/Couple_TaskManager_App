@@ -38,7 +38,17 @@
   --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
   --track: color-mix(in srgb, var(--ink) 10%, var(--paper));
   --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* Outlines of chips (rgba .24), sidebar (#E8DEC8), selected row (#E4E1AC), Vừa chip (#F3C09A). */
+  --outline: color-mix(in srgb, var(--ink) 24%, transparent);
+  --sidebar: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --highlight: color-mix(in srgb, var(--accent-2) 20%, var(--paper));
+  --accent-soft: color-mix(in srgb, var(--accent) 32%, var(--paper));
+  /* Cards that float over the calendar (#F8F2E2). */
+  --popover: color-mix(in srgb, white 35%, var(--paper));
   --on-ink: var(--paper);
+
+  /* Height of the phone tab bar; what floats above it starts here. */
+  --tab-bar: calc(68px + max(22px, env(safe-area-inset-bottom)));
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -50,6 +60,11 @@
   --color-surface: var(--surface);
   --color-track: var(--track);
   --color-hairline: var(--hairline);
+  --color-outline: var(--outline);
+  --color-sidebar: var(--sidebar);
+  --color-highlight: var(--highlight);
+  --color-accent-soft: var(--accent-soft);
+  --color-popover: var(--popover);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-danger: var(--danger);
