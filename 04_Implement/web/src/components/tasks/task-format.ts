@@ -11,10 +11,15 @@ function parts(date: string) {
   return { y, m, d, weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay() };
 }
 
+/** "10/12" */
+export function dayMonth(date: string): string {
+  const { m, d } = parts(date);
+  return `${d}/${m}`;
+}
+
 /** "T5, 10/12" */
 export function shortDate(date: string): string {
-  const { m, d, weekday } = parts(date);
-  return `${SHORT_WEEKDAYS[weekday]}, ${d}/${m}`;
+  return `${SHORT_WEEKDAYS[parts(date).weekday]}, ${dayMonth(date)}`;
 }
 
 /** "Thứ Bảy, 12 tháng 12" */

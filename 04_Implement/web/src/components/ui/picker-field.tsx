@@ -9,6 +9,7 @@ export function PickerField({
   text,
   after,
   className,
+  onOpen,
   onClose,
   children,
 }: {
@@ -17,6 +18,7 @@ export function PickerField({
   /** Shown after the value, like the arrow of the settings. */
   after?: ReactNode;
   className: string;
+  onOpen?: () => void;
   /** Closed without a pick: by Esc (`cancel`) or by going elsewhere. */
   onClose?: (cancel: boolean) => void;
   /** The picker; it calls `close` when the value is picked. */
@@ -28,6 +30,10 @@ export function PickerField({
     setOpen(false);
     onClose?.(cancel);
   };
+  const show = () => {
+    setOpen(true);
+    onOpen?.();
+  };
   return (
     <>
       <button
@@ -36,7 +42,7 @@ export function PickerField({
         aria-label={`${label}: ${text}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => (open ? leave(false) : setOpen(true))}
+        onClick={() => (open ? leave(false) : show())}
         className={className}
       >
         {text}

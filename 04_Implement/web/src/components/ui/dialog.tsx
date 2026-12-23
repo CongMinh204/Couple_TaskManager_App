@@ -59,12 +59,15 @@ function useScrollLock() {
  */
 export function FormDialog({
   title,
+  place = "min-[880px]:mt-[70px] min-[880px]:mb-8",
   saving = false,
   onClose,
   onSave,
   children,
 }: {
   title: string;
+  /** Space over and under the card. */
+  place?: string;
   saving?: boolean;
   onClose: () => void;
   onSave?: () => void;
@@ -92,7 +95,7 @@ export function FormDialog({
           e.preventDefault();
           if (!saving) onSave?.();
         }}
-        className="flex flex-col pt-[max(44px,env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:mt-[70px] min-[880px]:mb-8 min-[880px]:w-[560px] min-[880px]:gap-3.5 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-[26px] min-[880px]:pt-2.5 min-[880px]:pb-[26px] min-[880px]:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--ink)_55%,transparent)]"
+        className={`${place} flex flex-col pt-[max(44px,env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:w-[560px] min-[880px]:gap-3.5 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-[26px] min-[880px]:pt-2.5 min-[880px]:pb-[26px] min-[880px]:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--ink)_55%,transparent)]`}
       >
         <div className="flex items-center px-2.5 pb-1.5 min-[880px]:-mx-3.5 min-[880px]:p-0">
           <button type="button" aria-label="Đóng" onClick={() => ref.current?.close()} className="grid size-10 place-items-center">

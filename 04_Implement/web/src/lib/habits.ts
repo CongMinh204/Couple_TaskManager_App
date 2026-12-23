@@ -1,0 +1,82 @@
+import type { HabitDto, HabitLogDto } from "@/server/dtos/habit";
+import { addDays, weekdayOf, weekRange } from "./calendar";
+
+/** What decides whether a day is done (SDD 5.2.4). Days are yyyy-MM-dd in the owner's zone (BR-28). */
+export type HabitRule = Pick<HabitDto, "weekdays" | "dailyTarget" | "startDate">;
+
+/** 1 = Monday … 7 = Sunday. */
+const isoWeekday = (date: string) => weekdayOf(date) || 7;
+
+/** Whether the habit is meant for this day. */
+export function isDue(rule: HabitRule, date: string): boolean {
+  return date >= rule.startDate && rule.weekdays.includes(isoWeekday(date));
+}
+
+/** The closest day before `date` on one of the habit's weekdays. */
+function dueBefore(rule: HabitRule, date: string): string {
+  let day = date;
+  do day = addDays(day, -1);
+  while (!rule.weekdays.includes(isoWeekday(day)));
+  return day;
+}
+
+/** Days with enough checks (BR-27) from the start date to today, oldest first. `checks` has a count per day. */
+export function doneDays(rule: HabitRule, checks: Record<string, number>, today: string): string[] {
+  return Object.keys(checks)
+    .filter((day) => day >= rule.startDate && day <= today && checks[day] >= rule.dailyTarget)
+    .sort();
+}
+
+/**
+ * Runs of due days that were all done. The weekdays the habit is not meant for neither break nor extend one
+ * (BR-29), and the current run waits for today.
+ */
+export function streaks(rule: HabitRule, done: string[], today: string): { current: number; longest: number } {
+  const days = done.filter((day) => isDue(rule, day));
+  let run = 0;
+  let longest = 0;
+  days.forEach((day, i) => {
+    run = days[i - 1] === dueBefore(rule, day) ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  });
+  const last = days[days.length - 1];
+  return { current: last === today || last === dueBefore(rule, today) ? run : 0, longest };
+}
+
+/** Due days from the start date to `to`. */
+function countDue(rule: HabitRule, to: string): number {
+  const days = Math.max(0, (Date.parse(to) - Date.parse(rule.startDate)) / 86_400_000 + 1);
+  const rest = Array.from({ length: days % 7 }, (_, i) => addDays(rule.startDate, i));
+  return Math.floor(days / 7) * rule.weekdays.length + rest.filter((day) => isDue(rule, day)).length;
+}
+
+/** Percent of the due days that were done (OI-12). Today counts once it is done. */
+export function completionRate(rule: HabitRule, done: string[], today: string): number {
+  const days = done.filter((day) => isDue(rule, day));
+  const due = countDue(rule, days[days.length - 1] === today ? today : addDays(today, -1));
+  // Rounded down: 100% means that no day was missed.
+  return due ? Math.floor((days.length / due) * 100) : 0;
+}
+
+/** Done days of the last 4 weeks, this week last. */
+export function weeklyDone(done: string[], today: string, weekStart: number): number[] {
+  return [3, 2, 1, 0].map((back) => {
+    const { from, to } = weekRange(addDays(today, -7 * back), weekStart);
+    return done.filter((day) => day >= from && day <= to).length;
+  });
+}
+
+/** The habit after more or fewer checks today, for the time until the server has answered. */
+export function withChecks(habit: HabitDto, delta: number, today: string): HabitDto {
+  const todayCount = Math.max(0, habit.todayCount + delta);
+  const isDoneToday = todayCount >= habit.dailyTarget;
+  const currentStreak = habit.currentStreak + (isDue(habit, today) ? Number(isDoneToday) - Number(habit.isDoneToday) : 0);
+  return { ...habit, todayCount, isDoneToday, currentStreak, longestStreak: Math.max(habit.longestStreak, currentStreak) };
+}
+
+/** The same for the days of Habit Details. */
+export function withLog(logs: HabitLogDto[], date: string, delta: number): HabitLogDto[] {
+  const count = (logs.find((l) => l.date === date)?.count ?? 0) + delta;
+  const others = logs.filter((l) => l.date !== date);
+  return count > 0 ? [...others, { date, count }] : others;
+}

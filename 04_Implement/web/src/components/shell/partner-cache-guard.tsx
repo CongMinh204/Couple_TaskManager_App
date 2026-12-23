@@ -28,7 +28,7 @@ export function PartnerCacheGuard() {
     if (partnerId === undefined) return;
     dropStoredAnswers(partnerId).catch(() => {}); // Storage is blocked: nothing is kept there either.
     if (last.current !== undefined && last.current !== partnerId) {
-      void client.resetQueries({ predicate: (q) => ["partner", "tasks", "labels", "timer", "pairing"].includes(q.queryKey[0] as string) });
+      void client.resetQueries({ predicate: (q) => ["partner", "tasks", "labels", "timer", "habits", "pairing"].includes(q.queryKey[0] as string) });
     }
     last.current = partnerId;
   }, [client, partnerId]);

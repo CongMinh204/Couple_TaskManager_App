@@ -79,7 +79,7 @@ function TimePicker({
     onChange(time);
   };
   return (
-    <div className="w-[168px]">
+    <div className="w-[168px] min-w-full">
       <input
         ref={input}
         aria-label={`${label}, giờ và phút`}
@@ -118,16 +118,21 @@ function TimePicker({
   );
 }
 
-/** A time of the day, "HH:mm". It changes when the picker closes; Esc keeps the old one. */
+/**
+ * A time of the day, "HH:mm". It changes when the picker closes; Esc keeps the old one. With `none`, the name of
+ * having no time (""), it can also be left out; opening it then starts at 09:00.
+ */
 export function TimeField({
   label,
   value,
+  none,
   onChange,
   className,
   after,
 }: {
   label: string;
   value: string;
+  none?: string;
   onChange: (time: string) => void;
   className: string;
   after?: ReactNode;
@@ -141,22 +146,32 @@ export function TimeField({
   return (
     <PickerField
       label={label}
-      text={shown}
+      text={shown || none || ""}
       after={after}
       className={className}
+      onOpen={() => setDraft(value || "09:00")}
       onClose={(cancel) => finish(cancel ? value : shown)}
     >
-      {(close) => (
-        <TimePicker
-          label={label}
-          value={shown}
-          onChange={setDraft}
-          onDone={(time) => {
-            finish(time);
-            close();
-          }}
-        />
-      )}
+      {(close) => {
+        const pick = (time: string) => {
+          finish(time);
+          close();
+        };
+        return (
+          <>
+            <TimePicker label={label} value={shown} onChange={setDraft} onDone={pick} />
+            {none && (
+              <button
+                type="button"
+                onClick={() => pick("")}
+                className="mt-2 h-10 w-full rounded-lg bg-track text-[13px] font-semibold min-[880px]:h-9"
+              >
+                {none}
+              </button>
+            )}
+          </>
+        );
+      }}
     </PickerField>
   );
 }

@@ -54,7 +54,11 @@ export function Popover({
     const card = ref.current;
     const anchor = field.current;
     if (!card || !anchor) return;
-    const move = () => place(anchor, card);
+    const move = () => {
+      if (anchor.getClientRects().length) place(anchor, card);
+      // The window has got so wide that the screen shows other controls instead.
+      else close(false);
+    };
     const size = new ResizeObserver(move);
     move();
     size.observe(card);

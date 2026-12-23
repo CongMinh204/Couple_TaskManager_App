@@ -2,7 +2,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { PendingDeletesProvider } from "@/components/tasks/pending-deletes";
 import { SessionEnd } from "@/components/timer/session-end";
 
-/** `modal` holds the add/edit task form while it is open over a screen (intercepted routes). */
+/** `modal` holds the form of a task or a habit while it is open over a screen (intercepted routes). */
 export default function MainLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <AppShell>

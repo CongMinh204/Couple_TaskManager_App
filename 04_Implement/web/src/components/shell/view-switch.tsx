@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar } from "@/components/ui/avatar";
-import { Icon } from "@/components/ui/icons";
+import { Note } from "@/components/ui/note";
 import { useSession } from "@/hooks/use-account";
 import { setViewing, useViewing } from "@/hooks/use-viewing";
 import { PairingHint } from "@/app/(main)/tasks/pairing-hint";
@@ -41,26 +41,29 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** The pairing hint while there is no partner (BR-42), or the "view only" note on the partner's data. */
-export function ViewNote() {
+/**
+ * The pairing hint while there is no partner (BR-42), or the "view only" note on the partner's data. `days`: the
+ * screen has days instead of times, and these stay in the zone of the partner (BR-28).
+ */
+export function ViewNote({ days = false }: { days?: boolean }) {
   const me = useSession().data;
   const { viewing, partner } = useViewing();
   if (!me) return null;
   if (!partner) return <PairingHint />;
   if (viewing === "me") return null;
   return (
-    <p className="flex max-w-[520px] items-center gap-2 rounded-lg border border-dashed border-outline px-3 py-2 text-[13px] text-ink-muted">
-      <Icon name="eye" size={16} /> Chỉ xem · giờ đã đổi sang múi giờ của bạn
-    </p>
+    <Note icon="eye" className="max-w-[546px]">
+      Chỉ xem · {days ? `ngày tính theo múi giờ của ${partner.displayName}` : "giờ đã đổi sang múi giờ của bạn"}
+    </Note>
   );
 }
 
 /** The pill with its note underneath, as on most tabs. */
-export function ViewSwitch() {
+export function ViewSwitch(note: { days?: boolean }) {
   return (
-    <div className="flex flex-col gap-3.5 empty:hidden">
+    <div className="flex flex-col gap-3.5 empty:hidden min-[880px]:gap-4">
       <ViewPill />
-      <ViewNote />
+      <ViewNote {...note} />
     </div>
   );
 }

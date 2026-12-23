@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { LEAD_MINUTES } from "@/shared/settings-schema";
+import { HHMM, LEAD_MINUTES } from "@/shared/settings-schema";
 
 /** Length limits (D3, decided 20/12/2026). */
 export const TASK_LIMITS = { title: 200, notes: 2000, subtask: 200, subtasks: 50 } as const;
 
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "MSG03");
+const hhmm = z.string().regex(HHMM, "MSG03");
 const isoDate = z.iso.date();
 
 export const recurrenceSchema = z

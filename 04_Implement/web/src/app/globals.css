@@ -14,6 +14,8 @@
   --accent: #f86718;
   --accent-2: #aebd02;
   --danger: #b42318;
+  /* What is written on the accent: the one of ink and paper that can be read on it. */
+  --on-accent: var(--ink);
 }
 
 [data-palette="jungle"] {
@@ -30,6 +32,7 @@
   --accent: #b8171f;
   --accent-2: #f9bd04;
   --danger: #b8171f;
+  --on-accent: var(--paper);
 }
 
 :root {
@@ -69,6 +72,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-popover: var(--popover);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-accent-2: var(--accent-2);
   --color-danger: var(--danger);
   --color-on-ink: var(--on-ink);

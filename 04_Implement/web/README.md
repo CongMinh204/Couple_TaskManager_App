@@ -87,7 +87,8 @@ These fill gaps in the documents and must be copied into the SRS/SDD at their ne
 
 ### Added 23/12/2026
 
-C1 and C2 are approved by the project owner. The others were chosen while coding and wait for a confirmation.
+C1, C2, H3, H4 and H10 to H13 are approved by the project owner: the mockup shows them. The others were chosen while
+coding and wait for a confirmation.
 
 | # | Rule | Where in code |
 |---|------|---------------|
@@ -106,3 +107,16 @@ C1 and C2 are approved by the project owner. The others were chosen while coding
 | T7 | Deleting a session has the Undo bar and takes its time off the task. | `change_timer_session()` |
 | T8 | "Tự chạy phiên kế tiếp" starts the next session if the app is open when one ends; found later, the dialog asks. An end more than an hour old is not announced. | `session-end.tsx` |
 | T9 | `GET /api/timer/active` returns the running session, the sessions of the last 36 hours and the server's clock. The history has no `tiles`: the app adds them up. | `server/dtos/timer.ts` |
+| H1 | Streaks are worked out when a habit is read, not stored (SDD 2.7.10): a stored one would still show after a missed day. | `lib/habits.ts`, view `habit_history` |
+| H2 | "Hoàn thành" is the share of the due days since the start date that were done, rounded down. Today counts once it is done (OI-12). The days in the archive count as missed. | `completionRate()` |
+| H3 | The list has every active habit, those due today first; the others say "Hôm nay nghỉ" or "Bắt đầu 20/12". "x/y xong hôm nay" counts only the ones due today and is left out when there are none. | `habit-list-screen.tsx`, `habit-card.tsx` |
+| H4 | The button of a card adds one check. With a target of 1 it marks the day done, and takes that back when it is pressed again. | `habit-today.tsx` |
+| H5 | In the details a tap on a past day gives it all the checks it misses (UC-30: one check), and a tap on a done day clears it. | `habit-month.tsx` |
+| H6 | A habit can start on a later day. It takes no checks before that day, and none while it is archived. | `check_in_habit()` |
+| H7 | The days of a habit are those of its owner (BR-28), also for the partner. The 4 weeks of the chart start on the first weekday of the person looking. | `HabitService.getDetail()` |
+| H8 | The reminder time is only saved. Sending it comes with M6 (OI-11). | `habits.reminder_time` |
+| H9 | `GET /api/habits` returns the owner's today with the active and the archived habits, without the `date` and `archived` parameters of SDD 4.3.25. | `server/dtos/habit.ts` |
+| H10 | The details have a row for today with − and + (one ✓ with a target of 1). Only there can a check too many be taken back. | `habit-today.tsx` |
+| H11 | Edit, archive or restore, and delete are a ⋯ menu on phones and three buttons on computers. Archiving stays on the screen, which then takes no checks; deleting asks first (MSG13) and goes back to the list. | `habit-actions.tsx`, `delete-habit.tsx` |
+| H12 | In the calendar of a habit the weekdays it is not meant for have no background. | `habit-month.tsx` |
+| H13 | On the partner's habits the note is "Chỉ xem · ngày tính theo múi giờ của Linh": days are not moved to another zone (H7). | `view-switch.tsx` |

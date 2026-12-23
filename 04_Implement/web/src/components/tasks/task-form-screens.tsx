@@ -1,21 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FormDialog } from "@/components/ui/dialog";
 import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
+import { useLeave } from "@/hooks/use-leave";
 import { useTask } from "@/hooks/use-tasks";
 import { localDate } from "@/lib/task-groups";
 import { emptyForm, formFromTask, TaskForm } from "./task-form";
-
-/**
- * Both forms open over the screen they were called from (route slot `@modal`) and go back to it.
- * When the address itself was loaded there is nothing to go back to: `fallback` is shown instead.
- */
-function useLeave(fallback?: string) {
-  const router = useRouter();
-  return () => (fallback ? router.replace(fallback) : router.back());
-}
 
 /** UC-05: the date defaults to today (or the calendar day, UC-17), the lead time to the Settings default. */
 export function NewTaskScreen({ date, fallback }: { date?: string; fallback?: string }) {
