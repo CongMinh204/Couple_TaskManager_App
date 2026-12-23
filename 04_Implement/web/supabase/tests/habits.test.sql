@@ -26,6 +26,7 @@ create function pg_temp.id_of(p_name text) returns uuid language sql as $$ selec
 create function pg_temp.day(p_offset integer) returns date language sql as $$
   select (now() at time zone 'Pacific/Kiritimati')::date + p_offset;
 $$;
+-- Says "ok", which pg_prove would read as one more test: a call of its own goes in count().
 create function pg_temp.check_in(p_name text, p_offset integer, p_delta integer default 1) returns text language sql as $$
   select public.check_in_habit(pg_temp.id_of(p_name), pg_temp.day(p_offset), p_delta) ->> 'status';
 $$;
@@ -74,13 +75,13 @@ select is(pg_temp.rows_changed($$ update public.habits set daily_target = 6 wher
 
 -- UC-28 ----------------------------------------------------------------------
 select is(pg_temp.check_in('Uống nước', 0), 'ok', 'a check for today, in the owner''s zone (BR-28)');
-select pg_temp.check_in('Uống nước', 0, 1) from generate_series(1, 7);
+select count(pg_temp.check_in('Uống nước', 0)) from generate_series(1, 7);
 select is(pg_temp.checks('Uống nước', 0), 8, 'checks add up and may pass the target (BR-27)');
 select is(pg_temp.check_in('Uống nước', 0, -1), 'ok', 'a check can be taken back');
 select is(pg_temp.checks('Uống nước', 0), 7, 'one less');
-select pg_temp.check_in('Uống nước', 0, -100);
+select count(pg_temp.check_in('Uống nước', 0, -100));
 select is(pg_temp.checks('Uống nước', 0), null, 'a day without checks has no row');
-select pg_temp.check_in('Uống nước', 0, 5000);
+select count(pg_temp.check_in('Uống nước', 0, 5000));
 select is(pg_temp.checks('Uống nước', 0), 999, 'a count stops at 999');
 select is(pg_temp.check_in('Uống nước', 1), 'refused', 'not tomorrow');
 select is(public.check_in_habit(gen_random_uuid(), current_date, 1) ->> 'status', 'not_found', 'an unknown habit');
