@@ -27,6 +27,19 @@ create function pg_temp.age(p_name text, p_by interval) returns void language sq
   set started_at = started_at - p_by, ends_at = ends_at - p_by, paused_at = paused_at - p_by
   where id = pg_temp.id_of(p_name);
 $$;
+-- Rows a statement changes. A refused one changes none: it raises an error, or RLS leaves it no rows
+-- where the database grants new tables to every role (the local Supabase image does, the project does not).
+create function pg_temp.rows_changed(p_sql text) returns bigint language plpgsql as $$
+declare
+  n bigint;
+begin
+  execute p_sql;
+  get diagnostics n = row_count;
+  return n;
+exception when insufficient_privilege then
+  return 0;
+end;
+$$;
 
 -- UC-21: start --------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000a4');
@@ -103,14 +116,14 @@ select is(public.change_timer_session(pg_temp.id_of('s6'), 'stop') ->> 'status',
 select is(public.start_timer_session('focus', 25, pg_temp.id_of('task')) ->> 'status', 'not_found', 'the partner cannot use the owner''s task');
 select throws_ok($$ insert into public.timer_sessions (owner_id, session_type, duration_minutes, ends_at)
   values ('00000000-0000-0000-0000-0000000000b4', 'focus', 25, now() + interval '25 minutes') $$, '42501', null, 'no direct insert');
-select throws_ok($$ update public.timer_sessions set duration_minutes = 100 $$, '42501', null, 'no direct update');
-select throws_ok($$ delete from public.timer_sessions $$, '42501', null, 'no direct delete');
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000c4');
 select is((select count(*)::int from public.timer_sessions), 0, 'other people see nothing');
 
 -- UC-25: delete ----------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000a4');
+select is(pg_temp.rows_changed($$ update public.timer_sessions set duration_minutes = 100 $$), 0::bigint, 'the owner cannot change sessions directly');
+select is(pg_temp.rows_changed($$ delete from public.timer_sessions $$), 0::bigint, 'nor delete them directly');
 select is(public.change_timer_session(pg_temp.id_of('s1'), 'delete') ->> 'status', 'ok', 'the owner deletes a session');
 select ok(not exists (select 1 from public.timer_sessions where id = pg_temp.id_of('s1')), 'it is gone');
 select is((select focus_seconds from public.tasks where id = pg_temp.id_of('task')), 0, 'and no longer counted on the task');
