@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { useRef } from "react";
 import { Icon } from "@/components/ui/icons";
+import { Rolling } from "@/components/ui/rolling";
+import { useChange, useLeave } from "@/hooks/use-motion";
+import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
 import { ChainDates, DayChain } from "./day-chain";
 import { Flame } from "./flame";
@@ -21,17 +25,36 @@ export const habitRow = (readOnly: boolean) =>
       : "min-[1180px]:grid-cols-[60px_188px_146px_minmax(0,1fr)_44px] wide:grid-cols-[72px_228px_176px_minmax(0,1fr)_48px]"
   }`;
 
-function Streak({ habit: { currentStreak, longestStreak } }: { habit: HabitDto }) {
+/** The number of a streak follows the bar that slides to today, and is quicker to go back. */
+export const streakDelay = ({ isDoneToday }: Pick<HabitDto, "isDoneToday">) => (isDoneToday ? 420 : 140);
+
+function Streak({ habit }: { habit: HabitDto }) {
+  const { currentStreak, longestStreak, isDoneToday } = habit;
+  const record = useRef<HTMLSpanElement>(null);
+  useChange(longestStreak, (was) => {
+    if (longestStreak < was) return;
+    move(record.current, [{ scale: 1 }, { scale: 1.12, offset: 0.4 }, { scale: 1 }], { duration: 520, delay: 900, easing: "ease-out" });
+  });
   return (
     <p className="flex items-center gap-2">
-      <Flame lit={currentStreak > 0} className="h-9 min-[1180px]:h-[42px] wide:h-[54px]" />
+      <Flame streak={currentStreak} done={isDoneToday} className="h-9 min-[1180px]:h-[42px] wide:h-[54px]" />
       <span className="flex flex-col gap-px whitespace-nowrap">
         <span className="flex items-baseline gap-[5px]">
           <span className="sr-only">Chuỗi</span>
-          <b className="text-[28px] leading-none tracking-[-0.02em] min-[1180px]:text-[34px] wide:text-[44px]">{currentStreak}</b>
+          <b className="text-[28px] leading-none tracking-[-0.02em] min-[1180px]:text-[34px] wide:text-[44px]">
+            <Rolling value={currentStreak} delay={streakDelay(habit)} counts />
+          </b>
           <span className="text-[13px] font-semibold">ngày</span>
         </span>
-        <span className="text-[12px] text-ink-muted">{longestStreak ? `Dài nhất ${longestStreak} ngày` : "Chưa có chuỗi"}</span>
+        <span ref={record} className="origin-left text-[12px] text-ink-muted">
+          {longestStreak ? (
+            <>
+              Dài nhất <Rolling value={longestStreak} delay={streakDelay(habit)} /> ngày
+            </>
+          ) : (
+            "Chưa có chuỗi"
+          )}
+        </span>
       </span>
     </p>
   );
@@ -40,8 +63,11 @@ function Streak({ habit: { currentStreak, longestStreak } }: { habit: HabitDto }
 /** SC-09 fields 2 and 3. Without `onCheck` there is no button; before the start date it cannot be pressed. */
 export function HabitCard({ habit, today, onCheck }: { habit: HabitDto; today: string; onCheck?: (delta: number) => void }) {
   const started = habit.startDate <= today;
+  const ref = useRef<HTMLLIElement>(null);
+  useLeave(ref, "scale(0.96)");
   return (
     <li
+      ref={ref}
       className={`${card} flex flex-col gap-2 px-3 py-2.5 min-[1180px]:max-h-[132px] min-[1180px]:min-h-[84px] min-[1180px]:flex-1 min-[1180px]:items-center min-[1180px]:py-2 wide:max-h-40 ${habitRow(!onCheck)}`}
     >
       {/* Two lines on phones; there `contents` makes them parts of the row. */}
@@ -89,8 +115,10 @@ export function ArchivedCard({
   onRestore?: () => void;
   onDelete?: () => void;
 }) {
+  const ref = useRef<HTMLLIElement>(null);
+  useLeave(ref, "scale(0.96)");
   return (
-    <li className={`${card} flex items-center gap-3 p-3 ${onDelete ? "pr-0" : ""}`}>
+    <li ref={ref} className={`${card} flex items-center gap-3 p-3 ${onDelete ? "pr-0" : ""}`}>
       <HabitPicture icon={habit.icon} color={habit.color} className="size-[46px]" />
       <Link href={`/habits/${habit.id}`} className={`min-w-0 flex-1 ${name}`}>
         {habit.name}

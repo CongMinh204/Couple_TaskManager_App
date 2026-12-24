@@ -16,6 +16,8 @@
   --danger: #b42318;
   /* What is written on the accent: the one of ink and paper that can be read on it. */
   --on-accent: var(--ink);
+  /* The sparks of a flame, which is in the accent colour. */
+  --spark: var(--accent);
 }
 
 [data-palette="jungle"] {
@@ -24,6 +26,7 @@
   --accent: #b7c83e;
   --accent-2: #e3bd28;
   --danger: #b42318;
+  --spark: var(--accent-2);
 }
 
 [data-palette="diner"] {
@@ -33,6 +36,7 @@
   --accent-2: #f9bd04;
   --danger: #b8171f;
   --on-accent: var(--paper);
+  --spark: var(--accent-2);
 }
 
 :root {
@@ -54,6 +58,11 @@
   --tab-bar: calc(68px + max(22px, env(safe-area-inset-bottom)));
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Goes a little too far and comes back. */
+  --spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.078 30.1%,
+    1.049 32.5%, 1.004 37.3%, 0.986 40.2%, 0.985 43.4%, 0.995 48.8%, 1.002 54.3%, 1.002 62.4%, 1
+  );
 }
 
 @theme inline {
@@ -126,11 +135,56 @@ body {
   }
 }
 
+/* How a card comes in, and words that take the place of others. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The light that runs along a streak towards today, and the ring of a day that is still open. */
+@keyframes gleam {
+  0%,
+  40% {
+    transform: translateX(calc(-50% - 70px));
+  }
+  82%,
+  100% {
+    transform: translateX(calc(50% + 70px));
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The done days of a week. As a number it can grow, and the bar and what stands on it with it. */
+@property --days {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes grow {
+  from {
+    --days: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

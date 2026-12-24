@@ -92,6 +92,42 @@ export function chainDays(rule: HabitRule, done: ReadonlySet<string>, today: str
   });
 }
 
+/** A part of a chain, counted in days from its left edge: the second day goes from 1 to 2, its middle is 1.5. */
+interface ChainPart {
+  from: number;
+  to: number;
+  /** Of the streak that goes on. */
+  current: boolean;
+}
+
+/** Days that were done one after the other. It is cut off where a done day follows that is not in it. */
+export interface ChainBand extends ChainPart {
+  cutBefore: boolean;
+  cutAfter: boolean;
+}
+
+/** What a chain is drawn with: its bands, and the thin lines over the days off, from one done day to the next. */
+export function chainParts(days: ChainDay[], since: string): { bands: ChainBand[]; lines: ChainPart[] } {
+  const bands: ChainBand[] = [];
+  const lines: ChainPart[] = [];
+  days.forEach(({ date, state, before, after }, i) => {
+    const current = date >= since;
+    const line = (from: number, to: number) => {
+      const last = lines[lines.length - 1];
+      if (last?.to === from && last.current === current) last.to = to;
+      else lines.push({ from, to, current });
+    };
+    if (state === "rest" && before && after) line(i, i + 1);
+    if (state !== "done") return;
+    if (before === "rest") line(i, i + 0.5);
+    if (after === "rest") line(i + 0.5, i + 1);
+    const last = bands[bands.length - 1];
+    if (last?.to === i && last.current === current) Object.assign(last, { to: i + 1, cutAfter: after === "done" });
+    else bands.push({ from: i, to: i + 1, current, cutBefore: before === "done", cutAfter: after === "done" });
+  });
+  return { bands, lines };
+}
+
 /** Due days from the start date to `to`. */
 function countDue(rule: HabitRule, to: string): number {
   const days = Math.max(0, (Date.parse(to) - Date.parse(rule.startDate)) / 86_400_000 + 1);

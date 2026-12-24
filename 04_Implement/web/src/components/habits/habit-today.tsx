@@ -1,36 +1,59 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type MouseEvent } from "react";
 import { dayMonth } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
+import { Rolling } from "@/components/ui/rolling";
 import { isDue } from "@/lib/habits";
+import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
 import { HabitRing } from "./habit-ring";
+import { Tick } from "./tick";
+
+const appear = "animate-[appear_300ms_ease-out]";
 
 /** What is said about today: SC-09 field 2. */
 export function TodayWords({ habit, today }: { habit: HabitDto; today: string }) {
   const { startDate, dailyTarget, todayCount, unit, isDoneToday } = habit;
   if (startDate > today) return `Bắt đầu ${dayMonth(startDate)}`;
-  const count = `${todayCount}/${dailyTarget}`;
-  if (isDoneToday && dailyTarget === 1) return <b className="text-ink">Đã xong hôm nay</b>;
-  if (isDoneToday) {
-    return (
-      <>
-        <b className="text-ink">Đã xong</b> · {count} {unit}
-      </>
-    );
-  }
+  if (isDoneToday && dailyTarget === 1) return <b className={`text-ink ${appear}`}>Đã xong hôm nay</b>;
   if (!todayCount && !isDue(habit, today)) return "Hôm nay nghỉ";
   if (dailyTarget === 1) return "Chưa xong hôm nay";
   return (
     <>
-      hôm nay <b className="text-ink">{count}</b> {unit}
+      {isDoneToday ? (
+        <>
+          <b className={`text-ink ${appear}`}>Đã xong</b> ·
+        </>
+      ) : (
+        "hôm nay"
+      )}{" "}
+      <span className={isDoneToday ? "" : "font-bold text-ink"}>
+        <Rolling value={`${todayCount}/${dailyTarget}`} />
+      </span>{" "}
+      {unit}
     </>
   );
 }
 
-const button = "relative grid flex-none place-items-center rounded-xl transition-transform duration-[120ms] active:scale-95";
-const outlined = "border-[1.5px] border-outline disabled:pointer-events-none disabled:opacity-[.42]";
+const button =
+  "relative grid flex-none place-items-center rounded-xl transition-[scale] duration-500 ease-(--spring) active:scale-[0.86] active:duration-[80ms] disabled:pointer-events-none disabled:opacity-[.42]";
+const outline = <span className="absolute inset-0 rounded-xl border-[1.5px] border-outline" />;
+
+/** "+1" rises from the button that was pressed. */
+function countOne({ currentTarget }: MouseEvent) {
+  const sign = document.createElement("span");
+  sign.ariaHidden = "true";
+  sign.textContent = "+1";
+  sign.className = "pointer-events-none absolute top-0.5 left-1/2 z-10 text-[13px] font-bold";
+  const rise = move(
+    currentTarget.appendChild(sign),
+    [{ transform: "translate(-50%, 0)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translate(-50%, -32px)", opacity: 0 }],
+    { duration: 760, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+  );
+  if (rise) rise.onfinish = () => sign.remove();
+  else sign.remove();
+}
 
 /** Quick taps may be one too many for the day: this long after the last one needed they take nothing back. */
 const SETTLE_MS = 600;
@@ -52,9 +75,10 @@ export function CheckButton({
 }) {
   const once = dailyTarget === 1;
   const doneAt = useRef(0);
-  function press() {
+  function press(event: MouseEvent) {
     if (!isDoneToday) {
       if (!once && todayCount + 1 === dailyTarget) doneAt.current = Date.now();
+      if (!once) countOne(event);
       onCheck(1);
     } else if (Date.now() - doneAt.current > SETTLE_MS) onCheck(once ? -todayCount : -1);
   }
@@ -65,9 +89,22 @@ export function CheckButton({
       aria-pressed={once ? isDoneToday : undefined}
       disabled={disabled}
       onClick={press}
-      className={`${button} ${isDoneToday ? "bg-ink text-paper" : outlined} ${className}`}
+      className={`${button} ${className}`}
     >
-      <Icon name={once || isDoneToday ? "check" : "plus"} strokeWidth={isDoneToday ? 2.2 : 1.8} />
+      {outline}
+      <Icon
+        name={once ? "check" : "plus"}
+        className={`transition-[scale,rotate,opacity] ease-(--ease) ${
+          isDoneToday ? `scale-[0.3] opacity-0 duration-150 ${once ? "" : "rotate-90"}` : "duration-300"
+        }`}
+      />
+      {/* The colour spreads from the middle. */}
+      <span
+        className={`absolute inset-0 rounded-xl bg-ink transition-[clip-path] duration-[380ms] ease-(--ease) ${
+          isDoneToday ? "[clip-path:circle(75%)]" : "[clip-path:circle(0%)]"
+        }`}
+      />
+      <Tick done={isDoneToday} after={160} strokeWidth={2.2} className="absolute text-paper" />
     </button>
   );
 }
@@ -81,9 +118,13 @@ export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: st
       type="button"
       aria-label={`${label}: ${name}`}
       disabled={todayCount + delta < 0}
-      onClick={() => onCheck(delta)}
-      className={`${button} ${outlined} size-11`}
+      onClick={(event) => {
+        if (delta > 0) countOne(event);
+        onCheck(delta);
+      }}
+      className={`${button} size-11`}
     >
+      {outline}
       <Icon name={icon} />
     </button>
   );
@@ -96,11 +137,11 @@ export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: st
             <span className="wrap-break-word">
               Hôm nay{" "}
               <b className="ml-1.5 text-[15px] text-ink">
-                {todayCount}/{dailyTarget}
+                <Rolling value={`${todayCount}/${dailyTarget}`} />
               </b>{" "}
               {unit}
             </span>
-            {isDoneToday && <b className="text-[12px] text-ink">Đã xong</b>}
+            {isDoneToday && <b className={`text-[12px] text-ink ${appear}`}>Đã xong</b>}
           </>
         ) : (
           <span>

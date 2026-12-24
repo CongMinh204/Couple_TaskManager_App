@@ -124,7 +124,8 @@ coding and wait for a confirmation.
 
 ### Added 24/12/2026
 
-Approved by the project owner: the mockup shows them. T5, T6, T9, H4, H9, H10 and H12 were changed on the same day.
+Approved by the project owner: the mockup shows them, and a clickable sample shows the motion of H16. T5, T6, T9, H4,
+H9, H10 and H12 were changed on the same day.
 K2, K4, K8 and K9, the 600 ms of H4 and where a habit in K7 leads were chosen while coding and wait for a confirmation.
 
 | # | Rule | Where in code |
@@ -143,6 +144,7 @@ K2, K4, K8 and K9, the 600 ms of H4 and where a habit in K7 leads were chosen wh
 | S5 | The export is made in the browser: one JSON file, or a zip with a CSV for each table. | `lib/export.ts` |
 | H14 | The streak is the largest thing on a habit's card: a flame with the number, and a chain of the last days, as many as there is room for (7 with their weekdays, up to 30 with dates). A band is a run, a thin line the days off within it, a dot a missed day, a dashed ring today while it is open. | `day-chain.tsx`, `chainDays()` |
 | H15 | The ring around the icon has a part for each check up to a target of 12, else a line that grows. It closes when the day is done, also after more checks than needed. Dots stand for a day off, and for a habit that has not started. | `habit-ring.tsx` |
+| H16 | The habits move, in the list, in their details and in the streaks of the statistics. The flame always burns, gently on the first day and stronger with every day up to 30. A check closes the ring, slides the band to today, rolls the number and lets the flame flare up; the last one of the day rains paper. Cards come in one after the other, and what is further down once it is seen. A check is saved at once, whatever still moves. At rest a screen is that of its board, and nothing moves on a device that asks for less motion. | `lib/motion.ts`, `use-motion.ts`, `flame.tsx`, `rolling.tsx` |
 | K1 | The periods of the statistics go back from today: 7 days, 30 days, 12 months, with a bar for each day, day and month (OI-13). The first two are compared with as many days before them, the year with the same part of the year before. | `lib/statistics.ts` |
 | K2 | Comparing uses the dates of the person looking for both, so that the bars stand side by side; a day still begins in the time zone of its owner (BR-33). | `StatisticsService.compare()` |
 | K3 | Focus time has all that the tasks have (total, change, average, bars, labels) instead of one tile. The partner's private tasks are not counted, but the focus time on them is, as "Việc riêng tư" (OI-06). It and "Không có nhãn" come last, and the percents make 100 together. | `measure-card.tsx`, `labelShares()` |

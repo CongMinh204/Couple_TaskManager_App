@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useRef, useState, type CSSProperties } from "react";
 import { dayMonth } from "@/components/tasks/task-format";
-import { Icon } from "@/components/ui/icons";
+import { useAppear } from "@/hooks/use-motion";
 import { addDays, weekdayLabel } from "@/lib/calendar";
-import { CHAIN_DAYS, chainDays, streakStart, type ChainDay } from "@/lib/habits";
+import { CHAIN_DAYS, chainDays, chainParts, isDue, streakStart } from "@/lib/habits";
+import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
 import { HABIT_FILL, HABIT_ON, HABIT_PALE } from "./habit-colors";
+import { Tick } from "./tick";
 
 const WEEK = 7;
 /** Least width of a day beyond a week: on the boards 30 days have 912px, and 18 have 576px. */
@@ -44,27 +46,26 @@ export function ChainDates({ today, className }: { today: string; className: str
   );
 }
 
-const THIN = "absolute top-1/2 h-1.5 -translate-y-1/2 border-y";
-
-/** One day. A done one reaches to the edge where the run goes on; the days off within a run are a thin line. */
-function Day({ day: { state, before, after }, look, tick }: { day: ChainDay; look: string; tick?: string }) {
-  if (state === "miss") return <span className="size-[7px] rounded-full bg-outline" />;
-  if (state === "wait") return <span className="size-(--band) rounded-full border-2 border-dashed border-ink" />;
-  if (state === "rest") return before && after && <span className={`${THIN} inset-x-0 ${look}`} />;
-  if (state === "none") return null;
-  return (
-    <>
-      {before === "rest" && <span className={`${THIN} right-1/2 left-0 ${look}`} />}
-      {after === "rest" && <span className={`${THIN} right-0 left-1/2 ${look}`} />}
-      <span
-        className={`absolute inset-y-0 border ${look} ${
-          before === "done" ? "left-0 border-l-0" : "left-[calc(50%-var(--band)/2)] rounded-l-full"
-        } ${after === "done" ? "right-0 border-r-0" : "right-[calc(50%-var(--band)/2)] rounded-r-full"}`}
-      />
-      {tick && <Icon name="check" strokeWidth={3} className={`relative size-[calc(var(--band)*0.62)] ${tick}`} />}
-    </>
-  );
+/**
+ * Draws the days from left to right, as fast as a whole chain takes 720 ms. What moves carries the days it goes `from`
+ * and `to`: to measure it would make the browser lay out the page once for every chain.
+ */
+function drawIn(chain: HTMLElement, count: number, wait: number) {
+  for (const part of chain.querySelectorAll<HTMLElement>("[data-from]")) {
+    const [from, to] = [part.dataset.from, part.dataset.to].map(Number);
+    const delay = wait + 200 + (720 * from) / count;
+    if (part.dataset.to) {
+      // A band starts as a circle, a line as nothing.
+      const start = `calc(100% - ${part.style.left} - ${part.dataset.start})`;
+      const duration = Math.max(200, (820 * (to - from)) / count);
+      move(part, [{ right: start, opacity: 0 }, { opacity: 1, offset: 0.1 }, {}], { duration, delay, easing: "cubic-bezier(0.3, 0.5, 0.3, 1)" });
+    } else move(part, [{ scale: 0 }, { scale: 1 }], { duration: 460, delay: delay + 60, curve: "spring" });
+  }
 }
+
+/** A light on the bands of the current streak, which runs along the whole chain. */
+const GLEAM =
+  "after:absolute after:inset-y-0 after:left-(--back) after:w-[100cqw] after:[transform:translateX(calc(-50%-70px))] after:animate-[gleam_4.6s_cubic-bezier(0.45,0,0.45,1)_var(--beat)_infinite] after:bg-[linear-gradient(100deg,transparent_calc(50%-60px),color-mix(in_srgb,var(--paper)_60%,transparent)_50%,transparent_calc(50%+60px))]";
 
 export type ChainHabit = Pick<
   HabitDto,
@@ -73,33 +74,105 @@ export type ChainHabit = Pick<
 
 /**
  * The last days of a habit, today last: days that were done one after the other are one band, in full colour for the
- * streak that goes on. A dot is a missed day, a dashed ring is today while it is open. `--band` is the height.
+ * streak that goes on, and a thin line joins them over the days off. A dot is a missed day, a dashed ring is today
+ * while it is open: a check lets the band slide there. `--band` is the height.
  */
 export function DayChain({ habit, today, className }: { habit: ChainHabit; today: string; className: string }) {
-  const [ref, count] = useDays();
+  const chain = useRef<HTMLElement>(null);
+  const [measure, count] = useDays();
+  const [beat] = useState(() => `${(-4.6 * Math.random()).toFixed(2)}s`);
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      chain.current = el;
+      return measure(el);
+    },
+    [measure],
+  );
+  useAppear((wait) => drawIn(chain.current!, count, wait), count > 0);
+
   const { color, startDate } = habit;
   const since = streakStart(habit, today);
-  const days = chainDays(habit, new Set(habit.recentDays), today, count);
+  const look = (current: boolean) => (current ? `${HABIT_FILL[color]} border-ink` : `${HABIT_PALE[color]} border-outline`);
+  const done = new Set(habit.recentDays);
+  const days = chainDays(habit, done, today, count);
+  const isDone = days[count - 1]?.state === "done";
+  // The parts are those of a day that is done. Until then they end at the last done day, and that of today is hidden.
+  const { bands, lines } = chainParts(isDone ? days : chainDays(habit, new Set(done).add(today), today, count), since);
+  const lastDone = days.findLastIndex((d) => d.state === "done");
+  const at = (day: number, unit = "%") => `${(100 * day) / count}${unit}`;
+
   return (
     <span
       ref={ref}
       role="img"
       aria-label={`Xong ${days.filter((d) => d.state === "done").length} trong ${count} ngày qua`}
-      className={`flex min-w-0 ${className}`}
+      style={{ "--beat": beat } as CSSProperties}
+      className={`relative flex min-w-0 @container ${className}`}
     >
-      {days.map((day, i) => {
-        const current = day.date >= since;
+      {/* With more or fewer days in the chain these are other parts: they do not slide. */}
+      <Fragment key={count}>
+        {lines.map(({ from, to, current }) => (
+          <span
+            key={`${days[Math.floor(from)].date} ${from % 1}`}
+            data-from={from}
+            data-to={to}
+            data-start="0px"
+            style={{ left: at(from), right: at(count - (isDone ? to : Math.max(from, Math.min(to, lastDone + 0.5)))) }}
+            className={`absolute top-1/2 h-1.5 -translate-y-1/2 border-y transition-[right] delay-[140ms] duration-[400ms] ease-(--ease) ${look(current)}`}
+          />
+        ))}
+        {bands.map(({ from, to, current, cutBefore, cutAfter }) => {
+          const open = !isDone && to === count;
+          const alone = open && to - from === 1;
+          const start = cutBefore ? from : from + 0.5;
+          const end = open && !alone ? to - 1 : to;
+          return (
+            <span
+              key={days[from].date}
+              data-from={alone ? undefined : from}
+              data-to={to}
+              data-start="var(--band)"
+              style={
+                {
+                  left: cutBefore ? at(from) : `calc(${at(start)} - var(--band) / 2)`,
+                  right: cutAfter ? at(count - end) : `calc(${at(count - end + 0.5)} - var(--band) / 2)`,
+                  "--back": `calc(${cutBefore ? 0 : 0.5} * var(--band) - ${at(start, "cqw")})`,
+                } as CSSProperties
+              }
+              className={`absolute inset-y-0 overflow-hidden border transition-[right,scale] delay-[140ms] duration-[620ms] ease-(--spring) ${look(current)} ${
+                cutBefore ? "border-l-0" : "rounded-l-full"
+              } ${cutAfter ? "border-r-0" : "rounded-r-full"} ${alone ? "scale-0" : ""} ${current ? GLEAM : ""}`}
+            />
+          );
+        })}
+      </Fragment>
+      {days.map(({ date, state }, i) => {
+        const now = i === count - 1;
         return (
-          <span key={day.date} className="relative grid h-(--band) min-w-0 flex-1 place-items-center">
+          <span key={date} className="relative grid h-(--band) min-w-0 flex-1 place-items-center">
             {/* Only where there is room before it. */}
-            {day.date === startDate && count > WEEK && i >= 4 && (
+            {date === startDate && count > WEEK && i >= 4 && (
               <span className="absolute right-[calc(100%+8px)] text-[11px] whitespace-nowrap text-ink-muted">Bắt đầu {dayMonth(startDate)}</span>
             )}
-            <Day
-              day={day}
-              look={current ? `${HABIT_FILL[color]} border-ink` : `${HABIT_PALE[color]} border-outline`}
-              tick={count === WEEK || day.date === today ? (current ? HABIT_ON[color] : "text-ink") : undefined}
-            />
+            {state === "miss" && <span data-from={i + 0.4} className="size-[7px] rounded-full bg-outline" />}
+            {now && isDue(habit, today) && (
+              <span
+                data-from={isDone ? undefined : i + 0.2}
+                className={`absolute top-0 left-[max(0px,calc(50%-var(--band)/2))] size-(--band) animate-[turn_9s_linear_infinite] rounded-full border-2 border-dashed border-ink transition-opacity delay-200 duration-200 ${
+                  isDone ? "opacity-0" : ""
+                }`}
+              />
+            )}
+            {(now ? state !== "none" : count === WEEK && state === "done") && (
+              <span data-from={isDone || !now ? i + 0.3 : undefined} className="relative">
+                <Tick
+                  done={isDone || !now}
+                  after={460}
+                  strokeWidth={3}
+                  className={`size-[calc(var(--band)*0.62)] ${date >= since ? HABIT_ON[color] : "text-ink"}`}
+                />
+              </span>
+            )}
           </span>
         );
       })}

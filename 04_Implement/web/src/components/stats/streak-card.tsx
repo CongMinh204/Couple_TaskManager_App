@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useRef } from "react";
 import { ChainDates, DayChain, type ChainHabit } from "@/components/habits/day-chain";
 import { Flame } from "@/components/habits/flame";
+import { streakDelay } from "@/components/habits/habit-card";
 import { HabitRing } from "@/components/habits/habit-ring";
 import { Icon } from "@/components/ui/icons";
+import { Rolling } from "@/components/ui/rolling";
 import { useHabits } from "@/hooks/use-habits";
+import { Turn, useCards, useTurnsOnceSeen } from "@/hooks/use-motion";
 import { setViewing } from "@/hooks/use-viewing";
 import type { HabitDto } from "@/server/dtos/habit";
 import { PersonName } from "./person-name";
@@ -46,9 +50,11 @@ function HabitRow({ habit, today, high, columns, onOpen }: { habit: HabitDto; to
           />
           <span className="truncate text-[13px] font-semibold min-[880px]:text-[14px]">{habit.name}</span>
           <span className="col-start-2 flex items-center gap-1 text-[12px] whitespace-nowrap min-[880px]:col-start-3 min-[880px]:gap-1.5">
-            <Flame lit={habit.currentStreak > 0} className="h-[17px] min-[880px]:h-6" />
+            <Flame streak={habit.currentStreak} done={habit.isDoneToday} className="h-[17px] min-[880px]:h-6" />
             <span>
-              <b className="text-[15px] min-[880px]:text-[20px] min-[880px]:leading-none">{habit.currentStreak}</b>
+              <b className="text-[15px] min-[880px]:text-[20px] min-[880px]:leading-none">
+                <Rolling value={habit.currentStreak} delay={streakDelay(habit)} counts />
+              </b>
               <span className="min-[880px]:sr-only"> ngày</span>
             </span>
           </span>
@@ -59,11 +65,36 @@ function HabitRow({ habit, today, high, columns, onOpen }: { habit: HabitDto; to
   );
 }
 
+/** The habits that go on the longest. */
+function HabitRows({ habits, today, columns, onOpen }: { habits: HabitDto[]; today: string; columns: string; onOpen: () => void }) {
+  const list = useRef<HTMLUListElement>(null);
+  const [seen, turn] = useTurnsOnceSeen();
+  const ref = useCallback(
+    (el: HTMLUListElement | null) => {
+      list.current = el;
+      return seen(el);
+    },
+    [seen],
+  );
+  const shown = habits.slice(0, SHOWN);
+  useCards(list, shown.map((h) => h.id), "below", turn(0) < Infinity);
+  return (
+    <ul ref={ref} className="relative flex flex-col gap-1 empty:hidden min-[880px]:gap-0.5">
+      {shown.map((h, i) => (
+        <Turn key={h.id} value={turn(i)}>
+          <HabitRow habit={h} today={today} high={ROW[habits.length] ?? ""} columns={columns} onOpen={onOpen} />
+        </Turn>
+      ))}
+    </ul>
+  );
+}
+
 /** The streaks of one person: days with a completed task (BR-32), then the habits that go on the longest. */
 function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; half: boolean }) {
   const { who, stats } = person;
   const list = useHabits(ownerId);
   const habits = list.data?.habits.filter((h) => !h.isArchived).sort((a, b) => b.currentStreak - a.currentStreak);
+  const [seen, turn] = useTurnsOnceSeen();
   const columns = half ? COLUMNS.half : COLUMNS.one;
   // Both open what belongs to this person, also from the comparison.
   const open = () => setViewing(who);
@@ -89,20 +120,24 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
         )}
         <ChainDates today={stats.today} className="leading-[14px]" />
       </div>
-      <div className={`${line} ${columns}`}>
-        <span className="flex min-w-0 items-center gap-2 min-[880px]:gap-[11px]">
-          <Flame lit={stats.dayStreak > 0} className="h-9 min-[880px]:h-11 min-[1600px]:h-[52px]" />
-          <span className="flex min-w-0 flex-col whitespace-nowrap">
-            <span className="flex items-baseline gap-[5px]">
-              <b className="text-[28px] leading-none tracking-[-0.02em] min-[880px]:text-[34px] min-[1600px]:text-[40px]">{stats.dayStreak}</b>
-              <span className="text-[13px] font-semibold">
-                ngày<span className="hidden min-[880px]:inline"> liên tiếp</span>
+      <div ref={seen} className={`${line} ${columns}`}>
+        <Turn value={turn(0)}>
+          <span className="flex min-w-0 items-center gap-2 min-[880px]:gap-[11px]">
+            <Flame streak={stats.dayStreak} done={days.isDoneToday} className="h-9 min-[880px]:h-11 min-[1600px]:h-[52px]" />
+            <span className="flex min-w-0 flex-col whitespace-nowrap">
+              <span className="flex items-baseline gap-[5px]">
+                <b className="text-[28px] leading-none tracking-[-0.02em] min-[880px]:text-[34px] min-[1600px]:text-[40px]">
+                  <Rolling value={stats.dayStreak} delay={streakDelay(days)} counts />
+                </b>
+                <span className="text-[13px] font-semibold">
+                  ngày<span className="hidden min-[880px]:inline"> liên tiếp</span>
+                </span>
               </span>
+              <span className="text-[12px] text-ink-muted">có việc xong</span>
             </span>
-            <span className="text-[12px] text-ink-muted">có việc xong</span>
           </span>
-        </span>
-        <DayChain habit={days} today={stats.today} className="[--band:24px] min-[880px]:[--band:28px]" />
+          <DayChain habit={days} today={stats.today} className="[--band:24px] min-[880px]:[--band:28px]" />
+        </Turn>
       </div>
       <div className="flex flex-col gap-1 border-t border-hairline pt-1.5 min-[880px]:gap-0.5 min-[880px]:pt-2">
         {/* The room of a full list, so that the charts do not jump. */}
@@ -127,11 +162,7 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
             )}
           </div>
         )}
-        <ul className="flex flex-col gap-1 empty:hidden min-[880px]:gap-0.5">
-          {habits?.slice(0, SHOWN).map((h) => (
-            <HabitRow key={h.id} habit={h} today={list.data!.today} high={ROW[habits.length] ?? ""} columns={columns} onOpen={open} />
-          ))}
-        </ul>
+        {list.data && habits && <HabitRows habits={habits} today={list.data.today} columns={columns} onOpen={open} />}
         {habits && habits.length > SHOWN && (
           <Link
             href="/habits"

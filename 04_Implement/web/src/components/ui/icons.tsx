@@ -2,6 +2,8 @@ import type { SVGProps } from "react";
 
 export const FLAME =
   "M12 21c-3.6 0-6-2.4-6-5.6 0-3.1 2.2-4.7 3.4-7.4.4 1.6 1.2 2.6 2.3 3.2C12 8 13 5 15.5 3c-.3 2.8 3.5 5.6 3.5 10.6C19 18 15.8 21 12 21z";
+/** The light part of the flame of a streak. */
+export const FLAME_CORE = "M12.4 19.2c-1.9 0-3.1-1.2-3.1-2.8 0-1.7 1.5-2.5 2.2-4.1 1 1.4 4 2.3 4 4.4 0 1.5-1.3 2.5-3.1 2.5z";
 
 /** Line icons from the mockup (24×24, stroke 1.8). */
 const PATHS = {

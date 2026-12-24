@@ -3,6 +3,7 @@ import type { HabitDto } from "@/server/dtos/habit";
 import { addDays } from "./calendar";
 import {
   chainDays,
+  chainParts,
   completionRate,
   doneDays,
   isDue,
@@ -119,6 +120,32 @@ describe("the chain of days", () => {
 
   it("does not join a day before the start date", () => {
     expect(chainOf({ ...DAILY, startDate: "2026-12-11" }, every("2026-12-09", TODAY), 2)[0].before).toBeNull();
+  });
+
+  it("is drawn with a band for each run and a line over the days off", () => {
+    const partsOf = (rule: HabitRule, checks: Record<string, number>, count: number, since: string) =>
+      chainParts(chainOf(rule, checks, count), since);
+    // The run goes back beyond Sunday 6/12, Tuesday was missed.
+    expect(partsOf(DAILY, { ...every("2026-12-01", "2026-12-07"), ...every("2026-12-09", TODAY) }, 7, "2026-12-09")).toEqual({
+      bands: [
+        { from: 0, to: 2, current: false, cutBefore: true, cutAfter: false },
+        { from: 3, to: 7, current: true, cutBefore: false, cutAfter: false },
+      ],
+      lines: [],
+    });
+    // From Friday over the weekend to Friday; nothing leads to today, a day off.
+    expect(partsOf(WORKDAYS, { "2026-12-04": 1, ...every("2026-12-07", "2026-12-11") }, 9, "2026-12-04")).toEqual({
+      bands: [
+        { from: 0, to: 1, current: true, cutBefore: false, cutAfter: false },
+        { from: 3, to: 8, current: true, cutBefore: false, cutAfter: false },
+      ],
+      lines: [{ from: 0.5, to: 3.5, current: true }],
+    });
+    // An extra check on a day off right before the streak: one piece in two colours.
+    expect(partsOf(WORKDAYS, every("2026-12-06", "2026-12-11"), 7, "2026-12-07").bands).toEqual([
+      { from: 0, to: 1, current: false, cutBefore: false, cutAfter: true },
+      { from: 1, to: 6, current: true, cutBefore: true, cutAfter: false },
+    ]);
   });
 
   it("has the current streak from its first day on", () => {
