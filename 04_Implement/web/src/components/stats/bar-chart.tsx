@@ -1,164 +1,286 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import type { Measure } from "@/lib/statistics";
-import type { StatPeriod } from "@/server/dtos/statistics";
-import { PersonName } from "./person-name";
-import { barLabel, barName, FILL, MEASURES, type Person } from "./stats-format";
+import { useAppear } from "@/hooks/use-motion";
+import { move } from "@/lib/motion";
+import { labelShares, largestFirst, type LabelPart, type Measure } from "@/lib/statistics";
+import type { BarDto, StatSpan } from "@/server/dtos/statistics";
+import { Parts, Swatch } from "./label-look";
+import { axisLabels, barName, detailText, FILL, MEASURES, pressedLabel, shareName, UNITS, type Person } from "./stats-format";
 
-/** What one bar stands for, over the highest of its day, and inside the card at both ends of the chart. */
-function Readout({ at, of, bottom, lines, children }: { at: number; of: number; bottom: string; lines: [Person, string][]; children: string }) {
-  const side = at < of * 0.2 ? "-left-1.5" : at > of * 0.8 ? "-right-1.5" : "left-1/2 -translate-x-1/2";
+/** Someone in a chart, with the parts of their columns. */
+export interface Counted extends Person {
+  parts: LabelPart[];
+}
+
+/** More bars than this stand close together. */
+const MANY = 12;
+
+/** What a column stands for, beside it. It shows for the pointer and for the keyboard, and stays inside the screen. */
+function HoverCard({ person, bar, measure, title, toRight, near }: { person: Counted; bar: BarDto; measure: Measure; title: string; toRight: boolean; near: string }) {
+  const card = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = card.current!;
+    el.style.translate = "";
+    const at = el.getBoundingClientRect();
+    const screen = el.closest("main")!.getBoundingClientRect();
+    const x = Math.max(screen.left + 8 - at.left, Math.min(0, screen.right - 8 - at.right));
+    if (x) el.style.translate = `${x}px`;
+  });
+  const { say } = MEASURES[measure];
+  const shares = largestFirst(labelShares(person.parts, bar.labels, measure));
   return (
     <span
-      aria-hidden="true"
-      style={{ bottom }}
-      className={`pointer-events-none absolute z-[2] flex flex-col rounded-lg border border-outline bg-popover px-2.5 py-1.5 text-[12px] leading-[1.4] whitespace-nowrap shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--ink)_45%,transparent)] ${side}`}
+      ref={card}
+      style={{ [toRight ? "left" : "right"]: near }}
+      className="pointer-events-none absolute bottom-0 z-[2] flex w-max flex-col gap-[3px] rounded-[10px] border border-outline bg-popover px-3 pt-2 pb-[9px] text-left text-[12px] leading-[18px] whitespace-nowrap shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--ink)_45%,transparent)] transition-opacity duration-[120ms] min-[1600px]:bottom-3.5 starting:opacity-0"
     >
-      <span className="text-[11px] text-ink-muted">{children}</span>
-      {lines.length === 1 ? (
-        <b className="text-[13px]">{lines[0][1]}</b>
-      ) : (
-        lines.map(([person, value]) => (
-          <span key={person.who} className="flex items-center">
-            <PersonName person={person} className="max-w-[160px] gap-[5px]" />
-            <b className="ml-auto pl-3 text-[13px]">{value}</b>
+      <span className="flex items-baseline justify-between gap-4">
+        <span className="max-w-[210px] truncate text-ink-muted">{title}</span>
+        <b className="text-[13px]">{bar[measure] ? say(bar[measure]) : "Không có"}</b>
+      </span>
+      {shares.length > 0 && (
+        <>
+          <span className="grid grid-cols-[10px_1fr_auto_auto] items-center gap-x-2 gap-y-px">
+            {shares.map((share) => (
+              <span key={share.part.key} className="contents">
+                <Swatch part={share.part} />
+                <span className="max-w-[130px] truncate">{shareName(share)}</span>
+                <span className="text-right text-ink-muted">{say(share.amount)}</span>
+                <b className="text-right">{share.percent}%</b>
+              </span>
+            ))}
           </span>
-        ))
+          <span className="mt-[3px] border-t border-hairline pt-[5px] text-ink-muted">{detailText(bar, measure)}</span>
+        </>
       )}
     </span>
   );
 }
 
 /**
- * SC-12 field 6: a bar for each day or month of one person, or of both beside each other. The pointer, a finger or
- * the arrow keys show the value of a bar; up to 12 bars have it on them. On computers the chart fills its card.
+ * The columns of one person, split by label, or of two people beside each other. One of the buttons is in the order of
+ * the Tab key; the arrows go to the others.
  */
-export function BarChart({ people, measure, period }: { people: Person[]; measure: Measure; period: StatPeriod }) {
+function Columns({
+  people,
+  named,
+  measure,
+  today,
+  highest,
+  pressed,
+  lit,
+  onPress,
+  className,
+}: {
+  people: Counted[];
+  /** Two people are on the screen, so it says whose a column is. */
+  named: boolean;
+  measure: Measure;
+  today: string;
+  highest: number;
+  /** The first day of a column. */
+  pressed?: string;
+  lit?: string;
+  onPress: (day?: string) => void;
+  className: string;
+}) {
   const plot = useRef<HTMLDivElement>(null);
-  const [picked, setPicked] = useState<number>();
   const computer = useMediaQuery("(min-width: 880px)");
+  const [{ stats }] = people;
+  const { bars, unit } = stats;
+  const last = bars.length - 1;
+  const [reached, setReached] = useState(last);
+  const [pointed, setPointed] = useState<{ at: number; who: Person["who"] }>();
+  const many = bars.length > MANY;
+  const pair = people.length > 1;
 
-  // A finger leaves its bar picked: the next touch elsewhere takes that back.
-  const isPicked = picked !== undefined;
-  useEffect(() => {
-    if (!isPicked) return;
-    const away = (e: Event) => {
-      if (!plot.current?.contains(e.target as Node)) setPicked(undefined);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [isPicked]);
+  useAppear(() =>
+    plot.current!.querySelectorAll("[data-column]").forEach((column, i, all) =>
+      move(column, [{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 480, delay: (i / all.length) * 220 }),
+    ),
+  );
 
-  const { alone, named, onBar } = MEASURES[measure];
-  const two = people.length > 1;
-  const dates = people[0].stats.bars.map((bar) => bar.date);
-  const last = dates.length - 1;
-  const many = dates.length > 12;
-  const valueOf = (person: Person, i: number) => person.stats.bars[i][measure];
-  const highest = Math.max(1, ...people.flatMap((p) => dates.map((_, i) => valueOf(p, i))));
-  /** Of the plot, less the room for the number on the highest bar. */
-  const height = (value: number) => `${value / highest} * (100% - ${many || two ? 6 : 20}px)`;
-
-  // The pairs of 30 days do not fit on a phone: there each person has a row, with the same scale.
-  const rows = many && two && !computer ? people.map((p) => [p]) : [people];
-
-  const linesOf = (i: number): [Person, string][] => people.map((p) => [p, (two ? named : alone)(valueOf(p, i))]);
-  const spoken = (i: number, of = people) =>
-    `${barName(dates[i], period)}: ${of.map((p) => (two ? `${p.name} ${alone(valueOf(p, i))}` : alone(valueOf(p, i)))).join(", ")}`;
-
-  const point = (e: PointerEvent) => {
-    const { left, width } = plot.current!.getBoundingClientRect();
-    setPicked(Math.min(last, Math.max(0, Math.floor(((e.clientX - left) / width) * dates.length))));
-  };
-  const move = (e: KeyboardEvent) => {
-    const from = picked ?? last;
-    const to = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: last }[e.key];
-    if (e.key === "Escape") setPicked(undefined);
+  const goTo = (at: number) => plot.current!.querySelectorAll<HTMLElement>("button")[Math.min(last, Math.max(0, at))].focus();
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      setPointed(undefined);
+      onPress(undefined);
+    }
+    const to = { ArrowLeft: reached - 1, ArrowRight: reached + 1, Home: 0, End: last }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    setPicked(Math.min(last, Math.max(0, to)));
+    goTo(to);
+  };
+  const { spoken } = MEASURES[measure];
+  const speak = (person: Counted, bar: BarDto) => {
+    const shares = largestFirst(labelShares(person.parts, bar.labels, measure)).map((share) => `${shareName(share)} ${share.percent}%`);
+    const words = bar[measure] ? [spoken(bar[measure]), detailText(bar, measure), ...shares].join(", ") : "không có";
+    return named ? `${person.name}: ${words}` : words;
   };
 
   return (
-    <div className="flex flex-col min-[880px]:flex-1">
-      <div
-        ref={plot}
-        tabIndex={0}
-        role="group"
-        aria-label={`${MEASURES[measure].title}: từng cột, phím mũi tên để xem con số`}
-        onPointerDown={point}
-        onPointerMove={point}
-        onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(undefined)}
-        onPointerCancel={() => setPicked(undefined)}
-        onKeyDown={move}
-        onFocus={() => setPicked((i) => i ?? last)}
-        onBlur={() => setPicked(undefined)}
-        className="flex touch-pan-y flex-col gap-1.5 min-[880px]:flex-1"
-      >
-        {rows.map((row, r) => (
-          <div
-            key={row[0].who}
-            className={`relative border-b border-outline ${rows.length > 1 ? "h-[63px]" : "h-[141px] min-[880px]:h-auto min-[880px]:min-h-[141px] min-[880px]:flex-1 min-[1240px]:min-h-[111px]"}`}
+    <div
+      ref={plot}
+      role="group"
+      aria-label={`${MEASURES[measure].title}${named && !pair ? ` của ${people[0].name}` : ""} theo ${UNITS[unit]}`}
+      onKeyDown={onKeyDown}
+      onPointerLeave={() => setPointed(undefined)}
+      className={`flex border-b border-outline ${className}`}
+    >
+      {bars.map(({ from }, i) => {
+        const own = people.map((person) => ({ person, bar: person.stats.bars[i] }));
+        const some = own.some(({ bar }) => bar[measure] > 0);
+        const isPressed = from === pressed;
+        const name = barName(own[0].bar, unit, today);
+        return (
+          <button
+            key={from}
+            type="button"
+            tabIndex={i === reached ? 0 : -1}
+            aria-pressed={isPressed}
+            aria-disabled={!some}
+            aria-label={`${name}. ${own.map(({ person, bar }) => speak(person, bar)).join(". ")}`}
+            onClick={() => some && onPress(isPressed ? undefined : from)}
+            onFocus={(e) => {
+              setReached(i);
+              const { who } = (own.find(({ bar }) => bar[measure]) ?? own[0]).person;
+              if (computer && e.currentTarget.matches(":focus-visible")) setPointed({ at: i, who });
+            }}
+            onBlur={() => setPointed(undefined)}
+            className={`relative flex h-full min-w-0 flex-1 justify-center rounded-t-[4px] transition-opacity duration-[120ms] aria-disabled:cursor-default ${
+              pressed && !isPressed && pointed?.at !== i ? "opacity-[.38]" : ""
+            }`}
           >
-            <ol className="absolute inset-0 flex">
-              {dates.map((date, i) => (
-                <li
-                  key={date}
-                  className={`relative flex min-w-0 flex-1 justify-center ${many ? "gap-px" : "gap-[3px]"} ${i === picked ? "rounded-t-[4px] bg-sidebar" : ""}`}
+            {own.map(({ person, bar }) => {
+              const isPointed = pointed?.at === i && pointed.who === person.who;
+              const amount = bar[measure];
+              return (
+                <span
+                  key={person.who}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && computer && setPointed({ at: i, who: person.who })}
+                  className={`relative flex h-full flex-col items-center justify-end rounded-t-[4px] transition-colors duration-[120ms] ${pair ? "w-[46%]" : "w-full"} ${isPointed ? "bg-sidebar" : ""}`}
                 >
-                  <span className="sr-only">{spoken(i, row)}</span>
-                  {row.map((p) => {
-                    const value = valueOf(p, i);
-                    return (
-                      <span key={p.who} aria-hidden="true" className={`flex h-full flex-col items-center justify-end gap-0.5 ${two ? "w-[38%]" : "min-w-0 flex-1"}`}>
-                        {!two && !many && value > 0 && (
-                          <span
-                            className={`text-[11px] leading-4 font-semibold whitespace-nowrap min-[1600px]:text-[12px] ${
-                              measure === "completed" && period === "7d" ? "min-[880px]:text-[12px]" : ""
-                            }`}
-                          >
-                            {onBar(value, period)}
-                          </span>
-                        )}
-                        {value > 0 && (
-                          <span
-                            className={`min-h-[3px] rounded-t-[3px] ${FILL[p.who]} ${
-                              two ? "w-full max-w-3 min-[880px]:max-w-4 min-[1600px]:max-w-[22px]" : "w-[66%] max-w-[26px] min-[1600px]:max-w-10"
-                            }`}
-                            style={{ height: `calc(${height(value)})` }}
-                          />
-                        )}
+                  {amount > 0 &&
+                    (named ? (
+                      <span
+                        data-column
+                        className={`min-h-[3px] origin-bottom rounded-t-[3px] ${FILL[person.who]} ${pair ? "w-[83%]" : "w-[66%]"} max-w-3.5 min-[880px]:max-w-4 min-[1600px]:max-w-6`}
+                        style={{ height: `${(100 * amount) / highest}%` }}
+                      />
+                    ) : (
+                      <span
+                        data-column
+                        className={`relative flex min-h-[3px] max-w-9 origin-bottom flex-col-reverse overflow-hidden min-[880px]:max-w-8 min-[1600px]:max-w-11 ${
+                          bars.length > 7 ? "w-[78%]" : "w-[82%]"
+                        } ${many ? "rounded-t-[3px] min-[1600px]:rounded-t-[4px]" : "rounded-t-[4px]"}`}
+                        style={{ height: `calc(${amount / highest} * (100% - 6px))` }}
+                      >
+                        <Parts shares={labelShares(person.parts, bar.labels, measure)} way="up" lit={lit} />
                       </span>
-                    );
-                  })}
-                  {i === picked && r === 0 && (
-                    <Readout
-                      at={i}
-                      of={dates.length}
-                      bottom={`calc(${height(Math.max(...row.map((p) => valueOf(p, i))))} + 6px)`}
-                      lines={linesOf(i)}
-                    >
-                      {barName(date, period)}
-                    </Readout>
+                    ))}
+                  {isPointed && (
+                    <HoverCard
+                      person={person}
+                      bar={bar}
+                      measure={measure}
+                      title={named ? `${person.name} · ${name}` : name}
+                      toRight={i < bars.length * 0.55}
+                      // Beside the column, not at the far end of the place it has.
+                      near="calc(min(100%, 50% + 34px) + 4px)"
+                    />
                   )}
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
+                </span>
+              );
+            })}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Of labels under many columns, those that are this near to the one of the pressed column make room for it. */
+const NEAR = 4;
+
+/**
+ * SC-12 field 6: a column for each day, week or month. That of one person is split by label, two people have one each
+ * in their own colour. There are no numbers on it: the pointer shows them beside it, and pressing it puts them into the
+ * panel of the labels. On computers the chart fills its card.
+ */
+export function BarChart({
+  people,
+  measure,
+  span,
+  pressed,
+  lit,
+  onPress,
+}: {
+  people: Counted[];
+  measure: Measure;
+  span: StatSpan;
+  pressed?: string;
+  /** The label that is pointed at beside the chart. */
+  lit?: string;
+  onPress: (day?: string) => void;
+}) {
+  const large = useMediaQuery("(min-width: 1600px)");
+  const [{ stats }] = people;
+  const { bars, unit, today } = stats;
+  const many = bars.length > MANY;
+  const two = people.length > 1;
+  // Many pairs need a large window. Elsewhere each person has a row, with the same scale.
+  const rows = two && many && !large ? people.map((person) => [person]) : [people];
+  const highest = Math.max(1, ...people.flatMap((person) => person.stats.bars.map((bar) => bar[measure])));
+  const at = bars.findIndex(({ from }) => from === pressed);
+  const labels = axisLabels(bars, unit, span);
+  const last = bars.length - 1;
+
+  return (
+    <div className="flex flex-col min-[880px]:flex-1">
+      {rows.map((row) => (
+        <Columns
+          key={row[0].who}
+          people={row}
+          named={two}
+          measure={measure}
+          today={today}
+          highest={highest}
+          pressed={pressed}
+          lit={lit}
+          onPress={onPress}
+          className={
+            rows.length > 1
+              ? "mt-1.5 h-[71px] min-[880px]:h-auto min-[880px]:min-h-[50px] min-[880px]:flex-1"
+              : `min-[880px]:h-auto min-[880px]:min-h-[110px] min-[880px]:flex-1 ${two ? "h-[150px] pt-1.5" : "h-[169px]"}`
+          }
+        />
+      ))}
       <div aria-hidden="true" className="flex pt-[5px] text-[11px] text-ink-muted">
-        {dates.map((date, i) => (
-          <span key={date} className={`flex min-w-0 flex-1 whitespace-nowrap ${many && i === last ? "justify-end" : "justify-center"}`}>
-            {barLabel(date, period, last - i)}
-          </span>
-        ))}
+        {labels.map(({ text, hidden }, i) => {
+          const isPressed = i === at;
+          const inTheWay = at >= 0 && many && !isPressed && Math.abs(i - at) <= NEAR;
+          return (
+            <span
+              key={bars[i].from}
+              className={`flex min-w-0 flex-1 whitespace-nowrap ${many && i === last ? "justify-end" : many && !i ? "justify-start" : "justify-center"} ${
+                isPressed
+                  ? "font-bold text-ink"
+                  : inTheWay
+                    ? "invisible"
+                    : hidden === "narrow"
+                      ? "max-[1599px]:invisible"
+                      : hidden === "narrowest"
+                        ? "min-[1240px]:max-[1599px]:invisible"
+                        : ""
+              }`}
+            >
+              {isPressed ? pressedLabel(labels[i], bars[i], unit) : text}
+            </span>
+          );
+        })}
       </div>
-      <p role="status" className="sr-only">
-        {isPicked && spoken(picked)}
-      </p>
     </div>
   );
 }

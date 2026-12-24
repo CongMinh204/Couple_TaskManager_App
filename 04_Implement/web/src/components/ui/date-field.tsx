@@ -1,18 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { flushSync } from "react-dom";
+import { useLayoutEffect } from "react";
 import { longDate, numericDate } from "@/components/tasks/task-format";
-import { addDays, addMonths, monthTitle, sixWeeks, weekdayHeaders, weekRange } from "@/lib/calendar";
+import { monthTitle, sixWeeks, weekdayHeaders } from "@/lib/calendar";
 import { Icon } from "./icons";
 import { PickerField } from "./picker-field";
-
-/** Days that an arrow key moves by. */
-const STEP: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-
-function focusDay(grid: HTMLElement | null, date: string) {
-  grid?.querySelector<HTMLElement>(`[data-date="${date}"]`)?.focus({ preventScroll: true });
-}
+import { focusDay, useDayCursor } from "./use-day-cursor";
 
 function DatePicker({
   value,
@@ -25,39 +18,25 @@ function DatePicker({
   weekStart: number;
   onPick: (date: string) => void;
 }) {
-  // The day the arrow keys start from; its month is the one on screen.
-  const [cursor, setCursor] = useState(value);
-  const grid = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => focusDay(grid.current, value), [value]);
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    const week = weekRange(cursor, weekStart);
-    const to =
-      e.key in STEP
-        ? addDays(cursor, STEP[e.key])
-        : { PageUp: addMonths(cursor, -1), PageDown: addMonths(cursor, 1), Home: week.from, End: week.to }[e.key];
-    if (!to) return;
-    e.preventDefault();
-    flushSync(() => setCursor(to));
-    focusDay(grid.current, to);
-  };
+  const { cursor, goBy, gridRef, onKeyDown } = useDayCursor(value, weekStart);
+  useLayoutEffect(() => focusDay(gridRef.current, value), [gridRef, value]);
   const arrow = "grid size-10 place-items-center rounded-lg hover:bg-track min-[880px]:size-9";
 
   return (
     <>
       <div className="flex items-center">
-        <button type="button" aria-label="Tháng trước" onClick={() => setCursor(addMonths(cursor, -1))} className={arrow}>
+        <button type="button" aria-label="Tháng trước" onClick={() => goBy(-1)} className={arrow}>
           <Icon name="back" size={18} />
         </button>
         <b aria-live="polite" className="flex-1 text-center">
           {monthTitle(cursor)}
         </b>
-        <button type="button" aria-label="Tháng sau" onClick={() => setCursor(addMonths(cursor, 1))} className={arrow}>
+        <button type="button" aria-label="Tháng sau" onClick={() => goBy(1)} className={arrow}>
           <Icon name="chevron" size={18} />
         </button>
       </div>
       <div
-        ref={grid}
+        ref={gridRef}
         role="group"
         aria-label={monthTitle(cursor)}
         onKeyDown={onKeyDown}

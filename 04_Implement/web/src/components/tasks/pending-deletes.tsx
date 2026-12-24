@@ -7,7 +7,6 @@ import { taskKeys } from "@/hooks/use-tasks";
 import { statKeys } from "@/hooks/use-statistics";
 import { timerKeys } from "@/hooks/use-timer";
 import type { DeleteScope, TaskDto } from "@/server/dtos/task";
-import type { HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
 import { api } from "@/services/api-client";
 import { deleteTaskUrl } from "@/services/tasks";
 import { deleteSessionUrl } from "@/services/timer";
@@ -15,7 +14,12 @@ import { deleteSessionUrl } from "@/services/timer";
 /** Time the Undo bar stays before the delete is sent (BR-17). */
 export const UNDO_MS = 5000;
 
-type Row = TaskDto | TimerSessionDto | HistorySessionDto;
+/** A task or a focus session, in any list. */
+interface Row {
+  id: string;
+  seriesId?: string | null;
+  status?: string;
+}
 
 interface Pending {
   id: string;
@@ -87,7 +91,7 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
         url: deleteTaskUrl(task.id, scope),
         hides: (row) =>
           row.id === task.id ||
-          (scope === "series" && !!task.seriesId && "seriesId" in row && row.seriesId === task.seriesId && row.status === "todo"),
+          (scope === "series" && !!task.seriesId && row.seriesId === task.seriesId && row.status === "todo"),
       }),
     [remove],
   );

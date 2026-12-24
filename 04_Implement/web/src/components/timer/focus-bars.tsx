@@ -73,13 +73,13 @@ export function PeriodStepper({ history }: { history: ShownHistory }) {
   );
 }
 
-/** As the priority chips of the tasks (BR-10). */
-const FILL: Record<Priority, string> = {
+/** As the priority chips of the tasks (BR-10), and what is not a task. */
+export const PRIORITY_FILL: Record<Priority | "none", string> = {
   high: "border-ink bg-ink",
   medium: "border-ink bg-accent-soft",
   low: "border-ink bg-paper",
+  none: "border-ink-muted bg-[repeating-linear-gradient(135deg,var(--track)_0_4px,var(--paper)_4px_8px)]",
 };
-const NO_FILL = "border-ink-muted bg-[repeating-linear-gradient(135deg,var(--track)_0_4px,var(--paper)_4px_8px)]";
 
 /** A row of its time beside the row with the most. With `onOpen` it is a button. */
 export function Bar({
@@ -106,7 +106,7 @@ export function Bar({
       <span className="flex w-full items-center gap-2.5">
         <span className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
           <span
-            className={`block h-full rounded-[4px] border ${task ? FILL[task.priority] : NO_FILL}`}
+            className={`block h-full rounded-[4px] border ${PRIORITY_FILL[task?.priority ?? "none"]}`}
             style={{ width: `${(100 * minutes) / longest}%` }}
           />
         </span>

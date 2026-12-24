@@ -18,6 +18,8 @@
   --on-accent: var(--ink);
   /* The sparks of a flame, which is in the accent colour. */
   --spark: var(--accent);
+  /* Over the accent in the charts, where it is close to the other colour. */
+  --weave: none;
 }
 
 [data-palette="jungle"] {
@@ -27,6 +29,7 @@
   --accent-2: #e3bd28;
   --danger: #b42318;
   --spark: var(--accent-2);
+  --weave: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 40%, transparent) 0 1.2px, transparent 1.2px 6px);
 }
 
 [data-palette="diner"] {

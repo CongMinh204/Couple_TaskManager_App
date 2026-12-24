@@ -5,9 +5,12 @@ import { Button } from "./button";
 import { useScrollLock } from "./dialog";
 import { Icon } from "./icons";
 
-/** At the bottom on phones, in the middle on computers. */
-export const POPUP_PLACE =
-  "inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-44px)] w-full rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:max-h-[calc(100dvh-64px)] min-[880px]:w-[460px] min-[880px]:rounded-2xl";
+/** At the bottom on phones, in the middle on computers, where it needs a width. */
+const PLACE =
+  "inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-44px)] w-full rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:max-h-[calc(100dvh-64px)] min-[880px]:rounded-2xl";
+export const POPUP_PLACE = `${PLACE} min-[880px]:w-[460px]`;
+/** The same for a list. */
+export const LIST_PLACE = `${PLACE} min-[880px]:w-[480px]`;
 
 /**
  * A window over the screen, or over another one. Esc and a press beside it close it, and so does Back on Android

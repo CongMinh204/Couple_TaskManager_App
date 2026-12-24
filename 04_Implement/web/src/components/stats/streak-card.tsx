@@ -30,11 +30,17 @@ const COLUMNS = {
   half: "grid-cols-[minmax(0,158px)_minmax(147px,1fr)] min-[600px]:grid-cols-[240px_minmax(0,1fr)] min-[880px]:grid-cols-[366px_minmax(0,1fr)] min-[1240px]:grid-cols-[minmax(0,266px)_minmax(161px,1fr)] min-[1600px]:grid-cols-[274px_minmax(0,1fr)]",
 };
 
-/** Fewer habits have higher rows on computers. */
+/** Fewer habits have higher rows on computers; five leave the charts more room in a window that is not large. */
 const ROW = [, "min-[880px]:h-16", "min-[880px]:h-16", "min-[880px]:h-[58px]", "min-[880px]:h-[50px]"];
+const FULL = {
+  one: "min-[880px]:h-[42px] min-[1600px]:h-11",
+  half: "min-[880px]:h-[42px] min-[1240px]:h-[38px] min-[1600px]:h-11",
+};
 
-function HabitRow({ habit, today, high, columns, onOpen }: { habit: HabitDto; today: string; high: string; columns: string; onOpen: () => void }) {
-  const large = high !== ROW[4] && high !== "";
+function HabitRow({ habit, today, of, half, onOpen }: { habit: HabitDto; today: string; of: number; half: boolean; onOpen: () => void }) {
+  const large = of < 4;
+  const columns = half ? COLUMNS.half : COLUMNS.one;
+  const high = ROW[of] ?? (half ? FULL.half : FULL.one);
   return (
     <li>
       <Link href={`/habits/${habit.id}`} onClick={onOpen} className={`h-11 ${line} ${columns} ${high}`}>
@@ -46,7 +52,9 @@ function HabitRow({ habit, today, high, columns, onOpen }: { habit: HabitDto; to
           <HabitRing
             habit={habit}
             today={today}
-            className={`row-span-2 size-[38px] min-[880px]:row-span-1 ${large ? "min-[880px]:size-12" : "min-[880px]:size-10"}`}
+            className={`row-span-2 size-[38px] min-[880px]:row-span-1 ${
+              large ? "min-[880px]:size-12" : `min-[880px]:size-10 ${half && of > 4 ? "min-[1240px]:max-[1599px]:size-9" : ""}`
+            }`}
           />
           <span className="truncate text-[13px] font-semibold min-[880px]:text-[14px]">{habit.name}</span>
           <span className="col-start-2 flex items-center gap-1 text-[12px] whitespace-nowrap min-[880px]:col-start-3 min-[880px]:gap-1.5">
@@ -66,7 +74,7 @@ function HabitRow({ habit, today, high, columns, onOpen }: { habit: HabitDto; to
 }
 
 /** The habits that go on the longest. */
-function HabitRows({ habits, today, columns, onOpen }: { habits: HabitDto[]; today: string; columns: string; onOpen: () => void }) {
+function HabitRows({ habits, today, half, onOpen }: { habits: HabitDto[]; today: string; half: boolean; onOpen: () => void }) {
   const list = useRef<HTMLUListElement>(null);
   const [seen, turn] = useTurnsOnceSeen();
   const ref = useCallback(
@@ -82,7 +90,7 @@ function HabitRows({ habits, today, columns, onOpen }: { habits: HabitDto[]; tod
     <ul ref={ref} className="relative flex flex-col gap-1 empty:hidden min-[880px]:gap-0.5">
       {shown.map((h, i) => (
         <Turn key={h.id} value={turn(i)}>
-          <HabitRow habit={h} today={today} high={ROW[habits.length] ?? ""} columns={columns} onOpen={onOpen} />
+          <HabitRow habit={h} today={today} of={habits.length} half={half} onOpen={onOpen} />
         </Turn>
       ))}
     </ul>
@@ -141,7 +149,7 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
       </div>
       <div className="flex flex-col gap-1 border-t border-hairline pt-1.5 min-[880px]:gap-0.5 min-[880px]:pt-2">
         {/* The room of a full list, so that the charts do not jump. */}
-        {list.isPending && <div className="h-[236px] min-[880px]:h-[228px]" />}
+        {list.isPending && <div className={`h-[236px] min-[880px]:h-[218px] min-[1600px]:h-[228px] ${half ? "min-[1240px]:max-[1599px]:h-[198px]" : ""}`} />}
         {list.isError && (
           <p role="alert" className="py-3 text-[14px] text-danger">
             Không tải được thói quen.
@@ -162,7 +170,7 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
             )}
           </div>
         )}
-        {list.data && habits && <HabitRows habits={habits} today={list.data.today} columns={columns} onOpen={open} />}
+        {list.data && habits && <HabitRows habits={habits} today={list.data.today} half={half} onOpen={open} />}
         {habits && habits.length > SHOWN && (
           <Link
             href="/habits"

@@ -1,12 +1,19 @@
-import type { HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
+import type { HistorySessionDto } from "@/server/dtos/timer";
 import { localDate } from "./task-groups";
 
 /** Keys of the two rows that are not a task: the partner's private tasks, and sessions without a task. */
 export const PRIVATE = "private";
 export const NO_TASK = "none";
 
+/** What is asked of a session to tell where its time went. */
+interface TimedSession {
+  minutes: number;
+  task: { id: string; seriesId: string | null } | null;
+  isPrivate?: boolean;
+}
+
 /** One row of Focus History (SC-08): a task, or all occurrences of one that repeats. */
-export interface FocusShare<S extends HistorySessionDto | TimerSessionDto = HistorySessionDto> {
+export interface FocusShare<S extends TimedSession = HistorySessionDto> {
   /** Id of the task or of its series, `PRIVATE` or `NO_TASK`. */
   key: string;
   /** The task of the latest session. */
@@ -33,11 +40,11 @@ export function wholePercents(parts: number[]): number[] {
 const LAST = [PRIVATE, NO_TASK];
 
 /** Where the time went: the task with the most time first, what has no name last. `sessions` is newest first. */
-export function focusShares<S extends HistorySessionDto | TimerSessionDto>(sessions: S[]): FocusShare<S>[] {
+export function focusShares<S extends TimedSession>(sessions: S[]): FocusShare<S>[] {
   const rows = new Map<string, FocusShare<S>>();
   for (const session of sessions) {
     const task: S["task"] = session.task;
-    const key = task ? (task.seriesId ?? task.id) : "isPrivate" in session && session.isPrivate ? PRIVATE : NO_TASK;
+    const key = task ? (task.seriesId ?? task.id) : session.isPrivate ? PRIVATE : NO_TASK;
     const row = rows.get(key) ?? { key, task, minutes: 0, percent: 0, sessions: [] };
     row.minutes += session.minutes;
     row.sessions.push(session);
@@ -49,8 +56,8 @@ export function focusShares<S extends HistorySessionDto | TimerSessionDto>(sessi
 }
 
 /** Sessions by the day they started on in a time zone, both newest first. */
-export function byDay(sessions: HistorySessionDto[], timeZone: string): { date: string; sessions: HistorySessionDto[] }[] {
-  const days = new Map<string, HistorySessionDto[]>();
+export function byDay<S extends { startedAt: string }>(sessions: S[], timeZone: string): { date: string; sessions: S[] }[] {
+  const days = new Map<string, S[]>();
   for (const session of sessions) {
     const date = localDate(new Date(session.startedAt), timeZone);
     days.set(date, [...(days.get(date) ?? []), session]);

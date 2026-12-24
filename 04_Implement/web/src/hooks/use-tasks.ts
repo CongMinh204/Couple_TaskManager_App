@@ -73,6 +73,10 @@ function patchCachedTask(client: QueryClient, id: string, fn: (t: TaskDto) => Ta
   client.setQueryData<TaskDto>(taskKeys.detail(id), (old) => old && fn(old));
 }
 
+/** The details of a task can also be open over the statistics. */
+const refreshTasks = (client: QueryClient) =>
+  Promise.all([client.invalidateQueries({ queryKey: taskKeys.all }), client.invalidateQueries({ queryKey: ["stats"] })]);
+
 /** UC-07 tick and 1a untick, shown at once and rolled back on error. */
 export function useSetTaskDone() {
   const client = useQueryClient();
@@ -86,7 +90,7 @@ export function useSetTaskDone() {
       return { snapshot };
     },
     onError: (_e, _v, ctx) => ctx?.snapshot.forEach(([key, data]) => client.setQueryData(key, data)),
-    onSettled: () => client.invalidateQueries({ queryKey: taskKeys.all }),
+    onSettled: () => refreshTasks(client),
   });
 }
 
@@ -129,7 +133,7 @@ export function useUpdateTask(id: string) {
     mutationFn: (body: UpdateTaskRequest) => tasks.updateTask(id, body),
     onSuccess: (task) => {
       client.setQueryData(taskKeys.detail(id), task);
-      return client.invalidateQueries({ queryKey: taskKeys.all });
+      return refreshTasks(client);
     },
   });
 }
