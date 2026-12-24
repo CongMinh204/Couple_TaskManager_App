@@ -12,7 +12,8 @@ const layers = (): string[] => (window.history.state as { layers?: string[] } | 
 let leaving = 0;
 
 function write(method: "pushState" | "replaceState", open: string[], url: string) {
-  window.history[method]({ layers: open }, "", url);
+  // The whole address: the service worker keeps the page it is told, and would take "#settings" for its own file.
+  window.history[method]({ layers: open }, "", new URL(url, window.location.href).href);
   listeners.forEach((l) => l());
 }
 

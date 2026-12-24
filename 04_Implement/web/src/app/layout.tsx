@@ -39,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <SerwistProvider swUrl="/serwist/sw.js">
+        {/* Back online, each screen reads its data again. Loading the whole page again would stop the music of a
+            focus session and lose what is being typed. */}
+        <SerwistProvider swUrl="/serwist/sw.js" reloadOnOnline={false}>
           <Providers>{children}</Providers>
         </SerwistProvider>
       </body>

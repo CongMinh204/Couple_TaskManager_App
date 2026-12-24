@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const SITE = "https://cuppo.test";
+
 /** A history as the browser has it: Back happens a little later than it was asked for. */
-function browser(url: string) {
-  const entries: { state: unknown; url: string }[] = [{ state: null, url }];
+function browser(path: string) {
+  const entries: { state: unknown; url: string }[] = [{ state: null, url: SITE + path }];
   let at = 0;
   let asked = 0;
   const window = Object.assign(new EventTarget(), {
+    location: {
+      get href() {
+        return entries[at].url;
+      },
+    },
     history: {
       get state() {
         return entries[at].state;
@@ -17,7 +24,8 @@ function browser(url: string) {
   });
   return {
     window,
-    url: () => entries[at].url,
+    /** What was handed to the history, without the site. */
+    url: () => entries[at].url.replace(SITE, ""),
     settle: () => {
       at += asked;
       asked = 0;
@@ -39,10 +47,16 @@ describe("address", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it("names the page of a layer too, for the service worker", () => {
+    expect(page.url()).toBe("/tasks#settings/bell");
+    address.changeTo("?period=week");
+    expect(page.url()).toBe("/tasks?period=week");
+  });
+
   it("goes one step back for each layer", () => {
     address.closeLayer("popup", "#settings");
     page.settle();
-    expect(page.url()).toBe("#settings");
+    expect(page.url()).toBe("/tasks#settings");
     address.closeLayer("window", "/tasks");
     page.settle();
     expect(page.url()).toBe("/tasks");
@@ -64,8 +78,8 @@ describe("address", () => {
   });
 
   it("puts the address behind a loaded one in its place", () => {
-    page.window.history.replaceState(null, "", "/tasks#settings/bell");
+    page.window.history.replaceState(null, "", `${SITE}/tasks#settings/bell`);
     address.closeLayer("popup", "#settings");
-    expect(page.url()).toBe("#settings");
+    expect(page.url()).toBe("/tasks#settings");
   });
 });
