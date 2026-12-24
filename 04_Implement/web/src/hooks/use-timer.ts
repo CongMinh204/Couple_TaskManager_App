@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import { applyCommand, type TimerCommand } from "@/lib/timer";
-import type { FocusHistoryDto, HistoryPeriod, HistoryTaskDto, TimerStateDto } from "@/server/dtos/timer";
+import { applyCommand, timeLeft, type TimerCommand } from "@/lib/timer";
+import type { FocusHistoryDto, HistoryPeriod, HistoryTaskDto, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
 import * as timer from "@/services/timer";
 import { useSession } from "./use-account";
 import { taskKeys } from "./use-tasks";
@@ -24,14 +24,24 @@ export type TimerState = TimerStateDto & { skew: number };
 
 const withSkew = <T extends { now: string }>(state: T) => ({ ...state, skew: Date.parse(state.now) - Date.now() });
 
+const stateQuery = { queryKey: timerKeys.state, queryFn: () => timer.getTimerState().then(withSkew) };
+
 /** The user's own timer. Read again when the app comes back to the front: another device may have changed it. */
 export function useTimerState() {
   const session = useSession();
-  return useQuery({
-    queryKey: timerKeys.state,
-    queryFn: () => timer.getTimerState().then(withSkew),
-    enabled: session.isSuccess,
-  });
+  return useQuery({ ...stateQuery, enabled: session.isSuccess });
+}
+
+/** The session of a task while it runs or is paused. */
+export type TaskSession = { session: TimerSessionDto; skew: number };
+
+/** What the timer means for one task on any screen. `SessionEnd`, which is on all of them, asks the server. */
+export function useTaskTimer(taskId: string) {
+  const { data, isPending, isPaused } = useQuery({ ...stateQuery, enabled: false });
+  const session = data?.session ?? null;
+  const running: TaskSession | null = data && session?.task?.id === taskId ? { session, skew: data.skew } : null;
+  // Offline there is nothing to wait for.
+  return { running, canStart: !session, isPending: isPending && !isPaused };
 }
 
 /** UC-21, UC-22: start, pause, resume, stop and complete. Shown at once and taken back on error. */
@@ -128,4 +138,12 @@ export function useNow(active: boolean): number {
     () => (active ? Math.floor(Date.now() / STEP) * STEP : 0),
     () => 0,
   );
+}
+
+type Counted = Pick<TimerSessionDto, "minutes" | "endsAt" | "pausedAt">;
+
+/** Milliseconds left of a session, counted on this device. None are left without one. */
+export function useTimeLeft({ session, skew = 0 }: { session: Counted | null; skew?: number }): number {
+  const now = useNow(!!session && !session.pausedAt) + skew;
+  return session ? Math.min(session.minutes * 60_000, timeLeft(session, now)) : 0;
 }

@@ -1,4 +1,4 @@
-import type { HistorySessionDto, HistoryTaskDto } from "@/server/dtos/timer";
+import type { HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
 import { localDate } from "./task-groups";
 
 /** Keys of the two rows that are not a task: the partner's private tasks, and sessions without a task. */
@@ -6,16 +6,16 @@ export const PRIVATE = "private";
 export const NO_TASK = "none";
 
 /** One row of Focus History (SC-08): a task, or all occurrences of one that repeats. */
-export interface FocusShare {
+export interface FocusShare<S extends HistorySessionDto | TimerSessionDto = HistorySessionDto> {
   /** Id of the task or of its series, `PRIVATE` or `NO_TASK`. */
   key: string;
   /** The task of the latest session. */
-  task: HistoryTaskDto | null;
+  task: S["task"];
   minutes: number;
   /** A whole number; the rows make 100 together. */
   percent: number;
   /** Newest first. */
-  sessions: HistorySessionDto[];
+  sessions: S[];
 }
 
 /** Rounds shares of a whole so that they still make 100 (largest remainder). */
@@ -33,11 +33,11 @@ export function wholePercents(parts: number[]): number[] {
 const LAST = [PRIVATE, NO_TASK];
 
 /** Where the time went: the task with the most time first, what has no name last. `sessions` is newest first. */
-export function focusShares(sessions: HistorySessionDto[]): FocusShare[] {
-  const rows = new Map<string, FocusShare>();
+export function focusShares<S extends HistorySessionDto | TimerSessionDto>(sessions: S[]): FocusShare<S>[] {
+  const rows = new Map<string, FocusShare<S>>();
   for (const session of sessions) {
-    const { task } = session;
-    const key = task ? (task.seriesId ?? task.id) : session.isPrivate ? PRIVATE : NO_TASK;
+    const task: S["task"] = session.task;
+    const key = task ? (task.seriesId ?? task.id) : "isPrivate" in session && session.isPrivate ? PRIVATE : NO_TASK;
     const row = rows.get(key) ?? { key, task, minutes: 0, percent: 0, sessions: [] };
     row.minutes += session.minutes;
     row.sessions.push(session);

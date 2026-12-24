@@ -1,26 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/components/ui/icons";
-import { useToggleSubtask } from "@/hooks/use-tasks";
+import { Icon } from "@/components/ui/icons";
 import type { TaskDto } from "@/server/dtos/task";
-import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
-import { focusLabel, leadLabel, longDate, repeatLabel, timeRange } from "./task-format";
+import { CheckBox } from "./task-bits";
+import { DetailRow, DetailRows, Subtasks, TaskNotes } from "./task-details";
+import { focusLabel, longDate, timeRange } from "./task-format";
+import { StartButton } from "./task-timer";
 
-function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 border-t border-hairline px-1 py-[11px]">
-      <span className="text-ink-muted">
-        <Icon name={icon} />
-      </span>
-      <span className="flex-1">{label}</span>
-      <span className="text-right text-sm text-ink-muted">{children}</span>
-    </div>
-  );
-}
-
-const heading = "text-[13px] font-semibold text-ink-muted";
 const action = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold";
 
 /**
@@ -38,7 +25,6 @@ export function TaskDetailPane({
   onToggle: (done: boolean) => void;
   onDelete: () => void;
 }) {
-  const toggle = useToggleSubtask(task.id);
   const done = task.status === "done";
 
   return (
@@ -64,60 +50,18 @@ export function TaskDetailPane({
         </div>
       </div>
 
-      <div className="border-b border-hairline">
-        <Row icon="flag" label="Ưu tiên">
-          <PriorityChip priority={task.priority} />
-        </Row>
-        <Row icon="tag" label="Nhãn">
-          {task.label ? <LabelTag label={task.label} /> : "Không có"}
-        </Row>
-        <Row icon="bell" label="Nhắc trước">
-          {leadLabel(task.leadMinutes)}
-        </Row>
-        <Row icon="repeat" label="Lặp lại">
-          {repeatLabel(task.recurrence)}
-        </Row>
-        <Row icon="lock" label="Riêng tư">
-          {task.isPrivate ? "Bật" : "Tắt"}
-        </Row>
+      <DetailRows task={task}>
         {task.focusSeconds > 0 && (
-          <Row icon="clock" label="Đã tập trung">
+          <DetailRow icon="clock" label="Đã tập trung">
             {focusLabel(task.focusSeconds)}
-          </Row>
+          </DetailRow>
         )}
-      </div>
-
-      {task.notes && (
-        <section>
-          <h3 className={heading}>Ghi chú</h3>
-          <p className="mt-1.5 break-words whitespace-pre-wrap">{task.notes}</p>
-        </section>
-      )}
-
-      {task.subtasks.length > 0 && (
-        <section>
-          <h3 className={heading}>
-            Việc con {task.subtasks.filter((s) => s.isDone).length}/{task.subtasks.length}
-          </h3>
-          <ul>
-            {task.subtasks.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 px-0.5 py-2">
-                <CheckBox
-                  checked={s.isDone}
-                  label={s.title}
-                  onChange={(isDone) => toggle.mutate({ subtaskId: s.id, isDone })}
-                />
-                <span className={`min-w-0 break-words ${s.isDone ? "text-ink-muted line-through" : ""}`}>{s.title}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      </DetailRows>
+      <TaskNotes task={task} />
+      <Subtasks task={task} />
 
       <div className="flex flex-wrap gap-2">
-        <Link href={`/timer?task=${task.id}`} className={`${action} bg-ink text-paper`}>
-          <Icon name="play" size={16} /> Bắt đầu
-        </Link>
+        <StartButton task={task} className={action} />
         <Link href={`/tasks/${task.id}/edit`} scroll={false} className={`${action} bg-track`}>
           <Icon name="pencil" size={16} /> Sửa
         </Link>

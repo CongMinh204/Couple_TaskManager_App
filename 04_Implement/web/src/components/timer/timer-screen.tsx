@@ -108,6 +108,7 @@ export function TimerScreen() {
       <ViewSwitch />
       {timer.data ? (
         <Countdown
+          key={askedTaskId}
           state={timer.data}
           settings={settings}
           timeZone={me.timeZone}

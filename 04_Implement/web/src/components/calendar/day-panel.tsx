@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { labelStroke, longDate, timeRange } from "@/components/tasks/task-format";
+import { TaskLink } from "@/components/tasks/task-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { message } from "@/constants/messages";
@@ -24,10 +25,10 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
         </div>
       ))}
       {blocks.map(({ task, startMin, endMin, lane, lanes }) => (
-        <Link
+        <TaskLink
           key={task.id}
           data-block
-          href={`/tasks/${task.id}`}
+          id={task.id}
           className="absolute overflow-hidden rounded-lg border border-l-[3px] border-hairline bg-surface px-2.5 py-[5px] text-[12px]"
           style={{
             top: ((startMin - fromHour * 60) * HOUR_PX) / 60,
@@ -39,7 +40,7 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
         >
           <b className={`block truncate text-[13px] ${task.status === "done" ? "text-ink-muted line-through" : ""}`}>{task.title}</b>
           <span className="text-ink-muted">{timeRange(task, timeZone)}</span>
-        </Link>
+        </TaskLink>
       ))}
     </div>
   );
@@ -108,14 +109,14 @@ export function DayPanel({
             <ul className="flex flex-wrap gap-1.5 min-[880px]:-my-[3px]">
               {allDay.map((t) => (
                 <li key={t.id} className="min-w-0">
-                  <Link
-                    href={`/tasks/${t.id}`}
+                  <TaskLink
+                    id={t.id}
                     className={`block truncate rounded-lg bg-highlight px-2.5 py-1.5 text-[13px] font-medium min-[880px]:leading-4 ${
                       t.status === "done" ? "text-ink-muted line-through" : ""
                     }`}
                   >
                     {t.title}
-                  </Link>
+                  </TaskLink>
                 </li>
               ))}
             </ul>

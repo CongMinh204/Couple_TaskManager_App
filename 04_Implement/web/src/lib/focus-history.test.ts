@@ -66,6 +66,15 @@ describe("focusShares", () => {
   });
 });
 
+describe("focusShares of the timer", () => {
+  it("takes the sessions of today as they are", () => {
+    const { isPrivate, ...timed } = session("2026-12-11T14:00:00+07:00", 25, null);
+    const today = { ...timed, pausedAt: null, status: "completed" as const, task: null };
+    expect(isPrivate).toBe(false);
+    expect(focusShares([today]).map((r) => [r.key, r.minutes, r.percent])).toEqual([[NO_TASK, 25, 100]]);
+  });
+});
+
 describe("byDay", () => {
   it("goes by the days of the time zone", () => {
     const sessions = [

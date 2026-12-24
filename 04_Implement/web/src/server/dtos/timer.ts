@@ -5,9 +5,16 @@ export type SessionType = "focus" | "short_break" | "long_break" | "custom";
 export type SessionStatus = "running" | "completed" | "stopped";
 export type TimerAction = "pause" | "resume" | "stop" | "complete";
 
-export interface TaskRefDto {
+/** What the timer and its history show of a task. */
+interface TimedTaskDto {
   id: string;
   title: string;
+  priority: Priority;
+  /** Occurrences of a series share it; null for a task that does not repeat. */
+  seriesId: string | null;
+}
+
+export interface TaskRefDto extends TimedTaskDto {
   isDone: boolean;
 }
 
@@ -35,12 +42,8 @@ export interface TimerStateDto {
 
 export type HistoryPeriod = "day" | "week" | "month";
 
-export interface HistoryTaskDto {
-  id: string;
-  title: string;
-  priority: Priority;
-  /** Occurrences of a series share these; both are null for a task that does not repeat. */
-  seriesId: string | null;
+export interface HistoryTaskDto extends TimedTaskDto {
+  /** Null for a task that does not repeat. */
   repeat: RepeatType | null;
 }
 

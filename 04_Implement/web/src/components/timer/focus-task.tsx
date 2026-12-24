@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
 import { PriorityChip } from "@/components/tasks/task-bits";
 import { clock, longDate } from "@/components/tasks/task-format";
+import { TaskLink } from "@/components/tasks/task-link";
 import { Icon } from "@/components/ui/icons";
 import { Menu } from "@/components/ui/menu";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -147,14 +147,14 @@ export function FocusTask({
         </div>
       )}
       {task && (
-        <Link
-          href={`/tasks/${task.id}`}
+        <TaskLink
+          id={task.id}
           className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:bg-paper"
         >
           <Icon name="today" className="flex-none text-ink-muted" />
           <span className="flex-1">Mở việc này</span>
           <Icon name="chevron" size={16} />
-        </Link>
+        </TaskLink>
       )}
     </>
   );

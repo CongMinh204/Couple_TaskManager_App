@@ -39,7 +39,7 @@ const data: ExportDataDto = {
       endsAt: "2026-12-24T00:25:00.000Z",
       pausedAt: null,
       status: "completed",
-      task: { id: "t1", title: "Mua sữa", isDone: false },
+      task: { id: "t1", title: "Mua sữa", priority: "high", seriesId: "s1", isDone: false },
     },
   ],
   habits: [],

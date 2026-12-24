@@ -41,9 +41,11 @@ export function useTask(id: string) {
 function listedTask(client: QueryClient, id: string): TaskDto | undefined {
   const groups = client.getQueriesData<TaskGroupsDto>({ queryKey: ["tasks", "groups"] });
   const calendars = client.getQueriesData<CalendarDto>({ queryKey: ["tasks", "calendar"] });
+  const searches = client.getQueriesData<TaskDto[]>({ queryKey: ["tasks", "search"] });
   return [
     ...groups.flatMap(([, g]) => (g ? [...g.overdue, ...g.today, ...g.upcoming] : [])),
     ...calendars.flatMap(([, c]) => c?.tasks ?? []),
+    ...searches.flatMap(([, found]) => found ?? []),
   ].find((t) => t.id === id);
 }
 

@@ -10,7 +10,7 @@ import { changeTo } from "@/lib/address";
 import { byDay, minutesOf, type FocusShare } from "@/lib/focus-history";
 import { localDate } from "@/lib/task-groups";
 import { hoursMinutes } from "@/lib/timer";
-import type { HistoryPeriod } from "@/server/dtos/timer";
+import type { HistoryPeriod, HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
 import type { Priority } from "@/server/dtos/task";
 import { minutesText, PERIOD_WORD, periodTitle, shareTitle } from "./history-format";
 
@@ -81,37 +81,69 @@ const FILL: Record<Priority, string> = {
 };
 const NO_FILL = "border-ink-muted bg-[repeating-linear-gradient(135deg,var(--track)_0_4px,var(--paper)_4px_8px)]";
 
-function Bar({ share, longest, days, picked, onOpen }: { share: FocusShare; longest: number; days: number; picked: boolean; onOpen: () => void }) {
+/** A row of its time beside the row with the most. With `onOpen` it is a button. */
+export function Bar({
+  share,
+  longest,
+  days = 1,
+  picked,
+  onOpen,
+}: {
+  share: FocusShare<HistorySessionDto | TimerSessionDto>;
+  longest: number;
+  days?: number;
+  picked?: boolean;
+  onOpen?: () => void;
+}) {
   const { task, minutes, percent, sessions } = share;
+  const row = "flex w-full flex-col gap-[7px] border-t border-hairline py-3";
+  const content = (
+    <>
+      <span className="flex w-full items-baseline gap-2.5">
+        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{shareTitle(share)}</span>
+        <b className="text-[14px] whitespace-nowrap">{minutesText(minutes)}</b>
+      </span>
+      <span className="flex w-full items-center gap-2.5">
+        <span className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
+          <span
+            className={`block h-full rounded-[4px] border ${task ? FILL[task.priority] : NO_FILL}`}
+            style={{ width: `${(100 * minutes) / longest}%` }}
+          />
+        </span>
+        <b className="w-[34px] text-right text-[13px]">{percent}%</b>
+      </span>
+      <span className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-ink-muted">
+        {task && <PriorityChip priority={task.priority} />}
+        <span>{sessions.length} phiên</span>
+        {task?.seriesId && days > 1 && <span>Lặp lại · gộp {days} ngày</span>}
+        {onOpen && <Icon name="chevron" size={14} className="ml-auto" />}
+      </span>
+    </>
+  );
+  if (!onOpen) return <li className={row}>{content}</li>;
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
         aria-current={picked || undefined}
-        className="flex w-full flex-col gap-[7px] border-t border-hairline px-2 py-3 text-left hover:bg-surface aria-[current=true]:rounded-lg aria-[current=true]:bg-highlight"
+        className={`${row} px-2 text-left hover:bg-surface aria-[current=true]:rounded-lg aria-[current=true]:bg-highlight`}
       >
-        <span className="flex w-full items-baseline gap-2.5">
-          <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{shareTitle(share)}</span>
-          <b className="text-[14px] whitespace-nowrap">{minutesText(minutes)}</b>
-        </span>
-        <span className="flex w-full items-center gap-2.5">
-          <span className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
-            <span
-              className={`block h-full rounded-[4px] border ${task ? FILL[task.priority] : NO_FILL}`}
-              style={{ width: `${(100 * minutes) / longest}%` }}
-            />
-          </span>
-          <b className="w-[34px] text-right text-[13px]">{percent}%</b>
-        </span>
-        <span className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-ink-muted">
-          {task && <PriorityChip priority={task.priority} />}
-          <span>{sessions.length} phiên</span>
-          {task?.seriesId && days > 1 && <span>Lặp lại · gộp {days} ngày</span>}
-          <Icon name="chevron" size={14} className="ml-auto" />
-        </span>
+        {content}
       </button>
     </li>
+  );
+}
+
+/** SC-08 field 3. `period` names it where the screen does not. */
+export function TotalTime({ minutes, count, period }: { minutes: number; count: number; period?: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-2.5">
+      <b className="text-[26px] leading-[1.1] tracking-[-0.02em]">{hoursMinutes(minutes)}</b>
+      <span className="text-[13px] text-ink-muted">
+        tập trung{period && ` ${period}`} · {count} phiên{count > 0 && ` · TB ${Math.round(minutes / count)}p mỗi phiên`}
+      </span>
+    </div>
   );
 }
 
@@ -146,7 +178,6 @@ export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: 
     );
   }
 
-  const total = minutesOf(sessions);
   const longest = Math.max(...shares.map((s) => s.minutes));
   const tasks = shares.filter((s) => s.task);
   const others = shares.filter((s) => !s.task);
@@ -163,12 +194,7 @@ export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: 
   );
   return (
     <>
-      <div className="flex flex-wrap items-baseline gap-2.5">
-        <b className="text-[26px] leading-[1.1] tracking-[-0.02em]">{hoursMinutes(total)}</b>
-        <span className="text-[13px] text-ink-muted">
-          tập trung · {sessions.length} phiên · TB {Math.round(total / sessions.length)}p mỗi phiên
-        </span>
-      </div>
+      <TotalTime minutes={minutesOf(sessions)} count={sessions.length} />
       <ul className="-mx-2 border-b border-hairline">
         {(rest.length ? tasks.slice(0, FIRST) : tasks).map(bar)}
         {rest.length > 0 && (

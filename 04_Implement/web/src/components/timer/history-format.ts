@@ -16,7 +16,7 @@ export function minutesText(minutes: number): string {
   return minutes < 60 ? `${minutes} phút` : hoursMinutes(minutes);
 }
 
-export function shareTitle({ key, task }: Pick<FocusShare, "key" | "task">): string {
+export function shareTitle({ key, task }: { key: string; task: { title: string } | null }): string {
   return task?.title ?? { [PRIVATE]: "Việc riêng tư", [NO_TASK]: "Không gắn việc" }[key] ?? "";
 }
 

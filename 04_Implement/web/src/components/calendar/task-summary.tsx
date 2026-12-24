@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { leadLabel, longDate, PRIORITY_LABELS, timeRange } from "@/components/tasks/task-format";
+import { StartButton } from "@/components/tasks/task-timer";
 import { Icon } from "@/components/ui/icons";
 import { taskDay } from "@/lib/calendar";
 import type { TaskDto } from "@/server/dtos/task";
@@ -56,9 +57,7 @@ export function TaskSummary({
       </dl>
       {!readOnly && (
         <div className="flex flex-wrap gap-1.5">
-          <Link href={`/timer?task=${task.id}`} className={`${action} bg-ink text-paper`}>
-            <Icon name="play" size={16} /> Bắt đầu
-          </Link>
+          <StartButton task={task} className={action} />
           <Link href={`/tasks/${task.id}/edit`} scroll={false} className={`${action} bg-track`}>
             <Icon name="pencil" size={16} /> Sửa
           </Link>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SessionType, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
+import type { SessionType, TaskRefDto, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
 import {
   applyCommand,
   countdownText,
@@ -90,7 +90,7 @@ describe("cycle (BR-25)", () => {
     expect(nextType("focus", 0)).toBe("short_break");
   });
   it("goes on with the last focus task while it is not done", () => {
-    const task = { id: "t", title: "Ôn tập", isDone: false };
+    const task: TaskRefDto = { id: "t", title: "Ôn tập", priority: "high", seriesId: null, isDone: false };
     const [rest, focus] = list("focus", "short_break");
     expect(taskToContinue([rest, { ...focus, task }])).toEqual(task);
     expect(taskToContinue([rest, { ...focus, task: { ...task, isDone: true } }])).toBeNull();

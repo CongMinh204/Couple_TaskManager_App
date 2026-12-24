@@ -1,35 +1,24 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
+import { TaskLink } from "@/components/tasks/task-link";
 import { ChipGroup } from "@/components/ui/chip-group";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
 import { message } from "@/constants/messages";
 import { useFocusMusic } from "@/hooks/use-focus-music";
 import { useTaskGroups } from "@/hooks/use-tasks";
-import { useNow, useTimerCommand, type TimerState } from "@/hooks/use-timer";
+import { useTimeLeft, useTimerCommand, type TimerState } from "@/hooks/use-timer";
 import { unlockEndSound } from "@/lib/end-sound";
 import { musicHere, musicNotHere } from "@/lib/focus-music";
 import { localDate } from "@/lib/task-groups";
-import {
-  countdownText,
-  CYCLE,
-  cyclePosition,
-  focusDone,
-  focusTotals,
-  hoursMinutes,
-  isFocus,
-  startedOn,
-  taskToContinue,
-  timeLeft,
-} from "@/lib/timer";
+import { countdownText, CYCLE, cyclePosition, focusDone, isFocus, startedOn, taskToContinue } from "@/lib/timer";
+import type { TaskDto } from "@/server/dtos/task";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
-import { SessionRow } from "./session-row";
 import { TimerCard } from "./timer-card";
 import { TYPE_LABELS, usualMinutes, type TimerSettings } from "./timer-format";
+import { TodayPanel } from "./today-panel";
 
 const TYPES: SessionType[] = ["focus", "short_break", "long_break", "custom"];
 const AROUND = 754; // 2π × 120
@@ -70,9 +59,9 @@ function Ring({
   /** Under the place in the cycle. */
   children?: ReactNode;
 }) {
-  const now = useNow(!!session && !session.pausedAt) + skew;
   const total = minutes * 60_000;
-  const left = session ? Math.min(total, timeLeft(session, now)) : total;
+  const counted = useTimeLeft({ session, skew });
+  const left = session ? counted : total;
   return (
     <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,100dvh-464px,440px)]">
       <svg
@@ -122,11 +111,19 @@ function TaskCard({ title }: { title: string }) {
   );
 }
 
+const taskRef = ({ id, title, priority, seriesId, status }: TaskDto): TaskRefDto => ({
+  id,
+  title,
+  priority,
+  seriesId,
+  isDone: status === "done",
+});
+
 const card = "flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3 wide:w-full wide:max-w-[520px]";
 const button =
   "flex h-[50px] min-w-24 flex-[0_1_128px] items-center justify-center gap-2 rounded-[14px] font-semibold disabled:opacity-50 min-[880px]:h-12 min-[880px]:rounded-xl";
 
-/** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers: as high as the timer on wide windows. */
+/** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers. */
 export function Countdown({
   state,
   settings,
@@ -154,7 +151,6 @@ export function Countdown({
   const { session, skew } = state;
   const recent = state.recent.filter((s) => !isHidden(s));
   const today = startedOn(recent, localDate(new Date(), timeZone), timeZone);
-  const totals = focusTotals(today);
   const usual = usualMinutes(settings);
 
   const type = session?.type ?? choice;
@@ -175,9 +171,8 @@ export function Countdown({
   const start = () => {
     void unlockEndSound();
     musicHere(null, isFocus(choice) && settings.focusMusic ? settings.skippedSongs : null);
-    const task: TaskRefDto | null = isFocus(choice) && chosen ? { id: chosen.id, title: chosen.title, isDone: false } : null;
     command.mutate(
-      { action: "start", type: choice, minutes, task },
+      { action: "start", type: choice, minutes, task: isFocus(choice) && chosen ? taskRef(chosen) : null },
       // After a break comes a focus session again.
       { onSuccess: () => !isFocus(choice) && setChoice("focus"), onError: musicNotHere },
     );
@@ -273,9 +268,9 @@ export function Countdown({
         )}
         {session
           ? session.task && (
-              <Link href={`/tasks/${session.task.id}`} className={card}>
+              <TaskLink popup id={session.task.id} className={card}>
                 <TaskCard title={session.task.title} />
-              </Link>
+              </TaskLink>
             )
           : isFocus(choice) && (
               <SelectField
@@ -293,30 +288,7 @@ export function Countdown({
             )}
       </TimerCard>
 
-      <section
-        aria-label="Phiên hôm nay"
-        className="hidden min-w-0 flex-[1_1_374px] flex-col gap-1 rounded-[10px] border border-hairline bg-surface p-4 min-[880px]:flex wide:flex-[2_1_0]"
-      >
-        <div className="flex items-center justify-between">
-          <b className="text-[15px]">Hôm nay</b>
-          <span className="text-[13px] text-ink-muted">
-            {hoursMinutes(totals.minutes)} · {totals.count} phiên
-          </span>
-        </div>
-        {today.length > 0 ? (
-          <div className="wide:relative wide:-mr-2 wide:min-h-60 wide:flex-1">
-            <ul className="[scrollbar-width:thin] wide:absolute wide:inset-0 wide:overflow-y-auto wide:pr-2">
-              {today.map((s) => (
-                <SessionRow key={s.id} session={s} timeZone={timeZone} />
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <EmptyState icon="timer" className="wide:flex-1 wide:justify-center">
-            Chưa có phiên nào hôm nay
-          </EmptyState>
-        )}
-      </section>
+      <TodayPanel sessions={today} timeZone={timeZone} />
     </div>
   );
 }

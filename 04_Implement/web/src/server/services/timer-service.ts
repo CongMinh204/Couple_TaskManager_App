@@ -27,10 +27,11 @@ interface SessionRow {
   ends_at: string;
   paused_at: string | null;
   status: SessionStatus;
-  task: { id: string; title: string; status: "todo" | "done" } | null;
+  task: { id: string; title: string; status: "todo" | "done"; priority: Priority; series_id: string | null } | null;
 }
 
-const COLUMNS = "id, session_type, duration_minutes, started_at, ends_at, paused_at, status, task:tasks(id, title, status)";
+const COLUMNS = `id, session_type, duration_minutes, started_at, ends_at, paused_at, status,
+  task:tasks(id, title, status, priority, series_id)`;
 
 interface HistoryRow {
   id: string;
@@ -67,7 +68,7 @@ const RECENT_MS = 36 * 3_600_000;
 
 const iso = (time: string) => new Date(time).toISOString();
 
-function toDto(row: SessionRow): TimerSessionDto {
+function toDto({ task, ...row }: SessionRow): TimerSessionDto {
   return {
     id: row.id,
     type: row.session_type,
@@ -76,7 +77,13 @@ function toDto(row: SessionRow): TimerSessionDto {
     endsAt: iso(row.ends_at),
     pausedAt: row.paused_at && iso(row.paused_at),
     status: row.status,
-    task: row.task && { id: row.task.id, title: row.task.title, isDone: row.task.status === "done" },
+    task: task && {
+      id: task.id,
+      title: task.title,
+      priority: task.priority,
+      seriesId: task.series_id,
+      isDone: task.status === "done",
+    },
   };
 }
 

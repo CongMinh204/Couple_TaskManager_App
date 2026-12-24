@@ -7,9 +7,9 @@ import { PriorityChip } from "@/components/tasks/task-bits";
 import { clock } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
 import { historyAddress, useShownHistory } from "@/hooks/use-shown-history";
-import { timerKeys, useNow, usePartnerTimer } from "@/hooks/use-timer";
+import { timerKeys, usePartnerTimer, useTimeLeft } from "@/hooks/use-timer";
 import { useViewing } from "@/hooks/use-viewing";
-import { countdownText, timeLeft } from "@/lib/timer";
+import { countdownText } from "@/lib/timer";
 import type { PartnerSessionDto } from "@/server/dtos/timer";
 import { FocusBars, PeriodPills, PeriodStepper } from "./focus-bars";
 import { TYPE_LABELS } from "./timer-format";
@@ -80,8 +80,7 @@ export function PartnerTimer() {
   const { data, isError } = usePartnerTimer(partner?.id);
 
   const asked = data?.session ?? null;
-  const now = useNow(!!asked && !asked.pausedAt) + (data?.skew ?? 0);
-  const left = asked ? Math.min(asked.minutes * 60_000, timeLeft(asked, now)) : 0;
+  const left = useTimeLeft({ session: asked, skew: data?.skew });
   // Their own app may not have said yet that it is over.
   const session = left > 0 ? asked : null;
 
