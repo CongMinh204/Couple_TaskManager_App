@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { message } from "@/constants/messages";
 import { taskKeys } from "@/hooks/use-tasks";
+import { statKeys } from "@/hooks/use-statistics";
 import { timerKeys } from "@/hooks/use-timer";
 import type { DeleteScope, TaskDto } from "@/server/dtos/task";
 import type { HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
@@ -64,6 +65,7 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
         client.invalidateQueries({ queryKey: ["tasks", "groups"] }),
         client.invalidateQueries({ queryKey: ["tasks", "calendar"] }),
         client.invalidateQueries({ queryKey: timerKeys.all }),
+        client.invalidateQueries({ queryKey: statKeys.all }),
       ]);
     }
   }, [client]);

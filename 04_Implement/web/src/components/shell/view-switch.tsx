@@ -52,18 +52,18 @@ export function ViewNote({ days = false }: { days?: boolean }) {
   if (!partner) return <PairingHint />;
   if (viewing === "me") return null;
   return (
-    <Note icon="eye" className="max-w-[546px]">
+    <Note icon="eye" className={days ? "min-[880px]:max-w-[426px]" : "max-w-[546px]"}>
       Chỉ xem · {days ? `ngày tính theo múi giờ của ${partner.displayName}` : "giờ đã đổi sang múi giờ của bạn"}
     </Note>
   );
 }
 
 /** The pill with its note underneath, as on most tabs. */
-export function ViewSwitch(note: { days?: boolean }) {
+export function ViewSwitch() {
   return (
     <div className="flex flex-col gap-3.5 empty:hidden min-[880px]:gap-4">
       <ViewPill />
-      <ViewNote {...note} />
+      <ViewNote />
     </div>
   );
 }

@@ -1,26 +1,25 @@
 import { longDate } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
-import { addMonths, monthCells, monthTitle, weekdayHeaders } from "@/lib/calendar";
-import { isDue } from "@/lib/habits";
+import { addDays, addMonths, monthCells, monthTitle, weekdayHeaders } from "@/lib/calendar";
+import { isDue, streakStart } from "@/lib/habits";
 import type { HabitDto, HabitLogDto } from "@/server/dtos/habit";
 import type { HabitColor } from "@/shared/habit-schema";
-import { HABIT_FILL } from "./habit-tile";
+import { HABIT_FILL, HABIT_ON, HABIT_PALE } from "./habit-colors";
 import { TodayRow } from "./habit-today";
 
-/** The ring of today, also seen on a day filled with ink; and a line around done days that are nearly as light as the card. */
-const edge = (isToday: boolean, done: boolean, color: HabitColor) =>
-  isToday
-    ? done && color === "ink"
-      ? "shadow-[inset_0_0_0_2px_var(--ink),inset_0_0_0_4px_var(--paper)]"
-      : "shadow-[inset_0_0_0_2px_var(--ink)]"
-    : done && color === "muted"
-      ? "shadow-[inset_0_0_0_1px_var(--ink)]"
-      : "";
+/** A done day, of the current streak or an earlier one. The neutral colour is nearly that of the card: it gets a line. */
+const doneLook = (color: HabitColor, current: boolean) =>
+  color === "muted"
+    ? `bg-track text-ink border ${current ? "border-ink" : "border-ink-muted"}`
+    : current
+      ? `${HABIT_FILL[color]} ${HABIT_ON[color]}`
+      : `${HABIT_PALE[color]} text-ink`;
 
 /**
- * SC-11 fields 3 and 4: the done days of a month in the colour of the habit, and the weekdays it is not meant for
- * without a background. `onCheck` makes the days from the start date to yesterday buttons (UC-30): one that is not
- * done gets the checks it misses, a done one loses its own. Today has its own row (UC-28).
+ * SC-11 fields 3 and 4: the days of a month. Days that were done one after the other are one piece, in the full colour
+ * of the habit for the streak that goes on; the weekdays it is not meant for have no background. `onCheck` makes the
+ * days from the start date to yesterday buttons (UC-30): one that is not done gets the checks it misses, a done one
+ * loses its own. Today has its own row (UC-28).
  */
 export function HabitMonth({
   habit,
@@ -30,6 +29,7 @@ export function HabitMonth({
   weekStart,
   onMonth,
   onCheck,
+  className = "",
 }: {
   habit: HabitDto;
   logs: HabitLogDto[];
@@ -39,9 +39,13 @@ export function HabitMonth({
   weekStart: number;
   onMonth: (month: string) => void;
   onCheck?: (date: string, delta: number) => void;
+  className?: string;
 }) {
   const first = `${month}-01`;
   const counts = new Map(logs.map((l) => [l.date, l.count]));
+  const since = streakStart(habit, today);
+  const isPassed = (date: string) => date >= habit.startDate && date <= today;
+  const isDone = (date: string) => isPassed(date) && (counts.get(date) ?? 0) >= habit.dailyTarget;
   const step = (label: string, icon: "back" | "chevron", by: number, off: boolean) => (
     <button
       type="button"
@@ -58,7 +62,7 @@ export function HabitMonth({
   return (
     <section
       aria-label="Lịch của thói quen"
-      className="flex min-w-0 flex-col gap-2.5 rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:flex-[1_1_360px] min-[880px]:p-4"
+      className={`flex min-w-0 flex-col gap-2.5 rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:p-4 ${className}`}
     >
       <div className="flex items-center gap-0.5">
         {step("Tháng trước", "back", -1, month <= habit.startDate.slice(0, 7))}
@@ -67,7 +71,7 @@ export function HabitMonth({
         </b>
         {step("Tháng sau", "chevron", 1, month >= today.slice(0, 7))}
       </div>
-      <div className="grid grid-cols-7 gap-[5px] text-center min-[880px]:gap-1.5 wide:flex-1 wide:auto-rows-fr wide:grid-rows-[auto]">
+      <div className="-mx-[2.5px] grid grid-cols-7 gap-y-[5px] text-center min-[880px]:-mx-[3px] min-[880px]:flex-1 min-[880px]:auto-rows-[minmax(36px,1fr)] min-[880px]:grid-rows-[auto] min-[880px]:gap-y-1.5">
         {weekdayHeaders(weekStart).map((h) => (
           <span key={h} className="text-[11px] font-semibold text-ink-muted">
             {h}
@@ -75,28 +79,38 @@ export function HabitMonth({
         ))}
         {monthCells(first, weekStart).map((date, i) => {
           if (!date) return <span key={i} />;
-          const count = counts.get(date) ?? 0;
-          const passed = date >= habit.startDate && date <= today;
-          const done = passed && count >= habit.dailyTarget;
-          const look = `grid aspect-square place-items-center rounded-lg text-[12px] wide:aspect-auto wide:min-h-9 ${
+          const done = isDone(date);
+          const [before, after] = [-1, 1].map((by) => done && isDone(addDays(date, by)));
+          const look = `relative grid h-[42px] place-items-center text-[12px] focus-visible:z-10 min-[880px]:h-auto ${
+            before ? "border-l-0" : "ml-[2.5px] rounded-l-[10px] min-[880px]:ml-[3px]"
+          } ${after ? "border-r-0" : "mr-[2.5px] rounded-r-[10px] min-[880px]:mr-[3px]"} ${
             done
-              ? `font-bold ${HABIT_FILL[habit.color]}`
-              : `font-medium ${!passed ? "bg-sidebar opacity-45" : isDue(habit, date) ? "bg-sidebar" : "text-ink-muted"}`
-          } ${edge(date === today, done, habit.color)}`;
+              ? `font-bold ${doneLook(habit.color, date >= since)}`
+              : `font-medium ${!isPassed(date) ? "bg-sidebar opacity-45" : isDue(habit, date) ? "bg-sidebar" : "text-ink-muted"}`
+          }`;
           const day = Number(date.slice(8));
-          return onCheck && passed && date < today ? (
+          if (date === today) {
+            const ring = done && habit.color === "ink" ? "shadow-[inset_0_0_0_2px_var(--paper)]" : "shadow-[inset_0_0_0_2px_var(--ink)]";
+            return (
+              <span key={date} aria-current="date" className={look}>
+                {day}
+                <span className={`absolute inset-0 rounded-[10px] ${ring}`} />
+              </span>
+            );
+          }
+          return onCheck && isPassed(date) ? (
             <button
               key={date}
               type="button"
               aria-label={longDate(date)}
               aria-pressed={done}
-              onClick={() => onCheck(date, done ? -count : habit.dailyTarget - count)}
+              onClick={() => onCheck(date, done ? -counts.get(date)! : habit.dailyTarget - (counts.get(date) ?? 0))}
               className={look}
             >
               {day}
             </button>
           ) : (
-            <span key={date} aria-current={date === today ? "date" : undefined} className={look}>
+            <span key={date} className={look}>
               {day}
             </span>
           );

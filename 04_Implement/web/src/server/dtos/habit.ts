@@ -19,6 +19,8 @@ export interface HabitDto {
   isDoneToday: boolean;
   currentStreak: number;
   longestStreak: number;
+  /** Done days of the last weeks, oldest first: what the chain of days shows. */
+  recentDays: string[];
 }
 
 /** The Habits tab (SC-09): active and archived ones, in the order they were added. */
@@ -38,7 +40,7 @@ export interface HabitDetailDto {
   habit: HabitDto;
   /** Percent of the days it applied to that were done. */
   completionRate: number;
-  /** Days of the month shown that have checks. */
+  /** Days of the month shown that have checks, and those right before and after it: done days are joined. */
   monthLogs: HabitLogDto[];
   /** Done days of the last 4 weeks; this week is the last one. */
   weeklyChart: number[];

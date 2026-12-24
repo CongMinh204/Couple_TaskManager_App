@@ -6,6 +6,7 @@ import { applyCommand, timeLeft, type TimerCommand } from "@/lib/timer";
 import type { FocusHistoryDto, HistoryPeriod, HistoryTaskDto, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
 import * as timer from "@/services/timer";
 import { useSession } from "./use-account";
+import { statKeys } from "./use-statistics";
 import { taskKeys } from "./use-tasks";
 
 /** Without a date: the latest day, week or month with a focus session. */
@@ -69,9 +70,8 @@ export function useTimerCommand() {
     onSuccess: (state, _command, { before }) => {
       client.setQueryData(timerKeys.state, state);
       if (state.recent[0]?.id === before?.recent[0]?.id) return;
-      // A session was completed: it is in the history, and its time on the task.
-      void client.invalidateQueries({ queryKey: timerKeys.histories });
-      void client.invalidateQueries({ queryKey: taskKeys.all });
+      // A session was completed: it is in the history and the statistics, and its time on the task.
+      for (const queryKey of [timerKeys.histories, taskKeys.all, statKeys.all]) void client.invalidateQueries({ queryKey });
     },
   });
 }

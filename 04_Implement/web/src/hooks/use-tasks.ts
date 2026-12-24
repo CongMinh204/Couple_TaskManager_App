@@ -145,17 +145,16 @@ export function useDeleteCompletedTasks() {
   return useMutation({
     networkMode: "always",
     mutationFn: tasks.deleteCompletedTasks,
-    // They were also in the counts of the labels, and on the sessions.
+    // They were also in the counts of the labels, on the sessions and in the statistics.
     onSuccess: () =>
-      Promise.all(["tasks", "labels", "timer"].map((name) => client.invalidateQueries({ queryKey: [name] }))),
+      Promise.all(["tasks", "labels", "timer", "stats"].map((name) => client.invalidateQueries({ queryKey: [name] }))),
   });
 }
 
-/** UC-12–UC-14: label changes also change how tasks show (name, colour, none). */
+/** UC-12–UC-14: label changes also change how tasks and statistics show (name, colour, none). */
 export function useLabelMutations() {
   const client = useQueryClient();
-  const refresh = () =>
-    Promise.all([client.invalidateQueries({ queryKey: ["labels"] }), client.invalidateQueries({ queryKey: taskKeys.all })]);
+  const refresh = () => Promise.all(["labels", "tasks", "stats"].map((name) => client.invalidateQueries({ queryKey: [name] })));
   return {
     create: useMutation({ networkMode: "always", mutationFn: tasks.createLabel, onSuccess: refresh }),
     update: useMutation({

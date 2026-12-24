@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ViewSwitch } from "@/components/shell/view-switch";
+import { useState, type CSSProperties } from "react";
+import { ViewNote, ViewPill } from "@/components/shell/view-switch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { Toast } from "@/components/ui/toast";
@@ -10,11 +10,9 @@ import { message } from "@/constants/messages";
 import { useArchiveHabit, useCheckIn, useHabits } from "@/hooks/use-habits";
 import { useViewing } from "@/hooks/use-viewing";
 import { isDue } from "@/lib/habits";
+import { ChainDates } from "./day-chain";
 import { DeleteHabit } from "./delete-habit";
-import { ArchivedCard, HabitCard } from "./habit-card";
-
-const cards =
-  "flex flex-col gap-3.5 empty:hidden min-[880px]:grid min-[880px]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] min-[880px]:gap-3";
+import { ArchivedCard, HabitCard, habitRow } from "./habit-card";
 
 /** SC-09 Thói quen (UC-26, UC-28, UC-31, UC-32). The partner's habits are read-only. */
 export function HabitListScreen() {
@@ -33,8 +31,8 @@ export function HabitListScreen() {
   const failed = [checkIn, archive].find((change) => change.isError);
 
   return (
-    <main className={`flex flex-1 flex-col px-[18px] pt-11 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 ${empty ? "" : "pb-28"}`}>
-      <div className="flex max-w-[1040px] flex-1 flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none">
+    <main className={`flex flex-1 flex-col px-[18px] pt-11 min-[880px]:px-9 min-[880px]:py-7 ${empty ? "" : "pb-[78px]"}`}>
+      <div className="flex flex-1 flex-col gap-3.5 min-[880px]:gap-4">
         <div className="flex items-center gap-3">
           <div className="flex-1">
             <h1 className="text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Thói quen</h1>
@@ -55,7 +53,15 @@ export function HabitListScreen() {
             </Link>
           )}
         </div>
-        <ViewSwitch days />
+        <div className={`min-[1180px]:-mb-2 min-[1180px]:items-end min-[1180px]:border-transparent ${habitRow(readOnly)}`}>
+          <div className="flex flex-col gap-3.5 empty:hidden min-[880px]:gap-3 min-[1180px]:col-span-3 min-[1180px]:mb-2 min-[1180px]:-ml-[17px] wide:-ml-[21px]">
+            <ViewPill />
+            <ViewNote days />
+          </div>
+          {active.some((h) => h.startDate <= today) && (
+            <ChainDates today={today} className="leading-4 not-min-[1180px]:hidden min-[1180px]:col-start-4" />
+          )}
+        </div>
         {list.isPending && <p className="text-[14px] text-ink-muted">Đang tải…</p>}
         {list.isError && (
           <p role="alert" className="text-[14px] text-danger">
@@ -77,7 +83,11 @@ export function HabitListScreen() {
             )}
           </EmptyState>
         )}
-        <ul className={cards}>
+        {/* The rows grow with the window, each up to a limit. */}
+        <ul
+          style={{ "--rows": active.length } as CSSProperties}
+          className="flex flex-col gap-3.5 empty:hidden min-[1180px]:max-h-[calc(var(--rows)*144px-12px)] min-[1180px]:flex-1 min-[1180px]:gap-3 wide:max-h-[calc(var(--rows)*172px-12px)]"
+        >
           {[...due, ...others].map((h) => (
             <HabitCard
               key={h.id}
@@ -100,7 +110,10 @@ export function HabitListScreen() {
           </button>
         )}
         {archiveOpen && (
-          <ul aria-label="Đã lưu trữ" className={cards}>
+          <ul
+            aria-label="Đã lưu trữ"
+            className="flex flex-col gap-3.5 min-[880px]:grid min-[880px]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] min-[880px]:gap-3"
+          >
             {archived.map((h) => (
               <ArchivedCard
                 key={h.id}

@@ -111,20 +111,21 @@ coding and wait for a confirmation.
 | H1 | Streaks are worked out when a habit is read, not stored (SDD 2.7.10): a stored one would still show after a missed day. | `lib/habits.ts`, view `habit_history` |
 | H2 | "Hoàn thành" is the share of the due days since the start date that were done, rounded down. Today counts once it is done (OI-12). The days in the archive count as missed. | `completionRate()` |
 | H3 | The list has every active habit, those due today first; the others say "Hôm nay nghỉ" or "Bắt đầu 20/12". "x/y xong hôm nay" counts only the ones due today and is left out when there are none. | `habit-list-screen.tsx`, `habit-card.tsx` |
-| H4 | The button of a card adds one check. With a target of 1 it marks the day done, and takes that back when it is pressed again. | `habit-today.tsx` |
+| H4 | The button of a card adds one check until the target is reached. Then it is a ✓, which takes the last check back (with a target of 1, the day). It does not in the first 600 ms: a quick tap too many changes nothing. | `habit-today.tsx` |
 | H5 | In the details a tap on a past day gives it all the checks it misses (UC-30: one check), and a tap on a done day clears it. | `habit-month.tsx` |
 | H6 | A habit can start on a later day. It takes no checks before that day, and none while it is archived. | `check_in_habit()` |
 | H7 | The days of a habit are those of its owner (BR-28), also for the partner. The 4 weeks of the chart start on the first weekday of the person looking. | `HabitService.getDetail()` |
 | H8 | The reminder time is only saved. Sending it comes with M6 (OI-11). | `habits.reminder_time` |
-| H9 | `GET /api/habits` returns the owner's today with the active and the archived habits, without the `date` and `archived` parameters of SDD 4.3.25. | `server/dtos/habit.ts` |
-| H10 | The details have a row for today with − and + (one ✓ with a target of 1). Only there can a check too many be taken back. | `habit-today.tsx` |
+| H9 | `GET /api/habits` returns the owner's today with the active and the archived habits, without the `date` and `archived` parameters of SDD 4.3.25. A habit comes with its done days of the last 37 days (`recentDays`), not in the export, which has them all. | `server/dtos/habit.ts` |
+| H10 | The details have a row for today with − and + (one ✓ with a target of 1). Only there can more checks than the target be added (BR-27: 10/8). | `habit-today.tsx` |
 | H11 | Edit, archive or restore, and delete are a ⋯ menu on phones and three buttons on computers. Archiving stays on the screen, which then takes no checks; deleting asks first (MSG13) and goes back to the list. | `habit-actions.tsx`, `delete-habit.tsx` |
-| H12 | In the calendar of a habit the weekdays it is not meant for have no background. | `habit-month.tsx` |
+| H12 | In the calendar of a habit, done days one after the other are one piece, in the full colour for the streak that goes on and a pale one for those before it. The weekdays it is not meant for have no background. | `habit-month.tsx` |
 | H13 | On the partner's habits the note is "Chỉ xem · ngày tính theo múi giờ của Linh": days are not moved to another zone (H7). | `view-switch.tsx` |
 
 ### Added 24/12/2026
 
-Approved by the project owner: the mockup shows them. T5, T6 and T9 were changed on the same day.
+Approved by the project owner: the mockup shows them. T5, T6, T9, H4, H9, H10 and H12 were changed on the same day.
+K2, K4, K8 and K9, the 600 ms of H4 and where a habit in K7 leads were chosen while coding and wait for a confirmation.
 
 | # | Rule | Where in code |
 |---|------|---------------|
@@ -140,3 +141,14 @@ Approved by the project owner: the mockup shows them. T5, T6 and T9 were changed
 | S3 | A nickname replaces the partner's name in the whole app, only for the one who gave it. Unpairing forgets it. | `settings.partner_nickname` |
 | S4 | Deleting the completed tasks keeps their focus sessions, which are then without a task. | `delete_completed_tasks()` |
 | S5 | The export is made in the browser: one JSON file, or a zip with a CSV for each table. | `lib/export.ts` |
+| H14 | The streak is the largest thing on a habit's card: a flame with the number, and a chain of the last days, as many as there is room for (7 with their weekdays, up to 30 with dates). A band is a run, a thin line the days off within it, a dot a missed day, a dashed ring today while it is open. | `day-chain.tsx`, `chainDays()` |
+| H15 | The ring around the icon has a part for each check up to a target of 12, else a line that grows. It closes when the day is done, also after more checks than needed. Dots stand for a day off, and for a habit that has not started. | `habit-ring.tsx` |
+| K1 | The periods of the statistics go back from today: 7 days, 30 days, 12 months, with a bar for each day, day and month (OI-13). The first two are compared with as many days before them, the year with the same part of the year before. | `lib/statistics.ts` |
+| K2 | Comparing uses the dates of the person looking for both, so that the bars stand side by side; a day still begins in the time zone of its owner (BR-33). | `StatisticsService.compare()` |
+| K3 | Focus time has all that the tasks have (total, change, average, bars, labels) instead of one tile. The partner's private tasks are not counted, but the focus time on them is, as "Việc riêng tư" (OI-06). It and "Không có nhãn" come last, and the percents make 100 together. | `measure-card.tsx`, `labelShares()` |
+| K4 | "Đúng hạn" is "–" while no task is completed, and 100% only when every task was on time. | `onTimeRate()` |
+| K5 | The colour of a bar is that of the person, alone and compared. Up to 12 bars have their value on them; the pointer, a finger and the arrow keys show it for all. On phones the 30 days of two people are two rows with the same scale. | `bar-chart.tsx` |
+| K6 | On computers the charts take the height that the streaks leave. They stand beside each other from 1240 px and are larger from 1600 px, with the best day in the corner. | `stats-screen.tsx`, `label-shares.tsx` |
+| K7 | "Ngày liên tiếp" has a card of its own: the days with a completed task, then up to 5 habits, the longest streak first; compared, for both people. A habit opens its details, on the side of its owner. | `streak-card.tsx` |
+| K8 | `GET /api/statistics` also returns `onTime`, `focusChange`, `today`, `recentDays` and the focus time of each bar and label, more than SDD 4.3.31. `GET /api/statistics/compare` takes the partner as `ownerId`. | `server/dtos/statistics.ts` |
+| K9 | Deleting the completed tasks (S4) takes them out of the statistics and the day streak too. | `StatisticsService` |

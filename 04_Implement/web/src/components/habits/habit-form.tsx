@@ -14,7 +14,8 @@ import { weekdayHeaders } from "@/lib/calendar";
 import { localDate } from "@/lib/task-groups";
 import type { HabitDto } from "@/server/dtos/habit";
 import { HABIT_COLORS, HABIT_ICONS, HABIT_LIMITS, habitSchema, type HabitColor, type HabitIcon } from "@/shared/habit-schema";
-import { HABIT_FILL, HabitTile } from "./habit-tile";
+import { HABIT_FILL } from "./habit-colors";
+import { HabitPicture } from "./habit-ring";
 
 const ICON_LABELS: Record<HabitIcon, string> = {
   droplet: "Giọt nước",
@@ -137,7 +138,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
       )}
 
       <div className="flex items-center gap-3.5">
-        <HabitTile icon={f.icon} color={f.color} large />
+        <HabitPicture icon={f.icon} color={f.color} className="size-14" />
         <div className="min-w-0 flex-1">
           <label className="flex flex-col gap-1">
             <span className={caption}>Tên thói quen *</span>

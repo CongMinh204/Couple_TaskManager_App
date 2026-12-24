@@ -1,5 +1,8 @@
 import type { SVGProps } from "react";
 
+export const FLAME =
+  "M12 21c-3.6 0-6-2.4-6-5.6 0-3.1 2.2-4.7 3.4-7.4.4 1.6 1.2 2.6 2.3 3.2C12 8 13 5 15.5 3c-.3 2.8 3.5 5.6 3.5 10.6C19 18 15.8 21 12 21z";
+
 /** Line icons from the mockup (24×24, stroke 1.8). */
 const PATHS = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.3l2.4 2.4 4.6-5" /></>,
@@ -51,7 +54,7 @@ const PATHS = {
   book: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />,
   moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
-  flame: <path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.1 2.2-4.7 3.4-7.4.4 1.6 1.2 2.6 2.3 3.2C12 8 13 5 15.5 3c-.3 2.8 3.5 5.6 3.5 10.6C19 18 15.8 21 12 21z" />,
+  flame: <path d={FLAME} />,
   more: <g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></g>,
 } as const;
 

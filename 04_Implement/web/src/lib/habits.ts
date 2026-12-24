@@ -1,6 +1,10 @@
 import type { HabitDto, HabitLogDto } from "@/server/dtos/habit";
 import { addDays, weekdayOf, weekRange } from "./calendar";
 
+/** Days that a chain shows at most, and those before them that tell where a run came from: a week may be days off. */
+export const CHAIN_DAYS = 30;
+const RECENT_DAYS = CHAIN_DAYS + 7;
+
 /** What decides whether a day is done (SDD 5.2.4). Days are yyyy-MM-dd in the owner's zone (BR-28). */
 export type HabitRule = Pick<HabitDto, "weekdays" | "dailyTarget" | "startDate">;
 
@@ -43,6 +47,51 @@ export function streaks(rule: HabitRule, done: string[], today: string): { curre
   return { current: last === today || last === dueBefore(rule, today) ? run : 0, longest };
 }
 
+/** The done days that a chain needs. */
+export function recentDays(done: string[], today: string): string[] {
+  const from = addDays(today, 1 - RECENT_DAYS);
+  return done.filter((day) => day >= from);
+}
+
+/** First day of the current streak; the day after today while there is none. */
+export function streakStart(habit: HabitRule & Pick<HabitDto, "currentStreak" | "isDoneToday">, today: string): string {
+  if (!habit.currentStreak) return addDays(today, 1);
+  let day = habit.isDoneToday && isDue(habit, today) ? today : dueBefore(habit, today);
+  for (let i = 1; i < habit.currentStreak; i++) day = dueBefore(habit, day);
+  return day;
+}
+
+/** "wait" is today while it is still open; "none" is before the start date. */
+export type DayState = "none" | "done" | "rest" | "wait" | "miss";
+
+export interface ChainDay {
+  date: string;
+  state: DayState;
+  /** Whether a done day follows on this side: right away, or after days off. */
+  before: "done" | "rest" | null;
+  after: "done" | "rest" | null;
+}
+
+/** The last `count` days of a habit, today last. `done` goes back a week more. */
+export function chainDays(rule: HabitRule, done: ReadonlySet<string>, today: string, count: number): ChainDay[] {
+  const stateOf = (day: string): DayState => {
+    if (day < rule.startDate) return "none";
+    if (done.has(day)) return "done";
+    if (!isDue(rule, day)) return "rest";
+    return day === today ? "wait" : "miss";
+  };
+  const beside = (day: string, step: 1 | -1) => {
+    let next = addDays(day, step);
+    if (done.has(next) && next <= today) return "done";
+    while (next <= today && stateOf(next) === "rest") next = addDays(next, step);
+    return next <= today && stateOf(next) === "done" ? "rest" : null;
+  };
+  return Array.from({ length: count }, (_, i) => {
+    const date = addDays(today, i + 1 - count);
+    return { date, state: stateOf(date), before: beside(date, -1), after: beside(date, 1) };
+  });
+}
+
 /** Due days from the start date to `to`. */
 function countDue(rule: HabitRule, to: string): number {
   const days = Math.max(0, (Date.parse(to) - Date.parse(rule.startDate)) / 86_400_000 + 1);
@@ -71,7 +120,14 @@ export function withChecks(habit: HabitDto, delta: number, today: string): Habit
   const todayCount = Math.max(0, habit.todayCount + delta);
   const isDoneToday = todayCount >= habit.dailyTarget;
   const currentStreak = habit.currentStreak + (isDue(habit, today) ? Number(isDoneToday) - Number(habit.isDoneToday) : 0);
-  return { ...habit, todayCount, isDoneToday, currentStreak, longestStreak: Math.max(habit.longestStreak, currentStreak) };
+  return {
+    ...habit,
+    todayCount,
+    isDoneToday,
+    currentStreak,
+    longestStreak: Math.max(habit.longestStreak, currentStreak),
+    recentDays: [...habit.recentDays.filter((day) => day !== today), ...(isDoneToday ? [today] : [])],
+  };
 }
 
 /** The same for the days of Habit Details. */

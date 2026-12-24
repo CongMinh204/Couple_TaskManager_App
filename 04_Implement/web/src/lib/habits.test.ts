@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { HabitDto } from "@/server/dtos/habit";
 import { addDays } from "./calendar";
-import { completionRate, doneDays, isDue, streaks, weeklyDone, withChecks, withLog, type HabitRule } from "./habits";
+import {
+  chainDays,
+  completionRate,
+  doneDays,
+  isDue,
+  recentDays,
+  streaks,
+  streakStart,
+  weeklyDone,
+  withChecks,
+  withLog,
+  type HabitRule,
+} from "./habits";
 
 const TODAY = "2026-12-12"; // a Saturday
 const DAILY: HabitRule = { weekdays: [1, 2, 3, 4, 5, 6, 7], dailyTarget: 1, startDate: "2026-11-01" };
@@ -56,6 +68,68 @@ describe("streaks (BR-29)", () => {
   });
 });
 
+describe("the chain of days", () => {
+  const chainOf = (rule: HabitRule, checks: Record<string, number>, count: number, today = TODAY) =>
+    chainDays(rule, new Set(recentDays(doneDays(rule, checks, today), today)), today, count);
+  const startOf = (rule: HabitRule, checks: Record<string, number>, today = TODAY) => {
+    const done = doneDays(rule, checks, today);
+    return streakStart({ ...rule, currentStreak: streaks(rule, done, today).current, isDoneToday: done.includes(today) }, today);
+  };
+
+  it("needs 30 days and the week before them", () => {
+    const recent = recentDays(doneDays(DAILY, every("2026-11-01", TODAY), TODAY), TODAY);
+    expect(recent).toHaveLength(37);
+    expect([recent[0], recent[36]]).toEqual(["2026-11-06", TODAY]);
+  });
+
+  it("knows a day by what happened on it", () => {
+    // Started on Tuesday 8/12; Thursday 10/12 was missed, and Saturday is not over yet.
+    const rule = { ...DAILY, startDate: "2026-12-08" };
+    const days = chainOf(rule, { "2026-12-08": 1, "2026-12-09": 1, "2026-12-11": 1 }, 7);
+    expect(days.map((d) => d.state)).toEqual(["none", "none", "done", "done", "miss", "done", "wait"]);
+    expect(days[6].date).toBe(TODAY);
+    expect(chainOf(WORKDAYS, {}, 1)[0].state).toBe("rest");
+    // Extra checks on a day off show too.
+    expect(chainOf(WORKDAYS, { [TODAY]: 1 }, 1)[0].state).toBe("done");
+  });
+
+  it("joins the days of a run, also over days off", () => {
+    const mondayWednesdayFriday = { ...DAILY, weekdays: [1, 3, 5] };
+    const checks = { "2026-12-02": 1, "2026-12-04": 1, "2026-12-07": 1, "2026-12-08": 1, "2026-12-09": 1 };
+    const days = chainOf(mondayWednesdayFriday, checks, 8);
+    expect(days.map(({ date, before, state, after }) => [Number(date.slice(8)), before, state, after])).toEqual([
+      [5, "done", "rest", "rest"],
+      [6, "rest", "rest", "done"],
+      [7, "rest", "done", "done"],
+      [8, "done", "done", "done"],
+      [9, "done", "done", null],
+      [10, "done", "rest", null],
+      [11, "rest", "miss", null],
+      [12, null, "rest", null],
+    ]);
+  });
+
+  it("sees where a run comes from before the first day of the chain", () => {
+    expect(chainOf(DAILY, every("2026-11-01", TODAY), 30)[0]).toMatchObject({ date: "2026-11-13", before: "done" });
+    // Seen on a Monday: the last check was a week before the first day of the chain.
+    const mondays = { ...DAILY, weekdays: [1] };
+    const [first] = chainOf(mondays, { "2026-11-09": 1, "2026-11-16": 1 }, 30, "2026-12-14");
+    expect(first).toEqual({ date: "2026-11-15", state: "rest", before: "rest", after: "done" });
+  });
+
+  it("does not join a day before the start date", () => {
+    expect(chainOf({ ...DAILY, startDate: "2026-12-11" }, every("2026-12-09", TODAY), 2)[0].before).toBeNull();
+  });
+
+  it("has the current streak from its first day on", () => {
+    expect(startOf(DAILY, { ...every("2026-11-20", "2026-12-04"), ...every("2026-12-06", "2026-12-11") })).toBe("2026-12-06");
+    expect(startOf(DAILY, every("2026-12-09", TODAY))).toBe("2026-12-09");
+    // Seven workdays back from Friday, with the weekend in between.
+    expect(startOf(WORKDAYS, every("2026-12-03", "2026-12-11"))).toBe("2026-12-03");
+    expect(startOf(DAILY, every("2026-12-01", "2026-12-10"))).toBe("2026-12-13");
+  });
+});
+
 describe("completionRate (OI-12)", () => {
   it("is done days out of due days, today only once it is done", () => {
     const rule = { ...DAILY, startDate: "2026-12-03" };
@@ -83,12 +157,24 @@ describe("weeklyDone", () => {
 });
 
 describe("after a tap", () => {
-  const habit = { ...DAILY, dailyTarget: 2, todayCount: 1, isDoneToday: false, currentStreak: 4, longestStreak: 4 } as HabitDto;
+  const habit = {
+    ...DAILY,
+    dailyTarget: 2,
+    todayCount: 1,
+    isDoneToday: false,
+    currentStreak: 4,
+    longestStreak: 4,
+    recentDays: ["2026-12-11"],
+  } as HabitDto;
   it("moves the streak when the day becomes done or no longer is", () => {
     const done = withChecks(habit, 1, TODAY);
     expect(done).toMatchObject({ todayCount: 2, isDoneToday: true, currentStreak: 5, longestStreak: 5 });
-    expect(withChecks(done, 1, TODAY)).toMatchObject({ todayCount: 3, currentStreak: 5 });
-    expect(withChecks(done, -1, TODAY)).toMatchObject({ todayCount: 1, isDoneToday: false, currentStreak: 4 });
+    expect(done.recentDays).toEqual(["2026-12-11", TODAY]);
+    const more = withChecks(done, 1, TODAY);
+    expect(more).toMatchObject({ todayCount: 3, currentStreak: 5, recentDays: done.recentDays });
+    // 3/2 is still done after one check less (BR-27).
+    expect(withChecks(more, -1, TODAY)).toMatchObject({ todayCount: 2, isDoneToday: true, currentStreak: 5 });
+    expect(withChecks(done, -1, TODAY)).toMatchObject({ todayCount: 1, isDoneToday: false, currentStreak: 4, recentDays: ["2026-12-11"] });
     expect(withChecks(habit, -5, TODAY).todayCount).toBe(0);
   });
   it("leaves it alone on a day the habit is not meant for", () => {

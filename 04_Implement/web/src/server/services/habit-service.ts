@@ -1,8 +1,10 @@
 import "server-only";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import { completionRate, doneDays, streaks, weeklyDone } from "@/lib/habits";
+import { addDays, monthRange } from "@/lib/calendar";
+import { completionRate, doneDays, recentDays, streaks, weeklyDone } from "@/lib/habits";
 import { localDate } from "@/lib/task-groups";
-import type { HabitDetailDto, HabitDto, HabitListDto, HabitLogDto } from "@/server/dtos/habit";
+import type { ExportDataDto } from "@/server/dtos/export";
+import type { HabitDetailDto, HabitDto, HabitListDto } from "@/server/dtos/habit";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/shared/errors/app-errors";
 import type { CheckInRequest, HabitColor, HabitIcon, HabitRequest } from "@/shared/habit-schema";
 
@@ -27,8 +29,9 @@ const COLUMNS =
 
 const rule = (row: HabitRow) => ({ weekdays: row.weekdays, dailyTarget: row.daily_target, startDate: row.start_date });
 
-function toDto(row: HabitRow, today: string): HabitDto {
-  const { current, longest } = streaks(rule(row), doneDays(rule(row), row.logs, today), today);
+/** Without the recent days: an export has all of them. */
+function toExport(row: HabitRow, today: string, done: string[]): ExportDataDto["habits"][number] {
+  const { current, longest } = streaks(rule(row), done, today);
   const todayCount = row.logs[today] ?? 0;
   return {
     id: row.id,
@@ -46,6 +49,11 @@ function toDto(row: HabitRow, today: string): HabitDto {
     currentStreak: current,
     longestStreak: longest,
   };
+}
+
+function toDto(row: HabitRow, today: string): HabitDto {
+  const done = doneDays(rule(row), row.logs, today);
+  return { ...toExport(row, today, done), recentDays: recentDays(done, today) };
 }
 
 function toRow(req: HabitRequest) {
@@ -102,14 +110,17 @@ export class HabitService {
   }
 
   /** Every habit of the caller with all its days, for the export (UC-37). */
-  async getAll(userId: string): Promise<{ habits: HabitDto[]; logs: ({ habitId: string } & HabitLogDto)[] }> {
+  async getAll(userId: string): Promise<{ habits: ExportDataDto["habits"]; logs: ExportDataDto["habitLogs"] }> {
     const [habits, todays] = await Promise.all([
       this.db.from("habit_history").select(COLUMNS).eq("owner_id", userId).order("created_at").returns<HabitRow[]>(),
       this.todays(),
     ]);
     if (habits.error) throw habits.error;
     return {
-      habits: habits.data.map((row) => toDto(row, todays.get(userId)!)),
+      habits: habits.data.map((row) => {
+        const today = todays.get(userId)!;
+        return toExport(row, today, doneDays(rule(row), row.logs, today));
+      }),
       logs: habits.data.flatMap((row) =>
         Object.entries(row.logs)
           .sort(([a], [b]) => a.localeCompare(b))
@@ -126,12 +137,13 @@ export class HabitService {
     ]);
     if (settings.error) throw settings.error;
     const done = doneDays(rule(row), row.logs, today);
-    const shown = month ?? today.slice(0, 7);
+    const shown = monthRange(`${month ?? today.slice(0, 7)}-01`);
+    const [first, last] = [addDays(shown.from, -1), addDays(shown.to, 1)];
     return {
       habit: toDto(row, today),
       completionRate: completionRate(rule(row), done, today),
       monthLogs: Object.entries(row.logs)
-        .filter(([date]) => date.startsWith(shown))
+        .filter(([date]) => date >= first && date <= last)
         .map(([date, count]) => ({ date, count })),
       weeklyChart: weeklyDone(done, today, settings.data?.week_start ?? 1),
       today,

@@ -12,15 +12,3 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
     </div>
   );
 }
-
-export function Screen({ children }: { children: ReactNode }) {
-  return <main className="mx-auto flex w-full max-w-[720px] flex-col gap-3.5 px-[18px] pt-12 pb-8">{children}</main>;
-}
-
-export function ComingSoon({ milestone }: { milestone: string }) {
-  return (
-    <p className="rounded-[10px] border border-dashed border-hairline p-4 text-sm text-ink-muted">
-      Màn hình này sẽ có ở {milestone}.
-    </p>
-  );
-}

@@ -2,15 +2,26 @@ import { z } from "zod";
 
 const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
+const FORMATS = {
+  day: { year: "numeric", month: "numeric", day: "numeric", weekday: "short" },
+  time: { year: "numeric", month: "numeric", day: "numeric", hourCycle: "h23", hour: "numeric", minute: "numeric", second: "numeric" },
+} as const;
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** Kept for the next instant: making a formatter takes far longer than using it, and there are few time zones. */
+function formatterFor(timeZone: string, format: keyof typeof FORMATS): Intl.DateTimeFormat {
+  const key = `${format} ${timeZone}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", { timeZone, ...FORMATS[format] });
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 /** Parts of an instant as seen in an IANA time zone. */
 export function zonedParts(date: Date, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    weekday: "short",
-  }).formatToParts(date);
+  const parts = formatterFor(timeZone, "day").formatToParts(date);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
   return { year: Number(get("year")), month: Number(get("month")), day: Number(get("day")), weekday };
@@ -33,16 +44,7 @@ export function utcOffsetLabel(timeZone: string, at: Date = new Date()): string 
 
 /** How far the clocks of a time zone are ahead of UTC at an instant, in ms. */
 function zoneOffset(at: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  }).formatToParts(at);
+  const parts = formatterFor(timeZone, "time").formatToParts(at);
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - Math.floor(at / 1000) * 1000;
 }

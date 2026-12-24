@@ -9,7 +9,7 @@ export interface ExportDataDto {
   tasks: TaskDto[];
   labels: LabelDto[];
   timerSessions: TimerSessionDto[];
-  habits: HabitDto[];
+  habits: Omit<HabitDto, "recentDays">[];
   habitLogs: ({ habitId: string } & HabitLogDto)[];
   settings: SettingsDto;
 }
