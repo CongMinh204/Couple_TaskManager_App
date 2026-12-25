@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaskDto } from "@/server/dtos/task";
-import { groupTasks, localDate, sortTasks } from "./task-groups";
+import { cutInTwo, groupTasks, localDate, sortTasks } from "./task-groups";
 
 function task(over: Partial<TaskDto>): TaskDto {
   return {
@@ -73,5 +73,17 @@ describe("sortTasks", () => {
   });
   it("by priority puts Cao before Vừa before Thấp", () => {
     expect(sortTasks([a, b, c], "priority").map((t) => t.title)).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("cutInTwo", () => {
+  it("makes the columns as even as whole groups allow", () => {
+    expect(cutInTwo([2, 2, 6])).toBe(2);
+    expect(cutInTwo([1, 8, 2])).toBe(2);
+    expect(cutInTwo([6, 1, 1])).toBe(1);
+  });
+  it("leaves no column empty", () => {
+    expect(cutInTwo([0, 9])).toBe(1);
+    expect(cutInTwo([30, 1, 0])).toBe(1);
   });
 });

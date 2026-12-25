@@ -97,7 +97,7 @@ coding and wait for a confirmation.
 | C2 | The partner's side is named after the partner, "Của Linh", instead of "Của người ấy". | `ViewSwitch` |
 | C3 | A new task starts with a time (next full hour, one hour long) instead of "Cả ngày", as on the boards. | `task-form.tsx` |
 | C4 | Phones show the tab bar on the five tabs only. The screens under them go back with their own button, as on the boards. | `app-shell.tsx` |
-| C5 | Windows from 1360 px fill their width (the boards are 1280 px wide). The month shows the names of the tasks under the header of the week view, and the timer is a card as high as those of today beside it (T16). | `wide-month.tsx`, `timer-card.tsx` |
+| C5 | Windows from 1360 px fill their width (the boards are 1280 px wide). The month shows the names of the tasks under the header of the week view, the timer is a card as high as those of today beside it (T16), and "Hôm nay" has two columns (V2). | `wide-month.tsx`, `timer-card.tsx`, `task-list-screen.tsx` |
 | C6 | Dates, times and lists are picked in cards of the app: those of the browser do not follow the palette. A closed field looks as on the boards. Scrollbars, the selection and the focus ring follow the palette too. | `components/ui/popover.tsx`, `globals.css` |
 | T1 | A session can be paused and resumed ("Tạm dừng" is on the board, not in SDD 2.7.9 and 4.2.11): column `paused_at`, actions `pause` and `resume`. | migration `20261223000000` |
 | T2 | A custom session is focus time: it counts in "Phiên x/4", in the totals and for its task. | `isFocus()` |
@@ -173,3 +173,11 @@ confirmation.
 | N6 | The last task of today, the last habit of the day and the end of a focus session bring much snow and stars over the whole screen, for some 4 seconds. Everything can be pressed meanwhile. For the habits it takes the place of the paper of H16. | `lib/snow-party.ts` |
 | N7 | The days of the streak that goes on are a candy cane, in the list, in the details and in the statistics. The flame stays as it is (H16). | `habit-colors.ts` |
 | N8 | Both pictures wear a hat, and the logo is two baubles. While one of the three palettes is on, the songs of the winter come before the others (T12). | `avatar.tsx`, `logo.tsx`, `songRound()` |
+
+"Hôm nay" on computers, approved too: row "Hôm nay, cửa sổ rộng" of the mockup.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| V1 | From 1180 px the partner's view has "Ngày của Linh" where the user's own tasks have their details: the session they are in and what they have focused today, the tasks of both by hour side by side, and the habits that are due today with their streaks. A label that filters the list does not filter these. It never says that both are free: private tasks of the partner are not told (BR-05). | `partner-day.tsx` |
+| V2 | From 1360 px the tools are in two rows and the list is in two columns. The groups stay whole and in their order, and they are only divided again when one comes or goes, so nothing moves to the other column while tasks are ticked. The panel is 27% of the window, from 360 to 480 px. | `task-list-screen.tsx`, `cutInTwo()` |
+| V3 | "Hôm nay" and the screens under it have the small month of the calendar in the sidebar too (C1). A day opens the calendar there. | `today-month.tsx` |

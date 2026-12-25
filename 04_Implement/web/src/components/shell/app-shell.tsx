@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PageSky on={snowfall} title={onTab} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:230px]" : ""}`} />
       {/* Over the screen beside it, for the menu that is wider than this. */}
       <aside className="night sticky top-0 z-20 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:252px] has-[[data-weeks='5']]:[--words:458px] has-[[data-weeks='6']]:[--words:484px]">
-        <SidebarSky month={isActive("/calendar")} />
+        <SidebarSky month={isActive("/calendar") || isActive("/tasks")} />
         <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] font-bold">
           <Logo width={32} /> Cúp pồ
         </div>

@@ -7,29 +7,33 @@ import { Lights, SnowCap } from "@/components/noel/ornaments";
 import { PageHeader } from "@/components/shell/page-header";
 import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
+import { useClock } from "@/hooks/use-clock";
 import { useLabels, useSetTaskDone, useTaskGroups } from "@/hooks/use-tasks";
-import { sortTasks, type SortMode } from "@/lib/task-groups";
+import { cutInTwo, localDate, sortTasks, type SortMode } from "@/lib/task-groups";
 import type { TaskDto } from "@/server/dtos/task";
 import { useDeleteTask } from "./delete-task";
+import { PartnerDay } from "./partner-day";
 import { usePendingDeletes } from "./pending-deletes";
 import { labelStroke, longDate } from "./task-format";
 import { TaskDetailPane } from "./task-detail-pane";
 import { TaskRow } from "./task-row";
 import { Icon } from "@/components/ui/icons";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { ViewSwitch } from "@/components/shell/view-switch";
+import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
 import { useViewing } from "@/hooks/use-viewing";
 
 const chip =
   "inline-flex h-[33px] flex-none items-center gap-[5px] rounded-full border border-outline px-3 text-[13px] font-medium transition-colors duration-150 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
 
-/** From this width the selected task shows beside the list (mockup "Hôm nay (web)"). */
+/** From this width there is a panel beside the list: the selected task, or the day of the partner (mockup "Hôm nay (web)"). */
 const WIDE = "(min-width: 1180px)";
+/** Wider than the boards of 1280: the tools in two rows, and the list in two columns (`wide:` in the classes). */
+const ROOMY = "(min-width: 1360px)";
 
 /** SC-02 Hôm nay (UC-04); the partner's view is read-only (UC-03). */
 export function TaskListScreen() {
   const session = useSession();
-  const { ownerId, readOnly } = useViewing();
+  const { ownerId, readOnly, partner } = useViewing();
   const [filter, setFilter] = useState<{ owner?: string; labelId?: string }>(
     {},
   );
@@ -46,6 +50,7 @@ export function TaskListScreen() {
 
   const data = groups.data;
   const viewerTz = session.data?.timeZone ?? "UTC";
+  const now = useClock();
   const visible = (list: TaskDto[]) =>
     sortTasks(
       list.filter((t) => !isHidden(t)),
@@ -62,6 +67,7 @@ export function TaskListScreen() {
   const doneToday = todays.filter((t) => t.status === "done").length;
   const all = sections.flatMap(([, list]) => list);
   const wide = useMediaQuery(WIDE);
+  const roomy = useMediaQuery(ROOMY);
   const [openId, setOpenId] = useState<string>();
   // The picked task while it is listed, else the first one still to do today.
   const open =
@@ -71,70 +77,98 @@ export function TaskListScreen() {
         all[0])
       : undefined;
   const empty = data && sections.every(([, list]) => list.length === 0);
+  // At once, so that the list does not move when it is there.
+  const theirs = wide && readOnly && (data || !groups.isError) ? partner : null;
+
+  const shown = sections.filter(([title, list]) => list.length > 0 || (title === "Hôm nay" && !empty));
+  // The groups keep their column while tasks are ticked: they are only divided again when one comes or goes.
+  const groupsKey = `${ownerId}|${labelId}|${shown.map(([title]) => title).join()}`;
+  const [cut, setCut] = useState({ key: "", at: 0 });
+  if (cut.key !== groupsKey) setCut({ key: groupsKey, at: cutInTwo(shown.map(([, list]) => list.length)) });
+  const columns = roomy && shown.length > 1 ? [shown.slice(0, cut.at), shown.slice(cut.at)] : [shown];
+
+  const progress = (
+    <>
+      <Lights done={doneToday} total={todays.length} className="hidden noel:block" />
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
+        <div
+          className="h-full rounded-full bg-ink transition-[width] duration-300"
+          style={{ width: `${todays.length ? (doneToday / todays.length) * 100 : 0}%` }}
+        />
+      </div>
+    </>
+  );
+  const search = (
+    <Link
+      href={`/tasks/search${ownerId ? `?owner=${ownerId}` : ""}`}
+      className={`flex min-w-0 items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink-muted ${roomy ? "h-10 flex-1" : "h-11"}`}
+    >
+      <Icon name="search" size={18} />
+      <span className="truncate">Tìm việc, ghi chú, nhãn…</span>
+    </Link>
+  );
+  const add = !readOnly && (
+    <Link
+      href="/tasks/new"
+      scroll={false}
+      className="relative hidden h-9 flex-none items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
+    >
+      <SnowCap />
+      <Icon name="plus" size={16} />
+      Thêm việc
+    </Link>
+  );
+  // Known before the tasks are, so that what is beside the title stays in its place.
+  const subtitle = data || session.data ? longDate(data?.todayDate ?? localDate(new Date(now), viewerTz)) : "\u00a0";
 
   return (
     <div className="flex w-full">
       <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-[18px] pt-12 pb-28 min-[880px]:gap-4 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
         <div
-          className={`flex w-full flex-col gap-3.5 min-[880px]:gap-4 ${open ? "" : "min-[880px]:max-w-[900px]"}`}
+          className={`flex w-full flex-col gap-3.5 min-[880px]:gap-4 ${open || theirs || roomy ? "" : "min-[880px]:max-w-[900px]"}`}
         >
-          <PageHeader
-            title="Hôm nay"
-            subtitle={data ? longDate(data.todayDate) : "\u00a0"}
-            action={
-              !readOnly && (
-                <>
-                  <Link
-                    href="/tasks/new"
-                    scroll={false}
-                    className="relative hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
-                  >
-                    <SnowCap />
-                    <Icon name="plus" size={16} />
-                    Thêm việc
-                  </Link>
-                  <AccountMenu className="grid size-11 flex-none place-items-center min-[880px]:hidden" />
-                </>
-              )
-            }
-          />
-          <ViewSwitch />
-
-          <Link
-            href={`/tasks/search${ownerId ? `?owner=${ownerId}` : ""}`}
-            className="flex h-11 items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink-muted"
-          >
-            <Icon name="search" size={18} />
-            Tìm việc, ghi chú, nhãn…
-          </Link>
-
-          {data && (
-            <section
-              aria-label="Tiến độ hôm nay"
-              className="flex items-center gap-3"
-            >
-              <div className="text-[22px] leading-[1.45] font-bold">
-                {doneToday}
-                <span className="text-sm font-medium text-ink-muted">
-                  /{todays.length} việc
-                  {!readOnly && (
-                    <span className="hidden min-[880px]:inline"> hôm nay</span>
-                  )}
-                </span>
+          {roomy ? (
+            <>
+              <div className="flex items-center gap-4">
+                <PageHeader title="Hôm nay" subtitle={subtitle} />
+                <ViewPill compact />
+                {search}
+                {add}
               </div>
-              <Lights done={doneToday} total={todays.length} className="hidden noel:block" />
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
-                <div
-                  className="h-full rounded-full bg-ink transition-[width] duration-300"
-                  style={{
-                    width: `${todays.length ? (doneToday / todays.length) * 100 : 0}%`,
-                  }}
-                />
-              </div>
-            </section>
+              {!partner && <ViewNote />}
+            </>
+          ) : (
+            <>
+              <PageHeader
+                title="Hôm nay"
+                subtitle={subtitle}
+                action={
+                  !readOnly && (
+                    <>
+                      {add}
+                      <AccountMenu className="grid size-11 flex-none place-items-center min-[880px]:hidden" />
+                    </>
+                  )
+                }
+              />
+              {theirs ? <ViewPill /> : <ViewSwitch />}
+              {search}
+              {data && (
+                <section aria-label="Tiến độ hôm nay" className="flex items-center gap-3">
+                  <div className="text-[22px] leading-[1.45] font-bold">
+                    {doneToday}
+                    <span className="text-sm font-medium text-ink-muted">
+                      /{todays.length} việc
+                      {!readOnly && <span className="hidden min-[880px]:inline"> hôm nay</span>}
+                    </span>
+                  </div>
+                  {progress}
+                </section>
+              )}
+            </>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className={`flex justify-between gap-2.5 ${roomy ? "items-start" : "flex-wrap items-center"}`}>
             {labels.data && labels.data.length > 0 && (
               <div
                 className="flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] min-[880px]:flex-wrap"
@@ -169,7 +203,7 @@ export function TaskListScreen() {
               </div>
             )}
             <div
-              className="flex items-center gap-2 text-[13px] text-ink-muted"
+              className={`flex flex-none items-center gap-2 text-[13px] text-ink-muted ${roomy ? "ml-auto" : ""}`}
               role="group"
               aria-label="Sắp xếp"
             >
@@ -209,44 +243,64 @@ export function TaskListScreen() {
             </p>
           )}
 
-          {data &&
-            sections.map(
-              ([title, list]) =>
-                (list.length > 0 || (title === "Hôm nay" && !empty)) && (
-                  <section key={title} aria-label={title}>
-                    <h2
-                      className={`flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${title === "Quá hạn" ? "text-danger" : "text-ink-muted"}`}
-                    >
-                      {title === "Quá hạn" && <Icon name="flag" size={14} />}
-                      {title}{" "}
-                      <span className="font-medium">· {list.length}</span>
-                    </h2>
-                    <ul className="border-y border-hairline">
-                      {list.map((task) => (
-                        <TaskRow
-                          key={task.id}
-                          task={task}
-                          today={data.todayDate}
-                          viewerTimeZone={viewerTz}
-                          readOnly={data.readOnly || readOnly}
-                          onToggle={(done) =>
-                            setDone.mutate({ id: task.id, done })
-                          }
-                          onDelete={() => del.request(task)}
-                          selected={open?.id === task.id}
-                          onOpen={(e) => {
-                            // Keep "open in a new tab" working.
-                            if (!open || e.ctrlKey || e.metaKey || e.shiftKey)
-                              return;
-                            e.preventDefault();
-                            setOpenId(task.id);
-                          }}
-                        />
-                      ))}
-                    </ul>
-                  </section>
-                ),
-            )}
+          {data && (
+            <div className={columns.length > 1 ? "grid grid-cols-2 items-start gap-x-7" : "contents"}>
+              {columns.map((groups, column) => (
+                <div key={column} className={columns.length > 1 ? "flex min-w-0 flex-col gap-4" : "contents"}>
+                  {groups.map(([title, list]) => (
+                    <section key={title} aria-label={title}>
+                      {roomy && title === "Hôm nay" ? (
+                        <div className="flex min-h-9 items-center gap-1.5 px-1 pb-1.5">
+                          <h2 className="text-[15px] font-bold">{title}</h2>
+                          {todays.length > 0 && (
+                            <>
+                              <span className="mr-2 text-[13px] font-medium whitespace-nowrap text-ink-muted">
+                                <b className="text-[17px] font-bold text-ink">{doneToday}</b>/{todays.length} việc
+                              </span>
+                              {progress}
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <h2
+                          className={`flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${title === "Quá hạn" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
+                        >
+                          {title === "Quá hạn" && <Icon name="flag" size={14} />}
+                          {title} <span className="font-medium">· {list.length}</span>
+                        </h2>
+                      )}
+                      {roomy && !list.length && (
+                        <p className="border-t border-hairline px-1 py-2.5 text-sm text-ink-muted">
+                          {labelId ? "Hôm nay không có việc nào với nhãn này" : "Hôm nay chưa có việc nào"}
+                        </p>
+                      )}
+                      <ul className={`border-hairline ${roomy && !list.length ? "border-t" : "border-y"}`}>
+                        {list.map((task) => (
+                          <TaskRow
+                            key={task.id}
+                            task={task}
+                            today={data.todayDate}
+                            viewerTimeZone={viewerTz}
+                            readOnly={data.readOnly || readOnly}
+                            onToggle={(done) => setDone.mutate({ id: task.id, done })}
+                            onDelete={() => del.request(task)}
+                            selected={open?.id === task.id}
+                            column={columns.length > 1}
+                            onOpen={(e) => {
+                              // Keep "open in a new tab" working.
+                              if (!open || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                              e.preventDefault();
+                              setOpenId(task.id);
+                            }}
+                          />
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
           {setDone.isError && (
             <p role="alert" className="text-center text-sm text-danger">
               {message("MSG21")}
@@ -267,6 +321,7 @@ export function TaskListScreen() {
           {del.dialog}
         </div>
       </main>
+      {theirs && <PartnerDay partner={theirs} />}
       {open && (
         <TaskDetailPane
           key={open.id}

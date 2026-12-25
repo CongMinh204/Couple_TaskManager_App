@@ -163,17 +163,17 @@ const MIN_BLOCK = 30;
  * SC-06 field 7: timed tasks of one day by start and end in the viewer's zone. A task that
  * crosses midnight is cut at the day's edges; overlapping tasks share the width.
  */
-export function dayBlocks(tasks: TaskDto[], date: string, viewerTimeZone: string): HourBlock[] {
+export function dayBlocks(tasks: TaskDto[], date: string, viewerTimeZone: string, least = MIN_BLOCK): HourBlock[] {
   const items = tasks
     .filter((t) => !t.isAllDay && t.startAt)
     .map((task) => {
       const startMin = localDate(new Date(task.startAt!), viewerTimeZone) < date ? 0 : minuteOfDay(task.startAt!, viewerTimeZone);
-      let endMin = startMin + MIN_BLOCK;
+      let endMin = startMin + least;
       if (task.endAt) {
         const endDay = localDate(new Date(task.endAt), viewerTimeZone);
         endMin = endDay > date ? 1440 : minuteOfDay(task.endAt, viewerTimeZone);
       }
-      return { task, startMin, endMin: Math.min(1440, Math.max(endMin, startMin + MIN_BLOCK)) };
+      return { task, startMin, endMin: Math.min(1440, Math.max(endMin, startMin + least)) };
     })
     .sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
 

@@ -40,3 +40,14 @@ export function sortTasks(tasks: TaskDto[], mode: SortMode): TaskDto[] {
     mode === "priority" ? PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || byTime(a, b) : byTime(a, b),
   );
 }
+
+/** Where to divide groups of so many rows over two columns, as evenly as it goes: they stay whole and in their order. */
+export function cutInTwo(rows: number[]): number {
+  const sum = (part: number[]) => part.reduce((a, b) => a + b + 1, 0);
+  let [at, height] = [1, Infinity];
+  for (let i = 1; i < rows.length; i++) {
+    const taller = Math.max(sum(rows.slice(0, i)), sum(rows.slice(i)));
+    if (taller < height) [at, height] = [i, taller];
+  }
+  return at;
+}

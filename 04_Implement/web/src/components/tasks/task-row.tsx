@@ -25,6 +25,7 @@ export function TaskRow({
   onDelete,
   keyword,
   selected = false,
+  column = false,
   onOpen,
 }: {
   task: TaskDto;
@@ -37,6 +38,8 @@ export function TaskRow({
   keyword?: string;
   /** Shown in the detail pane next to the list (computers). */
   selected?: boolean;
+  /** In one of two columns: the buttons are in the corner, so the line under the title has the whole width. */
+  column?: boolean;
   /** Runs before the link opens Task Details; preventDefault keeps the user on this screen. */
   onOpen?: (e: MouseEvent) => void;
 }) {
@@ -44,6 +47,7 @@ export function TaskRow({
   const overdue = !done && today !== "" && task.dueDate < today;
   const subDone = task.subtasks.filter((s) => s.isDone).length;
   const timer = useTaskTimer(task.id);
+  const corner = column && !readOnly;
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (!readOnly && (e.key === "Delete" || e.key === "Backspace") && e.target === e.currentTarget.querySelector("a")) {
@@ -75,7 +79,7 @@ export function TaskRow({
         className="flex min-w-0 flex-1 gap-2.5 rounded outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
-          <span className={`leading-[1.35] font-medium ${done ? "text-ink-muted line-through" : ""}`}>
+          <span className={`leading-[1.35] font-medium ${done ? "text-ink-muted line-through" : ""} ${corner ? (timer.running ? "pr-30" : "pr-20") : ""}`}>
             {keyword
               ? highlight(task.title, keyword).map((p, i) =>
                   p.match ? (
@@ -116,27 +120,35 @@ export function TaskRow({
             {readOnly && done && <span>Đã xong</span>}
           </span>
         </span>
-        {timer.running && <TimeLeftPill running={timer.running} />}
+        {timer.running && !corner && <TimeLeftPill running={timer.running} />}
       </TaskLink>
-      {!readOnly && !done && timer.canStart && (
-        <Link
-          href={`/timer?task=${task.id}`}
-          aria-label={`Hẹn giờ cho ${task.title}`}
-          className={`-my-1.5 grid size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track ${timer.isPending ? "invisible" : ""}`}
-        >
-          <Icon name="clock" size={18} />
-        </Link>
-      )}
-      {!readOnly && (
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Xóa ${task.title}`}
-          className="-my-1.5 hidden size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track hover:text-danger min-[880px]:group-focus-within:grid min-[880px]:group-hover:grid"
-        >
-          <Icon name="trash" size={18} />
-        </button>
-      )}
+      {/* The one that is always there stays at the edge. A press on the time goes to the link behind it. */}
+      <span className={corner ? "pointer-events-none absolute top-2.5 right-1 flex flex-row-reverse *:pointer-events-auto" : "contents"}>
+        {corner && timer.running && (
+          <span className="pointer-events-none!">
+            <TimeLeftPill running={timer.running} />
+          </span>
+        )}
+        {!readOnly && !done && timer.canStart && (
+          <Link
+            href={`/timer?task=${task.id}`}
+            aria-label={`Hẹn giờ cho ${task.title}`}
+            className={`-my-1.5 grid size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track ${timer.isPending ? "invisible" : ""}`}
+          >
+            <Icon name="clock" size={18} />
+          </Link>
+        )}
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Xóa ${task.title}`}
+            className="-my-1.5 hidden size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track hover:text-danger min-[880px]:group-focus-within:grid min-[880px]:group-hover:grid"
+          >
+            <Icon name="trash" size={18} />
+          </button>
+        )}
+      </span>
     </SwipeRow>
   );
 }

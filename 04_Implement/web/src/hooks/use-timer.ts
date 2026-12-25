@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { applyCommand, timeLeft, type TimerCommand } from "@/lib/timer";
 import type { FocusHistoryDto, HistoryPeriod, HistoryTaskDto, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
 import * as timer from "@/services/timer";
@@ -79,14 +79,37 @@ export function useTimerCommand() {
 /** How often to look whether the partner has started, paused or ended a session. */
 const LOOK_MS = 10_000;
 
-/** The partner's focus session, while this screen is in front. */
-export function usePartnerTimer(partnerId: string | undefined) {
-  return useQuery({
+/** Time for the server to save a session that has just ended. */
+const SAVED_MS = 2000;
+
+/** The focus session that the partner is in, while this screen is in front, and what is left of it. */
+export function usePartnerSession(partnerId: string | undefined) {
+  const client = useQueryClient();
+  const { data, isError } = useQuery({
     queryKey: timerKeys.partner,
     queryFn: () => timer.getPartnerTimer().then(withSkew),
     enabled: !!partnerId,
     refetchInterval: LOOK_MS,
   });
+  const asked = data?.session ?? null;
+  const left = useTimeLeft({ session: asked, skew: data?.skew });
+  // Their own app may not have said yet that it is over.
+  const session = left > 0 ? asked : null;
+
+  // Then it is part of their history.
+  const running = session?.id;
+  const before = useRef<string>(undefined);
+  useEffect(() => {
+    const ended = before.current && before.current !== running;
+    before.current = running;
+    if (!ended) return;
+    const id = setTimeout(() => {
+      void client.invalidateQueries({ queryKey: timerKeys.partner });
+      void client.invalidateQueries({ queryKey: timerKeys.histories });
+    }, SAVED_MS);
+    return () => clearTimeout(id);
+  }, [client, running]);
+  return { session, left, isKnown: !!data, isError };
 }
 
 /** UC-24. */

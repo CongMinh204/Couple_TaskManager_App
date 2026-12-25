@@ -160,4 +160,14 @@ describe("dayBlocks", () => {
     expect(blocks).toHaveLength(1);
     expect(blocks[0].endMin - blocks[0].startMin).toBe(30);
   });
+  it("shares the width of tasks that are too close for the height each needs", () => {
+    const first = task({ title: "a", isAllDay: false, startAt: at("02:00"), endAt: at("02:15") });
+    const second = task({ title: "b", isAllDay: false, startAt: at("02:30"), endAt: at("04:00") });
+    expect(dayBlocks([first, second], "2026-12-12", "Asia/Saigon").map((b) => b.lanes)).toEqual([1, 1]);
+    const blocks = dayBlocks([first, second], "2026-12-12", "Asia/Saigon", 60);
+    expect(blocks.map((b) => [b.startMin, b.endMin, b.lane, b.lanes])).toEqual([
+      [540, 600, 0, 2],
+      [570, 660, 1, 2],
+    ]);
+  });
 });

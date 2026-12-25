@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { clock, longDate, timeRange } from "@/components/tasks/task-format";
+import { useClock } from "@/hooks/use-clock";
 import { dayBlocks, hourRange, minuteOfDay, weekdayLabel } from "@/lib/calendar";
 import { utcOffsetLabel } from "@/lib/dates";
 import type { TaskDto } from "@/server/dtos/task";
@@ -9,15 +10,6 @@ import { blockColors, blockRing } from "./block-colors";
 
 const HOUR_PX = 44;
 const TODAY_TINT = "color-mix(in srgb, var(--accent-2) 12%, transparent)";
-
-function useNowMinute(timeZone: string) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  return minuteOfDay(new Date(now), timeZone);
-}
 
 /** Red line at the current time, across today's column. */
 function NowLine({ top, reveal }: { top: number; reveal: boolean }) {
@@ -63,7 +55,7 @@ export function TimeGrid({
   /** Shown beside the open task. Phones show theirs at the bottom of the screen instead. */
   detail?: ReactNode;
 }) {
-  const nowMin = useNowMinute(timeZone);
+  const nowMin = minuteOfDay(new Date(useClock()), timeZone);
   const blocks = days.map((d) => dayBlocks(tasksByDay[d] ?? [], d, timeZone));
   const { fromHour, toHour } = hourRange(blocks.flat(), 6, 23);
   const y = (min: number) => ((min - fromHour * 60) * HOUR_PX) / 60;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { labelColor, numericDate } from "@/components/tasks/task-format";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { message } from "@/constants/messages";
 import { isChristmas, PALETTES, SHOWN_PALETTES, shownPalette, type Palette } from "@/constants/palettes";
 import { SONGS } from "@/constants/songs";
 import { useSignOut, useUpdateSettings } from "@/hooks/use-account";
+import { useClock } from "@/hooks/use-clock";
 import { useFocusMusic } from "@/hooks/use-focus-music";
 import { useCreateInvite, usePairing } from "@/hooks/use-pairing";
 import { openPopup, type SettingsSection } from "@/hooks/use-settings-place";
@@ -54,11 +55,7 @@ function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette:
 
 /** "hết hạn sau 23 giờ 59 phút", counted again twice a minute. */
 function useTimeLeft(until: string | undefined): string {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useClock();
   if (!until) return "";
   const minutes = Math.floor((Date.parse(until) - now) / 60_000);
   return minutes <= 0

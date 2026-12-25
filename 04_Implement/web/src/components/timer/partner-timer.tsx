@@ -1,22 +1,18 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { PriorityChip } from "@/components/tasks/task-bits";
 import { clock } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
 import { historyAddress, useShownHistory } from "@/hooks/use-shown-history";
-import { timerKeys, usePartnerTimer, useTimeLeft } from "@/hooks/use-timer";
+import { usePartnerSession } from "@/hooks/use-timer";
 import { useViewing } from "@/hooks/use-viewing";
 import { countdownText } from "@/lib/timer";
 import type { PartnerSessionDto } from "@/server/dtos/timer";
 import { FocusBars, PeriodPills, PeriodStepper } from "./focus-bars";
 import { TYPE_LABELS } from "./timer-format";
 
-/** Time for the server to save a session that has just ended. */
-const SAVED_MS = 2000;
 const STROKE = 10;
 
 /** The ring of the boards is as thick at both of its sizes. */
@@ -75,29 +71,10 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
 
 /** The timer tab of the partner (SC-07, BR-04): the focus session they are in, and where their time went (SC-08). */
 export function PartnerTimer() {
-  const client = useQueryClient();
   const router = useRouter();
   const { partner } = useViewing();
   const history = useShownHistory();
-  const { data, isError } = usePartnerTimer(partner?.id);
-
-  const asked = data?.session ?? null;
-  const left = useTimeLeft({ session: asked, skew: data?.skew });
-  // Their own app may not have said yet that it is over.
-  const session = left > 0 ? asked : null;
-
-  const running = session?.id;
-  const before = useRef<string>(undefined);
-  useEffect(() => {
-    const ended = before.current && before.current !== running;
-    before.current = running;
-    if (!ended) return;
-    const id = setTimeout(() => {
-      void client.invalidateQueries({ queryKey: timerKeys.partner });
-      void client.invalidateQueries({ queryKey: timerKeys.histories });
-    }, SAVED_MS);
-    return () => clearTimeout(id);
-  }, [client, running]);
+  const { session, left, isKnown, isError } = usePartnerSession(partner?.id);
 
   if (!partner) return null;
   return (
@@ -113,7 +90,7 @@ export function PartnerTimer() {
             Không tải được phiên đang chạy.
           </p>
         )}
-        {data && !session && !isError && (
+        {isKnown && !session && !isError && (
           <div className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3.5 text-ink-muted">
             <Icon name="timer" />
             <span className="min-w-0 wrap-break-word">Không thấy {partner.displayName} trong phiên nào</span>
