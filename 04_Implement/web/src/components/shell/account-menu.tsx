@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Menu } from "@/components/ui/menu";
-import { PALETTES } from "@/constants/palettes";
+import { PALETTES, shownPalette } from "@/constants/palettes";
 import { useSession, useSettings, useSignOut } from "@/hooks/use-account";
 import { openSettings } from "@/hooks/use-settings-place";
 
@@ -62,7 +62,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
           {me.partner
             ? item("heart", `Biệt danh của ${me.partner.ownName}`, () => openSettings("pairing", "nickname"))
             : item("people", "Ghép cặp", () => openSettings("pairing"))}
-          {item("palette", "Bộ màu", () => openSettings("general"), palette && PALETTES[palette].label)}
+          {item("palette", "Bộ màu", () => openSettings("general"), palette && PALETTES[shownPalette(palette)].label)}
           <hr className="mx-3 my-1.5 border-hairline" />
           {item("signOut", "Đăng xuất", () => signOut.mutate())}
         </Menu>

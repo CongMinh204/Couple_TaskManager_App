@@ -9,7 +9,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/ui/time-field";
 import { message } from "@/constants/messages";
-import { PALETTES, type Palette } from "@/constants/palettes";
+import { isChristmas, PALETTES, SHOWN_PALETTES, shownPalette, type Palette } from "@/constants/palettes";
 import { SONGS } from "@/constants/songs";
 import { useSignOut, useUpdateSettings } from "@/hooks/use-account";
 import { useFocusMusic } from "@/hooks/use-focus-music";
@@ -31,7 +31,7 @@ const arrow = <Icon name="down" size={15} />;
 function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette: Palette) => void }) {
   return (
     <div role="radiogroup" aria-label="Bộ màu" className="grid grid-cols-3 gap-2">
-      {(Object.keys(PALETTES) as Palette[]).map((key) => (
+      {SHOWN_PALETTES.map((key) => (
         <button
           key={key}
           type="button"
@@ -42,7 +42,7 @@ function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette:
         >
           <span className="flex gap-0.5">
             {PALETTES[key].colors.map((c) => (
-              <i key={c} className="block size-2.5 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: c }} />
+              <i key={c} className="block size-2.5 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_22%,transparent)]" style={{ background: c }} />
             ))}
           </span>
           {PALETTES[key].label}
@@ -85,6 +85,7 @@ export function useSettingGroups(
   const completed = useCompletedCount().data?.count;
 
   const { partner } = me;
+  const palette = shownPalette(settings.palette);
   const them = partner?.displayName ?? "người ấy";
   const Them = partner?.displayName ?? "Người ấy";
   const invite = pairing.data?.invite;
@@ -245,11 +246,19 @@ export function useSettingGroups(
           {
             title: "Bộ màu",
             detail: "Áp dụng trên mọi thiết bị của bạn",
-            words: Object.values(PALETTES)
-              .map((p) => p.label)
-              .join(" "),
-            under: <PaletteCards value={settings.palette} onChange={(palette) => update({ palette })} />,
+            words: `theme noel giáng sinh ${SHOWN_PALETTES.map((key) => PALETTES[key].label).join(" ")}`,
+            under: <PaletteCards value={palette} onChange={(palette) => update({ palette })} />,
           },
+          ...(isChristmas(palette)
+            ? [
+                {
+                  title: "Tuyết rơi",
+                  detail: "Xong càng nhiều việc, tuyết rơi càng dày",
+                  words: "noel giáng sinh bông tuyết hiệu ứng",
+                  end: <Switch small label="Tuyết rơi" checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />,
+                },
+              ]
+            : []),
         ],
       },
       {
@@ -403,7 +412,7 @@ export function useSettingGroups(
           detail: `${label.taskCount} việc`,
           lead: (
             <span
-              className="size-3.5 flex-none rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.14)]"
+              className="size-3.5 flex-none rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_18%,transparent)]"
               style={{ background: labelColor(label.color) }}
             />
           ),

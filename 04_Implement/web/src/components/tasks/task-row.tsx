@@ -57,7 +57,7 @@ export function TaskRow({
       onDelete={readOnly ? undefined : onDelete}
       onKeyDown={onKeyDown}
       className="first:border-t-0"
-      content={`items-start gap-2.5 py-2.5 ${selected ? "rounded-md bg-highlight px-2" : "bg-paper px-1"}`}
+      content={`items-start gap-2.5 py-2.5 ${selected ? "rounded-md bg-highlight px-2" : "px-1 data-open:bg-paper"}`}
     >
       {!readOnly && (
         <span className="mt-px">

@@ -1,23 +1,23 @@
 import type { TaskDto } from "@/server/dtos/task";
 
-const onPaper = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, var(--paper))`;
+const onPaper = (color: string, part: string) => `color-mix(in srgb, ${color} ${part}, var(--paper))`;
 
 /** Fill of a task block by its label's colour key, to do and done (mockup "Lịch tuần": the done ones are paler). */
 const FILLS: Record<string, [todo: string, done: string]> = {
-  "accent-2": [onPaper("var(--accent-2)", 70), onPaper("var(--accent-2)", 18)],
-  accent: [onPaper("var(--accent)", 50), onPaper("var(--accent)", 18)],
-  muted: [onPaper("var(--ink-muted)", 23), onPaper("var(--ink-muted)", 11)],
-  ink: ["var(--ink)", onPaper("var(--ink)", 21)],
-  none: [onPaper("white", 55), onPaper("white", 20)],
+  "accent-2": [onPaper("var(--accent-2)", "70%"), onPaper("var(--accent-2)", "18%")],
+  accent: [onPaper("var(--accent)", "var(--accent-part)"), onPaper("var(--accent)", "18%")],
+  muted: [onPaper("var(--ink-muted)", "23%"), onPaper("var(--ink-muted)", "11%")],
+  ink: ["var(--ink)", onPaper("var(--ink)", "21%")],
+  none: [onPaper("var(--lift)", "55%"), onPaper("var(--lift)", "20%")],
 };
 
-/** Colours of a task in the week grid. Text on a coloured fill is a little darker than ink. */
+/** Colours of a task in the week grid. Text on a coloured fill stands out a little more than ink. */
 export function blockColors(task: TaskDto): { background: string; color: string } {
   const key = task.label ? (task.label.color in FILLS ? task.label.color : "muted") : "none";
   const done = task.status === "done";
   return {
     background: FILLS[key][done ? 1 : 0],
-    color: done ? "var(--ink)" : key === "ink" ? "var(--paper)" : "color-mix(in srgb, var(--ink) 85%, black)",
+    color: done ? "var(--ink)" : key === "ink" ? "var(--paper)" : "color-mix(in srgb, var(--ink) 85%, var(--deep))",
   };
 }
 

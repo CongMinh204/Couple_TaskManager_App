@@ -15,7 +15,7 @@ export function SwipeRow({
   onDelete?: () => void;
   onKeyDown?: (e: KeyboardEvent<HTMLLIElement>) => void;
   className?: string;
-  /** Classes of the part that slides; it must cover the button behind it. */
+  /** Classes of the part that slides; once it is `data-open` it must cover the button behind it. */
   content: string;
   children: ReactNode;
 }) {
@@ -64,6 +64,7 @@ export function SwipeRow({
         </button>
       )}
       <div
+        data-open={dx !== 0 || undefined}
         className={`relative flex transition-transform duration-200 ease-[var(--ease)] [touch-action:pan-y] ${content}`}
         style={{ transform: dx ? `translateX(${dx}px)` : undefined, transitionDuration: dragging ? "0ms" : undefined }}
         onPointerDown={onPointerDown}

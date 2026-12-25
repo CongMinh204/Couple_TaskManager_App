@@ -22,11 +22,13 @@ export function MiniMonth({
   const [turned, setTurned] = useState({ week: days[0], months: 0 });
   const months = turned.week === days[0] ? turned.months : 0;
   const month = addMonths(days.includes(today) ? today : days[0], months);
+  const cells = monthWeeks(month, weekStart);
   const turn = (step: number) => setTurned({ week: days[0], months: months + step });
   const arrow = "grid size-7 place-items-center";
 
   return (
-    <section aria-label="Lịch tháng thu nhỏ">
+    // How far down it goes: the sidebar keeps its landscape under it.
+    <section aria-label="Lịch tháng thu nhỏ" data-weeks={Math.max(5, cells.length / 7)}>
       <div className="flex items-center text-[13px] font-semibold">
         <span className="flex-1 pl-1">{monthTitle(month)}</span>
         <button type="button" aria-label="Tháng trước" onClick={() => turn(-1)} className={arrow}>
@@ -42,7 +44,7 @@ export function MiniMonth({
             {h}
           </span>
         ))}
-        {monthWeeks(month, weekStart).map((d) => (
+        {cells.map((d) => (
           <button
             key={d}
             type="button"

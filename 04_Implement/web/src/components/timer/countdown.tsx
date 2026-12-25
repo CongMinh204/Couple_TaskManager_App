@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { SnowGlobe } from "@/components/noel/snow-globe";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
 import { TaskLink } from "@/components/tasks/task-link";
 import { ChipGroup } from "@/components/ui/chip-group";
@@ -62,8 +63,10 @@ function Ring({
   const total = minutes * 60_000;
   const counted = useTimeLeft({ session, skew });
   const left = session ? counted : total;
+  const gone = 1 - left / (total || 1);
   return (
     <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,100dvh-464px,440px)]">
+      <SnowGlobe gone={gone} className="inset-[5.4%]" />
       <svg
         viewBox="0 0 260 260"
         fill="none"
@@ -78,11 +81,11 @@ function Ring({
           r={120}
           strokeLinecap="round"
           strokeDasharray={AROUND}
-          strokeDashoffset={AROUND * (1 - left / (total || 1))}
+          strokeDashoffset={AROUND * gone}
           className="stroke-ink"
         />
       </svg>
-      <div className="relative text-center">
+      <div className="night relative text-center">
         <div className="text-[13px] text-ink-muted">{TYPE_LABELS[type]}</div>
         <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[20cqw]">
           {countdownText(left)}

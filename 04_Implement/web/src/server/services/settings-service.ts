@@ -7,6 +7,7 @@ import { NotFoundError } from "@/shared/errors/app-errors";
 /** The column of each setting. */
 const COLUMN: Record<keyof Settings, string> = {
   palette: "palette",
+  snowfall: "snowfall",
   weekStart: "week_start",
   defaultLeadMinutes: "default_lead_minutes",
   allDayReminderTime: "all_day_reminder_time",

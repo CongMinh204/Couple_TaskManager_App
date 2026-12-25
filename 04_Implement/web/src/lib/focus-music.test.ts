@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loudness } from "./focus-music";
+import { SONGS } from "@/constants/songs";
+import { loudness, songRound } from "./focus-music";
 
 describe("loudness", () => {
   it("brings a song up from silence in five seconds", () => {
@@ -16,5 +17,29 @@ describe("loudness", () => {
 
   it("is full while the end is not known", () => {
     expect(loudness(60, Infinity)).toBe(1);
+  });
+});
+
+describe("songRound", () => {
+  const ids = SONGS.map((s) => s.id);
+  const winter = SONGS.filter((s) => "winter" in s).map((s) => s.id);
+  const often = (one: () => void) => Array.from({ length: 50 }, one);
+
+  it("has every song once", () => {
+    often(() => expect(songRound(SONGS, false).sort()).toEqual([...ids].sort()));
+  });
+
+  it("begins with those of the winter at Christmas", () => {
+    expect(winter).toHaveLength(4);
+    often(() => {
+      const round = songRound(SONGS, true);
+      expect(round.slice(0, 4).sort()).toEqual([...winter].sort());
+      expect([...round].sort()).toEqual([...ids].sort());
+    });
+  });
+
+  it("does not play the song again that has just ended", () => {
+    for (const ended of ids) expect(songRound(SONGS, true, ended)[0]).not.toBe(ended);
+    expect(songRound([SONGS[0]], false, SONGS[0].id)).toEqual([SONGS[0].id]);
   });
 });

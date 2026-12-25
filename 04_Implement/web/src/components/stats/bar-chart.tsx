@@ -34,7 +34,7 @@ function HoverCard({ person, bar, measure, title, toRight, near }: { person: Cou
     <span
       ref={card}
       style={{ [toRight ? "left" : "right"]: near }}
-      className="pointer-events-none absolute bottom-0 z-[2] flex w-max flex-col gap-[3px] rounded-[10px] border border-outline bg-popover px-3 pt-2 pb-[9px] text-left text-[12px] leading-[18px] whitespace-nowrap shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--ink)_45%,transparent)] transition-opacity duration-[120ms] min-[1600px]:bottom-3.5 starting:opacity-0"
+      className="pointer-events-none absolute bottom-0 z-[2] flex w-max flex-col gap-[3px] rounded-[10px] border border-outline bg-popover px-3 pt-2 pb-[9px] text-left text-[12px] leading-[18px] whitespace-nowrap shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)] transition-opacity duration-[120ms] min-[1600px]:bottom-3.5 starting:opacity-0"
     >
       <span className="flex items-baseline justify-between gap-4">
         <span className="max-w-[210px] truncate text-ink-muted">{title}</span>

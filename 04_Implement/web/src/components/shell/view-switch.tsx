@@ -29,7 +29,7 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
     move(now, frames, { duration: 500, curve: "spring", pseudoElement: "::before" });
   });
   if (!me || !partner) return null;
-  const btn = `relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] text-ink-muted transition-colors duration-200 before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-full before:rounded-full aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:before:bg-paper aria-pressed:before:shadow-[0_1px_3px_color-mix(in_srgb,var(--ink)_18%,transparent)] ${
+  const btn = `relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] text-ink-muted transition-colors duration-200 before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-full before:rounded-full aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:before:bg-paper aria-pressed:before:shadow-[0_1px_3px_color-mix(in_srgb,var(--shade)_18%,transparent)] ${
     compact ? "px-[13px] py-1.5 font-medium min-[880px]:flex-initial" : "px-2.5 py-[7px] font-semibold"
   }`;
   return (

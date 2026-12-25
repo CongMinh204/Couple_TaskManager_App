@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { TitleSky } from "@/components/noel/night-sky";
 import { ViewSwitch } from "@/components/shell/view-switch";
 import { Icon } from "@/components/ui/icons";
 import { PillSwitch } from "@/components/ui/pill-switch";
@@ -28,7 +29,8 @@ function Frame({ width = "max-w-[1040px]", history = true, children }: { width?:
   return (
     <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-dvh wide:pb-7">
       <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none wide:flex-1 ${width}`}>
-        <div className="flex items-center min-[880px]:gap-3">
+        <div className="night-top relative flex items-center min-[880px]:gap-3">
+          <TitleSky className="-inset-x-[18px] -top-11" />
           <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Hẹn giờ</h1>
           {history && (
             <>

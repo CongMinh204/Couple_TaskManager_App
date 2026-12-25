@@ -10,12 +10,15 @@ import type { HabitColor } from "@/shared/habit-schema";
 import { HABIT_FILL, HABIT_ON, HABIT_PALE } from "./habit-colors";
 import { TodayRow } from "./habit-today";
 
+/** Those of the candy canes in the list, weaker and away from the colour of the number: it stays easy to read. */
+const STRIPES = "noel:candy noel:[--stripe:oklch(from_currentColor_calc(1.2-l)_0_0/0.15)]";
+
 /** A done day, of the current streak or an earlier one. The neutral colour is nearly that of the card: it gets a line. */
 const doneLook = (color: HabitColor, current: boolean) =>
   color === "muted"
     ? `bg-track text-ink border ${current ? "border-ink" : "border-ink-muted"}`
     : current
-      ? `${HABIT_FILL[color]} ${HABIT_ON[color]}`
+      ? `${HABIT_FILL[color]} ${HABIT_ON[color]} ${color === "ink" ? "" : STRIPES}`
       : `${HABIT_PALE[color]} text-ink`;
 
 /**
@@ -100,23 +103,26 @@ export function HabitMonth({
             <span key={h}>{h}</span>
           ))}
         </div>
-        <div ref={days} className="grid grid-cols-7 gap-y-[5px] min-[880px]:flex-1 min-[880px]:auto-rows-[minmax(36px,1fr)] min-[880px]:gap-y-1.5">
+        <div ref={days} className="@container grid grid-cols-7 gap-y-[5px] [--side:2.5px] min-[880px]:flex-1 min-[880px]:auto-rows-[minmax(36px,1fr)] min-[880px]:gap-y-1.5 min-[880px]:[--side:3px]">
           {monthCells(first, weekStart).map((date, i) => {
             if (!date) return <span key={i} />;
             const done = isDone(date);
             const [before, after] = [-1, 1].map((by) => done && isDone(addDays(date, by)));
+            // A day that goes on reaches under the next one: at fractions of a pixel a line would be seen between them.
             const look = `relative grid h-[42px] place-items-center text-[12px] transition-[margin,border-radius,background-color,color,opacity] duration-300 ease-(--ease) focus-visible:z-10 min-[880px]:h-auto ${
-              before ? "border-l-0" : "ml-[2.5px] rounded-l-[10px] min-[880px]:ml-[3px]"
-            } ${after ? "border-r-0" : "mr-[2.5px] rounded-r-[10px] min-[880px]:mr-[3px]"} ${
+              before ? "border-l-0" : "ml-(--side) rounded-l-[10px]"
+            } ${after ? "-mr-px border-r-0" : "mr-(--side) rounded-r-[10px]"} ${
               done
                 ? `font-bold ${doneLook(habit.color, date >= since)}`
                 : `font-medium ${!isPassed(date) ? "bg-sidebar opacity-45" : isDue(habit, date) ? "bg-sidebar" : "text-ink-muted"}`
             }`;
+            // The stripes run on from day to day.
+            const style = { backgroundPositionX: `calc(${i % 7} * -100cqw / 7${before ? "" : " - var(--side)"})` };
             const day = Number(date.slice(8));
             if (date === today) {
               const ring = done && habit.color === "ink" ? "shadow-[inset_0_0_0_2px_var(--paper)]" : "shadow-[inset_0_0_0_2px_var(--ink)]";
               return (
-                <span key={date} aria-current="date" className={look}>
+                <span key={date} aria-current="date" style={style} className={look}>
                   {day}
                   <span className={`absolute inset-0 rounded-[10px] ${ring}`} />
                 </span>
@@ -129,12 +135,13 @@ export function HabitMonth({
                 aria-label={longDate(date)}
                 aria-pressed={done}
                 onClick={() => onCheck(date, done ? -counts.get(date)! : habit.dailyTarget - (counts.get(date) ?? 0))}
+                style={style}
                 className={look}
               >
                 {day}
               </button>
             ) : (
-              <span key={date} className={look}>
+              <span key={date} style={style} className={look}>
                 {day}
               </span>
             );

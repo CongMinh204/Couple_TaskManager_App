@@ -2,7 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { CalendarDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
+import { snowParty } from "@/lib/snow-party";
 import * as tasks from "@/services/tasks";
+import { useSnowParties } from "./use-palette";
 import type { CreateTaskRequest, UpdateTaskRequest } from "@/shared/task-schema";
 
 export const taskKeys = {
@@ -17,6 +19,17 @@ export const taskKeys = {
 
 export function useTaskGroups(q: { ownerId?: string; labelId?: string }) {
   return useQuery({ queryKey: taskKeys.groups(q), queryFn: () => tasks.getTaskGroups(q) });
+}
+
+/** The part of today's tasks that are done, from 0 to 1. It never asks for them: a screen that shows them does. */
+export function useDoneShare(): number {
+  const { data } = useQuery({
+    queryKey: taskKeys.groups({}),
+    queryFn: () => tasks.getTaskGroups({}),
+    enabled: false,
+    select: ({ progress: { done, total } }) => (total ? done / total : 0),
+  });
+  return data ?? 0;
 }
 
 /** UC-15/UC-16: tasks around [from, to] of the person being viewed. Stays on screen while the next range loads. */
@@ -80,13 +93,21 @@ const refreshTasks = (client: QueryClient) =>
 /** UC-07 tick and 1a untick, shown at once and rolled back on error. */
 export function useSetTaskDone() {
   const client = useQueryClient();
+  const parties = useSnowParties();
+  const toDo = () => {
+    const progress = client.getQueryData<TaskGroupsDto>(taskKeys.groups({}))?.progress;
+    return progress && progress.total - progress.done;
+  };
   return useMutation({
     mutationFn: ({ id, done }: { id: string; done: boolean }) =>
       done ? tasks.completeTask(id).then((r) => r.task) : tasks.uncompleteTask(id),
     onMutate: async ({ id, done }) => {
       await client.cancelQueries({ queryKey: taskKeys.all });
       const snapshot = client.getQueriesData({ queryKey: taskKeys.all });
+      const before = toDo();
       patchCachedTask(client, id, (t) => ({ ...t, status: done ? "done" : "todo" }));
+      // The last one of today.
+      if (parties && before && toDo() === 0) snowParty();
       return { snapshot };
     },
     onError: (_e, _v, ctx) => ctx?.snapshot.forEach(([key, data]) => client.setQueryData(key, data)),

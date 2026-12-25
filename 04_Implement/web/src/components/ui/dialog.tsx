@@ -31,7 +31,7 @@ export function ConfirmDialog({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`${place} rounded-2xl bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--ink)_55%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--ink)_38%,transparent)]`}
+      className={`${place} rounded-2xl bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)]`}
     >
       <div role="alertdialog" className={`flex flex-col ${content}`}>
         {children}
@@ -93,7 +93,7 @@ export function FormDialog({
       aria-label={title}
       // A confirm dialog inside the form also reports its closing here.
       onClose={(e) => e.target === e.currentTarget && onClose()}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-paper p-0 text-ink backdrop:bg-[color-mix(in_srgb,var(--ink)_38%,transparent)] min-[880px]:bg-transparent"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-paper p-0 text-ink backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)] min-[880px]:bg-transparent"
     >
       <form
         noValidate
@@ -101,7 +101,7 @@ export function FormDialog({
           e.preventDefault();
           if (!saving) onSave?.();
         }}
-        className={`${place} flex flex-col pt-[max(44px,env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:w-[560px] min-[880px]:gap-3.5 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-[26px] min-[880px]:pt-2.5 min-[880px]:pb-[26px] min-[880px]:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--ink)_55%,transparent)]`}
+        className={`${place} flex flex-col pt-[max(44px,env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:w-[560px] min-[880px]:gap-3.5 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-[26px] min-[880px]:pt-2.5 min-[880px]:pb-[26px] min-[880px]:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)]`}
       >
         <div className="flex items-center px-2.5 pb-1.5 min-[880px]:-mx-3.5 min-[880px]:p-0">
           <button type="button" aria-label="Đóng" onClick={() => ref.current?.close()} className="grid size-10 place-items-center">

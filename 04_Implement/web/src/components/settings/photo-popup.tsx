@@ -82,7 +82,7 @@ function CropBox({ photo, crop, onChange }: { photo: HTMLImageElement; crop: Cro
           height: size.height * scale,
         }}
       />
-      <span className="absolute inset-3 rounded-full border-2 border-paper shadow-[0_0_0_200px_color-mix(in_srgb,var(--ink)_50%,transparent)]" />
+      <span className="absolute inset-3 rounded-full border-2 border-paper shadow-[0_0_0_200px_color-mix(in_srgb,var(--shade)_50%,transparent)]" />
     </div>
   );
 }
@@ -153,7 +153,7 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
         }
       >
         <div className="flex flex-col items-center gap-4 pt-1.5 pb-1">
-          <Avatar name={me.displayName} src={me.avatarUrl} size={112} />
+          <Avatar name={me.displayName} src={me.avatarUrl} size={112} plain />
           <span role={refused ? "alert" : undefined} className={`text-[13px] ${refused ? "font-medium text-danger" : "text-ink-muted"}`}>
             Ảnh JPG, PNG hoặc WebP, tối đa 5 MB
           </span>

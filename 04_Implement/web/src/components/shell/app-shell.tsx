@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { PageSky, SidebarSky } from "@/components/noel/night-sky";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
 import { useSession } from "@/hooks/use-account";
+import { useSnowfall } from "@/hooks/use-palette";
 import { utcOffsetLabel } from "@/lib/dates";
 import { AccountMenu } from "./account-menu";
 import { NAV_ITEMS } from "./nav-items";
@@ -23,6 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Not the address: a form that is open over a tab has its own (`@modal`).
   const segments = useSelectedLayoutSegments();
   const me = useSession().data;
+  const snowfall = useSnowfall();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const isActive = (href: string) => href === `/${segments[0]}`;
   const onTab = segments.length === 1 && NAV_ITEMS.some((item) => isActive(item.href));
@@ -31,8 +34,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh w-full">
       <PaletteSync />
       <PartnerCacheGuard />
+      {/* On phones the days over the calendar are in the colour of the page: the night ends above them. */}
+      <PageSky on={snowfall} title={onTab} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:230px]" : ""}`} />
       {/* Over the screen beside it, for the menu that is wider than this. */}
-      <aside className="sticky top-0 z-20 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 min-[880px]:flex">
+      <aside className="night sticky top-0 z-20 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:252px] has-[[data-weeks='5']]:[--words:458px] has-[[data-weeks='6']]:[--words:484px]">
+        <SidebarSky month={isActive("/calendar")} />
         <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] font-bold">
           <Logo width={32} /> Cúp pồ
         </div>
@@ -49,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ))}
         <div ref={setSlot} className="mt-5 px-1.5 empty:hidden" />
         {me && (
-          <AccountMenu sidebar className="mt-auto flex items-center gap-2.5 rounded-lg bg-track p-2.5 text-left text-[13px]">
+          <AccountMenu sidebar className="day mt-auto flex items-center gap-2.5 rounded-lg bg-track p-2.5 text-left text-[13px]">
             <Avatar name={me.displayName} src={me.avatarUrl} size={32} />
             <span className="min-w-0">
               <span className="block truncate">{me.displayName}</span>

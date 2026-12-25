@@ -46,7 +46,8 @@ const data: ExportDataDto = {
   habitLogs: [],
   settings: {
     settings: {
-      palette: "olive",
+      palette: "snowy",
+      snowfall: true,
       weekStart: 1,
       defaultLeadMinutes: 15,
       allDayReminderTime: "09:00",

@@ -227,8 +227,8 @@ export function Flame({ streak, done, className }: { streak: number; done: boole
       >
         <path d={FLAME} strokeDasharray="2.6 2.4" className={`fill-none stroke-ink-muted ${lit ? "opacity-0" : ""}`} />
         <g className={lit ? "" : "opacity-0"}>
-          <path d={FLAME} className="fill-accent stroke-ink" />
-          <path d={FLAME_CORE} className="fill-paper" />
+          <path d={FLAME} className="fill-(--fire) stroke-(--fire-line)" />
+          <path d={FLAME_CORE} className="fill-(--fire-core)" />
           <circle className="fill-(--spark)" />
         </g>
       </svg>

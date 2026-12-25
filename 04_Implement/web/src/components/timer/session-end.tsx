@@ -7,9 +7,11 @@ import { Icon } from "@/components/ui/icons";
 import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useMusicWithSession } from "@/hooks/use-focus-music";
+import { useSnowParties } from "@/hooks/use-palette";
 import { timerKeys, useTimerCommand, useTimerState, type TimerState } from "@/hooks/use-timer";
 import { playEndSound, unlockEndSound } from "@/lib/end-sound";
 import { musicGoesOn, musicHere, musicNotHere } from "@/lib/focus-music";
+import { snowParty } from "@/lib/snow-party";
 import { onEveryTap } from "@/lib/taps";
 import { localDate } from "@/lib/task-groups";
 import { CYCLE, focusDone, isFocus, nextType, startedOn, taskToContinue, timeLeft } from "@/lib/timer";
@@ -37,6 +39,7 @@ export function SessionEnd() {
   const state = useTimerState().data;
   const complete = useTimerCommand();
   const startNext = useTimerCommand();
+  const parties = useSnowParties();
   const [next, setNext] = useState<Next>();
   const told = useRef<string>(undefined);
 
@@ -73,6 +76,7 @@ export function SessionEnd() {
     const type = nextType(ended.type, focusDone(today));
     navigator.vibrate?.([300, 150, 300]);
     playEndSound(settings.endBell);
+    if (parties && isFocus(ended.type)) snowParty();
     if (settings.autoStartNext && late < MINUTE) {
       musicGoesOn(ended.id);
       start(type);

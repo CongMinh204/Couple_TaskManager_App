@@ -5,7 +5,7 @@ const VARIANTS = {
   secondary: "bg-track text-ink",
   danger: "border-danger bg-transparent text-danger",
   /** Does what cannot be undone. */
-  red: "bg-danger text-white",
+  red: "bg-danger text-on-danger",
 } as const;
 
 const SMALL = "flex-none gap-[7px] px-3.5 text-[14px] whitespace-nowrap";

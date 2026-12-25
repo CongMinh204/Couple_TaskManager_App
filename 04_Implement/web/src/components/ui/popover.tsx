@@ -111,7 +111,7 @@ export function Popover({
       onMouseDown={(e) => {
         if (!(e.target as Element).closest("button, input")) e.preventDefault();
       }}
-      className={`fixed top-0 left-0 z-30 bg-popover text-left text-[14px] font-normal text-ink shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--ink)_50%,transparent)] ${look}`}
+      className={`day fixed top-0 left-0 z-30 bg-popover text-left text-[14px] font-normal text-ink shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--shade)_50%,transparent)] ${look}`}
     >
       {children}
     </div>

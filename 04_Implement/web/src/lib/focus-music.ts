@@ -1,3 +1,4 @@
+import { isChristmas, type Palette } from "@/constants/palettes";
 import { SONGS, songUrl, type Song, type SongId } from "@/constants/songs";
 import { onEveryTap } from "./taps";
 
@@ -68,19 +69,23 @@ let queue: SongId[] = [];
 let retry: ReturnType<typeof setTimeout> | undefined;
 let stopWaiting: (() => void) | undefined;
 
-/** Every song once in random order before one comes again. */
+/**
+ * Every song once, in random order; `winter`: those of the winter before the others. The one that has just ended is not
+ * the first.
+ */
+export function songRound(songs: readonly Song[], winter: boolean, ended?: SongId): SongId[] {
+  const round = songs.map((song) => ({ song, at: Math.random() - (winter && "winter" in song ? 1 : 0) }));
+  const ids = round.sort((a, b) => a.at - b.at).map(({ song }) => song.id);
+  if (ids.length > 1 && ids[0] === ended) ids.push(ids.shift()!);
+  return ids;
+}
+
 function nextSong(): Song {
   const played = SONGS.filter((s) => !skipped.includes(s.id));
   const list: readonly Song[] = played.length ? played : SONGS;
   queue = queue.filter((id) => list.some((s) => s.id === id));
   if (!queue.length) {
-    queue = list.map((s) => s.id);
-    for (let i = queue.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [queue[i], queue[j]] = [queue[j], queue[i]];
-    }
-    // Not the song that has just ended.
-    if (queue.length > 1 && queue[0] === readMusic().song?.id) queue.push(queue.shift()!);
+    queue = songRound(list, isChristmas(document.documentElement.dataset.palette as Palette), readMusic().song?.id);
   }
   const id = queue.shift();
   return list.find((s) => s.id === id)!;

@@ -1,38 +1,110 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PALETTES } from "./palettes";
+import { blockColors } from "@/components/calendar/block-colors";
+import type { TaskDto } from "@/server/dtos/task";
+import { DEFAULT_PALETTE, isChristmas, PALETTES, SHOWN_PALETTES, shownPalette, type Palette } from "./palettes";
 
-// Mirrors globals.css: paper/ink per palette and the derived muted ink (80% ink + 20% paper).
-const ROLES = {
-  olive: { paper: "#F1EAD7", ink: "#6F3C06" },
-  jungle: { paper: "#FFEEE9", ink: "#04550F" },
-  diner: { paper: "#FDFDFF", ink: "#032D65" },
-} as const;
+const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+/** The custom properties of the first block with this selector. */
+const block = (selector: string) =>
+  Object.fromEntries(
+    [...css.split(`${selector} {`)[1].split("}")[0].matchAll(/^\s*(--[\w-]+): ([^;]+);/gm)].map(([, name, value]) => [name, value]),
+  );
+const DERIVED = block(":root,\n.night,\n.night-top,\n.day");
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mix = (a: number[], b: number[], wa: number) => a.map((v, i) => Math.round(v * wa + b[i] * (1 - wa)));
-const luminance = (c: number[]) => {
-  const [r, g, b] = c.map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
+type Color = number[];
+const mix = (a: Color, b: Color, part: number): Color => a.map((v, i) => v * part + b[i] * (1 - part));
+
+/** The colours of a palette, or those of the night in it, as the browser works them out. */
+function colorsOf(palette: Palette, night = false) {
+  const own: Record<string, string> = { ...block('[data-palette="olive"]'), ...DERIVED, ...block(`[data-palette="${palette}"]`) };
+  if (night) [own["--paper"], own["--ink"]] = [own["--sky"], own["--cream"]].map((v) => v.replace(/var\((--\w+)\)/, (_, name) => own[name]));
+  const read = (value: string): Color => {
+    if (value === "white") return [255, 255, 255];
+    if (value === "black") return [0, 0, 0];
+    if (value.startsWith("#")) return [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+    if (value.startsWith("var(")) return read(own[value.slice(4, -1)]);
+    const [, a, part, b] = value.replace(" var(--accent-part)", ` ${own["--accent-part"]}`).match(/^color-mix\(in srgb, (\S+) (\d+)%, (.+)\)$/) ?? [];
+    if (!a) throw new Error(`not a colour: ${value}`);
+    return mix(read(a), read(b), Number(part) / 100);
+  };
+  return (value: string) => read(/^[a-z]+(-\w+)*$/.test(value) ? `var(--${value})` : value);
+}
+
+const luminance = (c: Color) => {
+  const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-const contrast = (a: number[], b: number[]) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+const contrast = (a: Color, b: Color) => {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
 };
+const hex = (c: Color) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 
-describe("palettes", () => {
-  it.each(Object.keys(ROLES) as (keyof typeof ROLES)[])("%s uses only its own 4 colours for paper and ink", (key) => {
-    const colors = PALETTES[key].colors.map((c) => c.toUpperCase());
-    expect(colors).toContain(ROLES[key].paper);
-    expect(colors).toContain(ROLES[key].ink);
+const ALL = Object.keys(PALETTES) as Palette[];
+
+describe.each(ALL)("palette %s", (palette) => {
+  const color = colorsOf(palette);
+
+  it("shows in Settings the four colours it has", () => {
+    expect([...PALETTES[palette].colors].sort()).toEqual(["paper", "ink", "accent", "accent-2"].map((c) => hex(color(c))).sort());
   });
 
-  it.each(Object.keys(ROLES) as (keyof typeof ROLES)[])("%s text and muted text pass WCAG AA (4.5:1)", (key) => {
-    const paper = rgb(ROLES[key].paper);
-    const ink = rgb(ROLES[key].ink);
-    expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(mix(ink, paper, 0.8), paper)).toBeGreaterThanOrEqual(4.5);
+  // WCAG AA.
+  it.each([
+    ["ink", "paper"],
+    ["ink-muted", "paper"],
+  ])("%s can be read on %s", (words, ground) => {
+    expect(contrast(color(words), color(ground))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each(SHOWN_PALETTES)("palette %s, which can be chosen", (palette) => {
+  const color = colorsOf(palette);
+
+  it.each([
+    ["on-accent", "accent"],
+    ["on-accent-2", "accent-2"],
+    ["on-danger", "danger"],
+    ["danger", "paper"],
+    ["danger", "surface"],
+    ["ink", "accent-soft"],
+    ["ink", "highlight"],
+    ["ink-muted", "highlight"],
+    ["ink-muted", "track"],
+  ])("%s can be read on %s", (words, ground) => {
+    expect(contrast(color(words), color(ground))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(["accent", "accent-2", "ink", "muted", null])("has readable tasks of label %s in the calendar", (label) => {
+    for (const status of ["todo", "done"]) {
+      const block = blockColors({ status, label: label && { color: label } } as TaskDto);
+      expect(contrast(color(block.color), color(block.background))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("can be read at night too", () => {
+    const night = colorsOf(palette, true);
+    for (const words of ["ink", "ink-muted"]) expect(contrast(night(words), night("sidebar"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("gives the bar over the page the colour of what is under it", () => {
+    const [tabs, others] = PALETTES[palette].bar;
+    const sky = color("sky");
+    // Of the sky over a landscape the top is darker; the knitted one has one colour.
+    const top = palette === "snowy" ? mix(sky, [0, 0, 0], 0.88) : palette === "yule" ? mix(sky, [0, 0, 0], 0.9) : sky;
+    expect(hex(top)).toBe(tabs);
+    expect(others).toBe(palette === "yule" ? tabs : hex(color("paper")));
+  });
+});
+
+describe("the palettes that are hidden for now", () => {
+  it("cannot be chosen, and only those of Christmas can", () => {
+    expect(SHOWN_PALETTES).toEqual(ALL.filter(isChristmas));
+  });
+
+  it("are shown as the usual one, for who has saved them", () => {
+    expect(["olive", "jungle", "diner"].map((p) => shownPalette(p as Palette))).toEqual(Array(3).fill(DEFAULT_PALETTE));
+    expect(SHOWN_PALETTES.map(shownPalette)).toEqual(SHOWN_PALETTES);
   });
 });

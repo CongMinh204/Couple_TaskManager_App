@@ -55,7 +55,7 @@ export function Floating({
       onClose={(e) => e.target === e.currentTarget && onClose()}
       onPointerDown={(e: PointerEvent) => (pressedBeside.current = e.target === e.currentTarget)}
       onClick={(e) => e.target === e.currentTarget && pressedBeside.current && e.currentTarget.close()}
-      className={`fixed m-0 max-w-none overscroll-contain bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--ink)_55%,transparent)] outline-none backdrop:bg-[color-mix(in_srgb,var(--ink)_38%,transparent)] ${className}`}
+      className={`fixed m-0 max-w-none overscroll-contain bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)] outline-none backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)] ${className}`}
     >
       {children}
     </dialog>

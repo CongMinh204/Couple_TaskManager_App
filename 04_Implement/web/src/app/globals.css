@@ -4,9 +4,14 @@
  * Colour palettes (SRS 4.1.1, BR-38).
  * Each palette has exactly 4 colours; every other shade is a mix of those 4
  * (the mockup's muted text, card and track colours are mixes of ink and paper).
- * The only extra colour is the danger red (#B42318; Diner uses its own red).
- * No light/dark mode: the palette is chosen in Settings and set on <html data-palette>.
+ * The only extra colours are the danger red (#B42318; Diner uses its own red) and those of the snow and the sky.
+ * No light/dark mode: the palette is chosen in Settings and set on <html data-palette>. One of them, Yule, is dark.
  */
+@custom-variant noel (&:where([data-palette="snowy"] *, [data-palette="knit"] *, [data-palette="yule"] *));
+@custom-variant snowy (&:where([data-palette="snowy"] *));
+@custom-variant knit (&:where([data-palette="knit"] *));
+@custom-variant yule (&:where([data-palette="yule"] *));
+
 :root,
 [data-palette="olive"] {
   --paper: #f1ead7;
@@ -14,12 +19,29 @@
   --accent: #f86718;
   --accent-2: #aebd02;
   --danger: #b42318;
-  /* What is written on the accent: the one of ink and paper that can be read on it. */
+  /* What is written on the accents and on the danger red: what can be read on them. */
   --on-accent: var(--ink);
-  /* The sparks of a flame, which is in the accent colour. */
+  --on-accent-2: var(--ink);
+  --on-danger: white;
+  /* A flame, the light in it, the line around it, and its sparks. */
+  --fire: var(--accent);
+  --fire-core: var(--paper);
+  --fire-line: var(--ink);
   --spark: var(--accent);
   /* Over the accent in the charts, where it is close to the other colour. */
   --weave: none;
+  /* How much of the accent is in a task of the calendar: its words can be read. */
+  --accent-part: 50%;
+  /* The colours that bring a card closer and make its words stand out, and that of shadows. */
+  --lift: white;
+  --deep: black;
+  --shade: var(--ink);
+  /* Paper and ink of the sidebar and of the titles of the phone's tabs (`night`). */
+  --sky: var(--paper);
+  --cream: var(--ink);
+  /* On the days of a streak: stripes, and the light that runs along them. */
+  --stripe: transparent;
+  --gleam: var(--paper);
 }
 
 [data-palette="jungle"] {
@@ -42,7 +64,103 @@
   --spark: var(--accent-2);
 }
 
+/*
+ * Christmas: a night sky with a moon and snow, and what hangs or stands there. `--berry` is the colour of the hats and
+ * the house, `--drift` that of the snow behind the page.
+ */
+[data-palette="snowy"] {
+  --paper: #f8f4ec;
+  --ink: #12392d;
+  --accent: #c8202f;
+  --accent-2: #edb740;
+  --danger: #c8202f;
+  --on-accent: var(--paper);
+  --fire-core: var(--accent-2);
+  --spark: var(--accent-2);
+  --sky: var(--ink);
+  --cream: var(--paper);
+  --moon: var(--accent-2);
+  --berry: var(--accent);
+  --snow: white;
+  --drift: color-mix(in srgb, var(--ink) 13%, transparent);
+  --stripe: color-mix(in srgb, var(--paper) 30%, transparent);
+}
+
+[data-palette="knit"] {
+  --paper: #fbf1e4;
+  --ink: #5e1524;
+  --accent: #2f6f55;
+  --accent-2: #e9a93c;
+  --danger: #b42318;
+  --on-accent: var(--paper);
+  --fire: var(--accent-2);
+  --spark: var(--accent-2);
+  --sky: var(--ink);
+  --cream: var(--paper);
+  --berry: var(--accent);
+  --snow: #fffaf2;
+  --drift: color-mix(in srgb, var(--ink) 11%, transparent);
+  --stripe: color-mix(in srgb, var(--paper) 30%, transparent);
+}
+
+[data-palette="yule"] {
+  --paper: #12302a;
+  --ink: #f6ecd8;
+  --accent: #edb740;
+  --accent-2: #e05c62;
+  --danger: #ff9a8d;
+  --on-accent: var(--paper);
+  --on-accent-2: var(--sky);
+  --on-danger: var(--paper);
+  --fire-core: var(--ink);
+  --fire-line: var(--accent-2);
+  --spark: var(--ink);
+  --accent-part: 45%;
+  --lift: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --deep: white;
+  --shade: black;
+  --sky: #0c231e;
+  --moon: var(--accent);
+  --berry: #d9484f;
+  --snow: white;
+  --drift: color-mix(in srgb, white 42%, transparent);
+  --stripe: color-mix(in srgb, var(--paper) 24%, transparent);
+  --gleam: white;
+  color-scheme: dark;
+}
+
 :root {
+  --base-paper: var(--paper);
+  --base-ink: var(--ink);
+}
+.night {
+  --paper: var(--sky);
+  --ink: var(--cream);
+}
+@media (width < 880px) {
+  [data-palette="yule"] {
+    --drift: color-mix(in srgb, white 50%, transparent);
+  }
+  .night-top {
+    --paper: var(--sky);
+    --ink: var(--cream);
+  }
+}
+/* A card that lies on the night like on any other page. */
+.day {
+  --paper: var(--base-paper);
+  --ink: var(--base-ink);
+}
+.night,
+.night-top,
+.day {
+  color: var(--ink);
+}
+
+:root,
+.night,
+.night-top,
+.day {
   /* Derived shades, matched to the Olive mockup (#895F30, #EDE5D1, #E1D5BE). */
   --ink-muted: color-mix(in srgb, var(--ink) 80%, var(--paper));
   --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
@@ -54,9 +172,11 @@
   --highlight: color-mix(in srgb, var(--accent-2) 20%, var(--paper));
   --accent-soft: color-mix(in srgb, var(--accent) 32%, var(--paper));
   /* Cards that float over the calendar (#F8F2E2). */
-  --popover: color-mix(in srgb, white 35%, var(--paper));
+  --popover: color-mix(in srgb, var(--lift) 35%, var(--paper));
   --on-ink: var(--paper);
+}
 
+:root {
   /* Height of the phone tab bar; what floats above it starts here. */
   --tab-bar: calc(68px + max(22px, env(safe-area-inset-bottom)));
 
@@ -86,13 +206,46 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-2: var(--accent-2);
+  --color-on-accent-2: var(--on-accent-2);
   --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-snow: var(--snow);
   --color-on-ink: var(--on-ink);
   --font-sans: var(--font-be-vietnam), "Segoe UI", system-ui, sans-serif;
 }
 
 html {
   color-scheme: light;
+}
+
+/* The night of the Christmas palettes, and what stands in it (components/noel). */
+.scene {
+  --horizon: color-mix(in srgb, var(--sky) 74%, var(--cream));
+  --far: color-mix(in srgb, var(--sky) 86%, var(--cream));
+  --tree: color-mix(in srgb, var(--sky) 86%, black);
+  --ground: var(--base-paper);
+  color: var(--snow);
+  background: linear-gradient(color-mix(in srgb, var(--sky) 88%, black), var(--sky) 45%, var(--horizon)) no-repeat;
+}
+.globe {
+  --tree: color-mix(in srgb, var(--sky) 80%, black);
+  color: var(--snow);
+  background: linear-gradient(color-mix(in srgb, var(--sky) 86%, black), var(--sky) 50%, color-mix(in srgb, var(--sky) 78%, var(--cream)));
+}
+@utility candy {
+  background-image: linear-gradient(45deg, var(--stripe) 25%, transparent 25% 50%, var(--stripe) 50% 75%, transparent 75%);
+  background-size: 16px 16px;
+}
+/* Its ground goes over into the page: no sky shows under it. */
+.scene-top {
+  --horizon: color-mix(in srgb, var(--sky) 84%, var(--cream));
+  background-size: 100% calc(100% - 3px);
+}
+[data-palette="knit"] .scene {
+  background: var(--sky);
+}
+[data-palette="yule"] .scene {
+  --ground: color-mix(in srgb, var(--base-ink) 88%, var(--base-paper));
 }
 
 /* The browser's own parts follow the palette too. */
@@ -165,6 +318,34 @@ body {
 @keyframes turn {
   to {
     transform: rotate(1turn);
+  }
+}
+
+/* A light bulb, the smoke of the house and a heart. */
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes smoke {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+    transform: translate(10px, -40px) scale(1.5);
+  }
+}
+@keyframes beat {
+  30% {
+    transform: scale(1.22);
+  }
+  55% {
+    transform: none;
   }
 }
 

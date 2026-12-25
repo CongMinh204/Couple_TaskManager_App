@@ -102,7 +102,7 @@ function LabelForm({ label, onClose }: { label?: LabelDto; onClose: () => void }
               aria-label={`Màu ${i + 1}`}
               onClick={() => setColor(c)}
               style={{ background: labelColor(c) }}
-              className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.14)] aria-checked:shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)]"
+              className="size-8 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_18%,transparent)] aria-checked:shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)]"
             />
           ))}
         </div>

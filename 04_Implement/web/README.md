@@ -156,3 +156,20 @@ K2, K4, K8 and K9, the 600 ms of H4 and where a habit in K7 leads were chosen wh
 | K9 | Deleting the completed tasks (S4) takes them out of the statistics and the day streak too. | `StatisticsService` |
 | K10 | A label opens what is behind it, for all days or for the pressed column: the completed tasks, the last one first, or the tasks its focus time went to, the most first. A task opens its details over the list (T14), and a change there changes the numbers. "Việc riêng tư" cannot be opened. | `label-popup.tsx` |
 | K11 | Days are picked in one month: the first press is the start, the next one the end, and a day before the start takes its place. The numbers change with "Xem". | `range-picker.tsx`, `span-pills.tsx` |
+
+### Added 25/12/2026
+
+Approved by the project owner: a clickable sample showed them first, now the mockup does (rows "Theme Noel"). The
+colour of the browser's bar in N1, the low windows of N2 and the 12 bulbs of N4 were chosen while coding and wait for a
+confirmation.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| N1 | For Christmas there are three palettes: "Đêm tuyết", which is the default, "Áo len" and "Đêm Noel", which is dark. "Ô liu", "Rừng xanh" and "Quán ăn" are hidden for now. Whoever has one of these saved sees "Đêm tuyết", and gets their own back once it is no longer `hidden`. The bar of the browser takes the colour of the top of the page. | `constants/palettes.ts` |
+| N2 | It snows in the sidebar, on phones behind the title, and in the ring of a timer: the denser, the more of today's tasks are done, and fainter behind words. The page has a few large, pale crystals; that of "Đêm Noel" has white snow. All of it is behind words and cards, and windows and forms have none. In a low window the landscape of the sidebar sinks, so that it is not behind the small month. | `lib/snow.ts`, `components/noel/` |
+| N3 | "Tuyết rơi" in Settings takes all the snow away, that of N6 too. The landscape and the stars stay. On a device that asks for less motion the snow stands still. | `settings.snowfall`, `use-palette.ts` |
+| N4 | The progress of today is a string of lights with a bulb for each task, one more on with each that is done. Of more than 12 tasks a bulb stands for some; the last one is on only when all are done. | `ornaments.tsx` |
+| N5 | The ring of a timer is a snow globe. The snow on its ground gets higher as the session goes on. | `snow-globe.tsx` |
+| N6 | The last task of today, the last habit of the day and the end of a focus session bring much snow and stars over the whole screen, for some 4 seconds. Everything can be pressed meanwhile. For the habits it takes the place of the paper of H16. | `lib/snow-party.ts` |
+| N7 | The days of the streak that goes on are a candy cane, in the list, in the details and in the statistics. The flame stays as it is (H16). | `habit-colors.ts` |
+| N8 | Both pictures wear a hat, and the logo is two baubles. While one of the three palettes is on, the songs of the winter come before the others (T12). | `avatar.tsx`, `logo.tsx`, `songRound()` |

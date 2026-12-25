@@ -8,9 +8,17 @@ export const HABIT_FILL: Record<HabitColor, string> = {
   muted: "bg-track",
 };
 
+/** The same for the streak that goes on: at Christmas a candy cane, with a light in the colour of `--gleam` on it. */
+export const HABIT_STREAK: Record<HabitColor, string> = {
+  "accent-2": "bg-accent-2 candy",
+  accent: "bg-accent candy",
+  ink: "bg-ink [--gleam:var(--paper)]",
+  muted: "bg-track",
+};
+
 /** What is written on it. */
 export const HABIT_ON: Record<HabitColor, string> = {
-  "accent-2": "text-ink",
+  "accent-2": "text-on-accent-2",
   accent: "text-on-accent",
   ink: "text-paper",
   muted: "text-ink",

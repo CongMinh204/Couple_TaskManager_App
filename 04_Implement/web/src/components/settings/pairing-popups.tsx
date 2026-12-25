@@ -112,7 +112,7 @@ export function CodePopup({ onClose, say }: PopupProps) {
         }
       >
         <div className="grid place-items-center py-1">
-          <Avatar name={name} src={found.avatarUrl} size={64} partner />
+          <Avatar name={name} src={found.avatarUrl} size={64} partner plain />
         </div>
       </Popup>
     );

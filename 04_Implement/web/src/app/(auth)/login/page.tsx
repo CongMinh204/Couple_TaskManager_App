@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
+import { PageSky } from "@/components/noel/night-sky";
 import { Logo } from "@/components/ui/logo";
 
 export const metadata: Metadata = { title: "Đăng nhập · Cúp pồ" };
@@ -9,6 +10,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
   return (
     <main className="relative flex min-h-dvh flex-1 overflow-hidden">
+      <PageSky on />
       <div aria-hidden className="absolute top-[70px] -left-[90px] size-[280px] rounded-full bg-[color-mix(in_srgb,var(--accent-2)_35%,var(--paper))]" />
       <div aria-hidden className="absolute top-[330px] -right-[80px] size-[220px] rounded-full bg-[color-mix(in_srgb,var(--accent)_45%,var(--paper))] opacity-70" />
       <div className="relative mx-auto flex w-full max-w-[420px] flex-col px-7 pb-12">

@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { SnowGlobe } from "@/components/noel/snow-globe";
 import { PriorityChip } from "@/components/tasks/task-bits";
 import { clock } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
@@ -49,9 +50,10 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
         </b>
       </div>
       <div className="@container relative grid size-[190px] place-items-center self-center min-[880px]:size-[260px] wide:my-auto wide:size-[clamp(240px,100dvh-440px,440px)]">
+        <SnowGlobe gone={1 - part} className="inset-[6.8%] min-[880px]:inset-[5%]" />
         <Arc size={190} part={part} className={`min-[880px]:hidden ${paused ? "opacity-50" : ""}`} />
         <Arc size={260} part={part} className={`hidden min-[880px]:block ${paused ? "opacity-50" : ""}`} />
-        <div className="relative text-center">
+        <div className="night relative text-center">
           <div className="text-[13px] text-ink-muted">{TYPE_LABELS[session.type]}</div>
           <div role="timer" className="text-[47px] leading-[1.05] font-semibold tracking-[-0.03em] min-[880px]:text-[25cqw]">
             {countdownText(left)}

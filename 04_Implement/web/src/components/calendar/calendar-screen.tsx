@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { TitleSky } from "@/components/noel/night-sky";
+import { SnowCap } from "@/components/noel/ornaments";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { SidebarExtra } from "@/components/shell/sidebar-extra";
 import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
@@ -75,7 +77,10 @@ const todayButton = "inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px
 export function CalendarLoading() {
   return (
     <main className="px-[18px] pt-11 min-[880px]:px-9 min-[880px]:pt-7">
-      <h1 className={`${title} leading-[1.15]`}>Lịch</h1>
+      <div className="night-top relative">
+        <TitleSky className="-inset-x-[18px] -top-11" />
+        <h1 className={`${title} leading-[44px] min-[880px]:leading-[1.15]`}>Lịch</h1>
+      </div>
     </main>
   );
 }
@@ -191,7 +196,10 @@ export function CalendarScreen() {
     const arrow = "-m-3 p-3";
     return (
       <main className="flex flex-col gap-3.5 px-[18px] pt-11 pb-8">
-        <h1 className={title}>Lịch</h1>
+        <div className="night-top relative">
+          <TitleSky className="-inset-x-[18px] -top-11" />
+          <h1 className={title}>Lịch</h1>
+        </div>
         <ViewSwitch />
         <div className="flex items-center justify-between">
           <PillSwitch label="Kiểu xem" value={view} options={VIEWS} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
@@ -261,8 +269,9 @@ export function CalendarScreen() {
             <Link
               href={`/tasks/new?date=${day}`}
               scroll={false}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper"
+              className="relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper"
             >
+              <SnowCap />
               <Icon name="plus" size={16} />
               Thêm việc
             </Link>
@@ -305,7 +314,8 @@ export function CalendarScreen() {
     // The hours scroll inside the screen, between the header and the tab bar.
     <main className="flex h-[calc(100dvh-var(--tab-bar))] flex-col">
       <div className="flex flex-col gap-2.5 px-3.5 pt-11 pb-2">
-        <div className="flex items-center">
+        <div className="night-top relative flex items-center">
+          <TitleSky className="-inset-x-3.5 -top-11" />
           <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
           <AccountMenu className="grid size-11 flex-none place-items-center" />
         </div>
@@ -333,7 +343,7 @@ export function CalendarScreen() {
       {summary ? (
         <section
           aria-label="Chi tiết việc"
-          className="fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--ink)_45%,transparent)]"
+          className="fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)]"
         >
           {summary}
         </section>
@@ -343,8 +353,9 @@ export function CalendarScreen() {
             href={`/tasks/new?date=${day}`}
             scroll={false}
             aria-label="Thêm việc"
-            className="fixed right-[18px] bottom-[calc(var(--tab-bar)+10px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--ink)_60%,transparent)]"
+            className="fixed right-[18px] bottom-[calc(var(--tab-bar)+10px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)]"
           >
+            <SnowCap />
             <Icon name="plus" size={26} />
           </Link>
         )

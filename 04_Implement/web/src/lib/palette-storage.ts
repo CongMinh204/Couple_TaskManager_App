@@ -1,9 +1,10 @@
-import { DEFAULT_PALETTE, isPalette, type Palette } from "@/constants/palettes";
+import { DEFAULT_PALETTE, SHOWN_PALETTES, shownPalette, type Palette } from "@/constants/palettes";
 
 const KEY = "cuppo-palette";
 
 /** Applies a palette to <html> and remembers it on this device (no flash on next load). */
-export function applyPalette(palette: Palette) {
+export function applyPalette(saved: Palette) {
+  const palette = shownPalette(saved);
   document.documentElement.dataset.palette = palette;
   try {
     localStorage.setItem(KEY, palette);
@@ -20,6 +21,4 @@ export function forgetPalette() {
 }
 
 /** Inline script run before the first paint (see layout.tsx). */
-export const PALETTE_BOOT_SCRIPT = `try{var p=localStorage.getItem(${JSON.stringify(KEY)});if(p==="olive"||p==="jungle"||p==="diner")document.documentElement.dataset.palette=p}catch(e){}`;
-
-export { isPalette };
+export const PALETTE_BOOT_SCRIPT = `try{var p=localStorage.getItem(${JSON.stringify(KEY)});if(${JSON.stringify(SHOWN_PALETTES)}.includes(p))document.documentElement.dataset.palette=p}catch(e){}`;

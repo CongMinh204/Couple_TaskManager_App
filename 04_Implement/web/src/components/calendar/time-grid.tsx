@@ -214,7 +214,7 @@ export function TimeGrid({
             ref={(el) => {
               if (el) el.style.top = `${Math.max(4, Math.min(openTop - 9, height - el.offsetHeight - 4))}px`;
             }}
-            className="absolute z-[3] w-[330px] rounded-xl bg-popover p-4 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--ink)_50%,transparent)]"
+            className="absolute z-[3] w-[330px] rounded-xl bg-popover p-4 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--shade)_50%,transparent)]"
             style={onRight ? { left: side } : { right: side }}
           >
             {detail}

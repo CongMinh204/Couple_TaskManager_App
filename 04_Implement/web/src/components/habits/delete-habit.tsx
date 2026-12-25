@@ -25,7 +25,7 @@ export function DeleteHabit({ id, onClose, onDeleted }: { id?: string; onClose: 
             Không
           </Button>
           <Button
-            className="!bg-danger !text-white"
+            className="!bg-danger !text-on-danger"
             disabled={remove.isPending}
             onClick={() => id && remove.mutate(id, { onSuccess: onDeleted, onSettled: onClose })}
           >

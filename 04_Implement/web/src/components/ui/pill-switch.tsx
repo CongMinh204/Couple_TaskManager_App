@@ -27,7 +27,7 @@ export function PillSwitch<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={`rounded-full whitespace-nowrap text-ink-muted aria-pressed:bg-paper aria-pressed:font-semibold aria-pressed:text-ink ${item} ${
-            raised ? "font-medium aria-pressed:shadow-[0_1px_3px_color-mix(in_srgb,var(--ink)_18%,transparent)]" : ""
+            raised ? "font-medium aria-pressed:shadow-[0_1px_3px_color-mix(in_srgb,var(--shade)_18%,transparent)]" : ""
           }`}
         >
           {o.label}

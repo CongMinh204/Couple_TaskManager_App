@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { TitleSky } from "@/components/noel/night-sky";
+import { SnowCap } from "@/components/noel/ornaments";
 import { ViewNote, ViewPill } from "@/components/shell/view-switch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Fold } from "@/components/ui/fold";
@@ -11,9 +13,11 @@ import { Toast } from "@/components/ui/toast";
 import { message } from "@/constants/messages";
 import { useArchiveHabit, useCheckIn, useHabits } from "@/hooks/use-habits";
 import { Turn, useCards, useLeave, useTurns, type Side } from "@/hooks/use-motion";
+import { useSnowParties } from "@/hooks/use-palette";
 import { useViewing } from "@/hooks/use-viewing";
 import { isDue } from "@/lib/habits";
 import { burst, move } from "@/lib/motion";
+import { snowParty } from "@/lib/snow-party";
 import type { HabitDto } from "@/server/dtos/habit";
 import { ChainDates } from "./day-chain";
 import { DeleteHabit } from "./delete-habit";
@@ -75,6 +79,7 @@ export function HabitListScreen() {
   const list = useHabits(ownerId);
   const checkIn = useCheckIn();
   const archive = useArchiveHabit();
+  const parties = useSnowParties();
   const [archiveOpen, setArchiveOpen] = useState(false);
   /** The habit to delete, while the dialog asks. */
   const [deleting, setDeleting] = useState<string>();
@@ -94,8 +99,9 @@ export function HabitListScreen() {
     checkIn.mutate({ id: habit.id, date: today, delta });
     const isLast = !habit.isDoneToday && habit.todayCount + delta >= habit.dailyTarget && isDue(habit, today) && doneCount + 1 === due.length;
     if (!isLast) return;
-    // The day is done: after the flame it rains paper.
-    for (const from of [summary.current, card.querySelector("button")]) burst(from, "paper", 130, 760);
+    // The day is done: after the flame it rains paper, or much snow.
+    if (parties) snowParty();
+    else for (const from of [summary.current, card.querySelector("button")]) burst(from, "paper", 130, 760);
     const pop = [{ scale: 1 }, { scale: 1.18, offset: 0.4 }, { scale: 1 }];
     move(summary.current, pop, { duration: 620, delay: 700, easing: "ease-out" });
   }
@@ -103,7 +109,8 @@ export function HabitListScreen() {
   return (
     <main className={`flex flex-1 flex-col px-[18px] pt-11 min-[880px]:px-9 min-[880px]:py-7 ${empty ? "" : "pb-[78px]"}`}>
       <div className="relative flex flex-1 flex-col gap-3.5 min-[880px]:gap-4">
-        <div className="flex items-center gap-3">
+        <div className="night-top relative flex items-center gap-3">
+          <TitleSky className="-inset-x-[18px] -top-11" />
           <div className="flex-1">
             <h1 className="text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Thói quen</h1>
             {(!list.data || due.length > 0) && (
@@ -122,8 +129,9 @@ export function HabitListScreen() {
             <Link
               href="/habits/new"
               scroll={false}
-              className="hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
+              className="relative hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
             >
+              <SnowCap />
               <Icon name="plus" size={16} />
               Thêm thói quen
             </Link>
@@ -201,6 +209,7 @@ export function HabitListScreen() {
           aria-label="Thêm thói quen"
           className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper min-[880px]:hidden"
         >
+          <SnowCap />
           <Icon name="plus" size={26} strokeWidth={2.2} />
         </Link>
       )}

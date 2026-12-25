@@ -29,6 +29,8 @@ export interface SessionUserDto {
 /** Settings values (SDD 2.7.2) in camelCase. */
 export interface Settings {
   palette: Palette;
+  /** It snows in the Christmas palettes. */
+  snowfall: boolean;
   weekStart: number;
   defaultLeadMinutes: number | null;
   allDayReminderTime: string;

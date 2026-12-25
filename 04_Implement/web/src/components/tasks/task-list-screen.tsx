@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AccountMenu } from "@/components/shell/account-menu";
+import { Lights, SnowCap } from "@/components/noel/ornaments";
 import { PageHeader } from "@/components/shell/page-header";
 import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
@@ -86,8 +87,9 @@ export function TaskListScreen() {
                   <Link
                     href="/tasks/new"
                     scroll={false}
-                    className="hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
+                    className="relative hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
                   >
+                    <SnowCap />
                     <Icon name="plus" size={16} />
                     Thêm việc
                   </Link>
@@ -120,7 +122,8 @@ export function TaskListScreen() {
                   )}
                 </span>
               </div>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track">
+              <Lights done={doneToday} total={todays.length} className="hidden noel:block" />
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
                 <div
                   className="h-full rounded-full bg-ink transition-[width] duration-300"
                   style={{
@@ -255,8 +258,9 @@ export function TaskListScreen() {
               href="/tasks/new"
               scroll={false}
               aria-label="Thêm việc"
-              className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--ink)_60%,transparent)] min-[880px]:hidden"
+              className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)] min-[880px]:hidden"
             >
+              <SnowCap />
               <Icon name="plus" size={26} strokeWidth={2.2} />
             </Link>
           )}

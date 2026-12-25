@@ -7,7 +7,7 @@ import { addDays, weekdayLabel } from "@/lib/calendar";
 import { CHAIN_DAYS, chainDays, chainParts, isDue, streakStart } from "@/lib/habits";
 import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
-import { HABIT_FILL, HABIT_ON, HABIT_PALE } from "./habit-colors";
+import { HABIT_ON, HABIT_PALE, HABIT_STREAK } from "./habit-colors";
 import { Tick } from "./tick";
 
 const WEEK = 7;
@@ -65,7 +65,7 @@ function drawIn(chain: HTMLElement, count: number, wait: number) {
 
 /** A light on the bands of the current streak, which runs along the whole chain. */
 const GLEAM =
-  "after:absolute after:inset-y-0 after:left-(--back) after:w-[100cqw] after:[transform:translateX(calc(-50%-70px))] after:animate-[gleam_4.6s_cubic-bezier(0.45,0,0.45,1)_var(--beat)_infinite] after:bg-[linear-gradient(100deg,transparent_calc(50%-60px),color-mix(in_srgb,var(--paper)_60%,transparent)_50%,transparent_calc(50%+60px))]";
+  "after:absolute after:inset-y-0 after:left-(--back) after:w-[100cqw] after:[transform:translateX(calc(-50%-70px))] after:animate-[gleam_4.6s_cubic-bezier(0.45,0,0.45,1)_var(--beat)_infinite] after:bg-[linear-gradient(100deg,transparent_calc(50%-60px),color-mix(in_srgb,var(--gleam)_60%,transparent)_50%,transparent_calc(50%+60px))]";
 
 export type ChainHabit = Pick<
   HabitDto,
@@ -92,7 +92,7 @@ export function DayChain({ habit, today, className }: { habit: ChainHabit; today
 
   const { color, startDate } = habit;
   const since = streakStart(habit, today);
-  const look = (current: boolean) => (current ? `${HABIT_FILL[color]} border-ink` : `${HABIT_PALE[color]} border-outline`);
+  const look = (current: boolean) => (current ? `${HABIT_STREAK[color]} border-ink` : `${HABIT_PALE[color]} border-outline`);
   const done = new Set(habit.recentDays);
   const days = chainDays(habit, done, today, count);
   const isDone = days[count - 1]?.state === "done";
