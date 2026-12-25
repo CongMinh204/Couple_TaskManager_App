@@ -1,0 +1,31 @@
+# Puts a backup back, only by hand. README.md says when and how.
+name: restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Number of a backup run (the end of its address). Empty: the last good one."
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the file
+        run: |
+          run=${RUN:-$(gh run list --workflow backup.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')}
+          gh run download "$run" --name cuppo --dir saved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+      - name: Put it back
+        run: bash restore.sh saved/*
+        env:
+          DATABASE_URL: ${{ secrets.RESTORE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}

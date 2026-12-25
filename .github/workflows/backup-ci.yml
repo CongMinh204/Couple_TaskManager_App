@@ -1,0 +1,17 @@
+name: backup CI
+
+on:
+  push:
+    paths: ["04_Implement/backup/**", "04_Implement/web/supabase/**", ".github/workflows/backup-ci.yml"]
+  pull_request:
+    paths: ["04_Implement/backup/**", "04_Implement/web/supabase/**", ".github/workflows/backup-ci.yml"]
+
+jobs:
+  # Made-up data only. The real backup runs in a private repository (04_Implement/backup/README.md).
+  round-trip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --global supabase@3
+      - run: bash 04_Implement/backup/test/round-trip.sh
