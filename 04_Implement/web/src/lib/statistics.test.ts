@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayRange, LabelStatDto, StatSpan } from "@/server/dtos/statistics";
 import type { LabelDto } from "@/server/dtos/task";
 import { labelQuerySchema, statisticsQuerySchema } from "@/shared/statistics-schema";
+import { monthRange, yearRange } from "./calendar";
 import { PRIVATE } from "./focus-history";
 import {
   barRanges,
@@ -17,6 +18,7 @@ import {
   percentsOf,
   previousRange,
   summarize,
+  takeWhole,
   type DoneTask,
   type FocusTime,
 } from "./statistics";
@@ -126,6 +128,24 @@ describe("picked days", () => {
     expect(fits("2026-12-13", TODAY)).toBe(false);
     expect(fits("2023-12-13", TODAY)).toBe(true);
     expect(fits("2023-12-12", TODAY)).toBe(false);
+  });
+
+  it("can be a whole month or year, up to today", () => {
+    const week = { from: "2026-12-06", to: TODAY };
+    const january = monthRange("2026-01-01");
+    expect(takeWhole(week, january, "from", TODAY)).toEqual(january);
+    expect(takeWhole(week, yearRange("2025-06-01"), "from", TODAY)).toEqual({ from: "2025-01-01", to: "2025-12-31" });
+    expect(takeWhole(week, monthRange(TODAY), "from", TODAY)).toEqual({ from: "2026-12-01", to: TODAY });
+  });
+
+  it("keep their first day while the last one is picked", () => {
+    const start = { from: "2026-01-05", to: "2026-01-10" };
+    const pick = (day: string) => takeWhole(start, monthRange(day), "to", TODAY);
+    expect(pick("2026-03-01")).toEqual({ from: "2026-01-05", to: "2026-03-31" });
+    expect(pick("2026-01-01")).toEqual({ from: "2026-01-05", to: "2026-01-31" });
+    expect(pick(TODAY)).toEqual({ from: "2026-01-05", to: TODAY });
+    // A month before the first day takes the place of both.
+    expect(pick("2025-11-01")).toEqual({ from: "2025-11-01", to: "2025-11-30" });
   });
 
   it("are what the API takes, or a period", () => {

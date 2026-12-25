@@ -12,9 +12,12 @@ import {
   rangeTitle,
   taskDay,
   threeDays,
+  twelveYears,
   weekDays,
   weekRange,
   weekdayHeaders,
+  yearMonths,
+  yearRange,
 } from "./calendar";
 
 function task(over: Partial<TaskDto>): TaskDto {
@@ -81,6 +84,29 @@ describe("week and month grids", () => {
   });
   it("needs no leading cell when the month starts on the first day of the week", () => {
     expect(monthCells("2026-06-10", 1)[0]).toBe("2026-06-01"); // 1 June 2026 is a Monday
+  });
+});
+
+describe("whole months and years", () => {
+  it("has the months of a year, also of a leap year", () => {
+    const months = yearMonths("2028-05-20");
+    expect(months).toHaveLength(12);
+    expect([months[0], months[1], months[11]]).toEqual([
+      { from: "2028-01-01", to: "2028-01-31" },
+      { from: "2028-02-01", to: "2028-02-29" },
+      { from: "2028-12-01", to: "2028-12-31" },
+    ]);
+    expect(yearRange("2028-05-20")).toEqual({ from: "2028-01-01", to: "2028-12-31" });
+  });
+  it("has twelve years up to this one, then the twelve before them", () => {
+    const ends = (date: string) => {
+      const years = twelveYears(date, "2026-12-12");
+      expect(years).toHaveLength(12);
+      return [years[0].from, years[11].to];
+    };
+    expect(ends("2026-01-01")).toEqual(["2015-01-01", "2026-12-31"]);
+    expect(ends("2015-06-30")).toEqual(["2015-01-01", "2026-12-31"]);
+    expect(ends("2014-12-31")).toEqual(["2003-01-01", "2014-12-31"]);
   });
 });
 

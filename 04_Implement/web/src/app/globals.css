@@ -173,6 +173,8 @@
   --accent-soft: color-mix(in srgb, var(--accent) 32%, var(--paper));
   /* Cards that float over the calendar (#F8F2E2). */
   --popover: color-mix(in srgb, var(--lift) 35%, var(--paper));
+  /* The track on such a card: in the dark the other one hardly differs from it. */
+  --popover-track: color-mix(in srgb, var(--ink) 12%, var(--popover));
   --on-ink: var(--paper);
 }
 
@@ -203,6 +205,7 @@
   --color-highlight: var(--highlight);
   --color-accent-soft: var(--accent-soft);
   --color-popover: var(--popover);
+  --color-popover-track: var(--popover-track);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-2: var(--accent-2);

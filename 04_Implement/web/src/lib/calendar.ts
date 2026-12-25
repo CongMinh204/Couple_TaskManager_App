@@ -41,6 +41,26 @@ export function monthRange(date: string): { from: string; to: string } {
   return { from: fmt(y, m, 1), to: fmt(y, m, daysInMonth(y, m)) };
 }
 
+export function yearRange(date: string): { from: string; to: string } {
+  const { y } = parse(date);
+  return { from: fmt(y, 1, 1), to: fmt(y, 12, 31) };
+}
+
+const twelve = <T>(each: (i: number) => T): T[] => Array.from({ length: 12 }, (_, i) => each(i));
+
+/** The twelve months of the year of `date`. */
+export function yearMonths(date: string): { from: string; to: string }[] {
+  const { y } = parse(date);
+  return twelve((i) => monthRange(fmt(y, i + 1, 1)));
+}
+
+/** Twelve years with that of `date` among them. They go on in twelves, back from the year of `last`. */
+export function twelveYears(date: string, last: string): { from: string; to: string }[] {
+  const latest = parse(last).y;
+  const end = latest - 12 * Math.floor((latest - parse(date).y) / 12);
+  return twelve((i) => yearRange(fmt(end - 11 + i, 1, 1)));
+}
+
 /** The seven days containing `date`, starting on the user's first day of the week. */
 export function weekRange(date: string, weekStart: number): { from: string; to: string } {
   const startDay = weekStart % 7; // 7 (Sunday) -> 0

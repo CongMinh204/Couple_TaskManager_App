@@ -155,7 +155,7 @@ K2, K4, K8 and K9, the 600 ms of H4 and where a habit in K7 leads were chosen wh
 | K8 | `GET /api/statistics` takes `from` and `to` instead of `period`, and also returns `onTime`, `focusChange`, `today`, `recentDays` and the labels, days and sessions of each bar, more than SDD 4.3.31. `GET /api/statistics/compare` takes the partner as `ownerId`. New are `/api/statistics/completed` and `/api/statistics/focus`, for K10. | `server/dtos/statistics.ts` |
 | K9 | Deleting the completed tasks (S4) takes them out of the statistics and the day streak too. | `StatisticsService` |
 | K10 | A label opens what is behind it, for all days or for the pressed column: the completed tasks, the last one first, or the tasks its focus time went to, the most first. A task opens its details over the list (T14), and a change there changes the numbers. "Việc riêng tư" cannot be opened. | `label-popup.tsx` |
-| K11 | Days are picked in one month: the first press is the start, the next one the end, and a day before the start takes its place. The numbers change with "Xem". | `range-picker.tsx`, `span-pills.tsx` |
+| K11 | Days are picked in one month: the first press is the start, the next one the end, and a day before the start takes its place. The month and the year over the days are two buttons, which show 12 months or 12 years instead. A press there takes all of it up to today, and then shows its days or months, for those who want a part of it; while the end is picked, only the end moves. The arrows turn what is shown: a month, a year or 12 years. The numbers change with "Xem". | `range-picker.tsx`, `span-pills.tsx`, `takeWhole()` |
 
 ### Added 25/12/2026
 

@@ -29,6 +29,15 @@ export const daysIn = ({ from, to }: DayRange) => Math.round((Date.parse(to) - D
 /** Days in the right order, and not more than `MOST_YEARS`. */
 export const fitsRange = ({ from, to }: DayRange) => from <= to && from > addMonths(to, -12 * MOST_YEARS);
 
+/**
+ * The days after a press on a whole month or year, which ends today at the latest. It takes the place of the range, or
+ * only moves the last day while that one is being picked.
+ */
+export function takeWhole(range: DayRange, whole: DayRange, picking: keyof DayRange, today: string): DayRange {
+  const to = whole.to < today ? whole.to : today;
+  return { from: picking === "to" && range.from <= to ? range.from : whole.from, to };
+}
+
 /** What a bar stands for when someone picks the days. */
 export function unitOf(range: DayRange): BarUnit {
   const days = daysIn(range);
