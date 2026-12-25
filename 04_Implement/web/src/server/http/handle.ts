@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AppError } from "@/shared/errors/app-errors";
 import type { ApiResponse } from "@/server/dtos/api-response";
+import { reportProblem } from "./report-problem";
 
 export function ok<T>(data: T, status = 200) {
   return NextResponse.json<ApiResponse<T>>({ ok: true, data, error: null }, { status });
@@ -23,6 +24,7 @@ export async function handle<T>(body: () => Promise<T>, status = 200) {
       return fail(400, "MSG02", fields);
     }
     console.error(error);
+    await reportProblem(error);
     return fail(500, "ERROR");
   }
 }

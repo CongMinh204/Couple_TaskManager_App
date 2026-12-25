@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { withSerwist } from "@serwist/turbopack";
 
+// Which version of the app a report comes from. Vercel sets both.
+const release = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
+const deployment = process.env.VERCEL_ENV ?? "local";
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_DEPLOYMENT: deployment },
   // Cache Components is off: with it on, the Serwist route ignores its
   // `dynamic = "force-static"` export and would bundle the service worker with
   // esbuild at request time on Vercel. Data is fetched on the client with
@@ -32,4 +38,25 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSerwist(nextConfig);
+const config = withSerwist(nextConfig);
+
+// Error reports (README, E1-E3). Without the address of Sentry, as on a computer, the app is built as if they were not
+// there. With the token of Sentry too, a build sends it the source maps, so that a report shows the lines of src/, and
+// removes them from the website.
+export default process.env.NEXT_PUBLIC_SENTRY_DSN
+  ? withSentryConfig(config, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      release: { name: release || undefined, setCommits: false },
+      sourcemaps: { delete: true },
+      // A report without line numbers is better than a new version that cannot be released.
+      errorHandler: (error) => console.warn("Sentry got no source maps:", error.message),
+      // Only errors: nothing is measured, and Sentry learns nothing about the builds.
+      telemetry: false,
+      tunnelRoute: false,
+      routeManifestInjection: false,
+      buildTimeInstrumentation: false,
+      silent: true,
+    })
+  : config;

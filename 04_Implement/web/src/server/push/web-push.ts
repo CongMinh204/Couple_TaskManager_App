@@ -1,5 +1,6 @@
 import "server-only";
 import { sendNotification, setVapidDetails, WebPushError } from "web-push";
+import { reportProblem } from "@/server/http/report-problem";
 import { serverEnv } from "@/shared/config/server-env";
 
 export interface PushTarget {
@@ -36,6 +37,7 @@ export async function sendPush(target: PushTarget, message: PushMessage): Promis
       return "gone";
     }
     console.error("push failed", error instanceof WebPushError ? error.statusCode : error);
+    await reportProblem(error);
     return "failed";
   }
 }

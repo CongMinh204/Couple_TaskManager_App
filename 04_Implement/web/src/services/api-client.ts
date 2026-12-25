@@ -1,8 +1,12 @@
 import type { ApiError, ApiResponse } from "@/server/dtos/api-response";
 
 export class ApiClientError extends Error {
-  constructor(readonly error: ApiError) {
-    super(error.code);
+  /** `answered` is false when the server broke off, for instance at its time limit: then it has reported nothing. */
+  constructor(
+    readonly error: ApiError,
+    readonly answered = true,
+  ) {
+    super(answered ? error.code : `no answer, status ${error.status}`);
   }
 }
 
@@ -27,7 +31,7 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
     window.location.assign("/login");
   }
   if (!body || !body.ok) {
-    throw new ApiClientError(body?.error ?? { code: "ERROR", status: res.status });
+    throw new ApiClientError(body?.error ?? { code: "ERROR", status: res.status }, Boolean(body));
   }
   return body.data;
 }

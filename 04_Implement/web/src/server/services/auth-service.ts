@@ -9,7 +9,7 @@ export class AuthService {
   /** Exchanges the OAuth code for a session stored in httpOnly cookies. */
   async exchangeCode(code: string): Promise<User> {
     const { data, error } = await this.db.auth.exchangeCodeForSession(code);
-    if (error || !data.user) throw new UnauthorizedError();
+    if (error || !data.user) throw new UnauthorizedError(error);
     return data.user;
   }
 

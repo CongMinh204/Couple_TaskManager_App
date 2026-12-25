@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { reportProblem } from "@/server/http/report-problem";
 import { supabaseForRequest } from "@/server/persistence/supabase-server";
 import { AuthService } from "@/server/services/auth-service";
 import { ProfileService } from "@/server/services/profile-service";
+import { AppError } from "@/shared/errors/app-errors";
 
 /**
  * GET /auth/callback (SDD 4.1.1 AuthController). Exchanges the code for a
@@ -15,7 +17,14 @@ export async function GET(request: NextRequest) {
   const timeZone = url.searchParams.get("tz");
   const failed = new URL("/login?error=1", url.origin);
 
-  if (!code || url.searchParams.get("error")) return NextResponse.redirect(failed);
+  const refusal = url.searchParams.get("error");
+  if (!code || refusal) {
+    // "access_denied" is a person who pressed "Cancel" at Google. With anything else, nobody can sign in.
+    if (refusal && refusal !== "access_denied") {
+      await reportProblem(new AppError(401, url.searchParams.get("error_code") ?? refusal, "sign-in refused"));
+    }
+    return NextResponse.redirect(failed);
+  }
 
   try {
     const db = await supabaseForRequest();
@@ -24,6 +33,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/", url.origin));
   } catch (error) {
     console.error("sign-in failed", error);
+    await reportProblem(error);
     return NextResponse.redirect(failed);
   }
 }

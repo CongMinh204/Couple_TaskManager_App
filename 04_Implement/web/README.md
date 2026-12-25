@@ -25,6 +25,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 | `VAPID_SUBJECT` | `mailto:` address of the developer |
 | `JOB_SECRET` | `openssl rand -hex 32`; the same value goes into Supabase Vault as `job_secret` |
 | `SPIKE_ACCESS_CODE` | Phase 0 only: any code of 8+ characters, protects `/spike` |
+| `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | The Sentry integration sets them on Vercel (see "Error reports"). Empty locally: then nothing is reported |
 
 Never commit `.env.local`; on Vercel set them in Project Settings → Environment Variables.
 
@@ -52,6 +53,21 @@ the service worker at request time on Vercel.
 2. Supabase → Authentication → Sign In / Providers → Google: paste the client ID and secret, enable.
 3. Supabase → Authentication → URL Configuration: Site URL `https://<your-app>.vercel.app`,
    redirect URLs `https://<your-app>.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback` for dev).
+
+## Error reports (Sentry, free plan)
+
+1. Vercel → Marketplace → Sentry → Install: plan Developer (free), connected to this project. It makes the account at
+   Sentry and sets the four values above. Then deploy once more.
+2. Sentry → Settings → Security & Privacy: turn on "Prevent Storing of IP Addresses".
+3. Sentry → Monitors: a new uptime monitor for `https://<your-app>.vercel.app/api/health`, every 5 minutes. It sends an
+   e-mail when the website or its database is not there.
+
+What is reported, and what never leaves the app, is under E1 and E2 below.
+
+## Backup
+
+The free plan of Supabase keeps none. [`04_Implement/backup`](../backup/README.md) saves the data every night in a
+private repository, and says how to bring it back.
 
 ## Phase 0 spikes: how to run them
 
@@ -181,3 +197,11 @@ confirmation.
 | V1 | From 1180 px the partner's view has "Ngày của Linh" where the user's own tasks have their details: the session they are in and what they have focused today, the tasks of both by hour side by side, and the habits that are due today with their streaks. A label that filters the list does not filter these. It never says that both are free: private tasks of the partner are not told (BR-05). | `partner-day.tsx` |
 | V2 | From 1360 px the tools are in two rows and the list is in two columns. The groups stay whole and in their order, and they are only divided again when one comes or goes, so nothing moves to the other column while tasks are ticked. The panel is 27% of the window, from 360 to 480 px. | `task-list-screen.tsx`, `cutInTwo()` |
 | V3 | "Hôm nay" and the screens under it have the small month of the calendar in the sidebar too (C1). A day opens the calendar there. | `today-month.tsx` |
+
+Error reports, asked for by the project owner. How they work was chosen while coding and waits for a confirmation.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| E1 | An error that the code does not expect goes to Sentry, from the server and from the browser. A refusal (wrong input, not signed in, not found) and a lost network are none. The browser loads Sentry three seconds after the page, or at the first error, and sends its reports through `/api/problems`, so that an ad blocker does not stop them. The same error is sent once an hour, and no more than 20 of them: the free plan takes 5,000 a month. No screen changes. | `lib/report-problem.ts`, `server/http/report-problem.ts` |
+| E2 | A report is built anew from the fields named in the code: the error and its place in `src/`, the path of the page with `:id` for ids, the browser, the version, and the requests just before. Texts in quotation marks, e-mail addresses and ids are cut out of messages. So no names of tasks, nothing typed or pressed, no rows of the database, no cookies and no IP addresses are in it. Everything else that the text of an error says is sent, so an error never gets a person's words without quotation marks. | `lib/problem-report.ts` |
+| E3 | `GET /api/health` answers 200 while the website reaches its database, otherwise 503, and tells nothing else. | `app/api/health` |

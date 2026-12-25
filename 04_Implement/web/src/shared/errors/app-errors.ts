@@ -17,8 +17,9 @@ export class ValidationError extends AppError {
 }
 
 export class UnauthorizedError extends AppError {
-  constructor() {
+  constructor(cause?: unknown) {
     super(401, "UNAUTHORIZED", "sign-in required");
+    this.cause = cause;
   }
 }
 

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PLACE_HEADER } from "@/server/http/problem";
 
 /** Pages reachable without a session. API routes answer 401 themselves. */
 const PUBLIC_PATHS = ["/login", "/auth/", "/spike", "/api/"];
@@ -9,6 +10,7 @@ const PUBLIC_PATHS = ["/login", "/auth/", "/spike", "/api/"];
  * signed-out users to the login screen (SDD 1.2.2, middleware).
  */
 export async function proxy(request: NextRequest) {
+  request.headers.set(PLACE_HEADER, `${request.method} ${request.nextUrl.pathname}`);
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
