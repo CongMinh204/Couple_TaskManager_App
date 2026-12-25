@@ -1,5 +1,5 @@
 /**
- * Sample data for trying the app by hand. Writes to the database in .env.local.
+ * Sample data for trying the app by hand. Writes to the database in .env.local, and adds nothing to the real one.
  *
  *   npm run sample -- add <email> [a|b]  add sample labels, series, tasks, sub-tasks, timer sessions and
  *                                      habits; the two sets differ, so give each partner their own
@@ -22,6 +22,12 @@ const TAG = "[Mẫu]";
 const [action, email, set = "a"] = process.argv.slice(2);
 if (!["add", "status", "remove"].includes(action) || !email || !["a", "b"].includes(set)) {
   console.error("Usage: npm run sample -- <add|status|remove> <email> [a|b]");
+  process.exit(1);
+}
+
+// The project of the official site (README, "Two databases"). "status" and "remove" still work there.
+if (action === "add" && process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("qlnuasnivpkgypkbjfju")) {
+  console.error('This is the real database. Sample data goes into the one for trying things: README, "Two databases".');
   process.exit(1);
 }
 

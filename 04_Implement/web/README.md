@@ -29,6 +29,45 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Never commit `.env.local`; on Vercel set them in Project Settings → Environment Variables.
 
+## Two databases
+
+**Not all there yet: `cuppo-dev` is made (`kigjiacreahzgxmgtuyv`, 2026-12-25) and the Supabase CLI is linked to it, but
+`npm run dev` and the previews work on the real one until steps 2 and 3 below are done.** Take this line out afterwards.
+
+| Supabase project | Who works on it |
+|---|---|
+| `cuppo` (`qlnuasnivpkgypkbjfju`), the real one | Only the official site: the values for **Production** on Vercel |
+| `cuppo-dev`, for trying things | `npm run dev` on a computer (`.env.local`), and the previews of Vercel: every branch but `main` |
+
+The Supabase CLI is then linked to `cuppo-dev`, so a command that names no project cannot reach anybody's data. A change
+of the tables goes there first, then to the real one, right after a backup:
+
+```bash
+cat supabase/.temp/project-ref                        # look first: which project is linked
+npx supabase db push --remote                         # cuppo-dev
+npx supabase db push --remote=qlnuasnivpkgypkbjfju    # the real one, before the code that needs it goes to main
+```
+
+The first migration (20261219000000) takes away what a new project hands out by itself, so that every project comes out
+like the real one. It is older than what the real one has, so the first push there needs `--include-all`. Restores make
+the tables from the migrations the real database has recorded: push it there once, and they come out right too.
+
+Set `cuppo-dev` up, once:
+
+1. Supabase → New project: `cuppo-dev`, Singapore, free plan. Then `npx supabase link <ref>` and
+   `npx supabase db push --remote`. Its every-minute job does nothing, because the two secrets for it are missing there.
+   After a week without use a free project is paused: wake it up in the dashboard.
+2. Google sign-in as below, with the same OAuth client: one more redirect URI there, and at `cuppo-dev` the Site URL
+   `http://localhost:3000` and the redirect URLs `http://localhost:3000/auth/callback` and
+   `https://*-<your Vercel account>.vercel.app/auth/callback`.
+3. `node scripts/use-database.mjs <ref of cuppo-dev>` puts its URL and its two keys into `.env.local` and keeps the file
+   from before beside it. On Vercel put them by hand into the values for **Preview** and **Development**; the old ones
+   stay for **Production** only.
+4. Sign in on localhost with both accounts, then `npm run sample -- add <email> a`, and `b` for the partner.
+
+To take the sample out of the real database, run the script with the file that was kept:
+`node --env-file=.env.qlnuasnivpkgypkbjfju.local scripts/sample-data.mjs remove <email>`.
+
 ## Structure (SDD tables 12–13)
 
 ```
@@ -73,7 +112,7 @@ private repository, and says how to bring it back.
 
 Production needs one Supabase project and one Vercel project (both free).
 
-1. Supabase: create the project, then `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+1. Supabase: create the project, then `npx supabase link <ref>` and `npx supabase db push --remote`.
 2. Vercel: import the repository, set **Root Directory** to `04_Implement/web`, add the environment values, deploy.
 3. Supabase SQL editor (turns on the every-minute job):
    ```sql
