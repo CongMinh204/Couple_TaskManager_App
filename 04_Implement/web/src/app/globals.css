@@ -11,6 +11,8 @@
 @custom-variant snowy (&:where([data-palette="snowy"] *));
 @custom-variant knit (&:where([data-palette="knit"] *));
 @custom-variant yule (&:where([data-palette="yule"] *));
+/* Opened from its icon on the home screen, without the bars of a browser. */
+@custom-variant standalone (@media (display-mode: standalone));
 
 :root,
 [data-palette="olive"] {
@@ -327,7 +329,7 @@ body {
 /* A light bulb, the smoke of the house and a heart. */
 @keyframes twinkle {
   50% {
-    opacity: 0.25;
+    opacity: var(--dim, 0.25);
   }
 }
 @keyframes smoke {
@@ -349,6 +351,16 @@ body {
   }
   55% {
     transform: none;
+  }
+}
+
+/* What hangs on long strings, in a light wind. */
+@keyframes swing {
+  from {
+    transform: rotate(-0.8deg);
+  }
+  to {
+    transform: rotate(0.8deg);
   }
 }
 

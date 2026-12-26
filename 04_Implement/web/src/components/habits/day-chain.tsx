@@ -14,23 +14,26 @@ const WEEK = 7;
 /** Least width of a day beyond a week: on the boards 30 days have 912px, and 18 have 576px. */
 const DAY_PX = 30.35;
 
-/** As many days as an element has room for, a week or more, and the ref to put on it. */
-function useDays() {
+/** As many days as an element has room for, a week or more and not over `most`, and the ref to put on it. */
+function useDays(most: number) {
   const [days, setDays] = useState(0);
-  const ref = useCallback((el: HTMLElement | null) => {
-    if (!el) return;
-    const measure = () => setDays(Math.min(CHAIN_DAYS, Math.max(WEEK, Math.floor(el.clientWidth / DAY_PX))));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      if (!el) return;
+      const measure = () => setDays(Math.min(most, Math.max(WEEK, Math.floor(el.clientWidth / DAY_PX))));
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      return () => observer.disconnect();
+    },
+    [most],
+  );
   return [ref, days] as const;
 }
 
 /** The days over chains of the same width: weekdays for a week, else dates. */
-export function ChainDates({ today, className }: { today: string; className: string }) {
-  const [ref, count] = useDays();
+export function ChainDates({ today, most = CHAIN_DAYS, className }: { today: string; most?: number; className: string }) {
+  const [ref, count] = useDays(most);
   return (
     <span ref={ref} aria-hidden="true" className={`flex text-[11px] text-ink-muted ${className}`}>
       {Array.from({ length: count }, (_, i) => {
@@ -77,9 +80,9 @@ export type ChainHabit = Pick<
  * streak that goes on, and a thin line joins them over the days off. A dot is a missed day, a dashed ring is today
  * while it is open: a check lets the band slide there. `--band` is the height.
  */
-export function DayChain({ habit, today, className }: { habit: ChainHabit; today: string; className: string }) {
+export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit: ChainHabit; today: string; most?: number; className: string }) {
   const chain = useRef<HTMLElement>(null);
-  const [measure, count] = useDays();
+  const [measure, count] = useDays(most);
   const [beat] = useState(() => `${(-4.6 * Math.random()).toFixed(2)}s`);
   const ref = useCallback(
     (el: HTMLElement | null) => {
@@ -106,6 +109,8 @@ export function DayChain({ habit, today, className }: { habit: ChainHabit; today
       ref={ref}
       role="img"
       aria-label={`Xong ${days.filter((d) => d.state === "done").length} trong ${count} ngày qua`}
+      // The server had another one.
+      suppressHydrationWarning
       style={{ "--beat": beat } as CSSProperties}
       className={`relative flex min-w-0 @container ${className}`}
     >

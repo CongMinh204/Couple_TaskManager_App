@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * What stands in the snow of the Christmas palettes: parts for an SVG. Each one stands on its place, and its size is a
  * factor. Their colours are those of `.scene` in globals.css, besides wood, light and carrots.
@@ -12,18 +14,37 @@ const at = ({ x, y, size }: Place) => `translate(${x} ${y}) scale(${size})`;
 const WOOD = "#5b3a22";
 const LIGHT = "#ffd772";
 
-/** The snow on the ground from left to right: `height` is the bottom, and `hill` the way from the top. */
-export function Ground({ hill, from = 0, width, height, fill }: { hill: (x: number) => number; from?: number; width: number; height: number; fill: string }) {
+export type Hill = (x: number) => number;
+
+/**
+ * The snow on the ground from left to right: `height` is the bottom, and `hill` the way from the top. `step`: how far
+ * the points of its line are apart.
+ */
+export function Ground({
+  hill,
+  from = 0,
+  width,
+  height,
+  fill,
+  step = 6,
+}: {
+  hill: Hill;
+  from?: number;
+  width: number;
+  height: number;
+  fill: string;
+  step?: number;
+}) {
   let line = "";
-  for (let x = from; x <= width + 6; x += 6) line += `L${x} ${hill(x).toFixed(1)}`;
-  return <path d={`M${from} ${height}${line}L${width + 6} ${height}z`} fill={fill} />;
+  for (let x = from; x <= width + step; x += step) line += `L${x} ${hill(x).toFixed(1)}`;
+  return <path d={`M${from} ${height}${line}L${width + step} ${height}z`} fill={fill} />;
 }
 
 /** `bare`: far away, without snow on it. */
-export function Pine({ bare = false, fill = "var(--tree)", ...place }: Place & { bare?: boolean; fill?: string }) {
+export function Pine({ bare = false, fill = "var(--tree)", trunk = WOOD, ...place }: Place & { bare?: boolean; fill?: string; trunk?: string }) {
   return (
     <g transform={at(place)}>
-      <path d="M-2.5 1v-8h5v8z" fill={WOOD} />
+      <path d="M-2.5 1v-8h5v8z" fill={trunk} />
       <path
         d="M0-48c3 8 8 13 13 17-3 .5-5 .3-7-.5 4 7 9 11 14 13-3.5 1-7 .8-10-.5 4 6 9 9.5 15 12-8 3.5-42 3.5-50 0 6-2.5 11-6 15-12-3 1.3-6.5 1.5-10 .5 5-2 10-6 14-13-2 .8-4 1-7 .5 5-4 10-9 13-17z"
         fill={fill}
@@ -38,8 +59,8 @@ export function Pine({ bare = false, fill = "var(--tree)", ...place }: Place & {
   );
 }
 
-/** With its lamp on. */
-export function House(place: Place) {
+/** With its lamp on, or without power. */
+export function House({ lit = true, ...place }: Place & { lit?: boolean }) {
   return (
     <g transform={at(place)}>
       <path d="M31-34v-17h8v24z" fill="#7a4a2b" />
@@ -47,7 +68,7 @@ export function House(place: Place) {
       <path d="M4 0v-22L23-40l19 18V0z" fill="var(--berry)" />
       <path d="M4-6h38v6H4z" opacity={0.16} />
       <path d="M-3-20.5 21-43.5q2-1.8 4 0l24 23c2 3.5-2.5 7-6 3.5L23-36 3-17c-3.5 3.5-8 0-6-3.5z" fill="var(--snow)" />
-      <rect x={8} y={-18} width={13} height={11} rx={1.5} fill={LIGHT} />
+      <rect x={8} y={-18} width={13} height={11} rx={1.5} fill={lit ? LIGHT : "var(--tree)"} />
       <path d="M14.5-18v11M8-12.5h13" stroke="var(--berry)" strokeWidth={1.5} />
       <path d="M27 0v-13a5 5 0 0 1 10 0V0z" fill={WOOD} />
       <circle cx={35} cy={-7} r={0.9} fill={LIGHT} />
@@ -68,9 +89,10 @@ export function HatShape({ fill = "var(--berry)", line }: { fill?: string; line?
   );
 }
 
-export function Snowman({ scarf, hat, ...place }: Place & { scarf: string; hat: string }) {
+/** `look`: to the right, or -1 to the left. */
+export function Snowman({ scarf, hat, look = 1, x, y, size }: Place & { scarf: string; hat: string; look?: 1 | -1 }) {
   return (
-    <g transform={at(place)}>
+    <g transform={`translate(${x} ${y}) scale(${look * size} ${size})`}>
       <g fill="var(--snow)">
         <circle cy={-9} r={9.5} />
         <circle cy={-24} r={7} />
@@ -92,13 +114,52 @@ export function Snowman({ scarf, hat, ...place }: Place & { scarf: string; hat: 
   );
 }
 
-/** The two of them, one on each side of `x`. */
-export function Couple({ x, y, size, apart }: Place & { apart: number }) {
+/** The two of them, one on each side of `x`. `facing`: they look at each other. */
+export function Couple({ x, y, size, apart, facing = false }: Place & { apart: number; facing?: boolean }) {
   const [one, other] = ["var(--berry)", "var(--accent-2)"];
   return (
     <>
       <Snowman x={x - apart} y={y} size={size} scarf={one} hat={other} />
-      <Snowman x={x + apart} y={y} size={size} scarf={other} hat={one} />
+      <Snowman x={x + apart} y={y} size={size} scarf={other} hat={one} look={facing ? -1 : 1} />
     </>
+  );
+}
+
+/* What moves is no part of the drawings: a large one would be painted again for each step. Both have the place and the
+   size of their classes or their style. */
+
+/** Two puffs that rise from the chimney of a house. */
+export function Smoke({ className = "", style }: { className?: string; style?: CSSProperties }) {
+  const puff = `absolute animate-[smoke_5s_linear_infinite] rounded-full bg-(--cream) opacity-0 ${className}`;
+  return (
+    <>
+      <span style={style} className={puff} />
+      <span style={style} className={`${puff} [animation-delay:-2.5s]`} />
+    </>
+  );
+}
+
+/** A heart that beats. `line`: with snow around it, on the night. */
+export function Heart({ line = false, className = "", style }: { line?: boolean; className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="-9 -2 18 16.5" style={style} className={`absolute animate-[beat_1.8s_ease-in-out_infinite] ${className}`}>
+      <path
+        d="M0 3.5C-1-1-7.5-1.5-7.5 3.5c0 4 5 7 7.5 9.5 2.5-2.5 7.5-5.5 7.5-9.5C7.5-1.5 1-1 0 3.5z"
+        stroke={line ? "var(--snow)" : "none"}
+        strokeWidth={1.5}
+        className="fill-(--berry) knit:fill-(--base-ink)"
+      />
+    </svg>
+  );
+}
+
+/** In a halo that is twice as large as it. */
+export function Moon({ className, style }: { className: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="-30 -30 60 60" style={style} className={`absolute ${className}`}>
+      <circle r={30} fill="var(--cream)" opacity={0.07} />
+      <circle r={15} fill="color-mix(in srgb, var(--moon) 30%, var(--cream))" />
+      <circle cx={6} cy={-4.5} r={12.5} fill="color-mix(in srgb, var(--sky) 90%, black)" />
+    </svg>
   );
 }

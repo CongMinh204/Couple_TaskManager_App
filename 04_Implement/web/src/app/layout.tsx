@@ -1,16 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { DEFAULT_PALETTE } from "@/constants/palettes";
 import { Providers } from "@/components/providers";
 import { PALETTE_BOOT_SCRIPT } from "@/lib/palette-storage";
+import { beVietnam } from "./font";
 import "./globals.css";
-
-const beVietnam = Be_Vietnam_Pro({
-  variable: "--font-be-vietnam",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: "Cúp pồ",

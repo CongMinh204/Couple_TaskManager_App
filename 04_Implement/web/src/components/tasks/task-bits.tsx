@@ -50,7 +50,24 @@ export function LabelTag({ label }: { label: LabelDto }) {
   );
 }
 
-/** Square checkbox of a task or sub-task (mockup: 18 px, ink when ticked). */
+/** The square alone, 18 px and ink when ticked (mockup). */
+export function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <span
+      className={`grid size-[18px] flex-none place-items-center rounded transition-colors duration-150 ${
+        checked ? "bg-ink" : "border-[1.5px] border-ink-muted"
+      }`}
+    >
+      {checked && (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/** Checkbox of a task or sub-task. */
 export function CheckBox({
   checked,
   label,
@@ -76,17 +93,7 @@ export function CheckBox({
       }}
       className="-m-[13px] grid size-11 flex-none place-items-center disabled:cursor-default"
     >
-      <span
-        className={`grid size-[18px] place-items-center rounded transition-colors duration-150 ${
-          checked ? "bg-ink" : "border-[1.5px] border-ink-muted"
-        }`}
-      >
-        {checked && (
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        )}
-      </span>
+      <CheckMark checked={checked} />
     </button>
   );
 }

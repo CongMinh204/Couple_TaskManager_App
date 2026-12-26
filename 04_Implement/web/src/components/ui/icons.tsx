@@ -58,6 +58,12 @@ const PATHS = {
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
   flame: <path d={FLAME} />,
   more: <g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></g>,
+  // Of a phone and its browser, as they look there.
+  dots: <g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></g>,
+  dotsUpright: <g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="12" cy="19" r="1.9" /></g>,
+  share: <path d="M12 3v12M8 6.6L12 3l4 3.6M8.5 9.5H6.2v11h11.6v-11h-2.3" />,
+  addToHome: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.2v7.6M8.2 12h7.6" /></>,
+  compass: <><circle cx="12" cy="12" r="8.5" /><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z" /></>,
 } as const;
 
 export type IconName = keyof typeof PATHS;

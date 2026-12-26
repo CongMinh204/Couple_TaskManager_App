@@ -7,7 +7,7 @@ import { usePalette } from "@/hooks/use-palette";
 import { useDoneShare } from "@/hooks/use-tasks";
 import type { Dim, Star, Weather } from "@/lib/snow";
 import { Knitting, type Knit } from "./knitting";
-import { Couple, Ground, House, Pine } from "./scenery";
+import { Couple, Ground, Heart, House, Moon, Pine, Smoke } from "./scenery";
 import { fuller, Snowfall, useSnowLevel } from "./snowfall";
 
 const { sin, exp, min } = Math;
@@ -58,17 +58,12 @@ const SIDE_KNIT: Knit = [
 export function SidebarSky({ month }: { month: boolean }) {
   const palette = usePalette();
   const weather = useMemo(() => sideWeather(palette), [palette]);
-  const puff = "absolute top-[250px] left-[173px] size-[8px] animate-[smoke_5s_linear_infinite] rounded-full bg-(--cream) opacity-0";
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-1 hidden overflow-hidden noel:block">
       {/* In a low window what stands at the bottom sinks below it, and stays under the words. */}
       <div className="scene relative h-full min-h-[calc(var(--words)+164px)] knit:min-h-[calc(var(--words)+247px)]">
         <Snowfall weather={weather} level={useSnowLevel()} dim={month ? underMonth : underMenu} className="knit:opacity-80" />
-        <svg width={100} height={80} viewBox="120 0 100 80" className="absolute top-0 right-0 knit:hidden">
-          <circle cx={182} cy={40} r={30} fill="var(--cream)" opacity={0.07} />
-          <circle cx={182} cy={40} r={15} fill="color-mix(in srgb, var(--moon) 30%, var(--cream))" />
-          <circle cx={188} cy={35.5} r={12.5} fill="color-mix(in srgb, var(--sky) 90%, black)" />
-        </svg>
+        <Moon className="top-2.5 right-2 size-[60px] knit:hidden" />
         <div className="absolute -bottom-px left-0 h-[420px] w-[220px] knit:hidden">
           <svg {...SIDE} viewBox={`0 0 ${SIDE.width} ${SIDE.height}`}>
             <Ground hill={farHill} {...SIDE} fill="var(--far)" />
@@ -83,16 +78,8 @@ export function SidebarSky({ month }: { month: boolean }) {
             <Ground hill={nearHill} {...SIDE} fill="var(--ground)" />
             <Couple x={99} y={336.5} size={0.95} apart={11} />
           </svg>
-          <span className={puff} />
-          <span className={`${puff} [animation-delay:-2.5s]`} />
-          <svg width={12} height={11} viewBox="-9 -2 18 16.5" className="absolute top-[284px] left-[93px] animate-[beat_1.8s_ease-in-out_infinite]">
-            <path
-              d="M0 3.5C-1-1-7.5-1.5-7.5 3.5c0 4 5 7 7.5 9.5 2.5-2.5 7.5-5.5 7.5-9.5C7.5-1.5 1-1 0 3.5z"
-              fill="var(--berry)"
-              stroke="var(--snow)"
-              strokeWidth={1.5}
-            />
-          </svg>
+          <Smoke className="top-[250px] left-[173px] size-2" />
+          <Heart line className="top-[284px] left-[93px] h-[11px] w-3" />
         </div>
         <Knitting knit={SIDE_KNIT} stitches={48} unit={SIDE.width / 48} className="-bottom-1 left-0 not-knit:hidden" />
       </div>

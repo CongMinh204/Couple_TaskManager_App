@@ -2,8 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { SettingsDto } from "@/server/dtos/session";
 import { getSession, getSettings, saveAvatar, signOut, updateSettings } from "@/services/account";
+import { ApiClientError } from "@/services/api-client";
 import type { UpdateSettingsRequest } from "@/shared/settings-schema";
 import { applyPalette, forgetPalette } from "@/lib/palette-storage";
 
@@ -15,6 +17,15 @@ export const pairingKey = ["pairing"] as const;
 
 export function useSession() {
   return useQuery({ queryKey: accountKeys.session, queryFn: getSession, staleTime: 5 * 60_000 });
+}
+
+/** The server cannot even say who is signed in, so no screen has anything to show. It stays so while it is asked again. */
+export function useServerTrouble() {
+  const { data, error, isFetching, refetch } = useSession();
+  const [wasDown, setWasDown] = useState(false);
+  const isDown = !data && (error ? error instanceof ApiClientError && error.error.status >= 500 : wasDown);
+  if (isDown !== wasDown) setWasDown(isDown);
+  return { isDown, isAsking: isFetching, askAgain: () => void refetch() };
 }
 
 /** Waits for the session, which finishes creating the profile if the callback could not (BR-02). */

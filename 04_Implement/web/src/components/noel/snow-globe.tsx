@@ -29,11 +29,16 @@ const behindTime: Dim = (x, y, width) => {
   return u > 42 && u < 190 && v > 48 && v < 180 ? 0.3 : 1;
 };
 
+interface Look {
+  gone: number;
+  className: string;
+}
+
 /**
  * In the ring of a timer: a snow globe with the two of them. Snow piles up as the session goes on: `gone` is the part of
- * it that is over. What is written on it is in a `night`. `className` is the way to the ring.
+ * it that is over. What is written on it is in a `night`. `className` is the way to the ring, and `level` how much falls.
  */
-export function SnowGlobe({ gone, className }: { gone: number; className: string }) {
+export function Globe({ gone, level, className }: Look & { level: number }) {
   // In steps that cannot be seen, so that the drawing is not made anew every second.
   const pile = Math.round(2 * (16 - 27 * gone)) / 2;
   const box = { viewBox: `0 0 ${SIDE} ${SIDE}`, className: "absolute inset-0 size-full" };
@@ -49,10 +54,13 @@ export function SnowGlobe({ gone, className }: { gone: number; className: string
           <Ground hill={front} width={SIDE} height={SIDE + 18} fill="var(--snow)" />
         </g>
       </svg>
-      <Snowfall weather={WEATHER} level={useSnowLevel()} dim={behindTime} />
+      <Snowfall weather={WEATHER} level={level} dim={behindTime} />
       <svg {...box} fill="none" stroke="white" strokeWidth={5} strokeLinecap="round" opacity={0.3}>
         <path d="M34 82a88 88 0 0 1 42-44M88 32a88 88 0 0 1 9-3" />
       </svg>
     </div>
   );
 }
+
+/** It snows as Settings and the tasks of today say. */
+export const SnowGlobe = (look: Look) => <Globe {...look} level={useSnowLevel()} />;

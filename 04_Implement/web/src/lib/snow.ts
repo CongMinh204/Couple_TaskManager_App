@@ -20,7 +20,7 @@ export interface Weather {
   stars?: (width: number, height: number) => Star[];
 }
 /** How clear the snow is at a place, from 0 to 1: less behind words. */
-export type Dim = (x: number, y: number, width: number) => number;
+export type Dim = (x: number, y: number, width: number, height: number) => number;
 
 interface Flake {
   x: number;
@@ -187,7 +187,7 @@ export class Snow {
         else flakes[i] = this.flake(true);
         continue;
       }
-      pen.globalAlpha = f.shown * f.life * (f.crystal ? 0.85 : 0.4 + 0.55 * f.near) * this.dim(f.x, f.y, width);
+      pen.globalAlpha = f.shown * f.life * (f.crystal ? 0.85 : 0.4 + 0.55 * f.near) * this.dim(f.x, f.y, width, height);
       if (f.crystal) {
         pen.translate(f.x, f.y);
         pen.rotate(f.turn);

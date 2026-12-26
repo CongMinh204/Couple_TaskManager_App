@@ -17,12 +17,12 @@ import { localDate } from "@/lib/task-groups";
 import { countdownText, CYCLE, cyclePosition, focusDone, isFocus, startedOn, taskToContinue } from "@/lib/timer";
 import type { TaskDto } from "@/server/dtos/task";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
+import { TimeRing } from "./rings";
 import { TimerCard } from "./timer-card";
 import { TYPE_LABELS, usualMinutes, type TimerSettings } from "./timer-format";
 import { TodayPanel } from "./today-panel";
 
 const TYPES: SessionType[] = ["focus", "short_break", "long_break", "custom"];
-const AROUND = 754; // 2π × 120
 const BARS = [8, 14, 18, 11, 16, 9, 13];
 
 /** The song of the session. Its bars lie still while it cannot be heard. */
@@ -67,24 +67,7 @@ function Ring({
   return (
     <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,100dvh-464px,440px)]">
       <SnowGlobe gone={gone} className="inset-[5.4%]" />
-      <svg
-        viewBox="0 0 260 260"
-        fill="none"
-        strokeWidth={12}
-        aria-hidden="true"
-        className="absolute inset-0 size-full -rotate-90"
-      >
-        <circle cx={130} cy={130} r={120} className="stroke-track" />
-        <circle
-          cx={130}
-          cy={130}
-          r={120}
-          strokeLinecap="round"
-          strokeDasharray={AROUND}
-          strokeDashoffset={AROUND * gone}
-          className="stroke-ink"
-        />
-      </svg>
+      <TimeRing gone={gone} />
       <div className="night relative text-center">
         <div className="text-[13px] text-ink-muted">{TYPE_LABELS[type]}</div>
         <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[20cqw]">

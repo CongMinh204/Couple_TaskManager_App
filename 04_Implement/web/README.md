@@ -24,20 +24,19 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `npx web-push generate-vapid-keys` (once; keep the same pair forever, or every device must subscribe again) |
 | `VAPID_SUBJECT` | `mailto:` address of the developer |
 | `JOB_SECRET` | `openssl rand -hex 32`; the same value goes into Supabase Vault as `job_secret` |
-| `SPIKE_ACCESS_CODE` | Phase 0 only: any code of 8+ characters, protects `/spike` |
 | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | The Sentry integration sets them on Vercel (see "Error reports"). Empty locally: then nothing is reported |
 
 Never commit `.env.local`; on Vercel set them in Project Settings → Environment Variables.
 
 ## Two databases
 
-**Not all there yet: `cuppo-dev` is made (`kigjiacreahzgxmgtuyv`, 2026-12-25) and the Supabase CLI is linked to it, but
-`npm run dev` and the previews work on the real one until steps 2 and 3 below are done.** Take this line out afterwards.
+**Not all there yet: the previews of Vercel work on the real one until their values are set (the end of step 3
+below).** Take this line out afterwards.
 
 | Supabase project | Who works on it |
 |---|---|
 | `cuppo` (`qlnuasnivpkgypkbjfju`), the real one | Only the official site: the values for **Production** on Vercel |
-| `cuppo-dev`, for trying things | `npm run dev` on a computer (`.env.local`), and the previews of Vercel: every branch but `main` |
+| `cuppo-dev` (`kigjiacreahzgxmgtuyv`), for trying things | `npm run dev` on a computer (`.env.local`), and the previews of Vercel: every branch but `main` |
 
 The Supabase CLI is then linked to `cuppo-dev`, so a command that names no project cannot reach anybody's data. A change
 of the tables goes there first, then to the real one, right after a backup:
@@ -49,8 +48,7 @@ npx supabase db push --remote=qlnuasnivpkgypkbjfju    # the real one, before the
 ```
 
 The first migration (20261219000000) takes away what a new project hands out by itself, so that every project comes out
-like the real one. It is older than what the real one has, so the first push there needs `--include-all`. Restores make
-the tables from the migrations the real database has recorded: push it there once, and they come out right too.
+like the real one.
 
 Set `cuppo-dev` up, once:
 
@@ -108,7 +106,7 @@ What is reported, and what never leaves the app, is under E1 and E2 below.
 The free plan of Supabase keeps none. [`04_Implement/backup`](../backup/README.md) saves the data every night in a
 private repository, and says how to bring it back.
 
-## Phase 0 spikes: how to run them
+## Putting it online
 
 Production needs one Supabase project and one Vercel project (both free).
 
@@ -119,15 +117,8 @@ Production needs one Supabase project and one Vercel project (both free).
    select vault.create_secret('https://<your-app>.vercel.app/api/jobs/dispatch', 'dispatch_url');
    select vault.create_secret('<JOB_SECRET>', 'job_secret');
    ```
-4. **S1 (iPhone push):** on each iPhone open the site in Safari → Share → Add to Home Screen, open it from the
-   home screen, go to `/spike`, enter the access code and a device name, turn notifications on, tap "1 phút",
-   then close the app and lock the phone. Pass: the notification arrives within about 2 minutes, on both phones.
-5. **S2 (every-minute job):** after 24 hours, `/spike` → "Xem nhịp tác vụ mỗi phút". Pass: about 1 440 beats, no gap.
-6. **S3 (free project pausing):** leave everything alone for 8 days without opening the app or the dashboard, then
-   check the beats again. Gaps of hours or days mean the project was paused.
-7. **S4 (Serwist with Next 16):** passed locally (see above). Confirm on Vercel that `/serwist/sw.js` returns 200.
 
-Spike tables and pages are removed before phase 1 M6.
+The test pages of phase 0 are gone; their tables (`spike_*`) are still in the database.
 
 ## Decisions not yet in the SRS/SDD (approved 20/12/2026)
 
@@ -244,3 +235,20 @@ Error reports, asked for by the project owner. How they work was chosen while co
 | E1 | An error that the code does not expect goes to Sentry, from the server and from the browser. A refusal (wrong input, not signed in, not found) and a lost network are none. The browser loads Sentry three seconds after the page, or at the first error, and sends its reports through `/api/problems`, so that an ad blocker does not stop them. The same error is sent once an hour, and no more than 20 of them: the free plan takes 5,000 a month. No screen changes. | `lib/report-problem.ts`, `server/http/report-problem.ts` |
 | E2 | A report is built anew from the fields named in the code: the error and its place in `src/`, the path of the page with `:id` for ids, the browser, the version, and the requests just before. Texts in quotation marks, e-mail addresses and ids are cut out of messages. So no names of tasks, nothing typed or pressed, no rows of the database, no cookies and no IP addresses are in it. Everything else that the text of an error says is sent, so an error never gets a person's words without quotation marks. | `lib/problem-report.ts` |
 | E3 | `GET /api/health` answers 200 while the website reaches its database, otherwise 503, and tells nothing else. | `app/api/health` |
+
+### Added 26/12/2026
+
+The introduction and the pages for errors are approved by the project owner: the mockup shows them. What is under
+"while coding" was chosen then and waits for a confirmation.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| G1 | Who is not signed in gets `/login`: what the app does, with the sign-in button at the beginning and at the end. The samples in it are parts of the app itself, and it has the palette that the device had last. | `components/landing/` |
+| G2 | On phones a frame before the button says how the app gets on the home screen. It comes first, because on an iPhone the app there has a sign-in of its own, apart from Safari. Chrome on Android lets the page ask by itself after a while: then one button takes the place of the steps. | `guide.tsx` |
+| G3 | Inside Zalo, Messenger and other apps Google lets nobody sign in. There the frame says how to open the page in the browser, or copies the address, and the button is not shown. What someone holds is read from the `user-agent`. | `guide.tsx`, `lib/visitor.ts` |
+| G4 | Opened from the home screen, the page is only the name and the button. | `first-screen.tsx` |
+| G5 | While coding: the tick after "Sao chép" and the line when it fails, "Chrome" instead of "Safari" on Android, and the error of the sign-in on the page of G4. | `guide.tsx`, `sign-in.tsx` |
+| L1 | "Xin lỗi, màn này bị lỗi" takes the place of a screen that broke, or of a form over it. The sidebar and the tabs go on working, and the error is reported (E1). "Thử lại" reads the data of the screen again, "Về trang chính" loads the app from its start. | `app/(main)/error.tsx` |
+| L2 | "Chưa lấy được dữ liệu" takes the place of all screens when the server fails while it is asked who is signed in. | `useServerTrouble()` |
+| L3 | "Không có trang này" is for who is signed in. Others get the introduction from any address. | `app/not-found.tsx` |
+| L4 | While coding: when what is around the screens broke, L1 is on the whole page, with the name of the app. Every screen brings the words of these pages with it, their picture is fetched only for a problem: without it they are complete too. | `app/error.tsx`, `app/global-error.tsx`, `problem-page.tsx` |

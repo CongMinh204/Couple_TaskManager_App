@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Flame } from "@/components/habits/flame";
 import { HabitRing } from "@/components/habits/habit-ring";
+import { SmallRing } from "@/components/timer/rings";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icons";
 import { useSession } from "@/hooks/use-account";
@@ -21,22 +22,6 @@ import { clock, focusLabel, timeRange } from "./task-format";
 import { TaskLink } from "./task-link";
 
 const heading = "text-[13px] font-semibold text-ink-muted";
-
-/** The part of a session that is left, as on the timer tab but small. */
-function SmallRing({ part, children, paused }: { part: number; children: ReactNode; paused: boolean }) {
-  const circle = { cx: 38, cy: 38, r: 34, pathLength: 1 };
-  return (
-    <span className="relative grid size-[76px] flex-none place-items-center">
-      <svg viewBox="0 0 76 76" fill="none" strokeWidth={6} aria-hidden="true" className={`absolute inset-0 size-full -rotate-90 ${paused ? "opacity-50" : ""}`}>
-        <circle {...circle} className="stroke-track" />
-        <circle {...circle} strokeLinecap="round" strokeDasharray={1} strokeDashoffset={1 - part} className="stroke-ink" />
-      </svg>
-      <span role="timer" className="relative text-[18px] font-semibold tracking-[-0.02em]">
-        {children}
-      </span>
-    </span>
-  );
-}
 
 /** What they are doing now, and how long they have focused today. */
 function Now({ partner, today, timeZone }: { partner: PartnerDto; today: string; timeZone: string }) {
