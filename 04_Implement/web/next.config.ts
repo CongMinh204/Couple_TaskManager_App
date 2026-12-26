@@ -6,6 +6,15 @@ import { withSerwist } from "@serwist/turbopack";
 const release = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
 const deployment = process.env.VERCEL_ENV ?? "local";
 
+// Sent with every answer. The app is never shown inside another site, and uses no camera, microphone or place.
+const protection = [
+  { key: "x-content-type-options", value: "nosniff" },
+  { key: "x-frame-options", value: "DENY" },
+  { key: "content-security-policy", value: "frame-ancestors 'none'" },
+  { key: "referrer-policy", value: "strict-origin-when-cross-origin" },
+  { key: "permissions-policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_DEPLOYMENT: deployment },
   // Cache Components is off: with it on, the Serwist route ignores its
@@ -25,8 +34,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    // A song never changes under its name, so a device downloads it once.
-    return [{ source: "/music/:song.mp3", headers: [{ key: "cache-control", value: "public, max-age=31536000, immutable" }] }];
+    return [
+      { source: "/:path*", headers: protection },
+      // A song never changes under its name, so a device downloads it once.
+      { source: "/music/:song.mp3", headers: [{ key: "cache-control", value: "public, max-age=31536000, immutable" }] },
+    ];
   },
   turbopack: {
     rules: {

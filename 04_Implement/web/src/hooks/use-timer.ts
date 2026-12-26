@@ -77,7 +77,7 @@ export function useTimerCommand() {
 }
 
 /** How often to look whether the partner has started, paused or ended a session. */
-const LOOK_MS = 10_000;
+const LOOK_MS = 30_000;
 
 /** Time for the server to save a session that has just ended. */
 const SAVED_MS = 2000;
