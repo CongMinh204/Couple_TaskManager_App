@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Knitting, type Knit } from "@/components/noel/knitting";
 import { AtNight, BANDS, BEHIND, NightLights, round, SHADE, Sweater, type Light } from "@/components/noel/landscape";
-import { NightBar } from "@/components/noel/night-bar";
 import { Ground, House, Pine, Smoke, Snowman, type Hill } from "@/components/noel/scenery";
 import { acrossWords, downWords, snowfall } from "@/components/noel/weather";
 
@@ -430,7 +429,6 @@ export function Scene({ problem, inApp, snow }: { problem: Problem; inApp: boole
   );
   return (
     <>
-      {!inApp && <NightBar />}
       <div className="max-[880px]:hidden">{picture("computer")}</div>
       <div className="min-[880px]:hidden">{picture("phone")}</div>
     </>

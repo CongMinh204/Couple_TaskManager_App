@@ -25,6 +25,7 @@ Rule from the project owner (23/12/2026): a screen is coded exactly as its board
   order, sizes, spacing, texts, icons and which controls exist. The computer layout starts at 880px.
 - Do not add, drop, move or reword anything on your own, even when the SRS or SDD lists it. If a board lacks a
   function or a state (empty, error, loading, read-only), report it, have the board changed and approved, then code it.
+  What the app can already do stays in it meanwhile (next section).
 - The boards are 1280 wide. Windows from 1360px (variant `wide:`) are filled too: no large empty area beside or under
   the content (README, C5).
 - Dates, times and lists use the pickers in `src/components/ui`, never those of the browser: they do not follow the
@@ -33,3 +34,13 @@ Rule from the project owner (23/12/2026): a screen is coded exactly as its board
   shows the three for Christmas for now (README, N1). Most boards still have the hidden "olive": take the layout from
   them, and what Christmas adds from the rows "Theme Noel". Look at a changed screen in all three; "Đêm Noel" is dark.
 - When done, compare the screen with the board side by side at the same size, on web and phone, and fix every difference.
+
+## No feature goes without the owner's word
+
+Rule from the project owner (26/12/2026): whoever wants to remove or hide a feature tells the owner first.
+
+- A feature is all that a person can see or do: a screen, a field, a button, a choice in a list, a setting, a number.
+- Ask in a question of its own, not in a line of a report: what goes, on which device, why, and what happens to the data
+  people have in it. No answer is not a yes.
+- A board of the mockup that lacks a feature is no reason to take it out: the board is wrong, not the app.
+- Before a screen is rebuilt, list all that the old one can do. Afterwards go through the list on both devices.

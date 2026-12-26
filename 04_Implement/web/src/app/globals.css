@@ -38,9 +38,10 @@
   --lift: white;
   --deep: black;
   --shade: var(--ink);
-  /* Paper and ink of the sidebar and of the titles of the phone's tabs (`night`). */
+  /* Paper and ink of the sidebar and of the titles of the phone's tabs (`night`), and the sky at its top. */
   --sky: var(--paper);
   --cream: var(--ink);
+  --zenith: var(--sky);
   /* On the days of a streak: stripes, and the light that runs along them. */
   --stripe: transparent;
   --gleam: var(--paper);
@@ -81,6 +82,7 @@
   --spark: var(--accent-2);
   --sky: var(--ink);
   --cream: var(--paper);
+  --zenith: color-mix(in srgb, var(--sky) 88%, black);
   --moon: var(--accent-2);
   --berry: var(--accent);
   --snow: white;
@@ -122,6 +124,7 @@
   --deep: white;
   --shade: black;
   --sky: #0c231e;
+  --zenith: color-mix(in srgb, var(--sky) 88%, black);
   --moon: var(--accent);
   --berry: #d9484f;
   --snow: white;
@@ -183,6 +186,10 @@
 :root {
   /* Height of the phone tab bar; what floats above it starts here. */
   --tab-bar: calc(68px + max(22px, env(safe-area-inset-bottom)));
+  /* How much of a phone's clock lies over the page: on the boards its 44 px, on phones nothing, it is above the page. */
+  --clock: env(safe-area-inset-top, 0px);
+  /* Over the title of a tab: at least what the hat of the picture beside it needs. */
+  --top: max(var(--clock), 12px);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Goes a little too far and comes back. */
@@ -230,7 +237,7 @@ html {
   --tree: color-mix(in srgb, var(--sky) 86%, black);
   --ground: var(--base-paper);
   color: var(--snow);
-  background: linear-gradient(color-mix(in srgb, var(--sky) 88%, black), var(--sky) 45%, var(--horizon)) no-repeat;
+  background: linear-gradient(var(--zenith), var(--sky) 45%, var(--horizon)) no-repeat;
 }
 .globe {
   --tree: color-mix(in srgb, var(--sky) 80%, black);
@@ -251,6 +258,65 @@ html {
 }
 [data-palette="yule"] .scene {
   --ground: color-mix(in srgb, var(--base-ink) 88%, var(--base-paper));
+}
+
+/*
+ * The part of an iPhone's screen with the clock is not of the page. Since iOS 26 it has the colour of what is fixed to the
+ * top edge, if that is as wide as the screen and more than 10 px high, whatever `theme-color` says. So this strip has the
+ * colour of what is under it, and paints nothing (components/ui/top-edge).
+ */
+.edge {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --edge: var(--base-paper);
+  }
+  :root:has(.edge[data-over="night"]) {
+    --edge: var(--zenith);
+  }
+  @media (width < 880px) {
+    /* The sky behind the whole screen. */
+    [data-palette="yule"] {
+      --edge: var(--zenith);
+    }
+    :root:has(.edge[data-over="form"]) {
+      --edge: var(--base-paper);
+    }
+  }
+  .edge {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2147483647;
+    height: 12px;
+    pointer-events: none;
+    background-color: var(--edge);
+    background-clip: text;
+  }
+  /* As dark as the page behind a window, and behind a second one. */
+  .edge[data-over="window"] {
+    background-color: color-mix(in srgb, var(--shade) 38%, var(--edge));
+  }
+  .edge[data-over="window"] ~ * .edge {
+    background-color: color-mix(in srgb, var(--shade) 62%, var(--edge));
+  }
+  @media (width >= 880px) {
+    .edge[data-over="form"] {
+      background-color: color-mix(in srgb, var(--shade) 38%, var(--edge));
+    }
+  }
+  /* Pulled down, the page would show its paper between that strip and the sky. */
+  @media (display-mode: standalone) {
+    :root {
+      overscroll-behavior-y: none;
+    }
+  }
+  /* Typing in a field with letters under 16 px would enlarge the whole page, and leave it so. The titles are larger. */
+  input:not(.text-\[20px\]),
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* The browser's own parts follow the palette too. */

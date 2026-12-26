@@ -27,10 +27,10 @@ const MODES: { value: Mode; label: string }[] = [
  */
 function Frame({ width = "max-w-[1040px]", history = true, children }: { width?: string; history?: boolean; children?: ReactNode }) {
   return (
-    <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-dvh wide:pb-7">
+    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-dvh wide:pb-7">
       <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none wide:flex-1 ${width}`}>
         <div className="night-top relative flex items-center min-[880px]:gap-3">
-          <TitleSky className="-inset-x-[18px] -top-11" />
+          <TitleSky className="-inset-x-[18px]" />
           <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Hẹn giờ</h1>
           {history && (
             <>

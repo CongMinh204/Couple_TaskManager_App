@@ -46,7 +46,7 @@ export function FocusHistoryScreen() {
   }, [gone, list]);
 
   return (
-    <main className="px-[18px] pt-11 pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
+    <main className="px-[18px] pt-(--clock) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
       <div className="flex max-w-[1040px] flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none">
         <div className={`${header} ${open ? "hidden min-[880px]:flex" : ""}`}>
           <Link href={readOnly ? `/timer${list}` : "/timer"} aria-label="Quay lại" className={back}>

@@ -14,10 +14,12 @@ import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCreateTask, useLabels, useUpdateTask } from "@/hooks/use-tasks";
+import { addMonths } from "@/lib/calendar";
 import { localDate } from "@/lib/task-groups";
 import type { DeleteScope, Priority, RepeatType, TaskDto } from "@/server/dtos/task";
 import { ApiClientError } from "@/services/api-client";
 import { createTaskSchema, TASK_LIMITS, type CreateTaskRequest } from "@/shared/task-schema";
+import { SubtaskFields, type SubtaskRow } from "./subtask-fields";
 import { PriorityBars } from "./task-bits";
 import { clock, labelStroke, numericDate, PRIORITY_LABELS, REPEAT_LABELS } from "./task-format";
 
@@ -36,7 +38,7 @@ interface FormState {
   priority: Priority;
   labelId: string | null;
   isPrivate: boolean;
-  subtasks: { id?: string; title: string; isDone: boolean }[];
+  subtasks: SubtaskRow[];
 }
 
 /** A new task starts at the next full hour today, and at 09:00 on any other day. */
@@ -83,7 +85,7 @@ export function formFromTask(t: TaskDto, viewerTz: string): FormState {
     priority: t.priority,
     labelId: t.label?.id ?? null,
     isPrivate: t.isPrivate,
-    subtasks: t.subtasks.map((s) => ({ id: s.id, title: s.title, isDone: s.isDone })),
+    subtasks: t.subtasks.map((s) => ({ key: s.id, id: s.id, title: s.title, isDone: s.isDone })),
   };
 }
 
@@ -100,7 +102,7 @@ export function toRequest(f: FormState): unknown {
       ? {
           type: f.repeat,
           endDate: f.repeatEnd === "date" ? f.endDate || null : null,
-          count: f.repeatEnd === "count" ? Number(f.count) || null : null,
+          count: f.repeatEnd === "count" ? Number(f.count) || 1 : null,
         }
       : null,
     priority: f.priority,
@@ -110,20 +112,28 @@ export function toRequest(f: FormState): unknown {
   };
 }
 
-/** The repeat choices of each board, plus the one an edited task already has. */
-export function repeatChoices(wide: boolean, current: RepeatType | ""): (RepeatType | "")[] {
-  const all = ["", "daily", "weekly", "monthly"] as const;
-  return wide ? all.filter((r) => r === "" || r === "weekly" || r === current) : [...all];
+/** How a series ends. Until a day is picked for it, that is a month after the first one. */
+export function endOn(f: FormState, repeatEnd: FormState["repeatEnd"]): FormState {
+  return { ...f, repeatEnd, endDate: f.endDate || addMonths(f.dueDate, 1) };
 }
+
+const REPEATS = ["", "daily", "weekly", "monthly"] as const;
+const REPEAT_ENDS = [
+  { value: "never", label: "Không bao giờ" },
+  { value: "date", label: "Đến ngày" },
+  { value: "count", label: "Sau số lần" },
+];
 
 const caption = "text-[13px] font-semibold text-ink-muted";
 const errorCls = "text-[13px] font-medium text-danger";
 /** A value in an outlined box; pressing it opens the picker. */
-const pill = "rounded-md border bg-surface px-2.5 py-[5px] text-[14px]";
+const pill = "rounded-md border bg-surface px-2.5 py-[5px] text-[14px] max-[374px]:px-2";
+const box = "rounded-[10px] border border-hairline bg-surface";
 
-function Row({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
+/** A line of a box, or `alone` a box of one line. */
+function Row({ icon, label, alone = false, children }: { icon: IconName; label: ReactNode; alone?: boolean; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 border-t border-hairline px-3 py-2.5">
+    <div className={`flex items-center gap-3 px-3 py-2.5 ${alone ? box : "border-t border-hairline"}`}>
       <span className="grid text-ink-muted">
         <Icon name={icon} />
       </span>
@@ -142,11 +152,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/**
- * SC-05 Add / Edit Task (UC-05, UC-06), as on the boards "Web · Thêm việc" and "SC-05 Thêm / Sửa việc".
- * What a board has no field for (sub-tasks, the end of a series; on computers also all-day and
- * private) keeps the value it had.
- */
+/** SC-05 Add / Edit Task (UC-05, UC-06): the same fields everywhere, in two columns on computers. */
 export function TaskForm({ initial, task, onClose }: { initial: FormState; task?: TaskDto; onClose: () => void }) {
   const wide = useMediaQuery("(min-width: 880px)");
   const [f, setF] = useState(initial);
@@ -176,7 +182,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       const key = String(issue.path[0]);
       if (e[key]) continue;
       if (key === "title") e[key] = message("MSG02", { field: "tên việc" });
-      else if (key === "recurrence") e[key] = `Việc này lặp đến ngày ${numericDate(f.endDate)}, hãy chọn ngày sớm hơn.`;
+      else if (key === "recurrence") e[key] = `Ngày kết thúc phải từ ${numericDate(f.dueDate)} trở đi.`;
       else e[key] = issue.message === "MSG03" ? message("MSG03") : "Giá trị chưa hợp lệ.";
     }
     setErrors(e);
@@ -215,6 +221,131 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     );
   }
 
+  const name = (
+    <div>
+      <label className="flex flex-col gap-1">
+        <span className={caption}>Tên việc *</span>
+        <input
+          ref={titleRef}
+          autoComplete="off"
+          value={f.title}
+          maxLength={TASK_LIMITS.title}
+          onChange={(e) => set("title", e.target.value)}
+          aria-invalid={!!errors.title}
+          aria-describedby={errors.title ? "title-error" : undefined}
+          className="border-b border-outline bg-transparent py-1 text-[20px] font-semibold outline-none focus:border-ink aria-invalid:border-danger"
+        />
+      </label>
+      {errors.title && <p id="title-error" role="alert" className={`pt-1 ${errorCls}`}>{errors.title}</p>}
+    </div>
+  );
+  const notes = (
+    <label className="flex flex-col gap-1 min-[880px]:flex-1">
+      <span className={caption}>Ghi chú</span>
+      <textarea
+        value={f.notes}
+        maxLength={TASK_LIMITS.notes}
+        placeholder="Thêm ghi chú"
+        onChange={(e) => set("notes", e.target.value)}
+        // On computers it is as high as the other column leaves room for.
+        className="box-content h-14 resize-none placeholder:text-ink-muted rounded-lg border border-outline bg-surface px-3 py-2.5 outline-none focus:border-ink min-[880px]:h-auto min-[880px]:min-h-12 min-[880px]:flex-1"
+      />
+    </label>
+  );
+  const subtasks = (
+    <Section title="Việc con">
+      <SubtaskFields rows={f.subtasks} onChange={(rows) => set("subtasks", rows)} />
+    </Section>
+  );
+  const timePill = `${pill} ${errors.startTime || errors.endTime ? "border-danger" : "border-outline"}`;
+  const when = (
+    <div className={`overflow-hidden ${box}`}>
+      <Row icon="calendar" label="Ngày">
+        <DateField
+          label="Ngày"
+          value={f.dueDate}
+          today={today}
+          weekStart={weekStart}
+          onChange={(v) => set("dueDate", v)}
+          className={`${pill} border-outline`}
+        />
+      </Row>
+      <Row icon="sun" label="Cả ngày">
+        <Switch label="Cả ngày" checked={f.isAllDay} onChange={(v) => set("isAllDay", v)} />
+      </Row>
+      {!f.isAllDay && (
+        <Row icon="clock" label="Giờ">
+          <TimeField label="Bắt đầu" value={f.startTime} onChange={(v) => set("startTime", v)} className={timePill} />
+          –
+          <TimeField label="Kết thúc" value={f.endTime} onChange={(v) => set("endTime", v)} className={timePill} />
+        </Row>
+      )}
+      {(errors.endTime ?? errors.startTime) && (
+        <p role="alert" className={`px-3 pb-2.5 text-right ${errorCls}`}>{errors.endTime ?? errors.startTime}</p>
+      )}
+      <Row icon="bell" label="Nhắc trước">
+        <SelectField
+          label="Nhắc trước"
+          value={f.lead}
+          options={LEAD_OPTIONS}
+          onChange={(v) => set("lead", v)}
+          className={`${pill} border-outline`}
+        />
+      </Row>
+    </div>
+  );
+  const repeat = (
+    <Section title="Lặp lại">
+      <ChipGroup
+        label="Lặp lại"
+        value={f.repeat}
+        onChange={(v) => set("repeat", v)}
+        options={REPEATS.map((r) => ({ value: r, label: r ? REPEAT_LABELS[r] : "Không lặp" }))}
+      />
+      {f.repeat && (
+        <div className="mt-2.5">
+          <Row alone icon="repeat" label={<span className="whitespace-nowrap">Kết thúc</span>}>
+            <span className="flex flex-wrap justify-end gap-2">
+              <SelectField
+                label="Kết thúc lặp"
+                value={f.repeatEnd}
+                options={REPEAT_ENDS}
+                onChange={(v) => setF((s) => endOn(s, v as FormState["repeatEnd"]))}
+                className={`${pill} border-outline`}
+              />
+              {f.repeatEnd === "date" && (
+                <DateField
+                  label="Lặp đến ngày"
+                  value={f.endDate}
+                  today={today}
+                  weekStart={weekStart}
+                  onChange={(v) => set("endDate", v)}
+                  className={`${pill} ${errors.recurrence ? "border-danger" : "border-outline"}`}
+                />
+              )}
+              {f.repeatEnd === "count" && (
+                <label className={`${pill} cursor-text border-outline focus-within:border-ink`}>
+                  <input
+                    aria-label="Số lần lặp"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={f.count}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => set("count", e.target.value.replace(/\D/g, "").slice(0, 3))}
+                    onBlur={() => set("count", String(Number(f.count) || 1))}
+                    style={{ width: `${Math.max(f.count.length, 1)}ch` }}
+                    className="bg-transparent text-right outline-none"
+                  />{" "}
+                  lần
+                </label>
+              )}
+            </span>
+          </Row>
+        </div>
+      )}
+      {errors.recurrence && <p role="alert" className={`pt-1.5 ${errorCls}`}>{errors.recurrence}</p>}
+    </Section>
+  );
   const priority = (
     <Section title="Ưu tiên">
       <ChipGroup
@@ -229,142 +360,76 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       />
     </Section>
   );
-  const repeat = (
-    <Section title="Lặp lại">
+  const label = (
+    <Section title="Nhãn">
       <ChipGroup
-        label="Lặp lại"
-        value={f.repeat}
-        onChange={(v) => set("repeat", v)}
-        options={repeatChoices(wide, initial.repeat).map((r) => ({ value: r, label: r ? REPEAT_LABELS[r] : "Không lặp" }))}
+        label="Nhãn"
+        value={f.labelId ?? ""}
+        onChange={(v) => set("labelId", v || null)}
+        options={[
+          { value: "", label: "Không có" },
+          ...(labels.data ?? []).map((l) => ({
+            value: l.id,
+            label: l.name,
+            icon: (selected: boolean) => (
+              <Icon name="tag" size={13} strokeWidth={2.2} stroke={selected ? "currentColor" : labelStroke(l.color)} />
+            ),
+          })),
+        ]}
       />
-      {errors.recurrence && <p role="alert" className={`pt-1.5 ${errorCls}`}>{errors.recurrence}</p>}
     </Section>
   );
-
-  const timePill = `${pill} ${errors.startTime || errors.endTime ? "border-danger" : "border-outline"}`;
+  const secret = (
+    <Row
+      alone
+      icon="lock"
+      label={
+        <>
+          Riêng tư
+          <span className="block text-[12px] text-ink-muted">Người ấy sẽ không thấy việc này</span>
+        </>
+      }
+    >
+      <Switch label="Riêng tư" checked={f.isPrivate} onChange={(v) => set("isPrivate", v)} />
+    </Row>
+  );
+  const column = "flex min-w-0 flex-col gap-3.5";
 
   return (
     <FormDialog
       title={task ? "Sửa việc" : "Thêm việc"}
+      width="min-[880px]:w-[920px]"
       saving={create.isPending || update.isPending}
       onClose={onClose}
       onSave={() => save()}
     >
       {errors.form && <p role="alert" className={`text-center ${errorCls}`}>{errors.form}</p>}
-
-      <div>
-        <label className="flex flex-col gap-1">
-          <span className={caption}>Tên việc *</span>
-          <input
-            ref={titleRef}
-            autoComplete="off"
-            value={f.title}
-            maxLength={TASK_LIMITS.title}
-            onChange={(e) => set("title", e.target.value)}
-            aria-invalid={!!errors.title}
-            aria-describedby={errors.title ? "title-error" : undefined}
-            className="border-b border-outline bg-transparent py-1 text-[20px] font-semibold outline-none focus:border-ink aria-invalid:border-danger"
-          />
-        </label>
-        {errors.title && <p id="title-error" role="alert" className={`pt-1 ${errorCls}`}>{errors.title}</p>}
-      </div>
-
-      <label className="flex flex-col gap-1">
-        <span className={caption}>Ghi chú</span>
-        <textarea
-          value={f.notes}
-          maxLength={TASK_LIMITS.notes}
-          placeholder="Thêm ghi chú"
-          onChange={(e) => set("notes", e.target.value)}
-          className="box-content h-14 resize-none placeholder:text-ink-muted rounded-lg border border-outline bg-surface px-3 py-2.5 outline-none focus:border-ink min-[880px]:h-12"
-        />
-      </label>
-
-      <div className="overflow-hidden rounded-[10px] border border-hairline bg-surface">
-        <Row icon="calendar" label="Ngày">
-          <DateField
-            label="Ngày"
-            value={f.dueDate}
-            today={today}
-            weekStart={weekStart}
-            onChange={(v) => set("dueDate", v)}
-            className={`${pill} border-outline`}
-          />
-        </Row>
-        {!wide && (
-          <Row icon="sun" label="Cả ngày">
-            <Switch label="Cả ngày" checked={f.isAllDay} onChange={(v) => set("isAllDay", v)} />
-          </Row>
-        )}
-        {!f.isAllDay && (
-          <Row icon="clock" label="Giờ">
-            <TimeField label="Bắt đầu" value={f.startTime} onChange={(v) => set("startTime", v)} className={timePill} />
-            –
-            <TimeField label="Kết thúc" value={f.endTime} onChange={(v) => set("endTime", v)} className={timePill} />
-          </Row>
-        )}
-        {wide && f.isAllDay && (
-          <Row icon="clock" label="Giờ">
-            <button type="button" onClick={() => set("isAllDay", false)} className={`${pill} border-outline`}>
-              Cả ngày
-            </button>
-          </Row>
-        )}
-        {(errors.endTime ?? errors.startTime) && (
-          <p role="alert" className={`px-3 pb-2.5 text-right ${errorCls}`}>{errors.endTime ?? errors.startTime}</p>
-        )}
-        <Row icon="bell" label="Nhắc trước">
-          <SelectField
-            label="Nhắc trước"
-            value={f.lead}
-            options={LEAD_OPTIONS}
-            onChange={(v) => set("lead", v)}
-            className={`${pill} border-outline`}
-          />
-        </Row>
-      </div>
-
       {wide ? (
-        <div className="grid grid-cols-2 gap-3.5">
-          {priority}
-          {repeat}
+        <div className="grid grid-cols-2 gap-7">
+          <div className={column}>
+            {name}
+            {notes}
+            {subtasks}
+            {label}
+          </div>
+          <div className={column}>
+            {when}
+            {repeat}
+            {priority}
+            {secret}
+          </div>
         </div>
       ) : (
         <>
+          {name}
+          {notes}
+          {subtasks}
+          {when}
           {repeat}
           {priority}
+          {label}
+          {secret}
         </>
-      )}
-
-      <Section title="Nhãn">
-        <ChipGroup
-          label="Nhãn"
-          value={f.labelId ?? ""}
-          onChange={(v) => set("labelId", v || null)}
-          options={[
-            { value: "", label: "Không có" },
-            ...(labels.data ?? []).map((l) => ({
-              value: l.id,
-              label: l.name,
-              icon: (selected: boolean) => (
-                <Icon name="tag" size={13} strokeWidth={2.2} stroke={selected ? "currentColor" : labelStroke(l.color)} />
-              ),
-            })),
-          ]}
-        />
-      </Section>
-
-      {!wide && (
-        <div className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface px-3 py-2.5">
-          <span className="grid text-ink-muted">
-            <Icon name="lock" />
-          </span>
-          <span className="flex-1">
-            Riêng tư
-            <span className="block text-[12px] text-ink-muted">Người ấy sẽ không thấy việc này</span>
-          </span>
-          <Switch label="Riêng tư" checked={f.isPrivate} onChange={(v) => set("isPrivate", v)} />
-        </div>
       )}
 
       <ConfirmDialog open={askScope} onClose={() => setAskScope(false)}>

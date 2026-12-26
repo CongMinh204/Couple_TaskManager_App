@@ -107,10 +107,10 @@ export function HabitListScreen() {
   }
 
   return (
-    <main className={`flex flex-1 flex-col px-[18px] pt-11 min-[880px]:px-9 min-[880px]:py-7 ${empty ? "" : "pb-[78px]"}`}>
+    <main className={`flex flex-1 flex-col px-[18px] pt-(--top) min-[880px]:px-9 min-[880px]:py-7 ${empty ? "" : "pb-[78px]"}`}>
       <div className="relative flex flex-1 flex-col gap-3.5 min-[880px]:gap-4">
         <div className="night-top relative flex items-center gap-3">
-          <TitleSky className="-inset-x-[18px] -top-11" />
+          <TitleSky className="-inset-x-[18px]" />
           <div className="flex-1">
             <h1 className="text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Thói quen</h1>
             {(!list.data || due.length > 0) && (

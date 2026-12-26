@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createTaskSchema } from "@/shared/task-schema";
-import { emptyForm, repeatChoices, toRequest } from "./task-form";
+import { emptyForm, endOn, toRequest } from "./task-form";
 
 const TZ = "Asia/Saigon";
 const at = (iso: string) => new Date(iso);
@@ -28,24 +28,28 @@ describe("toRequest", () => {
   it("sends no times for an all-day task", () => {
     expect(toRequest({ ...form, isAllDay: true })).toMatchObject({ startTime: null, endTime: null });
   });
-  it("keeps what the form does not show: sub-tasks and the end of a series", () => {
-    const request = toRequest({
-      ...form,
-      repeat: "weekly",
-      repeatEnd: "count",
-      count: "10",
-      subtasks: [{ id: "s", title: " Rau ", isDone: true }],
-    });
-    expect(request).toMatchObject({ recurrence: { type: "weekly", endDate: null, count: 10 }, subtasks: ["Rau"] });
+  it("sends the sub-tasks in their order, without the empty rows", () => {
+    const rows = [" Rau ", "", "  ", "Thịt"].map((title, i) => ({ key: String(i), title, isDone: false }));
+    expect(toRequest({ ...form, subtasks: rows })).toMatchObject({ subtasks: ["Rau", "Thịt"] });
+  });
+  it("sends the end of a series that is picked, and only that", () => {
+    const weekly = { ...form, repeat: "weekly", endDate: "2027-01-31", count: "10" } as const;
+    expect(toRequest({ ...weekly, repeatEnd: "never" })).toMatchObject({ recurrence: { endDate: null, count: null } });
+    expect(toRequest({ ...weekly, repeatEnd: "date" })).toMatchObject({ recurrence: { endDate: "2027-01-31", count: null } });
+    expect(toRequest({ ...weekly, repeatEnd: "count" })).toMatchObject({ recurrence: { endDate: null, count: 10 } });
+  });
+  it("takes an empty number of times for once, not for ever", () => {
+    expect(toRequest({ ...form, repeat: "daily", repeatEnd: "count", count: "" })).toMatchObject({ recurrence: { count: 1 } });
   });
 });
 
-describe("repeatChoices", () => {
-  it("offers what each mockup board shows", () => {
-    expect(repeatChoices(true, "")).toEqual(["", "weekly"]);
-    expect(repeatChoices(false, "")).toEqual(["", "daily", "weekly", "monthly"]);
+describe("endOn", () => {
+  const form = emptyForm("2026-12-31", 15, at("2026-12-12T13:20:00+07:00"), TZ);
+  it("begins with a day a month after the first one", () => {
+    expect(endOn(form, "date")).toMatchObject({ repeatEnd: "date", endDate: "2027-01-31" });
+    expect(endOn({ ...form, dueDate: "2027-01-31" }, "date").endDate).toBe("2027-02-28");
   });
-  it("keeps the choice an edited task already has", () => {
-    expect(repeatChoices(true, "monthly")).toEqual(["", "weekly", "monthly"]);
+  it("keeps the day that was picked", () => {
+    expect(endOn({ ...form, endDate: "2027-06-01" }, "date").endDate).toBe("2027-06-01");
   });
 });

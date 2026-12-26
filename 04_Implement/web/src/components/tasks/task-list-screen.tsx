@@ -123,7 +123,7 @@ export function TaskListScreen() {
 
   return (
     <div className="flex w-full">
-      <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-[18px] pt-12 pb-28 min-[880px]:gap-4 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
+      <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-[18px] [--top:max(var(--clock)+4px,12px)] pt-(--top) pb-28 min-[880px]:gap-4 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
         <div
           className={`flex w-full flex-col gap-3.5 min-[880px]:gap-4 ${open || theirs || roomy ? "" : "min-[880px]:max-w-[900px]"}`}
         >

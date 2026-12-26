@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
-import { PALETTES, type Palette } from "@/constants/palettes";
+import { useMemo, type CSSProperties } from "react";
+import { TopEdge } from "@/components/ui/top-edge";
+import type { Palette } from "@/constants/palettes";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePalette } from "@/hooks/use-palette";
 import { useDoneShare } from "@/hooks/use-tasks";
@@ -107,7 +108,7 @@ const topWeather = (palette: Palette): Weather => ({
   floor: (x, width, height) => height - TOP.height + topHill(x - width + TOP.width) + 3,
   stars: palette === "knit" ? undefined : (width, height) => TOP_STARS.map(([x, y, r]) => [x + width - TOP.width, y + height - TOP.height, r]),
 });
-const behindTitle: Dim = (x, y) => (x < 170 && y > 44 ? 0.45 : 1);
+const behindTitle: Dim = (x, y, _width, height) => (x < 170 && y > height - 52 ? 0.45 : 1);
 
 const TOP_KNIT: Knit = [
   { motif: "hearts", color: "color-mix(in srgb, var(--accent-2) 62%, var(--sky))" },
@@ -116,10 +117,17 @@ const TOP_KNIT: Knit = [
 const TOP_EDGE: Knit = [{ motif: "dots", color: "var(--cream)", times: 2 }];
 /** Wide enough for all phones, with a heart beginning in the middle. */
 const wide = { stitches: 256, unit: TOP.width / 96 };
+/** Under the clock the hearts go across; beside a title they are between it and what is `right` of it. */
+const beside = (right: number): CSSProperties => ({
+  maskImage: `linear-gradient(#000, #000), linear-gradient(90deg, transparent 168px, #000 200px calc(100% - ${right + 32}px), transparent calc(100% - ${right}px))`,
+  maskSize: "100% var(--clock), auto",
+  maskRepeat: "no-repeat",
+});
 
 /**
- * Behind the title of a phone's tab, which must be `relative` and in the `night-top` class. `className` has the way to
- * the edges of the screen. In the dark palette the sky is behind the whole screen instead.
+ * Behind the title of a phone's tab, which must be `relative` and in the `night-top` class, `--top` under the edge of
+ * the page. `className` has the way to the sides of the screen. `lonePine`: false when much is at the right of the
+ * title. In the dark palette the sky is behind the whole screen instead.
  */
 export function TitleSky({ className, lonePine = true }: { className: string; lonePine?: boolean }) {
   const palette = usePalette();
@@ -127,7 +135,7 @@ export function TitleSky({ className, lonePine = true }: { className: string; lo
   return (
     <div
       aria-hidden="true"
-      className={`scene scene-top absolute -bottom-[9px] -z-10 hidden overflow-hidden max-[880px]:snowy:block max-[880px]:knit:block ${className}`}
+      className={`scene scene-top absolute -top-(--top) -bottom-[9px] -z-10 hidden overflow-hidden max-[880px]:snowy:block max-[880px]:knit:block ${className}`}
     >
       <Snowfall weather={weather} level={useSnowLevel()} dim={behindTitle} className="knit:opacity-80" />
       <svg {...TOP} viewBox={`0 0 ${TOP.width} ${TOP.height}`} className="absolute right-0 -bottom-px overflow-visible knit:hidden">
@@ -139,7 +147,9 @@ export function TitleSky({ className, lonePine = true }: { className: string; lo
         {lonePine && <Pine x={300} y={91} size={0.42} />}
         <Ground hill={topHill} from={LEFTMOST} {...TOP} fill="var(--ground)" />
       </svg>
-      <Knitting knit={TOP_KNIT} {...wide} className="top-2.5 left-1/2 -translate-x-1/2 not-knit:hidden" />
+      <div style={beside(lonePine ? 66 : 126)} className="absolute inset-0 not-knit:hidden">
+        <Knitting knit={TOP_KNIT} {...wide} className="top-2.5 left-1/2 -translate-x-1/2" />
+      </div>
       <Knitting knit={TOP_EDGE} {...wide} className="-bottom-[5px] left-1/2 -translate-x-1/2 not-knit:hidden" />
     </div>
   );
@@ -170,11 +180,11 @@ export function PageSky({ on, title = false, className = "" }: { on: boolean; ti
   const share = useDoneShare();
   return (
     <>
-      <meta name="theme-color" content={PALETTES[palette].bar[title && device === "phone" ? 0 : 1]} />
+      <TopEdge night={title && device === "phone"} />
       <div
         aria-hidden="true"
         // As high as the window ever gets: the browser's bars come and go while a phone scrolls.
-        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 hidden h-lvh text-(color:--drift) noel:block max-[880px]:yule:bg-[linear-gradient(color-mix(in_srgb,var(--sky)_90%,black),var(--paper)_var(--dusk,464px))] ${className}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 hidden h-lvh text-(color:--drift) noel:block max-[880px]:yule:bg-[linear-gradient(var(--zenith),var(--paper)_calc(var(--clock)+var(--dusk,420px)))] ${className}`}
       >
         <Snowfall weather={PAGE[light][device]} level={!on ? 0 : light === "dark" && device === "phone" ? fuller(share) : 1} />
       </div>

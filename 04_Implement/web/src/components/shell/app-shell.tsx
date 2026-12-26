@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegments } from "next/navigation";
+import { usePathname, useSelectedLayoutSegments } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { PageSky, SidebarSky } from "@/components/noel/night-sky";
 import { ProblemPage } from "@/components/problem/problem-page";
@@ -31,6 +31,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const isActive = (href: string) => href === `/${segments[0]}`;
   const onTab = segments.length === 1 && NAV_ITEMS.some((item) => isActive(item.href));
+  // On phones that form covers the title.
+  const isCovered = !isActive(usePathname());
 
   if (isDown) return <ProblemPage problem="data" again={askAgain} waiting={isAsking} />;
   return (
@@ -38,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PaletteSync />
       <PartnerCacheGuard />
       {/* On phones the days over the calendar are in the colour of the page: the night ends above them. */}
-      <PageSky on={snowfall} title={onTab} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:230px]" : ""}`} />
+      <PageSky on={snowfall} title={onTab && !isCovered} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:186px]" : ""}`} />
       {/* Over the screen beside it, for the menu that is wider than this. */}
       <aside className="night sticky top-0 z-20 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:252px] has-[[data-weeks='5']]:[--words:458px] has-[[data-weeks='6']]:[--words:484px]">
         <SidebarSky month={isActive("/calendar") || isActive("/tasks")} />

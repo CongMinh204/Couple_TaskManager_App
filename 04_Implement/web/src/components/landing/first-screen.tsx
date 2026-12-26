@@ -150,10 +150,13 @@ export function Opened({ children }: { children: ReactNode }) {
         <SmallHome />
         <Sweater unit={3.2} knit={[...plainRows(8), ...BANDS]} />
       </AtNight>
-      <div className="night relative mx-auto flex max-w-[430px] flex-col gap-[34px] px-6 pt-[25.8dvh] pb-40">
+      {/* A quarter down the whole screen, of which the part with the clock is not in the page. */}
+      <div className="night relative mx-auto flex max-w-[430px] flex-col gap-[34px] px-6 pt-[calc(25.8dvh-(44px-var(--clock))*0.74)] pb-40">
         <Brand large />
         {children}
       </div>
+      {/* The strings come out of the dark: over them the phone has its clock, on the same colour. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(var(--zenith),transparent)]" />
     </div>
   );
 }

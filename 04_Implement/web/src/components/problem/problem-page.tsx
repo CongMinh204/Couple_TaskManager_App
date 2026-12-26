@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
+import { EdgeStrip, TopEdge } from "@/components/ui/top-edge";
 import type { Problem } from "./scene";
 
 /** The night alone, before its picture is there. */
@@ -87,6 +88,7 @@ export function ProblemPage({
   const { title, more } = WORDS[problem];
   return (
     <main className={inApp ? "fixed inset-0 overflow-y-auto min-[880px]:left-[220px]" : "relative flex-1"}>
+      {inApp ? <EdgeStrip over="night" /> : <TopEdge night />}
       <div className={`relative overflow-hidden ${inApp ? "min-h-full" : "min-h-dvh"}`}>
         <Suspense fallback={<Sky />}>
           <Scene problem={problem} inApp={inApp} snow={snow} />

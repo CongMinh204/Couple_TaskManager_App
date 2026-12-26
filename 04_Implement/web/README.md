@@ -238,8 +238,8 @@ Error reports, asked for by the project owner. How they work was chosen while co
 
 ### Added 26/12/2026
 
-The introduction and the pages for errors are approved by the project owner: the mockup shows them. What is under
-"while coding" was chosen then and waits for a confirmation.
+The introduction, the pages for errors and the form of a task (F1) are approved by the project owner: the mockup shows
+them. What is under "while coding" was chosen then and waits for a confirmation.
 
 | # | Rule | Where in code |
 |---|------|---------------|
@@ -248,6 +248,11 @@ The introduction and the pages for errors are approved by the project owner: the
 | G3 | Inside Zalo, Messenger and other apps Google lets nobody sign in. There the frame says how to open the page in the browser, or copies the address, and the button is not shown. What someone holds is read from the `user-agent`. | `guide.tsx`, `lib/visitor.ts` |
 | G4 | Opened from the home screen, the page is only the name and the button. | `first-screen.tsx` |
 | G5 | While coding: the tick after "Sao chép" and the line when it fails, "Chrome" instead of "Safari" on Android, and the error of the sign-in on the page of G4. | `guide.tsx`, `sign-in.tsx` |
+| G6 | An iPhone draws the part with the clock itself, and gives it only one colour. It is that of what is right under it, on every screen and while it scrolls: the night, the page, or the page behind a window. The strings of the logo come out of the dark there, and the app does not bounce at its ends. | `top-edge.tsx`, `globals.css` |
+| G7 | The page of a phone begins under the clock: the 44 px that the boards have for it are not in the app. Over the title of a tab 12 px are left, for the hat on the picture beside it, and the hearts of "Áo len" are beside the title instead of over it. The settings leave 12 px of the page too: a press there closes them. | `--clock` and `--top` in `globals.css`, `night-sky.tsx` |
+| G8 | While coding: on iPhones the letters in a field are at least 16 px. In smaller ones the phone enlarges the whole page while someone types, and leaves it so. | `globals.css` |
+| F1 | The form of a task has the same fields on phones and on computers, there in two columns. The sub-tasks, the end of a series ("Không bao giờ", "Đến ngày", "Sau số lần") and on computers "Cả ngày", "Riêng tư", "Hằng ngày" and "Hằng tháng" had been left out since 23/12/2026. | `task-form.tsx`, `subtask-fields.tsx` |
+| F2 | While coding: Enter in a sub-task goes on to a new one below it, and does not save the form. One without a name is not saved, a done one keeps its tick. "Đến ngày" begins with the day a month after the first one. | `subtask-fields.tsx`, `endOn()` |
 | L1 | "Xin lỗi, màn này bị lỗi" takes the place of a screen that broke, or of a form over it. The sidebar and the tabs go on working, and the error is reported (E1). "Thử lại" reads the data of the screen again, "Về trang chính" loads the app from its start. | `app/(main)/error.tsx` |
 | L2 | "Chưa lấy được dữ liệu" takes the place of all screens when the server fails while it is asked who is signed in. | `useServerTrouble()` |
 | L3 | "Không có trang này" is for who is signed in. Others get the introduction from any address. | `app/not-found.tsx` |

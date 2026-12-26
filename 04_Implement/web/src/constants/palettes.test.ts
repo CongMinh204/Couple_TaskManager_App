@@ -90,10 +90,7 @@ describe.each(SHOWN_PALETTES)("palette %s, which can be chosen", (palette) => {
 
   it("gives the bar over the page the colour of what is under it", () => {
     const [tabs, others] = PALETTES[palette].bar;
-    const sky = color("sky");
-    // Of the sky over a landscape the top is darker; the knitted one has one colour.
-    const top = palette === "snowy" ? mix(sky, [0, 0, 0], 0.88) : palette === "yule" ? mix(sky, [0, 0, 0], 0.9) : sky;
-    expect(hex(top)).toBe(tabs);
+    expect(hex(color("zenith"))).toBe(tabs);
     expect(others).toBe(palette === "yule" ? tabs : hex(color("paper")));
   });
 });

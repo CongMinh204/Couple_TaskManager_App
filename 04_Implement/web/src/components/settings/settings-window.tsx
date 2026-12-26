@@ -195,7 +195,8 @@ export function SettingsWindow() {
         if (inSection) closeSection();
         return !!inSection;
       }}
-      className="inset-x-0 top-10 bottom-0 h-auto max-h-none w-full overflow-hidden rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:h-[720px] min-[880px]:max-h-[calc(100dvh-48px)] min-[880px]:w-[1040px] min-[880px]:max-w-[calc(100vw-48px)] min-[880px]:rounded-[18px]"
+      // On phones a little of the page is left over it: a press there closes it.
+      className="inset-x-0 top-[max(var(--clock)-4px,12px)] bottom-0 h-auto max-h-none w-full overflow-hidden rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:h-[720px] min-[880px]:max-h-[calc(100dvh-48px)] min-[880px]:w-[1040px] min-[880px]:max-w-[calc(100vw-48px)] min-[880px]:rounded-[18px]"
     >
       <div className="flex h-full flex-col">
         <div className="flex h-14 flex-none items-center gap-0.5 border-b border-hairline px-2 min-[880px]:pr-2.5 min-[880px]:pl-[22px]">

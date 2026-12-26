@@ -30,7 +30,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
   const done = t?.status === "done";
 
   return (
-    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 px-[18px] pt-12 pb-9 min-[880px]:pt-7">
+    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 px-[18px] pt-[calc(var(--clock)+4px)] pb-9 min-[880px]:pt-7">
       <button
         type="button"
         onClick={() => router.back()}

@@ -52,11 +52,11 @@ export function StatsScreen() {
     who === "me" ? { name: "Tôi", timeZone: myZone } : { name: partner?.displayName ?? "", timeZone: partner?.timeZone ?? myZone };
 
   return (
-    <main className="px-[18px] pt-11 pb-8 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:px-9 min-[880px]:py-7">
+    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:px-9 min-[880px]:py-7">
       <div className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:gap-4">
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 min-[880px]:grid-cols-[minmax(0,1fr)_auto_auto] min-[880px]:items-start min-[880px]:gap-4">
           {/* Behind the first row, with the title and the switch. */}
-          <TitleSky lonePine={false} className="-inset-x-[18px] -top-11 row-[1/2]" />
+          <TitleSky lonePine={false} className="-inset-x-[18px] row-[1/2]" />
           <h1 className="night-top text-[30px] font-bold tracking-[-0.02em] min-[880px]:col-span-3 min-[880px]:leading-[1.15]">Thống kê</h1>
           <div className="order-1 col-span-2 flex min-w-0 flex-col gap-3.5 empty:hidden min-[880px]:gap-2.5 min-[1100px]:col-span-1">
             <ViewPill />

@@ -76,9 +76,9 @@ const todayButton = "inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px
 /** Shown until the account is known: it decides the time zone, and the device the layout. */
 export function CalendarLoading() {
   return (
-    <main className="px-[18px] pt-11 min-[880px]:px-9 min-[880px]:pt-7">
+    <main className="px-[18px] pt-(--top) min-[880px]:px-9 min-[880px]:pt-7">
       <div className="night-top relative">
-        <TitleSky className="-inset-x-[18px] -top-11" />
+        <TitleSky className="-inset-x-[18px]" />
         <h1 className={`${title} leading-[44px] min-[880px]:leading-[1.15]`}>Lịch</h1>
       </div>
     </main>
@@ -195,9 +195,9 @@ export function CalendarScreen() {
   if (view === "month" && phone) {
     const arrow = "-m-3 p-3";
     return (
-      <main className="flex flex-col gap-3.5 px-[18px] pt-11 pb-8">
+      <main className="flex flex-col gap-3.5 px-[18px] pt-(--top) pb-8">
         <div className="night-top relative">
-          <TitleSky className="-inset-x-[18px] -top-11" />
+          <TitleSky className="-inset-x-[18px]" />
           <h1 className={title}>Lịch</h1>
         </div>
         <ViewSwitch />
@@ -313,9 +313,9 @@ export function CalendarScreen() {
   return (
     // The hours scroll inside the screen, between the header and the tab bar.
     <main className="flex h-[calc(100dvh-var(--tab-bar))] flex-col">
-      <div className="flex flex-col gap-2.5 px-3.5 pt-11 pb-2">
+      <div className="flex flex-col gap-2.5 px-3.5 pt-(--top) pb-2">
         <div className="night-top relative flex items-center">
-          <TitleSky className="-inset-x-3.5 -top-11" />
+          <TitleSky className="-inset-x-3.5" />
           <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
           <AccountMenu className="grid size-11 flex-none place-items-center" />
         </div>

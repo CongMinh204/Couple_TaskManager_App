@@ -52,7 +52,7 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
   const remember = () => addRecent(keyword);
 
   return (
-    <main className="mx-auto flex w-full max-w-[720px] flex-col gap-3 px-[18px] pt-5 pb-10">
+    <main className="mx-auto flex w-full max-w-[720px] flex-col gap-3 px-[18px] pt-[calc(var(--clock)+4px)] pb-10 min-[880px]:pt-5">
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => router.back()} aria-label="Quay lại" className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
           <Icon name="back" />

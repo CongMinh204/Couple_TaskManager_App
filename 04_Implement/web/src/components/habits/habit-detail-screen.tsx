@@ -124,7 +124,7 @@ export function HabitDetailScreen({ id }: { id: string }) {
   const habit = data?.habit;
 
   return (
-    <main className="px-[18px] pt-11 pb-8 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:px-9 min-[880px]:py-7">
+    <main className="px-[18px] pt-(--clock) pb-8 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:px-9 min-[880px]:py-7">
       <div className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:gap-4">
         <div className="-ml-2 flex items-center gap-2">
           <Link href="/habits" aria-label="Quay lại" className="grid size-10 flex-none place-items-center">
