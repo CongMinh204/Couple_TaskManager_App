@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { ViewNote } from "@/components/shell/view-switch";
 import { Icon } from "@/components/ui/icons";
 import { Toast } from "@/components/ui/toast";
-import { message } from "@/constants/messages";
 import { historyAddress, useShownHistory } from "@/hooks/use-shown-history";
 import { useMoveSession } from "@/hooks/use-timer";
+import { useTexts } from "@/i18n/use-texts";
 import { changeTo, closeLayer, openAt } from "@/lib/address";
 import type { HistorySessionDto } from "@/server/dtos/timer";
 import { FocusBars, PeriodPills, PeriodStepper } from "./focus-bars";
@@ -26,6 +26,7 @@ const back = "grid size-10 flex-none place-items-center rounded-lg hover:bg-trac
  * the list on phones, beside it on computers.
  */
 export function FocusHistoryScreen() {
+  const t = useTexts();
   const history = useShownHistory();
   const move = useMoveSession();
   const [moving, setMoving] = useState<HistorySessionDto>();
@@ -49,23 +50,23 @@ export function FocusHistoryScreen() {
     <main className="px-[18px] pt-(--clock) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
       <div className="flex max-w-[1040px] flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none">
         <div className={`${header} ${open ? "hidden min-[880px]:flex" : ""}`}>
-          <Link href={readOnly ? `/timer${list}` : "/timer"} aria-label="Quay lại" className={back}>
+          <Link href={readOnly ? `/timer${list}` : "/timer"} aria-label={t.common.back} className={back}>
             <Icon name="back" />
           </Link>
-          <h1 className="flex-1 text-[17px] font-bold">Lịch sử tập trung</h1>
+          <h1 className="flex-1 text-[17px] font-bold">{t.history.title}</h1>
         </div>
         {open && (
           <div className={`${header} min-[880px]:hidden`}>
             {readOnly ? (
-              <Link href={`/timer${list}`} aria-label="Quay lại" className={back}>
+              <Link href={`/timer${list}`} aria-label={t.common.back} className={back}>
                 <Icon name="back" />
               </Link>
             ) : (
-              <button type="button" onClick={() => closeLayer(ROW, list)} aria-label="Quay lại" className={back}>
+              <button type="button" onClick={() => closeLayer(ROW, list)} aria-label={t.common.back} className={back}>
                 <Icon name="back" />
               </button>
             )}
-            <h1 className="min-w-0 flex-1 text-[17px] font-bold wrap-break-word">{shareTitle(open)}</h1>
+            <h1 className="min-w-0 flex-1 text-[17px] font-bold wrap-break-word">{shareTitle(t, open)}</h1>
           </div>
         )}
         {readOnly && <ViewNote />}
@@ -79,7 +80,7 @@ export function FocusHistoryScreen() {
 
         <div className="rise flex items-start gap-7">
           <section
-            aria-label="Thời gian theo việc"
+            aria-label={t.timer.byTask}
             className={`flex min-w-0 flex-1 flex-col gap-3.5 ${open ? "max-[880px]:hidden min-[880px]:flex-[1.35_1_420px]" : "min-[880px]:gap-4"}`}
           >
             <FocusBars history={history} onOpen={openRow} />
@@ -87,15 +88,15 @@ export function FocusHistoryScreen() {
           {open && (
             <section
               key={`${open.key} ${list}`}
-              aria-label={shareTitle(open)}
+              aria-label={shareTitle(t, open)}
               className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:sticky min-[880px]:top-7 min-[880px]:max-h-[calc(100dvh-56px)] min-[880px]:flex-[1_1_374px] min-[880px]:gap-3 min-[880px]:overflow-y-auto min-[880px]:rounded-[10px] min-[880px]:[scrollbar-width:thin] min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4"
             >
               <div className="hidden items-start min-[880px]:flex">
-                <h2 className="min-w-0 flex-1 text-[16px] font-bold wrap-break-word">{shareTitle(open)}</h2>
+                <h2 className="min-w-0 flex-1 text-[16px] font-bold wrap-break-word">{shareTitle(t, open)}</h2>
                 <button
                   type="button"
                   onClick={() => closeLayer(ROW, list)}
-                  aria-label="Đóng"
+                  aria-label={t.common.close}
                   className="-mt-1 -mr-1.5 grid size-8 flex-none place-items-center rounded-lg hover:bg-track"
                 >
                   <Icon name="close" size={18} />
@@ -116,7 +117,7 @@ export function FocusHistoryScreen() {
           onClose={() => setMoving(undefined)}
         />
       )}
-      {move.isError && <Toast onDone={move.reset}>{message("MSG21")}</Toast>}
+      {move.isError && <Toast onDone={move.reset}>{t.messages.MSG21}</Toast>}
     </main>
   );
 }

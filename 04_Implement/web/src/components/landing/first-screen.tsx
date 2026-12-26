@@ -6,6 +6,9 @@ import { HatShape } from "@/components/noel/scenery";
 import { acrossWords, downWords, snowfall } from "@/components/noel/weather";
 import { Icon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
+import { APP_NAME } from "@/constants/app";
+import { useTexts } from "@/i18n/use-texts";
+import { LanguageButton } from "./language-button";
 
 /* What the page begins with: on computers, on phones, and from the icon on the home screen. */
 
@@ -21,6 +24,7 @@ type Todo = [title: string, state?: "done" | "private"];
 
 /** Someone's day, written on their ball. Its sizes grow with the ball. */
 function BallDay({ name, count, todos, hat, className }: { name: string; count: string; todos: Todo[]; hat: string; className: string }) {
+  const t = useTexts();
   return (
     <div className={`absolute inset-y-0 flex flex-col justify-center text-(--on) ${className}`}>
       <div className="mb-[0.95em] flex items-center gap-[0.62em]">
@@ -32,7 +36,7 @@ function BallDay({ name, count, todos, hat, className }: { name: string; count: 
         </span>
         <span className="flex flex-col">
           <b className="text-[1.28em] leading-[1.2] tracking-[-0.01em]">{name}</b>
-          <span className="text-[0.93em]">{count} việc hôm nay</span>
+          <span className="text-[0.93em]">{t.landing.samples.tasksToday(count)}</span>
         </span>
       </div>
       <ul className="flex flex-col gap-[0.66em] font-medium">
@@ -52,6 +56,8 @@ function BallDay({ name, count, todos, hat, className }: { name: string; count: 
 
 /** `children`: the button. */
 export function Hero({ children }: { children: ReactNode }) {
+  const t = useTexts();
+  const { hero, samples } = t.landing;
   return (
     <header className="relative hidden min-h-[780px] overflow-hidden min-[880px]:block">
       <AtNight snow={HERO_SNOW} dim={besideWords}>
@@ -63,32 +69,40 @@ export function Hero({ children }: { children: ReactNode }) {
       <div className="night relative mx-auto flex min-h-[780px] max-w-[1640px] items-center px-(--side) [--ball-d:clamp(250px,26.4cqw,420px)]">
         <div className="absolute top-[30px] left-(--side) flex items-center gap-3">
           <Logo width={44} />
-          <span className="text-[20px] font-bold tracking-[-0.02em]">Cúp pồ</span>
+          <span className="text-[20px] font-bold tracking-[-0.02em]">{APP_NAME}</span>
         </div>
-        <div className="relative min-w-0 flex-1 pb-24">
+        {/* Its arrow ends where the page ends. */}
+        <LanguageButton side="right" className="absolute top-[27px] right-[calc(var(--side)-10px)] z-10" />
+        {/* The knitted hill is high: there the words start under the logo and end over it. */}
+        <div className="relative min-w-0 flex-1 pb-24 knit:self-end knit:pt-[92px] knit:pb-[250px]">
           <h1 className="text-[clamp(38px,5.6cqw_-_11px,78px)] leading-[1.12] font-bold tracking-[-0.035em]">
-            Việc của hai đứa,
+            {hero.title[0]}
             <br />
-            gọn trong một chỗ
+            {hero.title[1]}
           </h1>
           <p className="mt-[22px] mb-[30px] max-w-[29em] text-[18px] leading-[1.55] text-pretty">
-            Cúp pồ là app quản lý công việc cho đúng hai người. Mỗi người một danh sách, mở ra là thấy ngày của nhau.
+            {hero.letter}
+            <br />
+            {hero.enjoy}{" "}
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block size-[1em] -translate-y-px fill-[#F86718]">
+              <path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z" />
+            </svg>
           </p>
           {children}
         </div>
         <div className="relative mb-[clamp(150px,11.4cqw,196px)] ml-6 h-(--ball-d) w-[calc(var(--ball-d)*1.8)] flex-none origin-[50%_-420px] animate-[swing_3.6s_ease-in-out_infinite_alternate] text-[calc(var(--ball-d)*0.0432)] leading-[1.4]">
           <Pair apart={0.8} string={900} heart={0.95} />
           <BallDay
-            name="Linh"
+            name="Xiao Baoo"
             count="1/4"
-            todos={[["Họp giao ban sáng", "done"], ["Gửi báo cáo tuần"], ["Tập gym"], ["Đọc sách 30 phút"]]}
+            todos={[[samples.meeting, "done"], [samples.report], [samples.gym], [samples.reading]]}
             hat="var(--berry)"
             className="left-[7.2%] w-[37.5%] [--ball:var(--accent-2)] [--on:var(--on-accent-2)]"
           />
           <BallDay
-            name="An"
+            name="Minh"
             count="2/4"
-            todos={[["Đi chợ mua đồ ăn tối", "done"], ["Chạy bộ 5 km", "done"], ["Ôn thi cuối kỳ"], ["Mua quà cho Linh", "private"]]}
+            todos={[[samples.market, "done"], [samples.run, "done"], [samples.exam], [samples.gift, "private"]]}
             hat="var(--accent-2)"
             className="left-[57.2%] w-[38%] [--ball:var(--accent)] [--on:var(--on-accent)]"
           />
@@ -101,11 +115,12 @@ export function Hero({ children }: { children: ReactNode }) {
 // Phones -----------------------------------------------------------------------
 
 function Brand({ large = false }: { large?: boolean }) {
+  const t = useTexts();
   return (
     <div className="flex flex-col items-center text-center">
-      <Logo width={large ? 148 : 106} label="Logo Cúp pồ" />
-      <h1 className={`mt-1.5 leading-[1.2] font-bold tracking-[-0.035em] ${large ? "text-[46px]" : "text-[40px]"}`}>Cúp pồ</h1>
-      <p className={`mt-0.5 leading-normal ${large ? "text-[17px]" : "text-[16px]"}`}>Việc của hai đứa, gọn trong một chỗ.</p>
+      <Logo width={large ? 148 : 106} label={t.landing.logo} />
+      <h1 className={`mt-1.5 leading-[1.2] font-bold tracking-[-0.035em] ${large ? "text-[46px]" : "text-[40px]"}`}>{APP_NAME}</h1>
+      <p className={`mt-0.5 leading-normal ${large ? "text-[17px]" : "text-[16px]"}`}>{t.app.slogan.join(" ")}.</p>
     </div>
   );
 }

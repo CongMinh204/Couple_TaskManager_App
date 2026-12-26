@@ -3,11 +3,12 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useAppear } from "@/hooks/use-motion";
+import { useTexts } from "@/i18n/use-texts";
 import { move } from "@/lib/motion";
 import { labelShares, largestFirst, type LabelPart, type Measure } from "@/lib/statistics";
 import type { BarDto, StatSpan } from "@/server/dtos/statistics";
 import { Parts, Swatch } from "./label-look";
-import { axisLabels, barName, detailText, FILL, MEASURES, pressedLabel, shareName, UNITS, type Person } from "./stats-format";
+import { axisLabels, barName, detailText, FILL, measureTexts, pressedLabel, shareName, type Person } from "./stats-format";
 
 /** Someone in a chart, with the parts of their columns. */
 export interface Counted extends Person {
@@ -19,6 +20,7 @@ const MANY = 12;
 
 /** What a column stands for, beside it. It shows for the pointer and for the keyboard, and stays inside the screen. */
 function HoverCard({ person, bar, measure, title, toRight, near }: { person: Counted; bar: BarDto; measure: Measure; title: string; toRight: boolean; near: string }) {
+  const t = useTexts();
   const card = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = card.current!;
@@ -28,7 +30,7 @@ function HoverCard({ person, bar, measure, title, toRight, near }: { person: Cou
     const x = Math.max(screen.left + 8 - at.left, Math.min(0, screen.right - 8 - at.right));
     if (x) el.style.translate = `${x}px`;
   });
-  const { say } = MEASURES[measure];
+  const { say } = measureTexts(t, measure);
   const shares = largestFirst(labelShares(person.parts, bar.labels, measure));
   return (
     <span
@@ -38,7 +40,7 @@ function HoverCard({ person, bar, measure, title, toRight, near }: { person: Cou
     >
       <span className="flex items-baseline justify-between gap-4">
         <span className="max-w-[210px] truncate text-ink-muted">{title}</span>
-        <b className="text-[13px]">{bar[measure] ? say(bar[measure]) : "Không có"}</b>
+        <b className="text-[13px]">{bar[measure] ? say(bar[measure]) : t.stats.nothing}</b>
       </span>
       {shares.length > 0 && (
         <>
@@ -46,13 +48,13 @@ function HoverCard({ person, bar, measure, title, toRight, near }: { person: Cou
             {shares.map((share) => (
               <span key={share.part.key} className="contents">
                 <Swatch part={share.part} />
-                <span className="max-w-[130px] truncate">{shareName(share)}</span>
+                <span className="max-w-[130px] truncate">{shareName(t, share)}</span>
                 <span className="text-right text-ink-muted">{say(share.amount)}</span>
                 <b className="text-right">{share.percent}%</b>
               </span>
             ))}
           </span>
-          <span className="mt-[3px] border-t border-hairline pt-[5px] text-ink-muted">{detailText(bar, measure)}</span>
+          <span className="mt-[3px] border-t border-hairline pt-[5px] text-ink-muted">{detailText(t, bar, measure)}</span>
         </>
       )}
     </span>
@@ -86,6 +88,7 @@ function Columns({
   onPress: (day?: string) => void;
   className: string;
 }) {
+  const t = useTexts();
   const plot = useRef<HTMLDivElement>(null);
   const computer = useMediaQuery("(min-width: 880px)");
   const [{ stats }] = people;
@@ -113,10 +116,10 @@ function Columns({
     e.preventDefault();
     goTo(to);
   };
-  const { spoken } = MEASURES[measure];
+  const { title, spoken } = measureTexts(t, measure);
   const speak = (person: Counted, bar: BarDto) => {
-    const shares = largestFirst(labelShares(person.parts, bar.labels, measure)).map((share) => `${shareName(share)} ${share.percent}%`);
-    const words = bar[measure] ? [spoken(bar[measure]), detailText(bar, measure), ...shares].join(", ") : "không có";
+    const shares = largestFirst(labelShares(person.parts, bar.labels, measure)).map((share) => `${shareName(t, share)} ${share.percent}%`);
+    const words = bar[measure] ? [spoken(bar[measure]), detailText(t, bar, measure), ...shares].join(", ") : t.stats.nothingSpoken;
     return named ? `${person.name}: ${words}` : words;
   };
 
@@ -124,7 +127,7 @@ function Columns({
     <div
       ref={plot}
       role="group"
-      aria-label={`${MEASURES[measure].title}${named && !pair ? ` của ${people[0].name}` : ""} theo ${UNITS[unit]}`}
+      aria-label={t.stats.chart(title, unit, named && !pair ? people[0].name : undefined)}
       onKeyDown={onKeyDown}
       onPointerLeave={() => setPointed(undefined)}
       className={`flex border-b border-outline ${className}`}
@@ -133,7 +136,7 @@ function Columns({
         const own = people.map((person) => ({ person, bar: person.stats.bars[i] }));
         const some = own.some(({ bar }) => bar[measure] > 0);
         const isPressed = from === pressed;
-        const name = barName(own[0].bar, unit, today);
+        const name = barName(t, own[0].bar, unit, today);
         return (
           <button
             key={from}
@@ -225,6 +228,7 @@ export function BarChart({
   lit?: string;
   onPress: (day?: string) => void;
 }) {
+  const t = useTexts();
   const large = useMediaQuery("(min-width: 1600px)");
   const [{ stats }] = people;
   const { bars, unit, today } = stats;
@@ -234,7 +238,7 @@ export function BarChart({
   const rows = two && many && !large ? people.map((person) => [person]) : [people];
   const highest = Math.max(1, ...people.flatMap((person) => person.stats.bars.map((bar) => bar[measure])));
   const at = bars.findIndex(({ from }) => from === pressed);
-  const labels = axisLabels(bars, unit, span);
+  const labels = axisLabels(t, bars, unit, span);
   const last = bars.length - 1;
 
   return (
@@ -276,7 +280,7 @@ export function BarChart({
                         : ""
               }`}
             >
-              {isPressed ? pressedLabel(labels[i], bars[i], unit) : text}
+              {isPressed ? pressedLabel(t, labels[i], bars[i], unit) : text}
             </span>
           );
         })}

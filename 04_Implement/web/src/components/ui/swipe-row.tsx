@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useTexts } from "@/i18n/use-texts";
 
 const SWIPE = 88;
 
@@ -19,6 +20,7 @@ export function SwipeRow({
   content: string;
   children: ReactNode;
 }) {
+  const t = useTexts();
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; from: number; axis?: "h" | "v" } | null>(null);
@@ -60,7 +62,7 @@ export function SwipeRow({
           onClick={onDelete}
           className={`absolute inset-y-0 right-0 w-[88px] bg-danger font-semibold text-paper ${dx === 0 ? "invisible" : ""}`}
         >
-          Xóa
+          {t.common.delete}
         </button>
       )}
       <div

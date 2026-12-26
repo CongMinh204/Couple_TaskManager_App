@@ -1,6 +1,7 @@
 import { Icon } from "@/components/ui/icons";
+import { useTexts } from "@/i18n/use-texts";
 import type { LabelDto, Priority } from "@/server/dtos/task";
-import { labelStroke, PRIORITY_LABELS } from "./task-format";
+import { labelStroke } from "./task-format";
 
 /** 1–3 filled bars: Thấp, Vừa, Cao. */
 export function PriorityBars({ priority }: { priority: Priority }) {
@@ -25,6 +26,7 @@ export function PriorityBars({ priority }: { priority: Priority }) {
 
 /** Priority chip; Cao is filled with ink, Vừa with a tint, Thấp is outlined (mockup task row). */
 export function PriorityChip({ priority }: { priority: Priority }) {
+  const t = useTexts();
   return (
     <span
       className={`inline-flex h-5 items-center gap-1 rounded px-[7px] pl-[5px] text-xs font-semibold ${
@@ -36,7 +38,7 @@ export function PriorityChip({ priority }: { priority: Priority }) {
       }`}
     >
       <PriorityBars priority={priority} />
-      {PRIORITY_LABELS[priority]}
+      {t.tasks.priorities[priority]}
     </span>
   );
 }

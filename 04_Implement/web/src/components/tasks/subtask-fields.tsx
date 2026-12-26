@@ -3,6 +3,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { Icon } from "@/components/ui/icons";
+import { useTexts } from "@/i18n/use-texts";
 import { TASK_LIMITS } from "@/shared/task-schema";
 
 export interface SubtaskRow {
@@ -18,6 +19,7 @@ const emptyRow = (): SubtaskRow => ({ key: `new-${++made}`, title: "", isDone: f
 
 /** The sub-tasks in the form (BR-16). They are ticked in the window of the task; a row without a name is not saved. */
 export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange: (rows: SubtaskRow[]) => void }) {
+  const t = useTexts();
   const list = useRef<HTMLUListElement>(null);
   const isFull = rows.length >= TASK_LIMITS.subtasks;
 
@@ -48,7 +50,7 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
 
   const line = "flex h-11 items-center border-t border-hairline first:border-t-0";
   return (
-    <ul ref={list} aria-label="Việc con" className="overflow-hidden rounded-[10px] border border-hairline bg-surface">
+    <ul ref={list} aria-label={t.tasks.subtasks} className="overflow-hidden rounded-[10px] border border-hairline bg-surface">
       {rows.map((row, i) => (
         <li key={row.key} className={`${line} has-[input:focus]:bg-track`}>
           <label className="flex h-full min-w-0 flex-1 cursor-text items-center gap-3 pl-3">
@@ -56,11 +58,11 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
               {row.isDone ? <Icon name="check" size={16} strokeWidth={2.2} /> : <span className="size-[5px] rounded-full bg-current" />}
             </span>
             <input
-              aria-label={`Việc con ${i + 1}${row.isDone ? ", đã xong" : ""}`}
+              aria-label={t.tasks.form.subtask(i + 1, row.isDone)}
               autoComplete="off"
               // With "next", Android would go to the next field by itself.
               enterKeyHint="enter"
-              placeholder="Tên việc con"
+              placeholder={t.tasks.form.subtaskName}
               value={row.title}
               maxLength={TASK_LIMITS.subtask}
               onChange={(e) => onChange(rows.map((r) => (r.key === row.key ? { ...r, title: e.target.value } : r)))}
@@ -70,7 +72,7 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
           </label>
           <button
             type="button"
-            aria-label={`Bỏ việc con ${i + 1}`}
+            aria-label={t.tasks.form.removeSubtask(i + 1)}
             onClick={() => remove(i)}
             className="grid h-full w-11 flex-none place-items-center text-ink-muted focus-visible:-outline-offset-2"
           >
@@ -86,7 +88,7 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
           className="flex h-full w-full items-center gap-3 px-3 font-semibold text-ink-muted focus-visible:-outline-offset-2 disabled:opacity-50"
         >
           <Icon name="plus" />
-          Thêm việc con
+          {t.tasks.form.addSubtask}
         </button>
       </li>
     </ul>

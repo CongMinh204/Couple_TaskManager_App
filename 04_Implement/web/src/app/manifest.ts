@@ -1,13 +1,15 @@
 import type { MetadataRoute } from "next";
+import { APP_NAME } from "@/constants/app";
 import { DEFAULT_PALETTE, PALETTES } from "@/constants/palettes";
+import { vi } from "@/i18n/vi";
 
 export default function manifest(): MetadataRoute.Manifest {
   const paper = PALETTES[DEFAULT_PALETTE].bar[1];
   return {
-    name: "Cúp pồ",
-    short_name: "Cúp pồ",
-    description: "Ứng dụng quản lý công việc cho hai người",
-    lang: "vi",
+    name: APP_NAME,
+    short_name: APP_NAME,
+    description: vi.app.about,
+    lang: vi.language,
     start_url: "/",
     scope: "/",
     display: "standalone",

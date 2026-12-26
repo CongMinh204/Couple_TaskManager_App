@@ -1,9 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { clock, longDate, timeRange } from "@/components/tasks/task-format";
+import { clock, timeRange } from "@/components/tasks/task-format";
 import { useClock } from "@/hooks/use-clock";
-import { dayBlocks, hourRange, minuteOfDay, weekdayLabel } from "@/lib/calendar";
+import { useTexts } from "@/i18n/use-texts";
+import { dayBlocks, hourRange, minuteOfDay, weekdayOf } from "@/lib/calendar";
 import { utcOffsetLabel } from "@/lib/dates";
 import type { TaskDto } from "@/server/dtos/task";
 import { blockColors, blockRing } from "./block-colors";
@@ -56,6 +57,7 @@ export function TimeGrid({
   /** Shown beside the open task. Phones show theirs at the bottom of the screen instead. */
   detail?: ReactNode;
 }) {
+  const t = useTexts();
   const nowMin = minuteOfDay(new Date(useClock()), timeZone);
   const blocks = days.map((d) => dayBlocks(tasksByDay[d] ?? [], d, timeZone));
   const { fromHour, toHour } = hourRange(blocks.flat(), 6, 23);
@@ -66,10 +68,9 @@ export function TimeGrid({
   const gutter = phone ? 30 : 52;
   const columns = { gridTemplateColumns: `${gutter}px repeat(${days.length}, minmax(0, 1fr))` };
   const toggle = (task: TaskDto) => onOpen(task.id === openId ? undefined : task.id);
-  const describe = (task: TaskDto) =>
-    `${task.title}, ${timeRange(task, timeZone)}${task.status === "done" ? ", đã xong" : ""}`;
+  const describe = (task: TaskDto) => t.tasks.spoken(task.title, timeRange(t, task, timeZone), task.status === "done");
 
-  const openDay = days.findIndex((d) => tasksByDay[d]?.some((t) => t.id === openId));
+  const openDay = days.findIndex((d) => tasksByDay[d]?.some((task) => task.id === openId));
   const openTop = y(blocks[openDay]?.find((b) => b.task.id === openId)?.startMin ?? fromHour * 60);
   const onRight = openDay <= 3;
   const side = `calc((100% - ${gutter}px) * ${(onRight ? openDay + 1 : days.length - openDay) / days.length} + ${onRight ? gutter + 8 : 8}px)`;
@@ -85,13 +86,13 @@ export function TimeGrid({
             <button
               key={d}
               type="button"
-              aria-label={longDate(d)}
+              aria-label={t.dates.long(d)}
               aria-current={d === today ? "date" : undefined}
               onClick={() => onPickDay(d)}
               className="flex flex-col items-center gap-0.5 pb-1.5"
             >
               <span className={`font-semibold ${phone ? "text-[11px]" : "text-[12px]"} ${d === today ? "" : "text-ink-muted"}`}>
-                {weekdayLabel(d)}
+                {t.dates.weekdays[weekdayOf(d)]}
               </span>
               <span
                 className={`grid place-items-center rounded-full ${phone ? "size-[30px] text-[15px]" : "size-10 text-[22px]"} ${
@@ -105,7 +106,7 @@ export function TimeGrid({
         </div>
 
         <div className="grid border-t border-b border-t-hairline border-b-[color-mix(in_srgb,var(--ink)_30%,transparent)]" style={columns}>
-          <div className={`pt-1.5 leading-[1.2] text-ink-muted ${phone ? "text-[10px]" : "text-[11px]"}`}>Cả ngày</div>
+          <div className={`pt-1.5 leading-[1.2] text-ink-muted ${phone ? "text-[10px]" : "text-[11px]"}`}>{t.calendar.allDay}</div>
           {days.map((d) => (
             <div
               key={d}
@@ -113,20 +114,20 @@ export function TimeGrid({
               style={{ background: d === today ? TODAY_TINT : undefined }}
             >
               {(tasksByDay[d] ?? [])
-                .filter((t) => t.isAllDay)
-                .map((t) => (
+                .filter((task) => task.isAllDay)
+                .map((task) => (
                   <button
-                    key={t.id}
+                    key={task.id}
                     type="button"
-                    aria-label={describe(t)}
-                    aria-pressed={t.id === openId}
-                    onClick={() => toggle(t)}
+                    aria-label={describe(task)}
+                    aria-pressed={task.id === openId}
+                    onClick={() => toggle(task)}
                     className={`fade-in overflow-hidden rounded-[5px] text-left leading-[1.3] font-semibold whitespace-nowrap ${
                       narrow ? "px-[3px] py-0.5 text-[10.5px]" : phone ? "px-[3px] py-0.5 text-[12.5px]" : "px-[7px] py-[3px] text-[12px] text-ellipsis"
-                    } ${t.status === "done" ? "line-through" : ""}`}
-                    style={{ ...blockColors(t), boxShadow: blockRing(t, t.id === openId) }}
+                    } ${task.status === "done" ? "line-through" : ""}`}
+                    style={{ ...blockColors(task), boxShadow: blockRing(task, task.id === openId) }}
                   >
-                    {t.title}
+                    {task.title}
                   </button>
                 ))}
             </div>
@@ -188,7 +189,7 @@ export function TimeGrid({
                     {short && !narrow ? `${task.title}, ${start}` : task.title}
                   </span>
                   {!short && !narrow && (
-                    <span className="text-[12px] whitespace-nowrap">{lanes > 1 ? start : timeRange(task, timeZone)}</span>
+                    <span className="text-[12px] whitespace-nowrap">{lanes > 1 ? start : timeRange(t, task, timeZone)}</span>
                   )}
                 </button>
               );
@@ -202,7 +203,7 @@ export function TimeGrid({
 
         {detail && openDay >= 0 && (
           <section
-            aria-label="Chi tiết việc"
+            aria-label={t.tasks.details}
             // As high as the task it belongs to, but never past the end of the grid.
             ref={(el) => {
               if (el) el.style.top = `${Math.max(4, Math.min(openTop - 9, height - el.offsetHeight - 4))}px`;

@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CalendarLoading, CalendarScreen } from "@/components/calendar/calendar-screen";
-
-export const metadata: Metadata = { title: "Lịch · Cúp pồ" };
+import { PageTitle } from "@/components/ui/page-title";
 
 export default function Page() {
   return (
-    // The screen reads its view and day from the address.
-    <Suspense fallback={<CalendarLoading />}>
-      <CalendarScreen />
-    </Suspense>
+    <>
+      <PageTitle of="calendar" />
+      {/* The screen reads its view and day from the address. */}
+      <Suspense fallback={<CalendarLoading />}>
+        <CalendarScreen />
+      </Suspense>
+    </>
   );
 }

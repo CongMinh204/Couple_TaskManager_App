@@ -1,9 +1,12 @@
-import type { Metadata } from "next";
 import { TaskDetailScreen } from "@/components/tasks/task-detail-screen";
-
-export const metadata: Metadata = { title: "Chi tiết việc · Cúp pồ" };
+import { PageTitle } from "@/components/ui/page-title";
 
 export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   const { id } = await params;
-  return <TaskDetailScreen id={id} />;
+  return (
+    <>
+      <PageTitle of="task" />
+      <TaskDetailScreen id={id} />
+    </>
+  );
 }

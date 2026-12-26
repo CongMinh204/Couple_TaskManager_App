@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { labelColor, numericDate } from "@/components/tasks/task-format";
+import { labelColor, leadLabel } from "@/components/tasks/task-format";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
+import { LanguageField } from "@/components/ui/language-field";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/ui/time-field";
-import { message } from "@/constants/messages";
 import { isChristmas, PALETTES, SHOWN_PALETTES, shownPalette, type Palette } from "@/constants/palettes";
 import { songsPlayed } from "@/constants/songs";
 import { useSignOut, useUpdateSettings } from "@/hooks/use-account";
@@ -17,21 +17,24 @@ import { useFocusMusic } from "@/hooks/use-focus-music";
 import { useCreateInvite, usePairing } from "@/hooks/use-pairing";
 import { openPopup, type SettingsSection } from "@/hooks/use-settings-place";
 import { useCompletedCount, useLabels } from "@/hooks/use-tasks";
+import { useTexts } from "@/i18n/use-texts";
+import type { Texts } from "@/i18n/vi";
 import { utcOffsetLabel } from "@/lib/dates";
 import { errorText } from "@/lib/error-text";
 import { localDate } from "@/lib/task-groups";
 import type { SessionUserDto, SettingsDto } from "@/server/dtos/session";
 import type { UpdateSettingsRequest } from "@/shared/settings-schema";
 import type { SettingGroup } from "./setting-row";
-import { BELL_LABELS, LEAD_LABELS, LEAD_OPTIONS, timeZoneOptions, WEEK_START_OPTIONS } from "./settings-options";
+import { leadOptions, timeZoneOptions } from "./settings-options";
 
 const picker =
   "flex h-9 flex-none items-center gap-2 rounded-lg bg-track pr-2.5 pl-[13px] text-[14px] font-medium whitespace-nowrap";
 const arrow = <Icon name="down" size={15} />;
 
 function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette: Palette) => void }) {
+  const t = useTexts();
   return (
-    <div role="radiogroup" aria-label="Bộ màu" className="grid grid-cols-3 gap-2">
+    <div role="radiogroup" aria-label={t.settings.palette} className="grid grid-cols-3 gap-2">
       {SHOWN_PALETTES.map((key) => (
         <button
           key={key}
@@ -46,21 +49,20 @@ function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette:
               <i key={c} className="block size-2.5 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_22%,transparent)]" style={{ background: c }} />
             ))}
           </span>
-          {PALETTES[key].label}
+          {t.palettes[key]}
         </button>
       ))}
     </div>
   );
 }
 
-/** "hết hạn sau 23 giờ 59 phút", counted again twice a minute. */
+/** "Dùng được 1 lần · hết hạn sau 23 giờ 59 phút", counted again twice a minute. */
 function useTimeLeft(until: string | undefined): string {
+  const t = useTexts();
   const now = useClock();
   if (!until) return "";
   const minutes = Math.floor((Date.parse(until) - now) / 60_000);
-  return minutes <= 0
-    ? "Mã đã hết hạn, hãy tạo mã mới"
-    : `Dùng được 1 lần · hết hạn sau ${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`;
+  return minutes <= 0 ? t.settings.codeOver : t.settings.codeTime(Math.floor(minutes / 60), minutes % 60);
 }
 
 /**
@@ -72,8 +74,9 @@ export function useSettingGroups(
   { settings, timeZone }: SettingsDto,
   say: (text: string) => void,
 ): Record<SettingsSection, SettingGroup[]> {
+  const t = useTexts();
   const { mutate } = useUpdateSettings();
-  const update = (patch: UpdateSettingsRequest) => mutate(patch, { onError: (e) => say(errorText(e)) });
+  const update = (patch: UpdateSettingsRequest) => mutate(patch, { onError: (e) => say(errorText(t, e)) });
   const music = useFocusMusic();
   const signOut = useSignOut();
   const pairing = usePairing();
@@ -83,8 +86,6 @@ export function useSettingGroups(
 
   const { partner } = me;
   const palette = shownPalette(settings.palette);
-  const them = partner?.displayName ?? "người ấy";
-  const Them = partner?.displayName ?? "Người ấy";
   const invite = pairing.data?.invite;
   const inviteTime = useTimeLeft(invite?.expiresAt);
   const pairedAt = pairing.data?.pairedAt;
@@ -96,34 +97,34 @@ export function useSettingGroups(
 
   const copyCode = () =>
     navigator.clipboard.writeText(invite!.code).then(
-      () => say(message("MSG22")),
-      () => say("Chưa sao chép được. Hãy giữ vào mã để chép."),
+      () => say(t.messages.MSG22),
+      () => say(t.settings.copyFailed),
     );
 
   return {
     account: [
       {
-        title: "Hồ sơ",
+        title: t.settings.profile,
         rows: [
           {
-            title: "Ảnh đại diện",
-            detail: `${Them} cũng thấy ảnh này`,
-            words: "avatar hình",
+            title: t.settings.photo,
+            detail: t.settings.photoSeen(partner?.displayName),
+            words: t.settings.alsoFoundBy.photo,
             lead: <Avatar name={me.displayName} src={me.avatarUrl} size={40} />,
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("account", "photo")}>
-                Đổi ảnh
+                {t.settings.changePhoto}
               </Button>
             ),
           },
           {
             title: me.displayName,
-            detail: "Đăng nhập bằng Google",
-            words: "đăng xuất thoát",
+            detail: t.settings.signedInWith,
+            words: t.settings.alsoFoundBy.signOut,
             end: (
               <Button variant="secondary" size="row" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
                 <Icon name="signOut" size={16} />
-                Đăng xuất
+                {t.account.signOut}
               </Button>
             ),
           },
@@ -134,42 +135,42 @@ export function useSettingGroups(
     pairing: partner
       ? [
           {
-            title: "Người ấy",
+            title: t.settings.partner,
             rows: [
               {
-                title: them,
-                detail: [partner.maskedEmail, pairedAt && `ghép từ ${numericDate(localDate(new Date(pairedAt), timeZone))}`]
+                title: partner.displayName,
+                detail: [partner.maskedEmail, pairedAt && t.settings.pairedSince(t.dates.numeric(localDate(new Date(pairedAt), timeZone)))]
                   .filter(Boolean)
                   .join(" · "),
                 lead: <Avatar name={partner.ownName} src={partner.avatarUrl} size={40} partner />,
               },
               {
-                title: "Biệt danh",
-                detail: `${settings.partnerNickname ?? "Chưa đặt"} · chỉ mình bạn thấy`,
-                words: "tên",
+                title: t.settings.nickname,
+                detail: t.settings.nicknameSeen(settings.partnerNickname),
+                words: t.settings.alsoFoundBy.nickname,
                 end: (
                   <Button variant="secondary" size="row" onClick={() => openPopup("pairing", "nickname")}>
-                    {settings.partnerNickname ? "Đổi" : "Đặt"}
+                    {settings.partnerNickname ? t.common.change : t.settings.setNickname}
                   </Button>
                 ),
               },
               {
-                title: `Múi giờ của ${them}`,
+                title: t.settings.timeZoneOf(partner.displayName),
                 end: <span className="flex-none text-[14px] text-ink-muted">{utcOffsetLabel(partner.timeZone)}</span>,
               },
             ],
           },
           {
-            title: "Chia sẻ",
+            title: t.settings.sharing,
             rows: [
               {
-                title: "Chia sẻ phiên đang chạy",
-                detail: `${them} thấy đồng hồ và tên việc. Việc riêng tư không hiện tên.`,
-                words: "hẹn giờ tập trung",
+                title: t.settings.shareTimer,
+                detail: t.settings.shareTimerWords(partner.displayName),
+                words: t.settings.alsoFoundBy.shareTimer,
                 end: (
                   <Switch
                     small
-                    label="Chia sẻ phiên đang chạy"
+                    label={t.settings.shareTimer}
                     checked={settings.shareTimer}
                     onChange={(shareTimer) => update({ shareTimer })}
                   />
@@ -178,14 +179,14 @@ export function useSettingGroups(
             ],
           },
           {
-            title: "Hủy ghép cặp",
+            title: t.settings.unpair,
             rows: [
               {
-                title: "Ngừng xem dữ liệu của nhau",
-                detail: "Dữ liệu của mỗi người vẫn được giữ",
+                title: t.settings.unpairTitle,
+                detail: t.settings.unpairWords,
                 end: (
                   <Button variant="danger" size="row" onClick={() => openPopup("pairing", "unpair")}>
-                    Hủy ghép cặp
+                    {t.settings.unpair}
                   </Button>
                 ),
               },
@@ -194,11 +195,11 @@ export function useSettingGroups(
         ]
       : [
           {
-            title: "Mời người ấy",
+            title: t.settings.invite,
             rows: [
               {
-                title: "Mã mời của bạn",
-                detail: pairing.isError ? errorText(pairing.error) : inviteTime,
+                title: t.settings.code,
+                detail: pairing.isError ? errorText(t, pairing.error) : inviteTime,
                 end: <b className="flex-none text-[20px] tracking-[.12em]">{invite?.code}</b>,
               },
             ],
@@ -206,29 +207,29 @@ export function useSettingGroups(
               <div className="flex flex-wrap gap-2 pb-3.5">
                 <Button variant="secondary" size="row" disabled={!invite} onClick={copyCode}>
                   <Icon name="copy" size={16} />
-                  Sao chép mã
+                  {t.settings.copyCode}
                 </Button>
                 <Button
                   variant="secondary"
                   size="row"
                   disabled={newInvite.isPending}
-                  onClick={() => newInvite.mutate(undefined, { onError: (e) => say(errorText(e)) })}
+                  onClick={() => newInvite.mutate(undefined, { onError: (e) => say(errorText(t, e)) })}
                 >
                   <Icon name="restore" size={16} />
-                  Tạo mã mới
+                  {t.settings.newCode}
                 </Button>
               </div>
             ),
           },
           {
-            title: "Có mã của người ấy?",
+            title: t.settings.haveCode,
             rows: [
               {
-                title: "Nhập mã mời",
-                detail: "Mã gồm 6 ký tự do người ấy gửi cho bạn",
+                title: t.settings.enterCode,
+                detail: t.settings.enterCodeWords,
                 end: (
                   <Button size="row" onClick={() => openPopup("pairing", "code")}>
-                    Nhập mã
+                    {t.settings.enterCodeButton}
                   </Button>
                 ),
               },
@@ -238,37 +239,43 @@ export function useSettingGroups(
 
     general: [
       {
-        title: "Giao diện",
+        title: t.settings.look,
         rows: [
           {
-            title: "Bộ màu",
-            detail: "Áp dụng trên mọi thiết bị của bạn",
-            words: `theme noel giáng sinh ${SHOWN_PALETTES.map((key) => PALETTES[key].label).join(" ")}`,
+            title: t.settings.palette,
+            detail: t.settings.paletteWords,
+            words: [t.settings.alsoFoundBy.palette, ...SHOWN_PALETTES.map((key) => t.palettes[key])].join(" "),
             under: <PaletteCards value={palette} onChange={(palette) => update({ palette })} />,
           },
           ...(isChristmas(palette)
             ? [
                 {
-                  title: "Tuyết rơi",
-                  detail: "Xong càng nhiều việc, tuyết rơi càng dày",
-                  words: "noel giáng sinh bông tuyết hiệu ứng",
-                  end: <Switch small label="Tuyết rơi" checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />,
+                  title: t.settings.snow,
+                  detail: t.settings.snowWords,
+                  words: t.settings.alsoFoundBy.snow,
+                  end: <Switch small label={t.settings.snow} checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />,
                 },
               ]
             : []),
+          {
+            title: t.settings.language,
+            detail: t.settings.languageWords(partner?.displayName),
+            words: t.settings.alsoFoundBy.language,
+            end: <LanguageField value={settings.language} onChange={(language) => update({ language })} className={picker} after={arrow} />,
+          },
         ],
       },
       {
-        title: "Ngày giờ",
+        title: t.settings.dateAndTime,
         rows: [
           {
-            title: "Ngày đầu tuần",
-            detail: "Dùng cho Lịch và lịch sử theo tuần",
+            title: t.settings.weekStart,
+            detail: t.settings.weekStartWords,
             end: (
               <SelectField
-                label="Ngày đầu tuần"
+                label={t.settings.weekStart}
                 value={String(settings.weekStart)}
-                options={WEEK_START_OPTIONS}
+                options={([1, 7] as const).map((day) => ({ value: String(day), label: t.settings.weekStarts[day] }))}
                 onChange={(v) => update({ weekStart: Number(v) })}
                 className={picker}
                 after={arrow}
@@ -276,12 +283,12 @@ export function useSettingGroups(
             ),
           },
           {
-            title: "Múi giờ",
-            detail: `Giờ của ${them} cũng đổi sang múi giờ này`,
+            title: t.settings.timeZone,
+            detail: t.settings.timeZoneWords(partner?.displayName),
             words: timeZone,
             end: (
               <SelectField
-                label="Múi giờ"
+                label={t.settings.timeZone}
                 value={timeZone}
                 options={zones}
                 onChange={(v) => update({ timeZone: v })}
@@ -298,17 +305,17 @@ export function useSettingGroups(
 
     reminders: [
       {
-        title: "Nhắc việc",
+        title: t.settings.taskReminders,
         rows: [
           {
-            title: "Nhắc trước mặc định",
-            detail: "Áp dụng cho việc mới có giờ",
-            words: "thông báo",
+            title: t.settings.lead,
+            detail: t.settings.leadWords,
+            words: t.settings.alsoFoundBy.reminders,
             end: (
               <SelectField
-                label="Nhắc trước mặc định"
+                label={t.settings.lead}
                 value={settings.defaultLeadMinutes === null ? "" : String(settings.defaultLeadMinutes)}
-                options={LEAD_OPTIONS}
+                options={leadOptions(t)}
                 onChange={(v) =>
                   update({ defaultLeadMinutes: v === "" ? null : (Number(v) as UpdateSettingsRequest["defaultLeadMinutes"]) })
                 }
@@ -318,12 +325,12 @@ export function useSettingGroups(
             ),
           },
           {
-            title: "Giờ nhắc việc cả ngày",
-            detail: "Cho việc không đặt giờ",
-            words: "thông báo",
+            title: t.settings.allDayReminder,
+            detail: t.settings.allDayReminderWords,
+            words: t.settings.alsoFoundBy.reminders,
             end: (
               <TimeField
-                label="Giờ nhắc việc cả ngày"
+                label={t.settings.allDayReminder}
                 value={settings.allDayReminderTime}
                 onChange={(v) => update({ allDayReminderTime: v })}
                 className={picker}
@@ -337,24 +344,24 @@ export function useSettingGroups(
 
     timer: [
       {
-        title: "Phiên",
+        title: t.settings.sessions,
         rows: [
           {
-            title: "Thời lượng",
-            detail: `Pomodoro ${settings.pomodoroMinutes} · Nghỉ ngắn ${settings.shortBreakMinutes} · Nghỉ dài ${settings.longBreakMinutes} phút`,
+            title: t.settings.lengths,
+            detail: t.settings.lengthsNow(settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes),
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("timer", "lengths")}>
-                Sửa
+                {t.common.edit}
               </Button>
             ),
           },
           {
-            title: "Tự chạy phiên kế tiếp",
-            detail: "Hết phiên là sang nghỉ ngay, không hỏi",
+            title: t.settings.autoStart,
+            detail: t.settings.autoStartWords,
             end: (
               <Switch
                 small
-                label="Tự chạy phiên kế tiếp"
+                label={t.settings.autoStart}
                 checked={settings.autoStartNext}
                 onChange={(autoStartNext) => update({ autoStartNext })}
               />
@@ -363,37 +370,37 @@ export function useSettingGroups(
         ],
       },
       {
-        title: "Âm thanh",
+        title: t.settings.sound,
         rows: [
           {
-            title: "Nhạc khi tập trung",
-            detail: "Không phát trong giờ nghỉ",
-            words: "bài hát",
+            title: t.settings.music,
+            detail: t.settings.musicWords,
+            words: t.settings.alsoFoundBy.music,
             end: (
               <Switch
                 small
-                label="Nhạc khi tập trung"
+                label={t.settings.music}
                 checked={settings.focusMusic}
-                onChange={(on) => music.turn(on, (e) => say(errorText(e)))}
+                onChange={(on) => music.turn(on, (e) => say(errorText(t, e)))}
               />
             ),
           },
           {
-            title: "Bài được phát",
-            detail: `${songsPlayed(settings.skippedSongs)} bài, thứ tự ngẫu nhiên`,
-            words: "nhạc bài hát",
+            title: t.settings.songs,
+            detail: t.settings.songsNow(songsPlayed(settings.skippedSongs)),
+            words: t.settings.alsoFoundBy.songs,
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("timer", "songs")}>
-                Chọn bài
+                {t.settings.chooseSongs}
               </Button>
             ),
           },
           {
-            title: "Chuông báo",
-            detail: settings.endBell === "off" ? "Đang tắt" : `${BELL_LABELS[settings.endBell]} · khi hết phiên và hết giờ nghỉ`,
+            title: t.settings.bell,
+            detail: settings.endBell === "off" ? t.settings.bellOff : t.settings.bellNow(t.settings.bells[settings.endBell]),
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("timer", "bell")}>
-                Đổi
+                {t.common.change}
               </Button>
             ),
           },
@@ -403,10 +410,10 @@ export function useSettingGroups(
 
     labels: [
       {
-        title: "Nhãn của bạn",
+        title: t.settings.labels,
         rows: (labels.data ?? []).map((label) => ({
           title: label.name,
-          detail: `${label.taskCount} việc`,
+          detail: t.tasks.count(label.taskCount),
           lead: (
             <span
               className="size-3.5 flex-none rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_18%,transparent)]"
@@ -416,7 +423,7 @@ export function useSettingGroups(
           end: (
             <button
               type="button"
-              aria-label={`Sửa nhãn ${label.name}`}
+              aria-label={t.settings.editLabelOf(label.name)}
               onClick={() => openPopup("labels", label.id)}
               className="-mr-2 grid size-10 flex-none place-items-center rounded-lg hover:bg-track"
             >
@@ -428,9 +435,9 @@ export function useSettingGroups(
           <div className="mt-[30px] flex flex-wrap items-center gap-3 min-[880px]:mt-[34px]">
             <Button variant="secondary" size="row" onClick={() => openPopup("labels", "new")}>
               <Icon name="plus" size={16} />
-              Thêm nhãn
+              {t.settings.addLabel}
             </Button>
-            <span className="text-[13px] text-ink-muted">{Them} có bộ nhãn riêng</span>
+            <span className="text-[13px] text-ink-muted">{t.settings.ownLabels(partner?.displayName)}</span>
           </div>
         ),
       },
@@ -438,29 +445,29 @@ export function useSettingGroups(
 
     data: [
       {
-        title: "Sao lưu",
+        title: t.settings.backup,
         rows: [
           {
-            title: "Xuất dữ liệu",
-            detail: "Tải việc, thói quen và phiên tập trung của bạn",
-            words: "json csv file",
+            title: t.settings.export,
+            detail: t.settings.exportWords,
+            words: t.settings.alsoFoundBy.export,
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("data", "export")}>
-                Xuất
+                {t.settings.exportButton}
               </Button>
             ),
           },
         ],
       },
       {
-        title: "Dọn dẹp",
+        title: t.settings.cleanUp,
         rows: [
           {
-            title: "Xóa việc đã hoàn thành",
-            detail: completed === undefined ? "Không khôi phục được" : `${completed} việc · không khôi phục được`,
+            title: t.settings.deleteDone,
+            detail: completed === undefined ? t.settings.deleteDoneWords : t.settings.deleteDoneNow(completed),
             end: (
               <Button variant="danger" size="row" disabled={!completed} onClick={() => openPopup("data", "clean")}>
-                Xóa
+                {t.common.delete}
               </Button>
             ),
           },
@@ -471,15 +478,16 @@ export function useSettingGroups(
 }
 
 /** Under the name of a section in the list on phones. */
-export function sectionHints({ partner }: SessionUserDto, { settings }: SettingsDto, labels: number | undefined): Record<SettingsSection, string> {
-  const lead = settings.defaultLeadMinutes as keyof typeof LEAD_LABELS | null;
+export function sectionHints(t: Texts, { partner }: SessionUserDto, { settings }: SettingsDto, labels: number | undefined): Record<SettingsSection, string> {
+  const { hints } = t.settings;
+  const lead = settings.defaultLeadMinutes;
   return {
-    account: "Ảnh đại diện, đăng xuất",
-    pairing: partner ? `Đang ghép với ${partner.displayName}` : "Chưa ghép cặp",
-    general: "Bộ màu, ngày giờ",
-    reminders: lead === null ? "Không nhắc" : lead === 0 ? "Nhắc đúng giờ" : `Nhắc trước ${LEAD_LABELS[lead]}`,
-    timer: "Thời lượng, nhạc, chuông",
-    labels: labels === undefined ? "" : `${labels} nhãn`,
-    data: "Xuất file, dọn dẹp",
+    account: hints.account,
+    pairing: partner ? hints.pairedWith(partner.displayName) : hints.notPaired,
+    general: hints.general,
+    reminders: lead === null ? t.tasks.leads.none : lead === 0 ? t.tasks.remindedAtStart : t.tasks.remindedBefore(leadLabel(t, lead)),
+    timer: hints.timer,
+    labels: labels === undefined ? "" : hints.labels(labels),
+    data: hints.data,
   };
 }

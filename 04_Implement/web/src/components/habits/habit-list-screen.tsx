@@ -10,11 +10,11 @@ import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icons";
 import { Rolling } from "@/components/ui/rolling";
 import { Toast } from "@/components/ui/toast";
-import { message } from "@/constants/messages";
 import { useArchiveHabit, useCheckIn, useHabits } from "@/hooks/use-habits";
 import { Turn, useCards, useLeave, useTurns, type Side } from "@/hooks/use-motion";
 import { useSnowParties } from "@/hooks/use-palette";
 import { useViewing } from "@/hooks/use-viewing";
+import { useTexts } from "@/i18n/use-texts";
 import { isDue } from "@/lib/habits";
 import { burst, move } from "@/lib/motion";
 import { snowParty } from "@/lib/snow-party";
@@ -58,12 +58,13 @@ function HabitCards({
 }
 
 function ArchivedCards({ cards }: { cards: ComponentProps<typeof ArchivedCard>[] }) {
+  const t = useTexts();
   const list = useRef<HTMLUListElement>(null);
   useCards(list, cards.map((c) => c.habit.id));
   return (
     <ul
       ref={list}
-      aria-label="Đã lưu trữ"
+      aria-label={t.habits.archived}
       className="relative flex flex-col gap-3.5 min-[880px]:grid min-[880px]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] min-[880px]:gap-3"
     >
       {cards.map((card) => (
@@ -75,6 +76,7 @@ function ArchivedCards({ cards }: { cards: ComponentProps<typeof ArchivedCard>[]
 
 /** SC-09 Thói quen (UC-26, UC-28, UC-31, UC-32). The partner's habits are read-only. */
 export function HabitListScreen() {
+  const t = useTexts();
   const { viewing, ownerId, readOnly } = useViewing();
   const list = useHabits(ownerId);
   const checkIn = useCheckIn();
@@ -112,13 +114,11 @@ export function HabitListScreen() {
         <div className="night-top relative flex items-center gap-3">
           <TitleSky className="-inset-x-[18px]" />
           <div className="flex-1">
-            <h1 className="text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Thói quen</h1>
+            <h1 className="text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">{t.nav.habits}</h1>
             {(!list.data || due.length > 0) && (
               <p ref={summary} className="w-fit origin-left text-[13px] text-ink-muted">
                 {list.data ? (
-                  <>
-                    <Rolling value={`${doneCount}/${due.length}`} /> xong hôm nay
-                  </>
+                  t.habits.sumOfToday(<Rolling value={`${doneCount}/${due.length}`} />)
                 ) : (
                   "\u00a0"
                 )}
@@ -133,7 +133,7 @@ export function HabitListScreen() {
             >
               <SnowCap />
               <Icon name="plus" size={16} />
-              Thêm thói quen
+              {t.habits.add}
             </Link>
           )}
         </div>
@@ -146,15 +146,15 @@ export function HabitListScreen() {
             <ChainDates today={today} className="leading-4 not-min-[1180px]:hidden min-[1180px]:col-start-4" />
           )}
         </div>
-        {list.isPending && <p className="late text-[14px] text-ink-muted">Đang tải…</p>}
+        {list.isPending && <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>}
         {list.isError && (
           <p role="alert" className="text-[14px] text-danger">
-            Không tải được thói quen.
+            {t.habits.failed}
           </p>
         )}
         {empty && (
           <EmptyState icon="habits" className="flex-1 justify-center">
-            Chưa có thói quen nào
+            {t.habits.none}
             {!readOnly && (
               <Link
                 href="/habits/new"
@@ -162,7 +162,7 @@ export function HabitListScreen() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
               >
                 <Icon name="plus" size={16} />
-                Thêm thói quen
+                {t.habits.add}
               </Link>
             )}
           </EmptyState>
@@ -187,7 +187,7 @@ export function HabitListScreen() {
           >
             <Icon name="chevron" size={14} className={`flex-none transition-transform duration-200 ${archiveOpen ? "rotate-90" : ""}`} />
             <span>
-              Đã lưu trữ · <Rolling value={archived.length} />
+              {t.habits.archived} · <Rolling value={archived.length} />
             </span>
           </button>
         )}
@@ -206,7 +206,7 @@ export function HabitListScreen() {
         <Link
           href="/habits/new"
           scroll={false}
-          aria-label="Thêm thói quen"
+          aria-label={t.habits.add}
           className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper min-[880px]:hidden"
         >
           <SnowCap />
@@ -214,7 +214,7 @@ export function HabitListScreen() {
         </Link>
       )}
       <DeleteHabit id={deleting} onClose={() => setDeleting(undefined)} />
-      {failed && <Toast onDone={failed.reset}>{message("MSG21")}</Toast>}
+      {failed && <Toast onDone={failed.reset}>{t.messages.MSG21}</Toast>}
     </main>
   );
 }

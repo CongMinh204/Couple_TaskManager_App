@@ -1,5 +1,6 @@
 import type { SongId } from "@/constants/songs";
 import type { Palette } from "@/constants/palettes";
+import type { Language } from "@/i18n/languages";
 import type { EndBell } from "@/shared/settings-schema";
 
 /** SDD 4.3.2 */
@@ -31,6 +32,7 @@ export interface Settings {
   palette: Palette;
   /** It snows in the Christmas palettes. */
   snowfall: boolean;
+  language: Language;
   weekStart: number;
   defaultLeadMinutes: number | null;
   allDayReminderTime: string;

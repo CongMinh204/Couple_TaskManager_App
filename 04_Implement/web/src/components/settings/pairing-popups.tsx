@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CancelButton, Popup } from "@/components/ui/popup";
-import { message } from "@/constants/messages";
 import { useUpdateSettings } from "@/hooks/use-account";
 import { useJoinPair, useUnpair } from "@/hooks/use-pairing";
+import { useTexts } from "@/i18n/use-texts";
 import { errorText } from "@/lib/error-text";
 import { previewInvite } from "@/services/pairing";
 import { INVITE_LENGTH, normalizeInviteInput } from "@/shared/invite-code";
@@ -17,38 +17,40 @@ import type { PopupProps } from "./settings-popup";
 
 /** "Biệt danh": the user's own name for the partner. Empty brings back their real name. */
 export function NicknamePopup({ me: { partner }, settings, onClose }: PopupProps) {
+  const t = useTexts();
   const update = useUpdateSettings();
   const [name, setName] = useState(settings.partnerNickname ?? "");
   if (!partner) return null;
   return (
     <Popup
-      title={`Biệt danh của ${partner.ownName}`}
-      description={`Chỉ mình bạn thấy, hiện thay tên ${partner.ownName} trong cả app`}
+      title={t.settings.popups.nicknameOf(partner.ownName)}
+      description={t.settings.popups.nicknameWords(partner.ownName)}
       onClose={onClose}
       onSave={() => update.mutate({ partnerNickname: name.trim() || null }, { onSuccess: onClose })}
       footer={
         <>
           <CancelButton />
           <Button type="submit" size="popup" disabled={update.isPending}>
-            Lưu
+            {t.common.save}
           </Button>
         </>
       }
     >
-      <TextField label="Biệt danh" data-focus maxLength={NICKNAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t.settings.nickname} data-focus maxLength={NICKNAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
       <p className="mt-1.5 flex justify-between gap-3 text-[13px] text-ink-muted">
-        <span>Để trống thì hiện tên {partner.ownName}</span>
+        <span>{t.settings.popups.nicknameEmpty(partner.ownName)}</span>
         <span>
           {name.length}/{NICKNAME_MAX}
         </span>
       </p>
-      <ErrorLine>{update.isError && errorText(update.error)}</ErrorLine>
+      <ErrorLine>{update.isError && errorText(t, update.error)}</ErrorLine>
     </Popup>
   );
 }
 
 /** Six boxes over one real input: paste, autofill and screen readers just work. */
 function CodeInput({ value, onChange, invalid }: { value: string; onChange: (code: string) => void; invalid: boolean }) {
+  const t = useTexts();
   return (
     <div className="relative flex gap-2">
       {Array.from({ length: INVITE_LENGTH }, (_, i) => (
@@ -64,7 +66,7 @@ function CodeInput({ value, onChange, invalid }: { value: string; onChange: (cod
       ))}
       <input
         data-focus
-        aria-label="Mã của người ấy"
+        aria-label={t.settings.popups.theirCode}
         aria-invalid={invalid}
         autoComplete="one-time-code"
         autoCapitalize="characters"
@@ -80,6 +82,7 @@ function CodeInput({ value, onChange, invalid }: { value: string; onChange: (cod
 
 /** UC-40: the code first shows whose it is, then links both people. */
 export function CodePopup({ onClose, say }: PopupProps) {
+  const t = useTexts();
   const [code, setCode] = useState("");
   const look = useMutation({ networkMode: "always", mutationFn: previewInvite });
   const join = useJoinPair();
@@ -91,13 +94,13 @@ export function CodePopup({ onClose, say }: PopupProps) {
     return (
       <Popup
         key="ask"
-        title={`Ghép cặp với ${name}?`}
-        description="Hai bạn sẽ xem được dữ liệu của nhau, trừ việc riêng tư. Bạn có thể hủy ghép cặp bất cứ lúc nào."
+        title={t.settings.popups.pairWith(name)}
+        description={t.settings.popups.pairWords}
         onClose={onClose}
         onSave={() =>
           join.mutate(code, {
             onSuccess: () => {
-              say(message("MSG23", { name }));
+              say(t.messages.MSG23(name));
               onClose();
             },
           })
@@ -106,7 +109,7 @@ export function CodePopup({ onClose, say }: PopupProps) {
           <>
             <CancelButton />
             <Button type="submit" size="popup" disabled={join.isPending}>
-              Ghép cặp
+              {t.settings.popups.pair}
             </Button>
           </>
         }
@@ -120,8 +123,8 @@ export function CodePopup({ onClose, say }: PopupProps) {
   return (
     <Popup
       key="code"
-      title="Nhập mã của người ấy"
-      description="Không phân biệt chữ hoa, chữ thường"
+      title={t.settings.popups.enterCode}
+      description={t.settings.popups.enterCodeWords}
       onClose={onClose}
       onSave={() => {
         if (code.length !== INVITE_LENGTH || look.isPending) return;
@@ -132,7 +135,7 @@ export function CodePopup({ onClose, say }: PopupProps) {
         <>
           <CancelButton />
           <Button type="submit" size="popup" disabled={code.length !== INVITE_LENGTH || look.isPending}>
-            Ghép cặp
+            {t.settings.popups.pair}
           </Button>
         </>
       }
@@ -146,35 +149,36 @@ export function CodePopup({ onClose, say }: PopupProps) {
           join.reset();
         }}
       />
-      <ErrorLine>{error && errorText(error)}</ErrorLine>
+      <ErrorLine>{error && errorText(t, error)}</ErrorLine>
     </Popup>
   );
 }
 
 /** UC-41. */
 export function UnpairPopup({ me: { partner }, onClose }: PopupProps) {
+  const t = useTexts();
   const unpair = useUnpair();
   if (!partner) return null;
   return (
     <Popup
-      title={`Hủy ghép cặp với ${partner.displayName}?`}
-      description="Hai bạn sẽ không còn xem được dữ liệu của nhau. Dữ liệu của mỗi người vẫn được giữ."
+      title={t.settings.popups.unpairFrom(partner.displayName)}
+      description={t.settings.popups.unpairWords}
       onClose={onClose}
       footer={
         <>
-          <CancelButton>Không</CancelButton>
+          <CancelButton>{t.common.no}</CancelButton>
           <Button
             variant="red"
             size="popup"
             disabled={unpair.isPending}
             onClick={() => unpair.mutate(undefined, { onSuccess: onClose })}
           >
-            Hủy ghép cặp
+            {t.settings.unpair}
           </Button>
         </>
       }
     >
-      {unpair.isError && <ErrorLine>{errorText(unpair.error)}</ErrorLine>}
+      {unpair.isError && <ErrorLine>{errorText(t, unpair.error)}</ErrorLine>}
     </Popup>
   );
 }

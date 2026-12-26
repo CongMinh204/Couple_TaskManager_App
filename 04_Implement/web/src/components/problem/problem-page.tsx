@@ -1,8 +1,11 @@
 "use client";
 
-import { lazy, Suspense, type ReactNode } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import { Logo } from "@/components/ui/logo";
+import { PageTitle } from "@/components/ui/page-title";
 import { EdgeStrip, TopEdge } from "@/components/ui/top-edge";
+import { APP_NAME } from "@/constants/app";
+import { useTexts } from "@/i18n/use-texts";
 import type { Problem } from "./scene";
 
 /** The night alone, before its picture is there. */
@@ -15,43 +18,19 @@ const Scene = lazy(() =>
   ),
 );
 
-/** Computers have the room for a line of its own. */
-const NewLine = () => (
-  <>
-    {" "}
-    <br className="max-[880px]:hidden" />
-  </>
-);
-
-const WORDS: Record<Problem, { title: ReactNode; more: ReactNode }> = {
-  screen: {
-    title: (
-      <>
-        Xin lỗi,
-        <NewLine />
-        màn này bị lỗi
-      </>
-    ),
-    more: (
-      <>
-        Lỗi đã được báo về để sửa.
-        <NewLine />
-        Việc bạn đã lưu vẫn còn nguyên.
-      </>
-    ),
-  },
-  data: {
-    title: "Chưa lấy được dữ liệu",
-    more: (
-      <>
-        Máy chủ đang trục trặc, không phải do máy của bạn.
-        <NewLine />
-        Những gì đã lưu không mất.
-      </>
-    ),
-  },
-  address: { title: "Không có trang này", more: "Có thể địa chỉ bị gõ nhầm hoặc trang đã đổi chỗ." },
-};
+/** Computers have the room for a line for each. */
+const Lines = ({ lines }: { lines: string[] }) =>
+  lines.map((line, i) => (
+    <Fragment key={line}>
+      {i > 0 && (
+        <>
+          {" "}
+          <br className="max-[880px]:hidden" />
+        </>
+      )}
+      {line}
+    </Fragment>
+  ));
 
 /** Where the words are. Under them is room for what stands there, so that a low window scrolls. */
 const SIDE = "min-[880px]:ml-[clamp(24px,4vw,64px)] min-[880px]:w-[min(47%,620px)]";
@@ -85,9 +64,11 @@ export function ProblemPage({
   again?: () => void;
   waiting?: boolean;
 }) {
-  const { title, more } = WORDS[problem];
+  const t = useTexts();
+  const { title, more } = t.problem[problem];
   return (
     <main className={inApp ? "fixed inset-0 overflow-y-auto min-[880px]:left-[220px]" : "relative flex-1"}>
+      <PageTitle of={problem === "address" ? "noSuchPage" : undefined} />
       {inApp ? <EdgeStrip over="night" /> : <TopEdge night />}
       <div className={`relative overflow-hidden ${inApp ? "min-h-full" : "min-h-dvh"}`}>
         <Suspense fallback={<Sky />}>
@@ -97,26 +78,28 @@ export function ProblemPage({
           {!inApp && (
             <div className="absolute top-[22px] left-5 flex items-center gap-2.5 min-[880px]:top-[30px] min-[880px]:left-[clamp(24px,4vw,64px)] min-[880px]:gap-3 max-[880px]:*:first:h-[25px] max-[880px]:*:first:w-9">
               <Logo width={44} />
-              <span className="text-[18px] font-bold tracking-[-0.02em] min-[880px]:text-[20px]">Cúp pồ</span>
+              <span className="text-[18px] font-bold tracking-[-0.02em] min-[880px]:text-[20px]">{APP_NAME}</span>
             </div>
           )}
           <div className={`max-[880px]:px-5 ${PLACES[inApp ? "inApp" : problem]}`}>
             <div role="alert">
               <h1 className="text-[32px] leading-[1.16] font-bold tracking-[-0.03em] text-balance min-[880px]:text-[clamp(42px,3.7vw,56px)] min-[880px]:leading-[1.14]">
-                {title}
+                <Lines lines={title} />
               </h1>
-              <p className="mt-2.5 mb-5 text-[16px] leading-[1.55] text-pretty min-[880px]:mt-4 min-[880px]:mb-7 min-[880px]:text-[18px]">{more}</p>
+              <p className="mt-2.5 mb-5 text-[16px] leading-[1.55] text-pretty min-[880px]:mt-4 min-[880px]:mb-7 min-[880px]:text-[18px]">
+                <Lines lines={more} />
+              </p>
             </div>
             <div className="flex max-w-[400px] gap-2.5">
               {again && (
                 <button type="button" onClick={again} disabled={waiting} className={`${BUTTON} ${FIRST}`}>
-                  Thử lại
+                  {t.problem.retry}
                 </button>
               )}
               {problem !== "data" && (
                 // Loads the app from its start: nothing of what went wrong is left.
                 <a href="/" className={`${BUTTON} ${again ? SECOND : FIRST}`}>
-                  Về trang chính
+                  {t.problem.toStart}
                 </a>
               )}
             </div>

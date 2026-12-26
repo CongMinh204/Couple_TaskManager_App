@@ -4,9 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icons";
-import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
 import { useLabels, useSetTaskDone } from "@/hooks/use-tasks";
+import { useTexts } from "@/i18n/use-texts";
 import { addRecent, removeRecent, useRecentSearches } from "@/lib/recent-searches";
 import type { TaskStatus } from "@/server/dtos/task";
 import { searchTasks } from "@/services/tasks";
@@ -29,6 +29,7 @@ function useDebounced<T>(value: T, ms: number): T {
 
 /** SC-03 Search (UC-11). ownerId is the partner when searching from their view (D5). */
 export function SearchScreen({ ownerId }: { ownerId?: string }) {
+  const t = useTexts();
   const router = useRouter();
   const me = useSession().data;
   const [keyword, setKeyword] = useState("");
@@ -47,14 +48,14 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
     queryFn: () => searchTasks({ keyword: kw, ownerId, status, labelId }),
     enabled: active,
   });
-  const list = (results.data ?? []).filter((t) => !isHidden(t));
+  const list = (results.data ?? []).filter((task) => !isHidden(task));
   const readOnly = !!ownerId && ownerId !== me?.id;
   const remember = () => addRecent(keyword);
 
   return (
     <main className="mx-auto flex w-full max-w-[720px] flex-col gap-3 px-[18px] pt-[calc(var(--clock)+4px)] pb-10 min-[880px]:pt-5">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => router.back()} aria-label="Quay lại" className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
+        <button type="button" onClick={() => router.back()} aria-label={t.common.back} className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
           <Icon name="back" />
         </button>
         <form
@@ -73,8 +74,8 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
             autoFocus
             type="search"
             autoComplete="off"
-            aria-label="Tìm việc"
-            placeholder="Tìm việc, ghi chú, nhãn…"
+            aria-label={t.tasks.search.field}
+            placeholder={t.tasks.search.hint}
             value={keyword}
             maxLength={200}
             onChange={(e) => setKeyword(e.target.value)}
@@ -83,11 +84,11 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
         </form>
       </div>
 
-      <div className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px]" role="group" aria-label="Lọc">
+      <div className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px]" role="group" aria-label={t.tasks.search.filter}>
         {(
           [
-            ["todo", "Chưa xong"],
-            ["done", "Đã xong"],
+            ["todo", t.tasks.search.open],
+            ["done", t.tasks.done],
           ] as const
         ).map(([s, text]) => (
           <button key={s} type="button" className={chip} aria-pressed={status === s} onClick={() => setStatus(status === s ? undefined : s)}>
@@ -103,13 +104,13 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
       </div>
 
       {active ? (
-        <section aria-label="Kết quả" className="fade-in">
-          {results.isPending && <p className="py-4 text-center text-sm text-ink-muted">Đang tìm…</p>}
-          {results.isError && <p role="alert" className="py-4 text-center text-sm text-danger">Không tìm được, thử lại sau.</p>}
-          {results.isSuccess && list.length === 0 && <p className="py-8 text-center text-sm text-ink-muted">{message("MSG12")}</p>}
+        <section aria-label={t.tasks.search.results} className="fade-in">
+          {results.isPending && <p className="py-4 text-center text-sm text-ink-muted">{t.tasks.search.searching}</p>}
+          {results.isError && <p role="alert" className="py-4 text-center text-sm text-danger">{t.tasks.search.failed}</p>}
+          {results.isSuccess && list.length === 0 && <p className="py-8 text-center text-sm text-ink-muted">{t.messages.MSG12}</p>}
           {list.length > 0 && (
             <>
-              <h2 className="px-1 pb-1 text-[13px] font-semibold text-ink-muted">{list.length} kết quả</h2>
+              <h2 className="px-1 pb-1 text-[13px] font-semibold text-ink-muted">{t.tasks.search.count(list.length)}</h2>
               <ul onClick={remember}>
                 {list.map((task) => (
                   <TaskRow
@@ -130,11 +131,11 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
       ) : (
         <>
           <p className="px-1 text-[13px] text-ink-muted">
-            Tìm không cần gõ dấu: &quot;di cho&quot; vẫn ra &quot;Đi chợ&quot;. Tìm trong tiêu đề, ghi chú, nhãn và việc con.
+            {t.tasks.search.how}
           </p>
           {recent.length > 0 && (
-            <section aria-label="Tìm gần đây">
-              <h2 className="px-1 pb-1 text-[13px] font-semibold text-ink-muted">Tìm gần đây</h2>
+            <section aria-label={t.tasks.search.recent}>
+              <h2 className="px-1 pb-1 text-[13px] font-semibold text-ink-muted">{t.tasks.search.recent}</h2>
               <ul>
                 {recent.map((r) => (
                   <li key={r} className="flex items-center border-t border-hairline first:border-t-0">
@@ -142,7 +143,7 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
                       <Icon name="clock" size={16} className="text-ink-muted" />
                       {r}
                     </button>
-                    <button type="button" aria-label={`Xóa "${r}" khỏi tìm gần đây`} onClick={() => removeRecent(r)} className="grid size-10 place-items-center text-ink-muted">
+                    <button type="button" aria-label={t.tasks.search.forget(r)} onClick={() => removeRecent(r)} className="grid size-10 place-items-center text-ink-muted">
                       ×
                     </button>
                   </li>

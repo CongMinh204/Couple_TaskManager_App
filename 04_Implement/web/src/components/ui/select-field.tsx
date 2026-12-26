@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useTexts } from "@/i18n/use-texts";
 import { foldSearch } from "@/shared/search";
 import { Icon } from "./icons";
 import { Popover, reveal } from "./popover";
@@ -10,12 +11,17 @@ export interface SelectOption {
   label: string;
   /** Options next to each other with the same group get its name over them. */
   group?: string;
+  /** What `label` is written in, if not in the language of the app. */
+  lang?: string;
 }
 
 /** Longer lists have a field to find an option. */
 const FIND_FROM = 12;
 
-/** One option out of a list. The caller gives the look of the closed field; the focus stays on it, or in "Tìm". */
+/**
+ * One option out of a list. The caller gives the look of the closed field; the focus stays on it, or in "Tìm". `inMenu`:
+ * it is a row of a `Menu`, whose arrow keys go from row to row until the list is open.
+ */
 export function SelectField({
   label,
   value,
@@ -23,6 +29,9 @@ export function SelectField({
   onChange,
   className,
   after,
+  side,
+  minWidth,
+  inMenu = false,
   children,
 }: {
   label: string;
@@ -32,9 +41,14 @@ export function SelectField({
   className: string;
   /** Shown after the picked option, like the arrow of the settings. */
   after?: ReactNode;
+  /** These two as for Popover. */
+  side?: "left" | "right";
+  minWidth?: number;
+  inMenu?: boolean;
   /** What the closed field shows, if not just the picked option. */
   children?: ReactNode;
 }) {
+  const t = useTexts();
   const id = useId();
   const field = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -68,6 +82,10 @@ export function SelectField({
     reveal(list.current?.querySelectorAll<HTMLElement>("[role=option]")[next]);
   };
   const onKeyDown = (e: KeyboardEvent) => {
+    if (inMenu) {
+      if (!open) return;
+      e.stopPropagation();
+    }
     const to = { ArrowDown: active + 1, ArrowUp: active - 1, PageDown: active + 8, PageUp: active - 8 }[e.key];
     if (to !== undefined) {
       e.preventDefault();
@@ -85,12 +103,12 @@ export function SelectField({
       <button
         ref={field}
         type="button"
-        role="combobox"
-        aria-label={label}
+        role={inMenu ? "menuitem" : "combobox"}
+        aria-label={inMenu ? undefined : label}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-activedescendant={long ? undefined : optionId}
+        aria-activedescendant={long || inMenu ? undefined : optionId}
         onKeyDown={onKeyDown}
         // Enter and Space on the open list are clicks without a pointer: they take the option.
         onClick={(e) => (!open ? show() : e.detail === 0 ? pick(shown[active]) : setOpen(false))}
@@ -100,18 +118,18 @@ export function SelectField({
         {after}
       </button>
       {open && (
-        <Popover field={field} onClose={() => setOpen(false)}>
+        <Popover field={field} side={side} minWidth={minWidth} onClose={() => setOpen(false)}>
           <div className="-m-1.5 max-w-[min(520px,100vw-28px)]">
             {long && (
               <input
                 ref={input}
                 role="combobox"
-                aria-label={`Tìm trong ${label}`}
+                aria-label={t.fields.findIn(label)}
                 aria-expanded
                 aria-controls={id}
                 aria-activedescendant={optionId}
                 autoComplete="off"
-                placeholder="Tìm…"
+                placeholder={t.fields.find}
                 value={find}
                 onChange={(e) => {
                   setFind(e.target.value);
@@ -152,14 +170,16 @@ export function SelectField({
                       i === active ? "bg-track" : ""
                     } ${o.value === value ? "font-semibold" : ""}`}
                   >
-                    <span className="min-w-0 flex-1 break-words">{o.label}</span>
+                    <span lang={o.lang} className="min-w-0 flex-1 break-words">
+                      {o.label}
+                    </span>
                     <Icon name="check" size={16} className={o.value === value ? "" : "invisible"} />
                   </li>
                 </Fragment>
               ))}
               {shown.length === 0 && (
                 <li role="presentation" className="px-2.5 py-3 text-ink-muted">
-                  Không tìm thấy
+                  {t.fields.noOption}
                 </li>
               )}
             </ul>

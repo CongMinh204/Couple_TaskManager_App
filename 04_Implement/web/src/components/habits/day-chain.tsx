@@ -1,9 +1,9 @@
 "use client";
 
 import { Fragment, useCallback, useRef, useState, type CSSProperties } from "react";
-import { dayMonth } from "@/components/tasks/task-format";
 import { useAppear } from "@/hooks/use-motion";
-import { addDays, weekdayLabel } from "@/lib/calendar";
+import { useTexts } from "@/i18n/use-texts";
+import { addDays, weekdayOf } from "@/lib/calendar";
 import { CHAIN_DAYS, chainDays, chainParts, isDue, streakStart } from "@/lib/habits";
 import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
@@ -33,6 +33,7 @@ function useDays(most: number) {
 
 /** The days over chains of the same width: weekdays for a week, else dates. */
 export function ChainDates({ today, most = CHAIN_DAYS, className }: { today: string; most?: number; className: string }) {
+  const t = useTexts();
   const [ref, count] = useDays(most);
   return (
     <span ref={ref} aria-hidden="true" className={`flex text-[11px] text-ink-muted ${className}`}>
@@ -41,7 +42,7 @@ export function ChainDates({ today, most = CHAIN_DAYS, className }: { today: str
         const day = Number(date.slice(8));
         return (
           <span key={date} className={`min-w-0 flex-1 text-center whitespace-nowrap ${date === today ? "font-bold text-ink" : ""}`}>
-            {count === WEEK ? weekdayLabel(date) : i === 0 || day === 1 ? dayMonth(date) : day}
+            {count === WEEK ? t.dates.weekdays[weekdayOf(date)] : i === 0 || day === 1 ? t.dates.dayMonth(date) : day}
           </span>
         );
       })}
@@ -81,6 +82,7 @@ export type ChainHabit = Pick<
  * while it is open: a check lets the band slide there. `--band` is the height.
  */
 export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit: ChainHabit; today: string; most?: number; className: string }) {
+  const t = useTexts();
   const chain = useRef<HTMLElement>(null);
   const [measure, count] = useDays(most);
   const [beat] = useState(() => `${(-4.6 * Math.random()).toFixed(2)}s`);
@@ -108,7 +110,7 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
     <span
       ref={ref}
       role="img"
-      aria-label={`Xong ${days.filter((d) => d.state === "done").length} trong ${count} ngày qua`}
+      aria-label={t.habits.doneOfDays(days.filter((d) => d.state === "done").length, count)}
       // The server had another one.
       suppressHydrationWarning
       style={{ "--beat": beat } as CSSProperties}
@@ -157,7 +159,7 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
           <span key={date} className="relative grid h-(--band) min-w-0 flex-1 place-items-center">
             {/* Only where there is room before it. */}
             {date === startDate && count > WEEK && i >= 4 && (
-              <span className="absolute right-[calc(100%+8px)] text-[11px] whitespace-nowrap text-ink-muted">Bắt đầu {dayMonth(startDate)}</span>
+              <span className="absolute right-[calc(100%+8px)] text-[11px] whitespace-nowrap text-ink-muted">{t.habits.startedOn(t.dates.dayMonth(startDate))}</span>
             )}
             {state === "miss" && <span data-from={i + 0.4} className="size-[7px] rounded-full bg-outline" />}
             {now && isDue(habit, today) && (

@@ -3,40 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId } from "react";
-import { TYPE_LABELS } from "@/components/timer/timer-format";
 import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { CloseButton, Floating, POPUP_PLACE } from "@/components/ui/popup";
-import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
 import { closeTask, leaveTask, useOpenTask } from "@/hooks/use-task-place";
 import { useSetTaskDone, useTask } from "@/hooks/use-tasks";
 import { useTaskTimer, useTimeLeft, type TaskSession } from "@/hooks/use-timer";
+import { useTexts } from "@/i18n/use-texts";
 import { taskDay } from "@/lib/calendar";
 import { countdownText } from "@/lib/timer";
 import { useDeleteTask } from "./delete-task";
 import { usePendingDeletes } from "./pending-deletes";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
 import { FocusedTime, Subtasks, TaskNotes } from "./task-details";
-import { clock, focusLabel, leadLabel, longDate, timeRange } from "./task-format";
+import { clock, focusLabel, leadLabel, timeRange } from "./task-format";
 import { StartButton } from "./task-timer";
 
 /** The session of the task, in place of the time spent on it. */
 function RunningSession({ running, focusSeconds, timeZone }: { running: TaskSession; focusSeconds: number; timeZone: string }) {
+  const t = useTexts();
   const { session } = running;
   const left = useTimeLeft(running);
   const paused = !!session.pausedAt;
   return (
-    <section aria-label="Phiên đang chạy" className="flex flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-3.5">
+    <section aria-label={t.timer.running} className="flex flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-3.5">
       <div className="flex items-center gap-3">
         <span className={`grid size-10 flex-none place-items-center rounded-[10px] ${paused ? "bg-track" : "bg-highlight"}`}>
           <Icon name={paused ? "pause" : "timer"} />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block font-semibold">{paused ? "Đang tạm dừng" : "Đang tập trung"}</b>
+          <b className="block font-semibold">{paused ? t.timer.paused : t.timer.focusing}</b>
           <span className="text-[13px] text-ink-muted">
-            {TYPE_LABELS[session.type]}
-            {!paused && ` · xong lúc ${clock(session.endsAt, timeZone)}`}
+            {t.timer.types[session.type]}
+            {!paused && ` · ${t.timer.doneAt(clock(session.endsAt, timeZone))}`}
           </span>
         </span>
         <b role="timer" className={`text-[28px] leading-none font-semibold tracking-[-0.03em] ${paused ? "text-ink-muted" : ""}`}>
@@ -50,8 +50,8 @@ function RunningSession({ running, focusSeconds, timeZone }: { running: TaskSess
         />
       </div>
       <div className="flex justify-between gap-3 text-[13px]">
-        <span className="text-ink-muted">Đã tập trung cho việc này</span>
-        <b className="font-semibold">{focusLabel(focusSeconds)}</b>
+        <span className="text-ink-muted">{t.tasks.focusedOnThis}</span>
+        <b className="font-semibold">{focusLabel(t, focusSeconds)}</b>
       </div>
     </section>
   );
@@ -61,6 +61,7 @@ const action =
   "inline-flex h-11 flex-none items-center justify-center gap-[7px] rounded-lg px-3.5 text-[14px] font-semibold whitespace-nowrap";
 
 function OpenTask({ id }: { id: string }) {
+  const t = useTexts();
   const title = useId();
   const me = useSession().data;
   const { data, isError } = useTask(id);
@@ -83,7 +84,7 @@ function OpenTask({ id }: { id: string }) {
                 <CheckBox
                   checked={done}
                   disabled={readOnly}
-                  label={done ? "Bỏ đánh dấu xong" : "Đánh dấu xong"}
+                  label={done ? t.tasks.uncheck : t.tasks.check}
                   onChange={(checked) => setDone.mutate({ id, done: checked })}
                 />
               </span>
@@ -99,7 +100,7 @@ function OpenTask({ id }: { id: string }) {
                   </h3>
                   <p className="mt-[3px] flex items-center gap-1.5 text-[13px] text-ink-muted">
                     <Icon name="calendar" size={16} />
-                    {longDate(taskDay(task, timeZone))} · {timeRange(task, timeZone)}
+                    {t.dates.long(taskDay(task, timeZone))} · {timeRange(t, task, timeZone)}
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] text-ink-muted">
                     <PriorityChip priority={task.priority} />
@@ -107,14 +108,14 @@ function OpenTask({ id }: { id: string }) {
                     {task.leadMinutes !== null && (
                       <span className="inline-flex items-center gap-1">
                         <Icon name="bell" size={14} />
-                        {task.leadMinutes ? `Nhắc trước ${leadLabel(task.leadMinutes)}` : "Nhắc đúng giờ"}
+                        {task.leadMinutes ? t.tasks.remindedBefore(leadLabel(t, task.leadMinutes)) : t.tasks.remindedAtStart}
                       </span>
                     )}
                   </div>
                 </>
               ) : (
                 <p id={title} className="text-[14px] text-ink-muted">
-                  {data || isError ? "Việc này không còn nữa." : "Đang tải…"}
+                  {data || isError ? t.tasks.gone : t.common.loading}
                 </p>
               )}
             </div>
@@ -131,17 +132,17 @@ function OpenTask({ id }: { id: string }) {
               <Subtasks task={task} readOnly={readOnly} dense />
               {setDone.isError && (
                 <p role="alert" className="text-[13px] text-danger">
-                  {message("MSG21")}
+                  {t.messages.MSG21}
                 </p>
               )}
               {!readOnly && (
                 <div className="flex flex-wrap gap-2">
                   {!running && <StartButton task={task} className={action} replace onNavigate={leaveTask} />}
                   <Link href={`/tasks/${id}/edit`} scroll={false} className={`${action} bg-track`}>
-                    <Icon name="pencil" size={16} /> Sửa
+                    <Icon name="pencil" size={16} /> {t.common.edit}
                   </Link>
                   <button type="button" onClick={() => del.request(task)} className={`${action} text-danger hover:bg-track`}>
-                    <Icon name="trash" size={16} /> Xóa
+                    <Icon name="trash" size={16} /> {t.common.delete}
                   </button>
                 </div>
               )}

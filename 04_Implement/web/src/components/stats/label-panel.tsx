@@ -3,13 +3,14 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icons";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useTexts } from "@/i18n/use-texts";
 import { PRIVATE } from "@/lib/focus-history";
 import { labelShares, largestFirst, type LabelShare, type Measure } from "@/lib/statistics";
 import type { BarDto, StatSpan } from "@/server/dtos/statistics";
 import type { Counted } from "./bar-chart";
 import { Parts, Swatch, swatchStyle } from "./label-look";
 import { PersonName } from "./person-name";
-import { barName, MEASURES, shareName, wholeText } from "./stats-format";
+import { barName, measureTexts, shareName, wholeText } from "./stats-format";
 
 const heading = "text-[12px] font-semibold whitespace-nowrap text-ink-muted";
 
@@ -56,6 +57,7 @@ const Go = ({ share, size, className }: { share: LabelShare; size: number; class
 
 /** A label with its bar: in one line on phones, in two beside the chart. */
 function BarRow({ share, measure, ...row }: RowProps) {
+  const t = useTexts();
   return (
     <Row
       share={share}
@@ -63,8 +65,8 @@ function BarRow({ share, measure, ...row }: RowProps) {
       className="grid min-h-10 w-full grid-cols-[97px_minmax(0,1fr)_auto_34px_10px] items-center gap-2 text-[13px] min-[880px]:flex min-[880px]:min-h-0 min-[880px]:flex-col min-[880px]:items-stretch min-[880px]:gap-0.5 min-[880px]:py-[3px] min-[880px]:leading-[18px] min-[1600px]:gap-1 min-[1600px]:py-[5px]"
     >
       <span className="contents min-[880px]:flex min-[880px]:items-center min-[880px]:gap-[5px]">
-        <span title={shareName(share)} className="truncate">
-          {shareName(share)}
+        <span title={shareName(t, share)} className="truncate">
+          {shareName(t, share)}
         </span>
         <b className="order-3 text-right min-[880px]:order-none min-[880px]:ml-auto">{share.percent}%</b>
         <Go share={share} size={14} className="order-4 -mr-1 w-3.5 min-[880px]:order-none" />
@@ -77,7 +79,7 @@ function BarRow({ share, measure, ...row }: RowProps) {
           />
         </span>
         <span className="order-2 min-w-[46px] flex-none text-right text-[12px] whitespace-nowrap text-ink-muted min-[880px]:min-w-0 min-[1600px]:min-w-[46px]">
-          {MEASURES[measure].say(share.amount)}
+          {measureTexts(t, measure).say(share.amount)}
         </span>
       </span>
     </Row>
@@ -86,13 +88,14 @@ function BarRow({ share, measure, ...row }: RowProps) {
 
 /** A label in one short line. */
 function ShortRow({ share, measure, className, ...row }: RowProps & { className: string }) {
+  const t = useTexts();
   return (
     <Row share={share} {...row} className={`flex w-full items-center gap-[5px] text-[13px] leading-[17px] min-[1600px]:gap-1.5 ${className}`}>
       <Swatch part={share.part} />
-      <span title={shareName(share)} className="min-w-0 flex-1 truncate">
-        {shareName(share)}
+      <span title={shareName(t, share)} className="min-w-0 flex-1 truncate">
+        {shareName(t, share)}
       </span>
-      <span className="hidden flex-none text-[12px] text-ink-muted min-[1600px]:inline">{MEASURES[measure].say(share.amount)}</span>
+      <span className="hidden flex-none text-[12px] text-ink-muted min-[1600px]:inline">{measureTexts(t, measure).say(share.amount)}</span>
       <b className="min-[1600px]:min-w-8 min-[1600px]:text-right">{share.percent}%</b>
       <Go share={share} size={12} className="-mr-1 -ml-0.5 w-3 min-[1600px]:w-3.5" />
     </Row>
@@ -108,6 +111,7 @@ const Joined = ({ shares }: { shares: LabelShare[] }) => (
 
 /** The pressed column over its labels, with the way back to all of them. */
 function PressedHeading({ children, more, onBack }: { children: string; more?: ReactNode; onBack: () => void }) {
+  const t = useTexts();
   return (
     <div className="flex items-start gap-2">
       <span className="flex min-w-0 flex-1 flex-col leading-[18px]">
@@ -116,7 +120,7 @@ function PressedHeading({ children, more, onBack }: { children: string; more?: R
       </span>
       <button
         type="button"
-        aria-label="Bỏ chọn cột"
+        aria-label={t.stats.unpress}
         onClick={onBack}
         className="-my-[5px] -mr-1.5 grid size-7 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track"
       >
@@ -161,17 +165,18 @@ export function LabelPanel({
   onOpen: (person: Counted, share: LabelShare) => void;
   onLight: (key?: string) => void;
 }) {
+  const t = useTexts();
   const computer = useMediaQuery("(min-width: 880px)");
-  const { say } = MEASURES[measure];
+  const { say } = measureTexts(t, measure);
   const [{ stats }] = people;
   const barOf = (person: Counted): BarDto | undefined => (pressed === undefined ? undefined : person.stats.bars[pressed]);
   const sharesOf = (person: Counted) => largestFirst(labelShares(person.parts, barOf(person)?.labels ?? person.stats.byLabel, measure));
   const bar = barOf(people[0]);
-  const name = bar && barName(bar, stats.unit, stats.today);
+  const name = bar && barName(t, bar, stats.unit, stats.today);
   const all = (
     <div className="flex items-baseline justify-between gap-2">
-      <h2 className={heading}>Theo nhãn</h2>
-      <span className="text-[12px] whitespace-nowrap text-ink-muted">{wholeText(span)}</span>
+      <h2 className={heading}>{t.stats.byLabel}</h2>
+      <span className="text-[12px] whitespace-nowrap text-ink-muted">{wholeText(t, span)}</span>
     </div>
   );
   const place =
@@ -190,7 +195,7 @@ export function LabelPanel({
                 <div className="flex flex-col gap-[5px] pb-1 min-[880px]:gap-1 min-[880px]:pb-0.5 min-[1600px]:gap-[5px] min-[1600px]:pb-[3px]">
                   <span className="flex items-center gap-1.5 text-[13px] leading-[17px]">
                     <PersonName person={person} className="gap-1.5 font-semibold" />
-                    <span className="ml-auto text-[12px] whitespace-nowrap text-ink-muted">{amount ? say(amount) : "Không có"}</span>
+                    <span className="ml-auto text-[12px] whitespace-nowrap text-ink-muted">{amount ? say(amount) : t.stats.nothing}</span>
                   </span>
                   <Joined shares={shares} />
                 </div>
@@ -229,7 +234,7 @@ export function LabelPanel({
               {/* Large windows say this under the labels. */}
               <span className="min-[1600px]:[@media(min-height:860px)]:hidden">
                 {" · "}
-                {measure === "completed" ? `${bar.onTime} đúng hạn` : `${bar.sessions} phiên`}
+                {measure === "completed" ? t.stats.onTimeCount(bar.onTime) : t.timer.sessions(bar.sessions)}
               </span>
             </>
           }
@@ -256,13 +261,15 @@ export function LabelPanel({
         </div>
       )}
       {!bar ? (
-        <Foot title={`${{ day: "Ngày", week: "Tuần", month: "Tháng" }[stats.unit]} nhiều nhất`} value={say(best[measure])}>
-          {barName(best, stats.unit, stats.today)}
+        <Foot title={t.stats.best[stats.unit]} value={say(best[measure])}>
+          {barName(t, best, stats.unit, stats.today)}
         </Foot>
       ) : measure === "completed" ? (
-        <Foot title="Đúng hạn" value={`${Math.round((100 * bar.onTime) / bar.completed)}%`}>{`${bar.onTime}/${bar.completed} việc`}</Foot>
+        <Foot title={t.stats.onTime} value={`${Math.round((100 * bar.onTime) / bar.completed)}%`}>{t.stats.onTimeOf(bar.onTime, bar.completed)}</Foot>
       ) : (
-        <Foot title="Phiên tập trung" value={`TB ${Math.round(bar.focusMinutes / Math.max(1, bar.sessions))}p`}>{`${bar.sessions} phiên`}</Foot>
+        <Foot title={t.stats.sessions} value={t.stats.averageShort(Math.round(bar.focusMinutes / Math.max(1, bar.sessions)))}>
+          {t.timer.sessions(bar.sessions)}
+        </Foot>
       )}
     </div>
   );

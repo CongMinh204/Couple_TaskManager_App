@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icons";
-import { message } from "@/constants/messages";
 import { useToggleSubtask } from "@/hooks/use-tasks";
+import { useTexts } from "@/i18n/use-texts";
 import type { TaskDto } from "@/server/dtos/task";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
 import { focusLabel, leadLabel, repeatLabel } from "./task-format";
@@ -24,23 +24,24 @@ export function DetailRow({ icon, label, children }: { icon: IconName; label: st
 
 /** SC-04 field 3. Whether a task is private is only told to its owner. */
 export function DetailRows({ task, readOnly = false, children }: { task: TaskDto; readOnly?: boolean; children?: ReactNode }) {
+  const t = useTexts();
   return (
     <div className="border-b border-hairline">
-      <DetailRow icon="flag" label="Ưu tiên">
+      <DetailRow icon="flag" label={t.tasks.priority}>
         <PriorityChip priority={task.priority} />
       </DetailRow>
-      <DetailRow icon="tag" label="Nhãn">
-        {task.label ? <LabelTag label={task.label} /> : "Không có"}
+      <DetailRow icon="tag" label={t.tasks.label}>
+        {task.label ? <LabelTag label={task.label} /> : t.tasks.noLabel}
       </DetailRow>
-      <DetailRow icon="bell" label="Nhắc trước">
-        {leadLabel(task.leadMinutes)}
+      <DetailRow icon="bell" label={t.tasks.lead}>
+        {leadLabel(t, task.leadMinutes)}
       </DetailRow>
-      <DetailRow icon="repeat" label="Lặp lại">
-        {repeatLabel(task.recurrence)}
+      <DetailRow icon="repeat" label={t.tasks.repeat}>
+        {repeatLabel(t, task.recurrence)}
       </DetailRow>
       {!readOnly && (
-        <DetailRow icon="lock" label="Riêng tư">
-          {task.isPrivate ? "Bật" : "Tắt"}
+        <DetailRow icon="lock" label={t.tasks.private}>
+          {task.isPrivate ? t.tasks.on : t.tasks.off}
         </DetailRow>
       )}
       {children}
@@ -50,10 +51,11 @@ export function DetailRows({ task, readOnly = false, children }: { task: TaskDto
 
 /** SC-04 field 4; `dense` as in the popup. */
 export function TaskNotes({ task, dense = false }: { task: TaskDto; dense?: boolean }) {
+  const t = useTexts();
   if (!task.notes) return null;
   return (
     <section>
-      <h3 className={heading}>Ghi chú</h3>
+      <h3 className={heading}>{t.tasks.notes}</h3>
       <p className={`${dense ? "mt-1" : "mt-1.5"} wrap-break-word whitespace-pre-wrap`}>{task.notes}</p>
     </section>
   );
@@ -61,12 +63,13 @@ export function TaskNotes({ task, dense = false }: { task: TaskDto; dense?: bool
 
 /** SC-04 field 5 (UC-10); `dense` as in the popup. */
 export function Subtasks({ task, readOnly = false, dense = false }: { task: TaskDto; readOnly?: boolean; dense?: boolean }) {
+  const t = useTexts();
   const toggle = useToggleSubtask(task.id);
   if (!task.subtasks.length) return null;
   return (
     <section>
       <h3 className={heading}>
-        Việc con {task.subtasks.filter((s) => s.isDone).length}/{task.subtasks.length}
+        {t.tasks.subtasksDone(task.subtasks.filter((s) => s.isDone).length, task.subtasks.length)}
       </h3>
       <ul>
         {task.subtasks.map((s) => (
@@ -83,7 +86,7 @@ export function Subtasks({ task, readOnly = false, dense = false }: { task: Task
       </ul>
       {toggle.isError && (
         <p role="alert" className="text-[13px] text-danger">
-          {message("MSG21")}
+          {t.messages.MSG21}
         </p>
       )}
     </section>
@@ -92,14 +95,15 @@ export function Subtasks({ task, readOnly = false, dense = false }: { task: Task
 
 /** SC-04 field 6. */
 export function FocusedTime({ task }: { task: TaskDto }) {
+  const t = useTexts();
   return (
     <section className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3">
       <span className="grid size-10 flex-none place-items-center rounded-[10px] bg-highlight">
         <Icon name="timer" />
       </span>
       <div>
-        <div className="text-[13px] text-ink-muted">Thời gian đã tập trung</div>
-        <b className="text-[17px]">{focusLabel(task.focusSeconds)}</b>
+        <div className="text-[13px] text-ink-muted">{t.tasks.timeFocused}</div>
+        <b className="text-[17px]">{focusLabel(t, task.focusSeconds)}</b>
       </div>
     </section>
   );

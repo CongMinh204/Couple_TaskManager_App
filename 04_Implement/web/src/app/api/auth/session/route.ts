@@ -1,4 +1,5 @@
 import { handle } from "@/server/http/handle";
+import { languageOfRequest } from "@/server/http/language";
 import { supabaseForRequest } from "@/server/persistence/supabase-server";
 import { AuthService } from "@/server/services/auth-service";
 import { ProfileService } from "@/server/services/profile-service";
@@ -13,7 +14,7 @@ export async function GET() {
       return await profiles.getSessionUser(user.id);
     } catch {
       // The callback failed after the session was created: finish the profile now.
-      await profiles.bootstrapProfile(user, null);
+      await profiles.bootstrapProfile(user, null, await languageOfRequest());
       return profiles.getSessionUser(user.id);
     }
   });

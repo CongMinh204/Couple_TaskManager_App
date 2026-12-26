@@ -527,7 +527,12 @@ dialog[data-leaving]::backdrop {
   opacity: 0;
 }
 
-/* Another palette: the old colours pass into the new ones. Presses go through meanwhile. */
+/* The words of another language are on their way (see saved-language.ts): those of the server stay unseen. */
+html[data-words] body {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Another palette or language: the old look passes into the new one. Where the browser can do it, presses go through meanwhile. */
 ::view-transition {
   pointer-events: none;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useTexts } from "@/i18n/use-texts";
 import { Icon } from "./icons";
 import { arrive } from "@/lib/motion";
 import { EdgeStrip } from "./top-edge";
@@ -87,6 +88,7 @@ export function FormDialog({
   onSave?: () => void;
   children: ReactNode;
 }) {
+  const t = useTexts();
   const ref = useRef<HTMLDialogElement>(null);
   useScrollLock();
   // A layout effect, so that the fields can take the focus in their own effects.
@@ -113,11 +115,11 @@ export function FormDialog({
         className={`${place} ${width} flex flex-col pt-(--clock) pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:max-w-[calc(100%-32px)] min-[880px]:gap-3.5 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-[26px] min-[880px]:pt-2.5 min-[880px]:pb-[26px] min-[880px]:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)]`}
       >
         <div className="flex items-center px-2.5 pb-1.5 min-[880px]:-mx-3.5 min-[880px]:p-0">
-          <button type="button" aria-label="Đóng" onClick={() => ref.current?.close()} className="grid size-10 place-items-center">
+          <button type="button" aria-label={t.common.close} onClick={() => ref.current?.close()} className="grid size-10 place-items-center">
             <Icon name="close" />
           </button>
           <h2 className="flex-1 text-center text-[17px] font-bold">{title}</h2>
-          <button type="submit" aria-label="Lưu" disabled={!onSave || saving} className="grid size-10 place-items-center disabled:opacity-50">
+          <button type="submit" aria-label={t.common.save} disabled={!onSave || saving} className="grid size-10 place-items-center disabled:opacity-50">
             <Icon name="check" />
           </button>
         </div>

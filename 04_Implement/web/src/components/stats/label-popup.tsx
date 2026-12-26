@@ -11,12 +11,13 @@ import { Icon } from "@/components/ui/icons";
 import { CloseButton, Floating, LIST_PLACE } from "@/components/ui/popup";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useLabelFocus, useLabelTasks } from "@/hooks/use-statistics";
+import { useTexts } from "@/i18n/use-texts";
 import { labelShares, NO_LABEL, OTHERS, percentsOf, type LabelShare, type Measure } from "@/lib/statistics";
 import { localDate } from "@/lib/task-groups";
 import type { BarDto, LabelFocusDto, LabelTaskDto, StatSpan } from "@/server/dtos/statistics";
 import type { Counted } from "./bar-chart";
 import { Swatch } from "./label-look";
-import { barName, MEASURES, shareName, spanText, UNITS } from "./stats-format";
+import { barName, measureTexts, shareName, spanText } from "./stats-format";
 
 /** Of a long list only the rows that show are drawn. */
 const item = "border-t border-hairline [content-visibility:auto] first:border-t-0";
@@ -25,6 +26,7 @@ const more = "flex flex-wrap items-center gap-y-1 text-[12px] text-ink-muted";
 
 /** A completed task. The clock is that of the owner. `labelled`: the tasks of several labels are together. */
 function DoneRow({ task, timeZone, labelled }: { task: LabelTaskDto; timeZone: string; labelled: boolean }) {
+  const t = useTexts();
   return (
     <li className={`${item} [contain-intrinsic-size:auto_68px]`}>
       <TaskLink id={task.id} popup className={`flex items-center gap-3 py-[11px] ${link}`}>
@@ -32,19 +34,19 @@ function DoneRow({ task, timeZone, labelled }: { task: LabelTaskDto; timeZone: s
           <span className="leading-[1.35] font-medium wrap-break-word">{task.title}</span>
           <span className={`${more} gap-x-3`}>
             <PriorityChip priority={task.priority} />
-            {task.daysLate ? <b className="font-semibold text-danger">Trễ {task.daysLate} ngày</b> : "Đúng hạn"}
+            {task.daysLate ? <b className="font-semibold text-danger">{t.stats.late(task.daysLate)}</b> : t.stats.onTime}
             {task.focusMinutes > 0 && (
               <span className="inline-flex items-center gap-1">
                 <Icon name="timer" size={13} />
-                <span className="sr-only">Đã tập trung</span>
-                {MEASURES.focusMinutes.say(task.focusMinutes)}
+                <span className="sr-only">{t.tasks.focused}</span>
+                {measureTexts(t, "focusMinutes").say(task.focusMinutes)}
               </span>
             )}
             {labelled && task.label && <LabelTag label={task.label} />}
           </span>
         </span>
         <span className="text-[13px] whitespace-nowrap text-ink-muted">
-          xong <b className="font-semibold text-ink">{clock(task.completedAt, timeZone)}</b>
+          {t.stats.doneAt(<b className="font-semibold text-ink">{clock(task.completedAt, timeZone)}</b>)}
         </span>
         <Icon name="chevron" size={14} strokeWidth={2} className="flex-none text-ink-muted" />
       </TaskLink>
@@ -54,6 +56,7 @@ function DoneRow({ task, timeZone, labelled }: { task: LabelTaskDto; timeZone: s
 
 /** By the day they were done on, the last one first. */
 function DoneDays({ tasks, today, ...row }: { tasks: LabelTaskDto[]; today: string; timeZone: string; labelled: boolean }) {
+  const t = useTexts();
   const days: { day: string; tasks: LabelTaskDto[] }[] = [];
   for (const task of tasks) {
     const day = localDate(new Date(task.completedAt), row.timeZone);
@@ -65,8 +68,8 @@ function DoneDays({ tasks, today, ...row }: { tasks: LabelTaskDto[]; today: stri
       {days.map(({ day, tasks }) => (
         <section key={day}>
           <h4 className="sticky top-0 z-[1] flex justify-between border-b border-hairline bg-paper pb-1.5 text-[13px] font-semibold text-ink-muted">
-            <span>{barName({ from: day, to: day }, "day", today, true)}</span>
-            <span>{tasks.length} việc</span>
+            <span>{barName(t, { from: day, to: day }, "day", today, true)}</span>
+            <span>{t.tasks.count(tasks.length)}</span>
           </h4>
           <ul>
             {tasks.map((task) => (
@@ -81,12 +84,13 @@ function DoneDays({ tasks, today, ...row }: { tasks: LabelTaskDto[]; today: stri
 
 /** As in the focus history: the time of a task in the colour of its priority. */
 function FocusRow({ share, percent, longest, labelled }: { share: LabelFocusDto; percent: number; longest: number; labelled: boolean }) {
+  const t = useTexts();
   const { task, minutes, sessions, days } = share;
   const content = (
     <>
       <span className="flex items-baseline gap-2.5">
-        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{task?.title ?? "Không gắn việc"}</span>
-        <b className="text-[14px] whitespace-nowrap">{minutesText(minutes)}</b>
+        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{task?.title ?? t.timer.noTask}</span>
+        <b className="text-[14px] whitespace-nowrap">{minutesText(t, minutes)}</b>
       </span>
       <span className="flex items-center gap-2.5">
         <span aria-hidden="true" className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
@@ -99,8 +103,8 @@ function FocusRow({ share, percent, longest, labelled }: { share: LabelFocusDto;
       </span>
       <span className={`${more} gap-x-2.5`}>
         {task && <PriorityChip priority={task.priority} />}
-        <span>{sessions} phiên</span>
-        {task && <span>{task.seriesId && days > 1 ? `Lặp lại · gộp ${days} ngày` : task.isDone ? "Đã xong" : "Đang làm"}</span>}
+        <span>{t.timer.sessions(sessions)}</span>
+        {task && <span>{task.seriesId && days > 1 ? t.history.together(days) : task.isDone ? t.tasks.done : t.stats.inProgress}</span>}
         {labelled && task?.label && <LabelTag label={task.label} />}
         {task && <Icon name="chevron" size={14} strokeWidth={2} className="ml-auto" />}
       </span>
@@ -140,6 +144,7 @@ export function LabelPopup({
   bar?: BarDto;
   onClose: () => void;
 }) {
+  const t = useTexts();
   const id = useId();
   const computer = useMediaQuery("(min-width: 880px)");
   const { isHidden } = usePendingDeletes();
@@ -158,15 +163,16 @@ export function LabelPopup({
   const tasks = (completed.data ?? []).filter((task) => !isHidden(task));
   const shares = focus.data ?? [];
 
+  const sum = measureTexts(t, measure).say(amount);
   const words = [
     named && person.name,
-    bar ? barName(bar, stats.unit, stats.today, computer) : spanText(span, stats.today),
+    bar ? barName(t, bar, stats.unit, stats.today, computer) : spanText(t, span, stats.today),
     ...(amount
       ? [
-          MEASURES[measure].say(amount) + (isTasks ? "" : " tập trung"),
-          bar ? `${percent}% của ${UNITS[stats.unit]}` : `${percent}%`,
-          tasks.length > 0 && `${tasks.filter((task) => !task.daysLate).length} đúng hạn`,
-          shares.length > 0 && `${shares.reduce((sum, share) => sum + share.sessions, 0)} phiên`,
+          isTasks ? sum : `${sum} ${t.stats.focusTime}`,
+          bar ? t.stats.shareOf(percent, stats.unit) : `${percent}%`,
+          tasks.length > 0 && t.stats.onTimeCount(tasks.filter((task) => !task.daysLate).length),
+          shares.length > 0 && t.timer.sessions(shares.reduce((all, share) => all + share.sessions, 0)),
         ]
       : []),
   ].filter(Boolean);
@@ -181,7 +187,7 @@ export function LabelPopup({
           <div className="min-w-0 flex-1">
             <h3 id={id} className="flex items-center gap-[9px] text-[22px] leading-[1.3] font-bold tracking-[-0.02em]">
               <Swatch part={part} className="size-4 rounded-[5px]" />
-              <span className="min-w-0 wrap-break-word">{shareName({ part, labels, amount, percent })}</span>
+              <span className="min-w-0 wrap-break-word">{shareName(t, { part, labels, amount, percent })}</span>
             </h3>
             <p className="mt-[3px] text-[13px] text-ink-muted">{words.join(" · ")}</p>
           </div>
@@ -195,10 +201,10 @@ export function LabelPopup({
         >
           {isPending || isError ? (
             <p role={isError ? "alert" : undefined} className={`py-3 text-[14px] ${isError ? "text-danger" : "text-ink-muted"}`}>
-              {isError ? "Không tải được danh sách." : "Đang tải…"}
+              {isError ? t.stats.listFailed : t.common.loading}
             </p>
           ) : !tasks.length && !shares.length ? (
-            <p className="py-3 text-[14px] text-ink-muted">{isTasks ? "Không còn việc nào." : "Không còn phiên nào."}</p>
+            <p className="py-3 text-[14px] text-ink-muted">{isTasks ? t.stats.noTasksLeft : t.stats.noSessionsLeft}</p>
           ) : byDay ? (
             <DoneDays tasks={tasks} today={stats.today} timeZone={timeZone} labelled={labelled} />
           ) : (

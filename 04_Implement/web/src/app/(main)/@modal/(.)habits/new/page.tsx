@@ -1,9 +1,12 @@
-import type { Metadata } from "next";
 import { NewHabitScreen } from "@/components/habits/habit-form";
-
-export const metadata: Metadata = { title: "Thêm thói quen · Cúp pồ" };
+import { PageTitle } from "@/components/ui/page-title";
 
 /** "Thêm thói quen" over the screen it was opened from (mockup "Web · Thêm thói quen"). */
 export default function NewHabitModal() {
-  return <NewHabitScreen />;
+  return (
+    <>
+      <PageTitle of="newHabit" />
+      <NewHabitScreen />
+    </>
+  );
 }

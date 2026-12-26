@@ -41,7 +41,8 @@ export function Menu({
         aria-label={label}
         tabIndex={-1}
         onClick={(e) => {
-          if (!(e.target as Element).closest("[role=menuitem]")) return;
+          // A row with a list of its own leaves the menu open.
+          if (!(e.target as Element).closest("[role=menuitem]:not([aria-haspopup])")) return;
           // A dialog that opens now gives the focus back to the button later.
           field.current?.focus();
           onClose();

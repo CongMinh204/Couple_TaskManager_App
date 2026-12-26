@@ -1,8 +1,8 @@
 import { useRef } from "react";
-import { longDate } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
 import { useChange } from "@/hooks/use-motion";
-import { addDays, addMonths, monthCells, monthTitle, weekdayHeaders } from "@/lib/calendar";
+import { useTexts } from "@/i18n/use-texts";
+import { addDays, addMonths, monthCells, weekdayHeaders } from "@/lib/calendar";
 import { isDue, streakStart } from "@/lib/habits";
 import { leave, move, placeOf } from "@/lib/motion";
 import type { HabitDto, HabitLogDto } from "@/server/dtos/habit";
@@ -47,6 +47,7 @@ export function HabitMonth({
   onCheck?: (date: string, delta: number) => void;
   className?: string;
 }) {
+  const t = useTexts();
   const first = `${month}-01`;
   const counts = new Map(logs.map((l) => [l.date, l.count]));
   const since = streakStart(habit, today);
@@ -85,21 +86,21 @@ export function HabitMonth({
 
   return (
     <section
-      aria-label="Lịch của thói quen"
+      aria-label={t.habits.month}
       className={`relative flex min-w-0 flex-col gap-2.5 overflow-x-clip rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:p-4 ${className}`}
     >
       <div className="flex items-center gap-0.5">
-        {step("Tháng trước", "back", -1, month <= habit.startDate.slice(0, 7))}
+        {step(t.dates.previousMonth, "back", -1, month <= habit.startDate.slice(0, 7))}
         <b aria-live="polite" className="flex-1 text-center">
           <span key={month} className="animate-[appear_300ms_ease-out]">
-            {monthTitle(first)}
+            {t.dates.month(first)}
           </span>
         </b>
-        {step("Tháng sau", "chevron", 1, month >= today.slice(0, 7))}
+        {step(t.dates.nextMonth, "chevron", 1, month >= today.slice(0, 7))}
       </div>
       <div className="-mx-[2.5px] flex flex-col gap-[5px] text-center min-[880px]:-mx-[3px] min-[880px]:flex-1 min-[880px]:gap-1.5">
         <div className="grid grid-cols-7 text-[11px] font-semibold text-ink-muted">
-          {weekdayHeaders(weekStart).map((h) => (
+          {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
             <span key={h}>{h}</span>
           ))}
         </div>
@@ -132,7 +133,7 @@ export function HabitMonth({
               <button
                 key={date}
                 type="button"
-                aria-label={longDate(date)}
+                aria-label={t.dates.long(date)}
                 aria-pressed={done}
                 onClick={() => onCheck(date, done ? -counts.get(date)! : habit.dailyTarget - (counts.get(date) ?? 0))}
                 style={style}
@@ -148,7 +149,7 @@ export function HabitMonth({
           })}
         </div>
       </div>
-      {onCheck && <p className="text-[12px] text-ink-muted">Chạm vào ngày đã qua để bổ sung.</p>}
+      {onCheck && <p className="text-[12px] text-ink-muted">{t.habits.fillIn}</p>}
       {onCheck && habit.startDate <= today && <TodayRow habit={habit} today={today} onCheck={(delta) => onCheck(today, delta)} />}
     </section>
   );

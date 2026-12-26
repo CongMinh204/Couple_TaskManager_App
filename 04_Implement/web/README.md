@@ -74,7 +74,8 @@ src/app/sw.ts            service worker: offline cache (Serwist) + push + notifi
 src/app/serwist/[path]   builds and serves /serwist/sw.js at build time
 src/server/              persistence, push, jobs (server-only)
 src/shared/config        typed environment values
-src/constants            colour palettes, messages
+src/constants            colour palettes, songs
+src/i18n                 every text of the app, in Vietnamese, English and German
 src/lib                  client-safe helpers
 public/music             songs for focus sessions, with their sources and licences in credits.txt
 supabase/migrations      SQL migrations (tables, RLS, pg_cron)
@@ -257,3 +258,12 @@ them. What is under "while coding" was chosen then and waits for a confirmation.
 | L2 | "Chưa lấy được dữ liệu" takes the place of all screens when the server fails while it is asked who is signed in. | `useServerTrouble()` |
 | L3 | "Không có trang này" is for who is signed in. Others get the introduction from any address. | `app/not-found.tsx` |
 | L4 | While coding: when what is around the screens broke, L1 is on the whole page, with the name of the app. Every screen brings the words of these pages with it, their picture is fetched only for a problem: without it they are complete too. | `app/error.tsx`, `app/global-error.tsx`, `problem-page.tsx` |
+
+The app in three languages: the plan is approved by the project owner, and the mockup shows where the language is chosen.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| W1 | The app is in Vietnamese, English and German. Everyone has a language of their own, the two of a couple may have different ones. It is chosen in Settings, in the menu behind the picture and on the introduction. | `settings.language`, `language-field.tsx` |
+| W2 | The accounts from before stay in Vietnamese until someone changes it. A new one has the language in which its owner signed in. Who comes for the first time gets the language of the device, or English if the app does not have it. | `languageOfDevice()`, `bootstrapProfile()` |
+| W3 | Dates are written as the language does ("12 tháng 12", "12 December", "12. Dezember"), and a day has 24 hours in all of them. The first day of the week and the time zone stay as in Settings. What people wrote, the names of the songs and "Cúp pồ" are not translated. | `i18n/vi.tsx`, `en.tsx`, `de.tsx` |
+| W4 | While coding: a device keeps its language in the cookie `cuppo-language`, and the introduction comes from the server in it. The screens come in Vietnamese for everybody, so that they are ready before anyone asks; in another language the words are not seen until its own are there. Under "Hôm nay" on phones the weekday is short in English and German, to leave the trees beside it alone. | `in-language.tsx`, `saved-language.ts` |

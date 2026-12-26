@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-
 const FORMATS = {
   day: { year: "numeric", month: "numeric", day: "numeric", weekday: "short" },
   time: { year: "numeric", month: "numeric", day: "numeric", hourCycle: "h23", hour: "numeric", minute: "numeric", second: "numeric" },
@@ -25,12 +23,6 @@ export function zonedParts(date: Date, timeZone: string) {
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
   return { year: Number(get("year")), month: Number(get("month")), day: Number(get("day")), weekday };
-}
-
-/** "Thứ Bảy, 12 tháng 12" (mockup header of Hôm nay). */
-export function formatLongDate(date: Date, timeZone: string): string {
-  const { month, day, weekday } = zonedParts(date, timeZone);
-  return `${WEEKDAYS[weekday]}, ${day} tháng ${month}`;
 }
 
 /** "UTC+7", "UTC+5:30", "UTC" for a time zone at a given instant. */

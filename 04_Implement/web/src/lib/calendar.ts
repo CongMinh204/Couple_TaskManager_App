@@ -1,7 +1,7 @@
 import type { TaskDto } from "@/server/dtos/task";
 import { localDate } from "./task-groups";
 
-/** Calendar maths on yyyy-MM-dd strings (SRS 2.4, SC-06). Week start: 1 = Thứ Hai … 7 = Chủ Nhật. */
+/** Calendar maths on yyyy-MM-dd strings (SRS 2.4, SC-06). Week start: 1 = Monday … 7 = Sunday. */
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const fmt = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
@@ -11,11 +11,14 @@ function parse(date: string) {
   return { y, m, d };
 }
 
-/** 0 = Chủ Nhật … 6 = Thứ Bảy. */
+/** 0 = Sunday … 6 = Saturday. */
 export function weekdayOf(date: string): number {
   const { y, m, d } = parse(date);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
+
+/** The numbers in a date, for the words that each language makes of it. */
+export const dateParts = (date: string) => ({ ...parse(date), weekday: weekdayOf(date) });
 
 export function addDays(date: string, n: number): string {
   const { y, m, d } = parse(date);
@@ -104,28 +107,9 @@ export function sixWeeks(date: string, weekStart: number): string[] {
   return daysFrom(weekRange(monthRange(date).from, weekStart).from, 42);
 }
 
-const SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-
-/** "T7" */
-export function weekdayLabel(date: string): string {
-  return SHORT[weekdayOf(date)];
-}
-
-export function weekdayHeaders(weekStart: number): string[] {
-  return Array.from({ length: 7 }, (_, i) => SHORT[((weekStart % 7) + i) % 7]);
-}
-
-/** "Tháng 12, 2026" */
-export function monthTitle(date: string): string {
-  const { y, m } = parse(date);
-  return `Tháng ${m}, ${y}`;
-}
-
-/** "7 – 13 tháng 12, 2026"; "30 tháng 11 – 6 tháng 12, 2026" when the days run into the next month. */
-export function rangeTitle(from: string, to: string): string {
-  const a = parse(from);
-  const b = parse(to);
-  return `${a.d}${a.m === b.m ? "" : ` tháng ${a.m}`} – ${b.d} tháng ${b.m}, ${b.y}`;
+/** The names of the weekdays, which go from Sunday on, from the user's first day of the week on. */
+export function weekdayHeaders(weekStart: number, names: string[]): string[] {
+  return names.map((_, i) => names[(weekStart + i) % 7]);
 }
 
 /**

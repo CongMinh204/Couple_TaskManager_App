@@ -3,16 +3,16 @@
 import { useRef, useState } from "react";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
 import { PriorityChip } from "@/components/tasks/task-bits";
-import { clock, longDate } from "@/components/tasks/task-format";
+import { clock } from "@/components/tasks/task-format";
 import { TaskLink } from "@/components/tasks/task-link";
 import { Icon } from "@/components/ui/icons";
 import { Menu } from "@/components/ui/menu";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { ShownHistory } from "@/hooks/use-shown-history";
+import { useTexts } from "@/i18n/use-texts";
 import { byDay, minutesOf, type FocusShare } from "@/lib/focus-history";
 import type { HistorySessionDto } from "@/server/dtos/timer";
-import { minutesText, PERIOD_WORD, periodTitle, repeatText } from "./history-format";
-import { TYPE_LABELS } from "./timer-format";
+import { minutesText, periodTitle, repeatText } from "./history-format";
 
 /** A month with more sessions than this opens with its latest day only. */
 const FOLD_FROM = 8;
@@ -29,6 +29,7 @@ function SessionLine({
   /** Left out when the session can only be viewed. */
   onMove?: () => void;
 }) {
+  const t = useTexts();
   const dots = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { removeSession } = usePendingDeletes();
@@ -41,14 +42,14 @@ function SessionLine({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{time}</span>
-        <span className="text-[12px] text-ink-muted">{TYPE_LABELS[session.type]}</span>
+        <span className="text-[12px] text-ink-muted">{t.timer.types[session.type]}</span>
       </span>
-      <b className="text-[14px] whitespace-nowrap">{session.minutes} phút</b>
+      <b className="text-[14px] whitespace-nowrap">{t.time.minutes(session.minutes)}</b>
       {onMove && (
         <button
           ref={dots}
           type="button"
-          aria-label={`Sửa phiên ${time}`}
+          aria-label={t.history.editSession(time)}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
@@ -58,15 +59,15 @@ function SessionLine({
         </button>
       )}
       {menuOpen && onMove && (
-        <Menu field={dots} label={`Sửa phiên ${time}`} move={isComputer ? [-1, -4] : [-4, -15]} onClose={() => setMenuOpen(false)}>
+        <Menu field={dots} label={t.history.editSession(time)} move={isComputer ? [-1, -4] : [-4, -15]} onClose={() => setMenuOpen(false)}>
           <button type="button" role="menuitem" onClick={onMove} className={item}>
             <Icon name="swap" size={18} />
-            {session.task ? "Đổi việc" : "Gắn việc"}
+            {session.task ? t.history.changeTask : t.history.addTask}
           </button>
           <hr className="mx-3 my-1.5 border-hairline" />
           <button type="button" role="menuitem" onClick={() => removeSession(session.id)} className={`${item} text-danger`}>
             <Icon name="trash" size={18} />
-            Xóa phiên
+            {t.history.deleteSession}
           </button>
         </Menu>
       )}
@@ -84,6 +85,7 @@ export function FocusTask({
   history: ShownHistory;
   onMove: (session: HistorySessionDto) => void;
 }) {
+  const t = useTexts();
   const { place, range, readOnly, timeZone } = history;
   const { task, minutes, percent, sessions } = share;
   const days = byDay(sessions, timeZone);
@@ -97,17 +99,17 @@ export function FocusTask({
       ))}
     </ul>
   );
-  const sum = (of: HistorySessionDto[]) => `${minutesText(minutesOf(of))} · ${of.length} phiên`;
+  const sum = (of: HistorySessionDto[]) => `${minutesText(t, minutesOf(of))} · ${t.timer.sessions(of.length)}`;
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13px] text-ink-muted">
         {task && <PriorityChip priority={task.priority} />}
-        <span>{[repeatText(share), range && periodTitle(place.period, range)].filter(Boolean).join(" · ")}</span>
+        <span>{[repeatText(t, share), range && periodTitle(t, place.period, range)].filter(Boolean).join(" · ")}</span>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-2.5">
-        <b className="text-[26px] tracking-[-0.02em]">{minutesText(minutes)}</b>
+        <b className="text-[26px] tracking-[-0.02em]">{minutesText(t, minutes)}</b>
         <span className="text-[13px] text-ink-muted">
-          {percent}% thời gian trong {PERIOD_WORD[place.period]} · {sessions.length} phiên
+          {t.history.share(percent, place.period)} · {t.timer.sessions(sessions.length)}
         </span>
       </div>
       {place.period === "day" ? (
@@ -125,7 +127,7 @@ export function FocusTask({
                   className={`flex h-[46px] w-full items-center gap-2 px-1 text-[13px] font-semibold ${open ? "" : "border-b border-hairline text-ink-muted"}`}
                 >
                   <Icon name={open ? "down" : "chevron"} size={14} />
-                  <span className="flex-1 text-left">{longDate(day.date)}</span>
+                  <span className="flex-1 text-left">{t.dates.long(day.date)}</span>
                   <span>{sum(day.sessions)}</span>
                 </button>
                 {open && list(day.sessions)}
@@ -138,7 +140,7 @@ export function FocusTask({
           {days.map((day) => (
             <section key={day.date}>
               <h3 className="flex gap-2 px-1 pb-1.5 text-[13px] font-semibold text-ink-muted">
-                <span className="flex-1">{longDate(day.date)}</span>
+                <span className="flex-1">{t.dates.long(day.date)}</span>
                 <span>{sum(day.sessions)}</span>
               </h3>
               {list(day.sessions)}
@@ -152,7 +154,7 @@ export function FocusTask({
           className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:bg-paper"
         >
           <Icon name="today" className="flex-none text-ink-muted" />
-          <span className="flex-1">Mở việc này</span>
+          <span className="flex-1">{t.history.openTask}</span>
           <Icon name="chevron" size={16} />
         </TaskLink>
       )}

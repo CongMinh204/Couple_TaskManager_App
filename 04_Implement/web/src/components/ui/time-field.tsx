@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useTexts } from "@/i18n/use-texts";
 import { clockTime, parseClock, shiftClock } from "@/lib/clock";
 import { PickerField } from "./picker-field";
 import { reveal } from "./popover";
@@ -64,6 +65,7 @@ function TimePicker({
   onChange: (time: string) => void;
   onDone: (time: string) => void;
 }) {
+  const t = useTexts();
   const [text, setText] = useState(value);
   const input = useRef<HTMLInputElement>(null);
   // Not on phones, where it would open the keyboard over the picker.
@@ -82,7 +84,7 @@ function TimePicker({
     <div className="w-[168px] min-w-full">
       <input
         ref={input}
-        aria-label={`${label}, giờ và phút`}
+        aria-label={t.time.typed(label)}
         inputMode="numeric"
         autoComplete="off"
         maxLength={5}
@@ -106,9 +108,9 @@ function TimePicker({
         className="h-10 w-full rounded-lg border border-outline bg-surface text-center text-[16px] font-semibold outline-none focus:border-ink"
       />
       <div className="flex gap-2 pt-1">
-        <Column label="Giờ" numbers={HOURS} value={hour} onPick={(h) => show(clockTime(h, minute))} />
+        <Column label={t.time.hour} numbers={HOURS} value={hour} onPick={(h) => show(clockTime(h, minute))} />
         <Column
-          label="Phút"
+          label={t.time.minute}
           numbers={MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort((a, b) => a - b)}
           value={minute}
           onPick={(m) => onDone(clockTime(hour, m))}

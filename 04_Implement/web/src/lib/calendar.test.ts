@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { vi } from "@/i18n/vi";
 import type { TaskDto } from "@/server/dtos/task";
 import {
   addDays,
@@ -9,7 +10,6 @@ import {
   monthCells,
   monthRange,
   monthWeeks,
-  rangeTitle,
   taskDay,
   threeDays,
   twelveYears,
@@ -73,8 +73,8 @@ describe("week and month grids", () => {
     expect(weekRange("2026-12-07", 1).from).toBe("2026-12-07");
   });
   it("labels the columns from the first day of the week", () => {
-    expect(weekdayHeaders(1)).toEqual(["T2", "T3", "T4", "T5", "T6", "T7", "CN"]);
-    expect(weekdayHeaders(7)).toEqual(["CN", "T2", "T3", "T4", "T5", "T6", "T7"]);
+    expect(weekdayHeaders(1, vi.dates.weekdays)).toEqual(["T2", "T3", "T4", "T5", "T6", "T7", "CN"]);
+    expect(weekdayHeaders(7, vi.dates.weekdays)).toEqual(["CN", "T2", "T3", "T4", "T5", "T6", "T7"]);
   });
   it("puts 1/12/2026 (a Tuesday) in the second column with Monday first, the third with Sunday first", () => {
     const monday = monthCells("2026-12-15", 1);
@@ -115,8 +115,8 @@ describe("ranges of days", () => {
     expect(threeDays("2027-01-01")).toEqual(["2026-12-31", "2027-01-01", "2027-01-02"]);
   });
   it("names the months once, or both when the days cross into the next month", () => {
-    expect(rangeTitle("2026-12-07", "2026-12-13")).toBe("7 – 13 tháng 12, 2026");
-    expect(rangeTitle("2026-12-28", "2027-01-03")).toBe("28 tháng 12 – 3 tháng 1, 2027");
+    expect(vi.dates.range("2026-12-07", "2026-12-13")).toBe("7 – 13 tháng 12, 2026");
+    expect(vi.dates.range("2026-12-28", "2027-01-03")).toBe("28 tháng 12 – 3 tháng 1, 2027");
   });
   it("fills the small month with whole weeks", () => {
     const weeks = monthWeeks("2026-12-12", 1);

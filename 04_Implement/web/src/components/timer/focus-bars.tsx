@@ -6,25 +6,16 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { PillSwitch } from "@/components/ui/pill-switch";
 import { historyAddress, type HistoryPlace, type ShownHistory } from "@/hooks/use-shown-history";
+import { named } from "@/i18n/named";
+import { useTexts } from "@/i18n/use-texts";
 import { changeTo } from "@/lib/address";
 import { byDay, minutesOf, type FocusShare } from "@/lib/focus-history";
 import { localDate } from "@/lib/task-groups";
-import { hoursMinutes } from "@/lib/timer";
 import type { HistoryPeriod, HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
 import type { Priority } from "@/server/dtos/task";
-import { minutesText, PERIOD_WORD, periodTitle, shareTitle } from "./history-format";
+import { minutesText, periodTitle, shareTitle } from "./history-format";
 
-const PERIODS: { value: HistoryPeriod; label: string }[] = [
-  { value: "day", label: "Ngày" },
-  { value: "week", label: "Tuần" },
-  { value: "month", label: "Tháng" },
-];
-/** Under the title of the current period and of the one before it. */
-const RECENT: Record<HistoryPeriod, [string, string]> = {
-  day: ["Hôm nay", "Hôm qua"],
-  week: ["Tuần này", "Tuần trước"],
-  month: ["Tháng này", "Tháng trước"],
-};
+const PERIODS: HistoryPeriod[] = ["day", "week", "month"];
 /** Tasks that show at once; the others are behind "Xem thêm". */
 const FIRST = 8;
 
@@ -32,6 +23,7 @@ const go = (place: HistoryPlace) => changeTo(historyAddress(place));
 
 /** SC-08 field 1. The day that shows stays in the picture when the period changes. */
 export function PeriodPills({ history: { place, sessions, isCurrent, today, timeZone } }: { history: ShownHistory }) {
+  const t = useTexts();
   const change = (period: HistoryPeriod) => {
     const last = sessions[0] && localDate(new Date(sessions[0].startedAt), timeZone);
     // Without a date the latest day is meant, whatever the period.
@@ -39,7 +31,7 @@ export function PeriodPills({ history: { place, sessions, isCurrent, today, time
   };
   return (
     <div className="self-start">
-      <PillSwitch label="Xem theo" value={place.period} options={PERIODS} onChange={change} />
+      <PillSwitch label={t.history.by} value={place.period} options={named(PERIODS, t.history.periods)} onChange={change} />
     </div>
   );
 }
@@ -48,8 +40,9 @@ const arrow = "grid size-10 flex-none place-items-center rounded-lg hover:bg-tra
 
 /** SC-08 field 2: which day, week or month it is, and the way to the others. */
 export function PeriodStepper({ history }: { history: ShownHistory }) {
+  const t = useTexts();
   const { place, range, isCurrent, isPrevious, earlier, later, isPending } = history;
-  const recent = isCurrent ? RECENT[place.period][0] : isPrevious ? RECENT[place.period][1] : null;
+  const recent = isCurrent ? t.history.current[place.period] : isPrevious ? t.history.last[place.period] : null;
   const step = (label: string, icon: "back" | "chevron", date?: string) => (
     <button
       type="button"
@@ -63,12 +56,12 @@ export function PeriodStepper({ history }: { history: ShownHistory }) {
   );
   return (
     <div className="-mx-2 flex min-h-10 items-center">
-      {step("Lùi lại", "back", earlier)}
+      {step(t.history.earlier, "back", earlier)}
       <div aria-live="polite" className="flex-1 text-center leading-[1.3] font-bold">
-        {range && periodTitle(place.period, range)}
+        {range && periodTitle(t, place.period, range)}
         {recent && <span className="block text-[12px] font-medium text-ink-muted">{recent}</span>}
       </div>
-      {step("Tới", "chevron", later)}
+      {step(t.history.later, "chevron", later)}
     </div>
   );
 }
@@ -95,13 +88,14 @@ export function Bar({
   picked?: boolean;
   onOpen?: () => void;
 }) {
+  const t = useTexts();
   const { task, minutes, percent, sessions } = share;
   const row = "flex w-full flex-col gap-[7px] border-t border-hairline py-3";
   const content = (
     <>
       <span className="flex w-full items-baseline gap-2.5">
-        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{shareTitle(share)}</span>
-        <b className="text-[14px] whitespace-nowrap">{minutesText(minutes)}</b>
+        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{shareTitle(t, share)}</span>
+        <b className="text-[14px] whitespace-nowrap">{minutesText(t, minutes)}</b>
       </span>
       <span className="flex w-full items-center gap-2.5">
         <span className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
@@ -114,8 +108,8 @@ export function Bar({
       </span>
       <span className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-ink-muted">
         {task && <PriorityChip priority={task.priority} />}
-        <span>{sessions.length} phiên</span>
-        {task?.seriesId && days > 1 && <span>Lặp lại · gộp {days} ngày</span>}
+        <span>{t.timer.sessions(sessions.length)}</span>
+        {task?.seriesId && days > 1 && <span>{t.history.together(days)}</span>}
         {onOpen && <Icon name="chevron" size={14} className="ml-auto" />}
       </span>
     </>
@@ -135,43 +129,44 @@ export function Bar({
   );
 }
 
-/** SC-08 field 3. `period` names it where the screen does not. */
-export function TotalTime({ minutes, count, period }: { minutes: number; count: number; period?: string }) {
+/** SC-08 field 3. `ofToday` says that it is of today where the screen does not. */
+export function TotalTime({ minutes, count, ofToday = false }: { minutes: number; count: number; ofToday?: boolean }) {
+  const t = useTexts();
+  const words = [ofToday ? t.timer.focusTimeToday : t.timer.focusTime, t.timer.sessions(count), count > 0 && t.timer.average(Math.round(minutes / count))];
   return (
     <div className="flex flex-wrap items-baseline gap-2.5">
-      <b className="text-[26px] leading-[1.1] tracking-[-0.02em]">{hoursMinutes(minutes)}</b>
-      <span className="text-[13px] text-ink-muted">
-        tập trung{period && ` ${period}`} · {count} phiên{count > 0 && ` · TB ${Math.round(minutes / count)}p mỗi phiên`}
-      </span>
+      <b className="text-[26px] leading-[1.1] tracking-[-0.02em]">{t.time.short(minutes)}</b>
+      <span className="text-[13px] text-ink-muted">{words.filter(Boolean).join(" · ")}</span>
     </div>
   );
 }
 
 /** SC-08 fields 3 and 4: how much time there was, and where it went. A row opens its sessions. */
 export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: (row: string) => void }) {
+  const t = useTexts();
   const { place, sessions, shares, timeZone, isCurrent, hasAny, isPending, isError } = history;
   const shown = historyAddress({ ...place, row: undefined });
   const [all, setAll] = useState<string>();
 
-  if (isPending) return <p className="late text-[14px] text-ink-muted">Đang tải…</p>;
+  if (isPending) return <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>;
   if (isError) {
     return (
       <p role="alert" className="text-[14px] text-danger">
-        Không tải được lịch sử.
+        {t.history.failed}
       </p>
     );
   }
   if (!sessions.length) {
     return (
       <EmptyState icon="timer" className="py-[90px]">
-        {isCurrent ? `${RECENT[place.period][0]} chưa có phiên tập trung nào` : "Không có phiên tập trung nào"}
+        {isCurrent ? t.history.noneYet(place.period) : t.history.none}
         {hasAny && (
           <button
             type="button"
             onClick={() => go({ period: place.period })}
             className="inline-flex h-9 items-center rounded-lg bg-track px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink"
           >
-            Xem {PERIOD_WORD[place.period]} gần nhất có phiên
+            {t.history.toLatest(place.period)}
           </button>
         )}
       </EmptyState>
@@ -205,8 +200,8 @@ export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: 
               className="flex h-12 w-full items-center gap-2 border-t border-hairline px-2 text-left text-[13px] font-semibold text-ink-muted hover:bg-surface"
             >
               <Icon name="down" size={14} />
-              <span className="flex-1">Xem thêm {rest.length} việc</span>
-              {minutesText(minutesOf(rest))}
+              <span className="flex-1">{t.history.moreTasks(rest.length)}</span>
+              {minutesText(t, minutesOf(rest))}
             </button>
           </li>
         )}

@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { CancelButton, Popup } from "@/components/ui/popup";
-import { message } from "@/constants/messages";
 import { useLabelMutations, useLabels } from "@/hooks/use-tasks";
+import { useTexts } from "@/i18n/use-texts";
+import type { Texts } from "@/i18n/vi";
 import { errorText } from "@/lib/error-text";
 import type { LabelDto } from "@/server/dtos/task";
 import { ApiClientError } from "@/services/api-client";
@@ -13,16 +14,15 @@ import { LABEL_COLORS, LABEL_NAME_MAX, labelSchema, type LabelColor } from "@/sh
 import { ErrorLine, TextField } from "./popup-parts";
 import type { PopupProps } from "./settings-popup";
 
-const NAMELESS = message("MSG02", { field: "tên nhãn" });
-
-function saveErrorText(error: unknown): string {
+function saveErrorText(t: Texts, error: unknown): string {
   const { status, fields } = error instanceof ApiClientError ? error.error : {};
-  if (fields?.name === "DUPLICATE") return "Bạn đã có nhãn tên này.";
-  return status === 400 ? NAMELESS : errorText(error);
+  if (fields?.name === "DUPLICATE") return t.settings.popups.labelTaken;
+  return status === 400 ? t.messages.MSG02.label : errorText(t, error);
 }
 
 /** SC-14 (UC-12 to UC-14): one popup adds a label, changes it, and deletes it after a question. */
 function LabelForm({ label, onClose }: { label?: LabelDto; onClose: () => void }) {
+  const t = useTexts();
   const { create, update, remove } = useLabelMutations();
   const [name, setName] = useState(label?.name ?? "");
   const [color, setColor] = useState<LabelColor>((label?.color as LabelColor | undefined) ?? LABEL_COLORS[0]);
@@ -31,8 +31,8 @@ function LabelForm({ label, onClose }: { label?: LabelDto; onClose: () => void }
 
   const save = () => {
     const parsed = labelSchema.safeParse({ name, color });
-    if (!parsed.success) return setError(NAMELESS);
-    const then = { onSuccess: onClose, onError: (e: unknown) => setError(saveErrorText(e)) };
+    if (!parsed.success) return setError(t.messages.MSG02.label);
+    const then = { onSuccess: onClose, onError: (e: unknown) => setError(saveErrorText(t, e)) };
     if (label) update.mutate({ id: label.id, ...parsed.data }, then);
     else create.mutate(parsed.data, then);
   };
@@ -41,46 +41,46 @@ function LabelForm({ label, onClose }: { label?: LabelDto; onClose: () => void }
     return (
       <Popup
         key="ask"
-        title={message("MSG15", { label: label.name })}
-        description="Các việc đang dùng nhãn này sẽ không còn nhãn."
+        title={t.messages.MSG15(label.name)}
+        description={t.settings.popups.deleteLabelWords}
         onClose={onClose}
         footer={
           <>
             <Button variant="secondary" size="popup" onClick={() => setAsking(false)}>
-              Không
+              {t.common.no}
             </Button>
             <Button variant="red" size="popup" disabled={remove.isPending} onClick={() => remove.mutate(label.id, { onSuccess: onClose })}>
-              Xóa
+              {t.common.delete}
             </Button>
           </>
         }
       >
-        {remove.isError && <ErrorLine>{errorText(remove.error)}</ErrorLine>}
+        {remove.isError && <ErrorLine>{errorText(t, remove.error)}</ErrorLine>}
       </Popup>
     );
   }
   return (
     <Popup
       key="form"
-      title={label ? "Sửa nhãn" : "Thêm nhãn"}
+      title={label ? t.settings.editLabel : t.settings.addLabel}
       onClose={onClose}
       onSave={save}
       footer={
         <>
           {label && (
             <Button variant="danger" size="popup" className="mr-auto" onClick={() => setAsking(true)}>
-              Xóa nhãn
+              {t.settings.popups.deleteLabel}
             </Button>
           )}
           <CancelButton />
           <Button type="submit" size="popup" disabled={create.isPending || update.isPending}>
-            Lưu
+            {t.common.save}
           </Button>
         </>
       }
     >
       <TextField
-        label="Tên nhãn"
+        label={t.settings.popups.labelName}
         data-focus={label ? undefined : true}
         maxLength={LABEL_NAME_MAX}
         value={name}

@@ -11,30 +11,30 @@ import { useSession, useSettings } from "@/hooks/use-account";
 import { useStopwatch } from "@/hooks/use-stopwatch";
 import { useTimerState } from "@/hooks/use-timer";
 import { useViewing } from "@/hooks/use-viewing";
+import { named } from "@/i18n/named";
+import { useTexts } from "@/i18n/use-texts";
 import { Countdown } from "./countdown";
 import { PartnerTimer } from "./partner-timer";
 import { Stopwatch } from "./stopwatch";
 
-type Mode = "countdown" | "stopwatch";
-const MODES: { value: Mode; label: string }[] = [
-  { value: "countdown", label: "Hẹn giờ" },
-  { value: "stopwatch", label: "Bấm giờ" },
-];
+const MODES = ["countdown", "stopwatch"] as const;
+type Mode = (typeof MODES)[number];
 
 /**
  * `width` is the board's: the stopwatch is narrower than the countdown with its list. Windows wider than the
  * boards are filled instead.
  */
 function Frame({ width = "max-w-[1040px]", history = true, children }: { width?: string; history?: boolean; children?: ReactNode }) {
+  const t = useTexts();
   return (
     <main className="px-[18px] pt-(--top) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-dvh wide:pb-7">
       <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none wide:flex-1 ${width}`}>
         <div className="night-top relative flex items-center min-[880px]:gap-3">
           <TitleSky className="-inset-x-[18px]" />
-          <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">Hẹn giờ</h1>
+          <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">{t.nav.timer}</h1>
           {history && (
             <>
-              <Link href="/timer/history" aria-label="Lịch sử tập trung" className="grid size-10 place-items-center min-[880px]:hidden">
+              <Link href="/timer/history" aria-label={t.history.title} className="grid size-10 place-items-center min-[880px]:hidden">
                 <Icon name="history" />
               </Link>
               <Link
@@ -42,7 +42,7 @@ function Frame({ width = "max-w-[1040px]", history = true, children }: { width?:
                 className="hidden h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold min-[880px]:inline-flex"
               >
                 <Icon name="history" size={16} />
-                Lịch sử tập trung
+                {t.history.title}
               </Link>
             </>
           )}
@@ -63,6 +63,7 @@ export function TimerLoading() {
  * they are in and their focus history (UC-24, BR-04).
  */
 export function TimerScreen() {
+  const t = useTexts();
   const askedTaskId = useSearchParams().get("task") ?? undefined;
   const me = useSession().data;
   const settings = useSettings().data?.settings;
@@ -89,9 +90,9 @@ export function TimerScreen() {
   if (!picked) setPicked(mode);
   const modePill = (
     <PillSwitch
-      label="Cách đếm"
+      label={t.timer.mode}
       value={mode}
-      options={MODES}
+      options={named(MODES, t.timer.modes)}
       from={before}
       onChange={(next) => {
         setBefore(mode);
@@ -129,7 +130,7 @@ export function TimerScreen() {
           <div className="self-center min-[880px]:self-start">{modePill}</div>
           {(timer.isError || timer.isPaused) && (
             <p role="alert" className="text-[14px] text-danger">
-              Không tải được hẹn giờ. Kiểm tra kết nối rồi thử lại.
+              {t.timer.failed}
             </p>
           )}
         </>

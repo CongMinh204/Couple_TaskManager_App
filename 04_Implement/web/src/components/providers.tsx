@@ -2,6 +2,7 @@
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { InLanguage } from "@/i18n/in-language";
 import { reportProblem } from "@/lib/report-problem";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -15,5 +16,9 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, gcTime: 30 * 60_000 } },
       }),
   );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <InLanguage>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    </InLanguage>
+  );
 }

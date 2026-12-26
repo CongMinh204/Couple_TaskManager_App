@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { message } from "@/constants/messages";
+import { useTexts } from "@/i18n/use-texts";
 import type { TaskDto } from "@/server/dtos/task";
 import { usePendingDeletes } from "./pending-deletes";
 
@@ -12,6 +12,7 @@ import { usePendingDeletes } from "./pending-deletes";
  * "Chỉ lần này / Cả chuỗi" (MSG06, BR-18).
  */
 export function useDeleteTask(onDeleted?: () => void) {
+  const t = useTexts();
   const { removeTask } = usePendingDeletes();
   const [asking, setAsking] = useState<TaskDto | null>(null);
 
@@ -28,19 +29,18 @@ export function useDeleteTask(onDeleted?: () => void) {
     onDeleted?.();
   };
 
-  const [title] = message("MSG06").split(":");
   const dialog = (
     <ConfirmDialog open={asking !== null} onClose={() => setAsking(null)}>
-      <h3 className="text-[17px] font-bold">{title}</h3>
+      <h3 className="text-[17px] font-bold">{t.messages.MSG06.question}</h3>
       <p className="text-sm text-ink-muted">{asking?.title}</p>
       <Button variant="secondary" onClick={() => choose("this")}>
-        Chỉ lần này
+        {t.messages.MSG06.once}
       </Button>
       <Button className="!bg-danger !text-paper" onClick={() => choose("series")}>
-        Cả chuỗi
+        {t.messages.MSG06.series}
       </Button>
       <button type="button" className="h-10 text-sm font-semibold text-ink-muted" onClick={() => setAsking(null)}>
-        Hủy
+        {t.common.cancel}
       </button>
     </ConfirmDialog>
   );

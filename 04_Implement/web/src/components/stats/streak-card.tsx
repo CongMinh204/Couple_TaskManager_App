@@ -11,6 +11,7 @@ import { Rolling } from "@/components/ui/rolling";
 import { useHabits } from "@/hooks/use-habits";
 import { Turn, useCards, useTurnsOnceSeen } from "@/hooks/use-motion";
 import { setViewing } from "@/hooks/use-viewing";
+import { useTexts } from "@/i18n/use-texts";
 import type { HabitDto } from "@/server/dtos/habit";
 import { PersonName } from "./person-name";
 import type { Person } from "./stats-format";
@@ -38,6 +39,7 @@ const FULL = {
 };
 
 function HabitRow({ habit, today, of, half, onOpen }: { habit: HabitDto; today: string; of: number; half: boolean; onOpen: () => void }) {
+  const t = useTexts();
   const large = of < 4;
   const columns = half ? COLUMNS.half : COLUMNS.one;
   const high = ROW[of] ?? (half ? FULL.half : FULL.one);
@@ -63,7 +65,7 @@ function HabitRow({ habit, today, of, half, onOpen }: { habit: HabitDto; today: 
               <b className="text-[15px] min-[880px]:text-[20px] min-[880px]:leading-none">
                 <Rolling value={habit.currentStreak} delay={streakDelay(habit)} counts />
               </b>
-              <span className="min-[880px]:sr-only"> ngày</span>
+              <span className="min-[880px]:sr-only"> {t.dates.dayWord(habit.currentStreak)}</span>
             </span>
           </span>
         </span>
@@ -99,6 +101,7 @@ function HabitRows({ habits, today, half, onOpen }: { habits: HabitDto[]; today:
 
 /** The streaks of one person: days with a completed task (BR-32), then the habits that go on the longest. */
 function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; half: boolean }) {
+  const t = useTexts();
   const { who, stats } = person;
   const list = useHabits(ownerId);
   const habits = list.data?.habits.filter((h) => !h.isArchived).sort((a, b) => b.currentStreak - a.currentStreak);
@@ -117,14 +120,14 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
   };
   return (
     <section
-      aria-label={half ? `Chuỗi ngày: ${person.name}` : "Chuỗi ngày"}
+      aria-label={half ? t.stats.streaksOf(person.name) : t.stats.streaks}
       className={`flex min-w-0 flex-col gap-2 ${half ? CARD.half : CARD.one}`}
     >
       <div className={`${line} items-end ${columns}`}>
         {half ? (
           <PersonName person={person} className="gap-1.5 text-[13px] font-semibold" />
         ) : (
-          <h2 className="text-[13px] font-semibold text-ink-muted">Chuỗi ngày</h2>
+          <h2 className="text-[13px] font-semibold text-ink-muted">{t.stats.streaks}</h2>
         )}
         <ChainDates today={stats.today} className="leading-[14px]" />
       </div>
@@ -138,10 +141,11 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
                   <Rolling value={stats.dayStreak} delay={streakDelay(days)} counts />
                 </b>
                 <span className="text-[13px] font-semibold">
-                  ngày<span className="hidden min-[880px]:inline"> liên tiếp</span>
+                  {t.dates.dayWord(stats.dayStreak)}
+                  <span className="hidden min-[880px]:inline"> {t.stats.inARow}</span>
                 </span>
               </span>
-              <span className="text-[12px] text-ink-muted">có việc xong</span>
+              <span className="text-[12px] text-ink-muted">{t.stats.withTasksDone}</span>
             </span>
           </span>
           <DayChain habit={days} today={stats.today} className="[--band:24px] min-[880px]:[--band:28px]" />
@@ -152,12 +156,12 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
         {list.isPending && <div className={`h-[236px] min-[880px]:h-[218px] min-[1600px]:h-[228px] ${half ? "min-[1240px]:max-[1599px]:h-[198px]" : ""}`} />}
         {list.isError && (
           <p role="alert" className="py-3 text-[14px] text-danger">
-            Không tải được thói quen.
+            {t.habits.failed}
           </p>
         )}
         {habits?.length === 0 && (
           <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 py-3 text-ink-muted">
-            Chưa có thói quen nào
+            {t.habits.none}
             {who === "me" && (
               <Link
                 href="/habits/new"
@@ -165,7 +169,7 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
               >
                 <Icon name="plus" size={16} />
-                Thêm thói quen
+                {t.habits.add}
               </Link>
             )}
           </div>
@@ -177,7 +181,7 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
             onClick={open}
             className="flex items-center gap-1.5 self-start pt-1.5 pb-0.5 text-[13px] font-semibold text-ink-muted"
           >
-            Xem tất cả {habits.length} thói quen
+            {t.stats.allHabits(habits.length)}
             <Icon name="chevron" size={14} />
           </Link>
         )}

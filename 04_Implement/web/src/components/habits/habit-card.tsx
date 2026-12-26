@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Icon } from "@/components/ui/icons";
 import { Rolling } from "@/components/ui/rolling";
 import { useChange, useLeave } from "@/hooks/use-motion";
+import { useTexts } from "@/i18n/use-texts";
 import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
 import { ChainDates, DayChain } from "./day-chain";
@@ -29,6 +30,7 @@ export const habitRow = (readOnly: boolean) =>
 export const streakDelay = ({ isDoneToday }: Pick<HabitDto, "isDoneToday">) => (isDoneToday ? 420 : 140);
 
 function Streak({ habit }: { habit: HabitDto }) {
+  const t = useTexts();
   const { currentStreak, longestStreak, isDoneToday } = habit;
   const record = useRef<HTMLSpanElement>(null);
   useChange(longestStreak, (was) => {
@@ -40,20 +42,14 @@ function Streak({ habit }: { habit: HabitDto }) {
       <Flame streak={currentStreak} done={isDoneToday} className="h-9 min-[1180px]:h-[42px] wide:h-[54px]" />
       <span className="flex flex-col gap-px whitespace-nowrap">
         <span className="flex items-baseline gap-[5px]">
-          <span className="sr-only">Chuỗi</span>
+          <span className="sr-only">{t.habits.streak}</span>
           <b className="text-[28px] leading-none tracking-[-0.02em] min-[1180px]:text-[34px] wide:text-[44px]">
             <Rolling value={currentStreak} delay={streakDelay(habit)} counts />
           </b>
-          <span className="text-[13px] font-semibold">ngày</span>
+          <span className="text-[13px] font-semibold">{t.dates.dayWord(currentStreak)}</span>
         </span>
         <span ref={record} className="origin-left text-[12px] text-ink-muted">
-          {longestStreak ? (
-            <>
-              Dài nhất <Rolling value={longestStreak} delay={streakDelay(habit)} /> ngày
-            </>
-          ) : (
-            "Chưa có chuỗi"
-          )}
+          {longestStreak ? t.habits.longest(longestStreak, <Rolling value={longestStreak} delay={streakDelay(habit)} />) : t.habits.noStreak}
         </span>
       </span>
     </p>
@@ -115,6 +111,7 @@ export function ArchivedCard({
   onRestore?: () => void;
   onDelete?: () => void;
 }) {
+  const t = useTexts();
   const ref = useRef<HTMLLIElement>(null);
   useLeave(ref, "scale(0.96)");
   return (
@@ -126,18 +123,18 @@ export function ArchivedCard({
       {onRestore && (
         <button
           type="button"
-          aria-label={`Khôi phục ${habit.name}`}
+          aria-label={t.habits.restoreOf(habit.name)}
           disabled={busy}
           onClick={onRestore}
           className="relative h-9 flex-none rounded-lg bg-track px-3 text-[13px] font-semibold whitespace-nowrap disabled:opacity-50"
         >
-          Khôi phục
+          {t.habits.restore}
         </button>
       )}
       {onDelete && (
         <button
           type="button"
-          aria-label={`Xóa hẳn ${habit.name}`}
+          aria-label={t.habits.deleteForeverOf(habit.name)}
           onClick={onDelete}
           className="relative -ml-3 grid size-10 flex-none place-items-center text-danger"
         >

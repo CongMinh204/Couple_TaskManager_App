@@ -5,9 +5,10 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import { Icon } from "@/components/ui/icons";
 import { SwipeRow } from "@/components/ui/swipe-row";
 import { useTaskTimer } from "@/hooks/use-timer";
+import { useTexts } from "@/i18n/use-texts";
 import type { TaskDto } from "@/server/dtos/task";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
-import { shortDate, timeRange } from "./task-format";
+import { timeRange } from "./task-format";
 import { TaskLink } from "./task-link";
 import { TimeLeftPill } from "./task-timer";
 import { highlight } from "@/shared/search";
@@ -43,6 +44,7 @@ export function TaskRow({
   /** Runs before the link opens Task Details; preventDefault keeps the user on this screen. */
   onOpen?: (e: MouseEvent) => void;
 }) {
+  const t = useTexts();
   const done = task.status === "done";
   const overdue = !done && today !== "" && task.dueDate < today;
   const subDone = task.subtasks.filter((s) => s.isDone).length;
@@ -67,7 +69,7 @@ export function TaskRow({
         <span className="mt-px">
           <CheckBox
             checked={done}
-            label={done ? `Bỏ đánh dấu xong: ${task.title}` : `Đánh dấu xong: ${task.title}`}
+            label={done ? t.tasks.uncheckOf(task.title) : t.tasks.checkOf(task.title)}
             onChange={onToggle}
           />
         </span>
@@ -92,7 +94,7 @@ export function TaskRow({
                 )
               : task.title}
             {task.isPrivate && (
-              <span className="ml-1 inline-flex align-[-2px] text-ink-muted" role="img" aria-label="Riêng tư">
+              <span className="ml-1 inline-flex align-[-2px] text-ink-muted" role="img" aria-label={t.tasks.private}>
                 <Icon name="lock" size={14} />
               </span>
             )}
@@ -100,15 +102,15 @@ export function TaskRow({
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
             <PriorityChip priority={task.priority} />
             {task.dueDate !== today && (
-              <span className={overdue ? "font-semibold text-danger" : ""}>Hạn {shortDate(task.dueDate)}</span>
+              <span className={overdue ? "font-semibold text-danger" : ""}>{t.tasks.due(t.dates.short(task.dueDate))}</span>
             )}
             <span className="inline-flex items-center gap-[3px]">
               {task.seriesId && (
-                <span role="img" aria-label="Lặp lại">
+                <span role="img" aria-label={t.tasks.repeat}>
                   <Icon name="repeat" size={13} />
                 </span>
               )}
-              {timeRange(task, viewerTimeZone)}
+              {timeRange(t, task, viewerTimeZone)}
             </span>
             {task.label && <LabelTag label={task.label} />}
             {task.subtasks.length > 0 && (
@@ -117,7 +119,7 @@ export function TaskRow({
                 {subDone}/{task.subtasks.length}
               </span>
             )}
-            {readOnly && done && <span>Đã xong</span>}
+            {readOnly && done && <span>{t.tasks.done}</span>}
           </span>
         </span>
         {timer.running && !corner && <TimeLeftPill running={timer.running} />}
@@ -132,7 +134,7 @@ export function TaskRow({
         {!readOnly && !done && timer.canStart && (
           <Link
             href={`/timer?task=${task.id}`}
-            aria-label={`Hẹn giờ cho ${task.title}`}
+            aria-label={t.tasks.timerFor(task.title)}
             className={`-my-1.5 grid size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track ${timer.isPending ? "invisible" : ""}`}
           >
             <Icon name="clock" size={18} />
@@ -142,7 +144,7 @@ export function TaskRow({
           <button
             type="button"
             onClick={onDelete}
-            aria-label={`Xóa ${task.title}`}
+            aria-label={t.tasks.deleteOf(task.title)}
             className="-my-1.5 hidden size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track hover:text-danger min-[880px]:group-focus-within:grid min-[880px]:group-hover:grid"
           >
             <Icon name="trash" size={18} />

@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
 import { TaskListScreen } from "@/components/tasks/task-list-screen";
-
-export const metadata: Metadata = { title: "Hôm nay · Cúp pồ" };
+import { PageTitle } from "@/components/ui/page-title";
 
 export default function TasksPage() {
-  return <TaskListScreen />;
+  return (
+    <>
+      <PageTitle of="tasks" />
+      <TaskListScreen />
+    </>
+  );
 }

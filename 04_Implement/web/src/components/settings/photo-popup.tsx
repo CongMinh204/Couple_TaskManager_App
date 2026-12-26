@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CancelButton, Popup } from "@/components/ui/popup";
 import { Slider } from "@/components/ui/slider";
 import { useSaveAvatar } from "@/hooks/use-account";
+import { useTexts } from "@/i18n/use-texts";
 import { cropSquare, dragCrop, WHOLE, type Crop } from "@/lib/crop";
 import { errorText } from "@/lib/error-text";
 import { AVATAR_SIDE, PHOTO_MAX_BYTES, PHOTO_TYPES } from "@/shared/avatar";
@@ -38,6 +39,7 @@ async function cutOut(photo: HTMLImageElement, crop: Crop): Promise<Blob> {
 }
 
 function CropBox({ photo, crop, onChange }: { photo: HTMLImageElement; crop: Crop; onChange: (crop: Crop) => void }) {
+  const t = useTexts();
   const at = useRef<{ x: number; y: number } | null>(null);
   const size = sizeOf(photo);
   const { left, top, side } = cropSquare(size, crop);
@@ -51,7 +53,7 @@ function CropBox({ photo, crop, onChange }: { photo: HTMLImageElement; crop: Cro
   return (
     <div
       role="group"
-      aria-label="Phần ảnh hiện trong vòng tròn"
+      aria-label={t.settings.popups.shownPart}
       tabIndex={0}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -89,6 +91,7 @@ function CropBox({ photo, crop, onChange }: { photo: HTMLImageElement; crop: Cro
 
 /** "Đổi ảnh đại diện": picks a photo of this device, then what of it shows in the circle. */
 export function PhotoPopup({ me, onClose }: PopupProps) {
+  const t = useTexts();
   const input = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<HTMLImageElement>();
   const [refused, setRefused] = useState(false);
@@ -120,7 +123,7 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
       await save.mutateAsync(await cutOut(photo, crop));
       onClose();
     } catch (error) {
-      setFailed(errorText(error));
+      setFailed(errorText(t, error));
     }
   };
 
@@ -140,14 +143,14 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
   if (!photo) {
     return (
       <Popup
-        title="Ảnh đại diện"
-        description={`${me.partner?.displayName ?? "Người ấy"} cũng thấy ảnh này`}
+        title={t.settings.photo}
+        description={t.settings.photoSeen(me.partner?.displayName)}
         onClose={onClose}
         footer={
           <>
             <CancelButton />
             <Button size="popup" onClick={pick}>
-              Chọn ảnh
+              {t.settings.popups.choosePhoto}
             </Button>
           </>
         }
@@ -155,7 +158,7 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
         <div className="flex flex-col items-center gap-4 pt-1.5 pb-1">
           <Avatar name={me.displayName} src={me.avatarUrl} size={112} plain />
           <span role={refused ? "alert" : undefined} className={`text-[13px] ${refused ? "font-medium text-danger" : "text-ink-muted"}`}>
-            Ảnh JPG, PNG hoặc WebP, tối đa 5 MB
+            {t.settings.popups.photoTypes}
           </span>
         </div>
         {file}
@@ -164,18 +167,18 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
   }
   return (
     <Popup
-      title="Căn ảnh"
-      description="Kéo ảnh để chọn phần hiện trong vòng tròn"
+      title={t.settings.popups.placePhoto}
+      description={t.settings.popups.placePhotoWords}
       onClose={onClose}
       onSave={() => void send()}
       footer={
         <>
           <Button variant="secondary" size="popup" className="mr-auto" onClick={pick}>
-            Chọn ảnh khác
+            {t.settings.popups.chooseOther}
           </Button>
           <CancelButton />
           <Button type="submit" size="popup" disabled={save.isPending}>
-            Lưu
+            {t.common.save}
           </Button>
         </>
       }
@@ -183,7 +186,7 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
       <div className="flex flex-col items-center gap-[18px]">
         <CropBox photo={photo} crop={crop} onChange={setCrop} />
         <Slider
-          label="Phóng to"
+          label={t.settings.popups.zoom}
           min={100}
           max={300}
           value={Math.round(crop.zoom * 100)}

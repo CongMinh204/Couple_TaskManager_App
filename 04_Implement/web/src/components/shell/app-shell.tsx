@@ -8,13 +8,15 @@ import { ProblemPage } from "@/components/problem/problem-page";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
+import { APP_NAME } from "@/constants/app";
 import { useServerTrouble, useSession } from "@/hooks/use-account";
 import { useSnowfall } from "@/hooks/use-palette";
+import { useTexts } from "@/i18n/use-texts";
 import { utcOffsetLabel } from "@/lib/dates";
 import { AccountMenu } from "./account-menu";
 import { NAV_ITEMS } from "./nav-items";
-import { PaletteSync } from "./palette-sync";
 import { PartnerCacheGuard } from "./partner-cache-guard";
+import { SettingsSync } from "./settings-sync";
 import { SidebarSlot } from "./sidebar-extra";
 
 /**
@@ -23,6 +25,7 @@ import { SidebarSlot } from "./sidebar-extra";
  * Both devices are first-class (SRS 4.1.1).
  */
 export function AppShell({ children }: { children: ReactNode }) {
+  const t = useTexts();
   // Not the address: a form that is open over a tab has its own (`@modal`).
   const segments = useSelectedLayoutSegments();
   const me = useSession().data;
@@ -37,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isDown) return <ProblemPage problem="data" again={askAgain} waiting={isAsking} />;
   return (
     <div className="flex min-h-dvh w-full">
-      <PaletteSync />
+      <SettingsSync />
       <PartnerCacheGuard />
       {/* On phones the days over the calendar are in the colour of the page: the night ends above them. */}
       <PageSky on={snowfall} title={onTab && !isCovered} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:186px]" : ""}`} />
@@ -45,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="night sticky top-0 z-20 hidden h-dvh w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:252px] has-[[data-weeks='5']]:[--words:458px] has-[[data-weeks='6']]:[--words:484px]">
         <SidebarSky month={isActive("/calendar") || isActive("/tasks")} />
         <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] font-bold">
-          <Logo width={32} /> Cúp pồ
+          <Logo width={32} /> {APP_NAME}
         </div>
         {NAV_ITEMS.map((item) => (
           <Link
@@ -55,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[14px] font-medium text-ink-muted transition-colors duration-200 hover:bg-track aria-[current=page]:bg-track aria-[current=page]:font-semibold aria-[current=page]:text-ink"
           >
             <Icon name={item.icon} size={18} />
-            {item.label}
+            {t.nav[item.name]}
           </Link>
         ))}
         <div ref={setSlot} className="mt-5 px-1.5 empty:hidden" />
@@ -80,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav
-        aria-label="Thanh tab"
+        aria-label={t.nav.tabs}
         hidden={!onTab}
         className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-hairline bg-surface px-1.5 pt-1.5 pb-[max(22px,env(safe-area-inset-bottom))] min-[880px]:hidden"
       >
@@ -94,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="grid h-[30px] w-[52px] place-items-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-highlight">
               <Icon name={item.icon} />
             </span>
-            {item.label}
+            {t.nav[item.name]}
           </Link>
         ))}
       </nav>

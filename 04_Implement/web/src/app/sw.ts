@@ -2,6 +2,7 @@
 import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { NetworkOnly, Serwist } from "serwist";
+import { APP_NAME } from "../constants/app";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -37,11 +38,11 @@ interface PushPayload {
 }
 
 self.addEventListener("push", (event) => {
-  let payload: PushPayload = { title: "Cúp pồ" };
+  let payload: PushPayload = { title: APP_NAME };
   try {
     if (event.data) payload = event.data.json() as PushPayload;
   } catch {
-    payload = { title: "Cúp pồ", body: event.data?.text() };
+    payload = { title: APP_NAME, body: event.data?.text() };
   }
   event.waitUntil(
     self.registration.showNotification(payload.title, {

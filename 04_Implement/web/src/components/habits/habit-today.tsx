@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, type MouseEvent } from "react";
-import { dayMonth } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
 import { Rolling } from "@/components/ui/rolling";
+import { useTexts } from "@/i18n/use-texts";
 import { isDue } from "@/lib/habits";
 import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
@@ -14,19 +14,20 @@ const appear = "animate-[appear_300ms_ease-out]";
 
 /** What is said about today: SC-09 field 2. */
 export function TodayWords({ habit, today }: { habit: HabitDto; today: string }) {
+  const t = useTexts();
   const { startDate, dailyTarget, todayCount, unit, isDoneToday } = habit;
-  if (startDate > today) return `Bắt đầu ${dayMonth(startDate)}`;
-  if (isDoneToday && dailyTarget === 1) return <b className={`text-ink ${appear}`}>Đã xong hôm nay</b>;
-  if (!todayCount && !isDue(habit, today)) return "Hôm nay nghỉ";
-  if (dailyTarget === 1) return "Chưa xong hôm nay";
+  if (startDate > today) return t.habits.startsOn(t.dates.dayMonth(startDate));
+  if (isDoneToday && dailyTarget === 1) return <b className={`text-ink ${appear}`}>{t.habits.doneToday}</b>;
+  if (!todayCount && !isDue(habit, today)) return t.habits.offToday;
+  if (dailyTarget === 1) return t.habits.openToday;
   return (
     <>
       {isDoneToday ? (
         <>
-          <b className={`text-ink ${appear}`}>Đã xong</b> ·
+          <b className={`text-ink ${appear}`}>{t.habits.done}</b> ·
         </>
       ) : (
-        "hôm nay"
+        t.habits.todaySoFar
       )}{" "}
       <span className={isDoneToday ? "" : "font-bold text-ink"}>
         <Rolling value={`${todayCount}/${dailyTarget}`} />
@@ -73,6 +74,7 @@ export function CheckButton({
   className?: string;
   onCheck: (delta: number) => void;
 }) {
+  const t = useTexts();
   const once = dailyTarget === 1;
   const doneAt = useRef(0);
   function press(event: MouseEvent) {
@@ -85,7 +87,7 @@ export function CheckButton({
   return (
     <button
       type="button"
-      aria-label={`${once ? "Đã xong hôm nay" : isDoneToday ? "Đã xong, bỏ lần vừa ghi" : "Thêm một lần"}: ${name}`}
+      aria-label={`${once ? t.habits.doneToday : isDoneToday ? t.habits.undoLast : t.habits.oneMore}: ${name}`}
       aria-pressed={once ? isDoneToday : undefined}
       disabled={disabled}
       onClick={press}
@@ -111,6 +113,7 @@ export function CheckButton({
 
 /** SC-11: the checks of today under the days of the month. Here more of them than needed can be added. */
 export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: string; onCheck: (delta: number) => void }) {
+  const t = useTexts();
   const { name, dailyTarget, todayCount, unit, isDoneToday } = habit;
   const counting = dailyTarget > 1;
   const step = (label: string, icon: "minus" | "plus", delta: 1 | -1) => (
@@ -135,13 +138,13 @@ export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: st
         {counting && (todayCount > 0 || isDue(habit, today)) ? (
           <>
             <span className="wrap-break-word">
-              Hôm nay{" "}
+              {t.habits.today}{" "}
               <b className="ml-1.5 text-[15px] text-ink">
                 <Rolling value={`${todayCount}/${dailyTarget}`} />
               </b>{" "}
               {unit}
             </span>
-            {isDoneToday && <b className={`text-[12px] text-ink ${appear}`}>Đã xong</b>}
+            {isDoneToday && <b className={`text-[12px] text-ink ${appear}`}>{t.habits.done}</b>}
           </>
         ) : (
           <span>
@@ -151,8 +154,8 @@ export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: st
       </p>
       {counting ? (
         <span className="flex gap-2">
-          {step("Bớt một lần", "minus", -1)}
-          {step("Thêm một lần", "plus", 1)}
+          {step(t.habits.oneLess, "minus", -1)}
+          {step(t.habits.oneMore, "plus", 1)}
         </span>
       ) : (
         <CheckButton habit={habit} onCheck={onCheck} />

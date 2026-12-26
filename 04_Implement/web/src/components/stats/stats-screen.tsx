@@ -8,6 +8,7 @@ import { useSession } from "@/hooks/use-account";
 import { useHabits } from "@/hooks/use-habits";
 import { useStatistics, type ShownStats } from "@/hooks/use-statistics";
 import { useViewing } from "@/hooks/use-viewing";
+import { useTexts } from "@/i18n/use-texts";
 import type { StatSpan } from "@/server/dtos/statistics";
 import { MeasureCard } from "./measure-card";
 import { SpanPills } from "./span-pills";
@@ -35,6 +36,7 @@ function Numbers({ shown: { span, partnerId, people }, name, stale }: { shown: S
 
 /** SC-12 Thống kê (UC-33, UC-34). */
 export function StatsScreen() {
+  const t = useTexts();
   const me = useSession().data;
   const { viewing, partner, readOnly } = useViewing();
   const [span, setSpan] = useState<StatSpan>({ period: "7d" });
@@ -49,7 +51,7 @@ export function StatsScreen() {
 
   const myZone = me?.timeZone ?? "UTC";
   const name = (who: Person["who"]) =>
-    who === "me" ? { name: "Tôi", timeZone: myZone } : { name: partner?.displayName ?? "", timeZone: partner?.timeZone ?? myZone };
+    who === "me" ? { name: t.couple.me, timeZone: myZone } : { name: partner?.displayName ?? "", timeZone: partner?.timeZone ?? myZone };
 
   return (
     <main className="px-[18px] pt-(--top) pb-8 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:px-9 min-[880px]:py-7">
@@ -57,7 +59,7 @@ export function StatsScreen() {
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 min-[880px]:grid-cols-[minmax(0,1fr)_auto_auto] min-[880px]:items-start min-[880px]:gap-4">
           {/* Behind the first row, with the title and the switch. */}
           <TitleSky lonePine={false} className="-inset-x-[18px] row-[1/2]" />
-          <h1 className="night-top text-[30px] font-bold tracking-[-0.02em] min-[880px]:col-span-3 min-[880px]:leading-[1.15]">Thống kê</h1>
+          <h1 className="night-top text-[30px] font-bold tracking-[-0.02em] min-[880px]:col-span-3 min-[880px]:leading-[1.15]">{t.nav.stats}</h1>
           <div className="order-1 col-span-2 flex min-w-0 flex-col gap-3.5 empty:hidden min-[880px]:gap-2.5 min-[1100px]:col-span-1">
             <ViewPill />
             {!compare && <ViewNote days />}
@@ -73,16 +75,17 @@ export function StatsScreen() {
           {partner && (
             <label className="night-top flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap min-[880px]:order-1 min-[880px]:ml-1 min-[880px]:h-[42px] min-[1100px]:order-3">
               <span>
-                So sánh<span className="hidden min-[1100px]:inline"> 2 người</span>
+                {t.stats.compare}
+                <span className="hidden min-[1100px]:inline"> {t.stats.compareWith}</span>
               </span>
-              <Switch label="So sánh 2 người" checked={compare} onChange={(on) => setComparing(on ? viewing : undefined)} />
+              <Switch label={t.stats.compareBoth} checked={compare} onChange={(on) => setComparing(on ? viewing : undefined)} />
             </label>
           )}
         </div>
-        {isPending && !failed && <p className="late text-[14px] text-ink-muted">Đang tải…</p>}
+        {isPending && !failed && <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>}
         {failed && (
           <p role="alert" className="text-[14px] text-danger">
-            Không tải được thống kê.
+            {t.stats.failed}
           </p>
         )}
         {data && <Numbers shown={data} name={name} stale={isPlaceholderData} />}

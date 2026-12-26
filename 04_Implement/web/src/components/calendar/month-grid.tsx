@@ -1,7 +1,7 @@
 "use client";
 
-import { longDate } from "@/components/tasks/task-format";
-import { monthCells, monthTitle, weekdayHeaders } from "@/lib/calendar";
+import { useTexts } from "@/i18n/use-texts";
+import { monthCells, weekdayHeaders } from "@/lib/calendar";
 
 /** SC-06 field 3, month view: a dot on days with tasks, today circled, the picked day filled. */
 export function MonthGrid({
@@ -18,9 +18,10 @@ export function MonthGrid({
   counts: (date: string) => number;
   onPick: (date: string) => void;
 }) {
+  const t = useTexts();
   return (
-    <div data-days className="rise grid grid-cols-7" role="group" aria-label={monthTitle(day)}>
-      {weekdayHeaders(weekStart).map((h) => (
+    <div data-days className="rise grid grid-cols-7" role="group" aria-label={t.dates.month(day)}>
+      {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
         <div key={h} className="pt-0.5 pb-1.5 text-center text-[12px] font-semibold text-ink-muted">
           {h}
         </div>
@@ -35,7 +36,7 @@ export function MonthGrid({
             onClick={() => onPick(cell)}
             aria-pressed={cell === day}
             aria-current={cell === today ? "date" : undefined}
-            aria-label={`${longDate(cell)}, ${count ? `${count} việc` : "không có việc"}`}
+            aria-label={t.calendar.dayWith(t.dates.long(cell), count)}
             className="relative grid h-[42px] place-items-center min-[880px]:h-[52px]"
           >
             <span

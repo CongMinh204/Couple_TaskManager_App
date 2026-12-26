@@ -2,10 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { message } from "@/constants/messages";
 import { taskKeys } from "@/hooks/use-tasks";
 import { statKeys } from "@/hooks/use-statistics";
 import { timerKeys } from "@/hooks/use-timer";
+import { useTexts } from "@/i18n/use-texts";
 import type { DeleteScope, TaskDto } from "@/server/dtos/task";
 import { api } from "@/services/api-client";
 import { deleteTaskUrl } from "@/services/tasks";
@@ -47,6 +47,7 @@ export function usePendingDeletes(): PendingDeletes {
  * the delete sent. A second delete sends the first one right away. Leaving the page sends it too.
  */
 export function PendingDeletesProvider({ children }: { children: ReactNode }) {
+  const t = useTexts();
   const client = useQueryClient();
   const [pending, setPending] = useState<Pending | null>(null);
   const [failed, setFailed] = useState(false);
@@ -126,7 +127,6 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
 
   const isHidden = useCallback((row: Row) => !!pending?.hides(row), [pending]);
 
-  const [deleted, undoLabel] = message("MSG07").split(" · ");
   return (
     <Ctx.Provider value={{ isHidden, removeTask, removeSession }}>
       {children}
@@ -137,13 +137,13 @@ export function PendingDeletesProvider({ children }: { children: ReactNode }) {
         >
           {pending ? (
             <>
-              <span className="flex-1">{deleted}</span>
+              <span className="flex-1">{t.messages.MSG07.deleted}</span>
               <button type="button" onClick={undo} className="font-bold text-on-ink underline underline-offset-2">
-                {undoLabel}
+                {t.messages.MSG07.undo}
               </button>
             </>
           ) : (
-            <span className="flex-1">{message("MSG21")}</span>
+            <span className="flex-1">{t.messages.MSG21}</span>
           )}
         </div>
       )}

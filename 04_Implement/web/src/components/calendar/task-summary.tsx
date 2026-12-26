@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { leadLabel, longDate, PRIORITY_LABELS, timeRange } from "@/components/tasks/task-format";
+import { leadLabel, timeRange } from "@/components/tasks/task-format";
 import { StartButton } from "@/components/tasks/task-timer";
 import { Icon } from "@/components/ui/icons";
+import { useTexts } from "@/i18n/use-texts";
 import { taskDay } from "@/lib/calendar";
 import type { TaskDto } from "@/server/dtos/task";
 import { blockColors } from "./block-colors";
@@ -24,10 +25,11 @@ export function TaskSummary({
   onClose: () => void;
   onDelete: () => void;
 }) {
+  const t = useTexts();
   const rows = [
-    ["Nhãn", task.label?.name ?? "Không có"],
-    ["Ưu tiên", PRIORITY_LABELS[task.priority]],
-    ["Nhắc trước", leadLabel(task.leadMinutes)],
+    [t.tasks.label, task.label?.name ?? t.tasks.noLabel],
+    [t.tasks.priority, t.tasks.priorities[task.priority]],
+    [t.tasks.lead, leadLabel(t, task.leadMinutes)],
   ];
   return (
     <>
@@ -40,10 +42,10 @@ export function TaskSummary({
         <div className="min-w-0 flex-1">
           <h2 className="text-[18px] leading-[1.3] font-bold break-words">{task.title}</h2>
           <div className="text-[13px] text-ink-muted">
-            {longDate(taskDay(task, timeZone))} · {timeRange(task, timeZone)}
+            {t.dates.long(taskDay(task, timeZone))} · {timeRange(t, task, timeZone)}
           </div>
         </div>
-        <button type="button" aria-label="Đóng" onClick={onClose} className="-mt-2.5 -mr-2.5 grid size-11 flex-none place-items-center">
+        <button type="button" aria-label={t.common.close} onClick={onClose} className="-mt-2.5 -mr-2.5 grid size-11 flex-none place-items-center">
           <Icon name="close" size={18} />
         </button>
       </div>
@@ -59,10 +61,10 @@ export function TaskSummary({
         <div className="flex flex-wrap gap-1.5">
           <StartButton task={task} className={action} />
           <Link href={`/tasks/${task.id}/edit`} scroll={false} className={`${action} bg-track`}>
-            <Icon name="pencil" size={16} /> Sửa
+            <Icon name="pencil" size={16} /> {t.common.edit}
           </Link>
           <button type="button" onClick={onDelete} className={`${action} text-danger`}>
-            <Icon name="trash" size={16} /> Xóa
+            <Icon name="trash" size={16} /> {t.common.delete}
           </button>
         </div>
       )}

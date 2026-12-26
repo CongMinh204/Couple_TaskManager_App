@@ -2,30 +2,25 @@
 
 import { useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { longDate, numericDate } from "@/components/tasks/task-format";
 import { Icon } from "@/components/ui/icons";
 import { focusDay, useDayCursor } from "@/components/ui/use-day-cursor";
-import { monthRange, monthTitle, sixWeeks, twelveYears, weekdayHeaders, yearMonths } from "@/lib/calendar";
+import { useTexts } from "@/i18n/use-texts";
+import { monthRange, sixWeeks, twelveYears, weekdayHeaders, yearMonths } from "@/lib/calendar";
 import { daysIn, fitsRange, MOST_YEARS, takeWhole, unitOf } from "@/lib/statistics";
 import type { DayRange } from "@/server/dtos/statistics";
-import { UNITS } from "./stats-format";
 
-const ENDS = { from: "Từ ngày", to: "Đến ngày" } as const;
-type End = keyof typeof ENDS;
+const ENDS = ["from", "to"] as const;
+type End = (typeof ENDS)[number];
 
-/** What there is to press, how many months one of them has (a day has none), and what the arrows turn. */
-const PANES = {
-  days: { cellMonths: 0, page: "Tháng" },
-  months: { cellMonths: 1, page: "Năm" },
-  years: { cellMonths: 12, page: "12 năm" },
-} as const;
+/** What there is to press, and how many months one of them has (a day has none). */
+const PANES = { days: 0, months: 1, years: 12 } as const;
 type Pane = keyof typeof PANES;
 
 /** What shows the months, or the years, in place of the days. */
 const SWITCHES = [
   // As wide as "Tháng 12", so that the year stays where it is.
-  { shows: "months", name: "tháng", width: "min-w-[108px] min-[880px]:min-w-[100px]" },
-  { shows: "years", name: "năm", width: "" },
+  { shows: "months", width: "min-w-[108px] min-[880px]:min-w-[100px]" },
+  { shows: "years", width: "" },
 ] as const;
 
 const isIn = (day: string, { from, to }: DayRange) => from <= day && day <= to;
@@ -47,16 +42,18 @@ export function RangePicker({
   weekStart: number;
   onPick: (range: DayRange) => void;
 }) {
+  const t = useTexts();
   const [range, setRange] = useState(start);
   const [active, setActive] = useState<End>("from");
   const [pane, setPane] = useState<Pane>("days");
-  const { cellMonths, page } = PANES[pane];
+  const cellMonths = PANES[pane];
   const { cursor, setCursor, inMonths, goBy, gridRef, onKeyDown } = useDayCursor(start.from, weekStart, today, cellMonths);
   useLayoutEffect(() => focusDay(gridRef.current, start.from), [gridRef, start.from]);
 
   const { from, to } = range;
   const fits = fitsRange(range);
   const [year, month] = cursor.split("-");
+  const monthName = t.dates.monthName(Number(month));
   const pick = (day: string) => {
     setCursor(day);
     setActive("to");
@@ -78,9 +75,9 @@ export function RangePicker({
   const twelve = pane === "years" ? twelveYears(cursor, today) : yearMonths(cursor);
   const here = twelve.findIndex((whole) => isIn(cursor, whole));
   const title = {
-    days: monthTitle(cursor),
-    months: `Các tháng của năm ${year}`,
-    years: `Các năm ${twelve[0].from.slice(0, 4)} – ${twelve[11].to.slice(0, 4)}`,
+    days: t.dates.month(cursor),
+    months: t.stats.range.monthsOf(year),
+    years: t.stats.range.years(twelve[0].from.slice(0, 4), twelve[11].to.slice(0, 4)),
   }[pane];
   const isLast = (pane === "days" ? monthRange(cursor) : twelve[11]).to >= today;
   const turn = (by: 1 | -1) => goBy(by * (12 * cellMonths || 1));
@@ -92,7 +89,7 @@ export function RangePicker({
   return (
     <>
       <div className="flex gap-2.5">
-        {(Object.keys(ENDS) as End[]).map((end) => (
+        {ENDS.map((end) => (
           <button
             key={end}
             type="button"
@@ -104,27 +101,27 @@ export function RangePicker({
             }}
             className="m-px flex min-w-0 flex-[1_1_0] flex-col rounded-[10px] border border-outline bg-paper px-3 py-[7px] text-left aria-pressed:m-0 aria-pressed:border-2 aria-pressed:border-ink"
           >
-            <span className="text-[12px] leading-4 text-ink-muted">{ENDS[end]}</span>
-            <b className="text-[15px] leading-5 font-semibold">{numericDate(range[end])}</b>
+            <span className="text-[12px] leading-4 text-ink-muted">{t.stats.range[end]}</span>
+            <b className="text-[15px] leading-5 font-semibold">{t.dates.numeric(range[end])}</b>
           </button>
         ))}
       </div>
       <div className="flex flex-col gap-0.5">
         <div className="flex h-10 items-center min-[880px]:h-9">
-          <button type="button" aria-label={`${page} trước`} onClick={() => turn(-1)} className={arrow}>
+          <button type="button" aria-label={t.stats.range.previous[pane]} onClick={() => turn(-1)} className={arrow}>
             <Icon name="back" size={18} />
           </button>
           <span aria-live="polite" className="sr-only">
             {title}
           </span>
           <div className="flex flex-1 justify-center gap-2 text-[15px] min-[880px]:gap-1.5 min-[880px]:text-[14px]">
-            {SWITCHES.map(({ shows, name, width }) => {
-              const text = shows === "months" ? `Tháng ${Number(month)}` : year;
+            {SWITCHES.map(({ shows, width }) => {
+              const [text, label] = shows === "months" ? [monthName, t.stats.range.chooseMonth(monthName)] : [year, t.stats.range.chooseYear(year)];
               return (
                 <button
                   key={shows}
                   type="button"
-                  aria-label={`Chọn ${name}, đang là ${text.toLowerCase()}`}
+                  aria-label={label}
                   aria-expanded={pane === shows}
                   onClick={() => setPane(pane === shows ? "days" : shows)}
                   className={`group flex h-9 items-center justify-between gap-1 rounded-lg bg-popover-track pr-2 pl-3 font-bold whitespace-nowrap aria-expanded:shadow-[inset_0_0_0_1.5px_var(--ink)] min-[880px]:h-8 min-[880px]:pr-[7px] min-[880px]:pl-2.5 ${darker} ${width}`}
@@ -135,13 +132,13 @@ export function RangePicker({
               );
             })}
           </div>
-          <button type="button" aria-label={`${page} sau`} disabled={isLast} onClick={() => turn(1)} className={arrow}>
+          <button type="button" aria-label={t.stats.range.next[pane]} disabled={isLast} onClick={() => turn(1)} className={arrow}>
             <Icon name="chevron" size={18} />
           </button>
         </div>
         {pane === "days" ? (
           <div ref={gridRef} role="group" aria-label={title} onKeyDown={onKeyDown} className="grid animate-[appear_180ms_ease-out] grid-cols-7 text-center text-[14px]">
-            {weekdayHeaders(weekStart).map((h) => (
+            {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
               <span key={h} className="text-[12px] leading-[28px] font-semibold text-ink-muted">
                 {h}
               </span>
@@ -161,7 +158,7 @@ export function RangePicker({
                   data-date={day}
                   tabIndex={day === cursor ? 0 : -1}
                   disabled={day > today}
-                  aria-label={longDate(day)}
+                  aria-label={t.dates.long(day)}
                   aria-pressed={isEnd || isBetween}
                   aria-current={day === today ? "date" : undefined}
                   onClick={() => pick(day)}
@@ -219,7 +216,7 @@ export function RangePicker({
                         : `bg-surface min-[880px]:bg-paper ${isNow ? ring : "font-medium shadow-[inset_0_0_0_1px_var(--hairline)]"}`
                   }`}
                 >
-                  {pane === "years" ? whole.from.slice(0, 4) : `Tháng ${i + 1}`}
+                  {pane === "years" ? whole.from.slice(0, 4) : t.dates.monthName(i + 1)}
                 </button>
               );
             })}
@@ -228,8 +225,8 @@ export function RangePicker({
       </div>
       <div className="flex items-center gap-3">
         <p aria-live="polite" className="flex flex-1 flex-col text-[12px] leading-[17px] text-ink-muted">
-          <b className="text-[14px] text-ink">{daysIn(range)} ngày</b>
-          {fits ? `mỗi cột là 1 ${UNITS[unitOf(range)]}` : <span className="text-danger">tối đa {MOST_YEARS} năm</span>}
+          <b className="text-[14px] text-ink">{t.dates.days(daysIn(range))}</b>
+          {fits ? t.stats.range.bars(unitOf(range)) : <span className="text-danger">{t.stats.range.most(MOST_YEARS)}</span>}
         </p>
         <button
           type="button"
@@ -237,7 +234,7 @@ export function RangePicker({
           onClick={() => onPick(range)}
           className={`h-12 rounded-[10px] bg-ink px-5 text-[14px] font-semibold text-paper disabled:opacity-50 min-[880px]:h-10 ${darker}`}
         >
-          Xem
+          {t.stats.range.show}
         </button>
       </div>
     </>

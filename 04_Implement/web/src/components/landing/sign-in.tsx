@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icons";
-import { message } from "@/constants/messages";
+import { useTexts } from "@/i18n/use-texts";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
 /**
@@ -21,6 +21,7 @@ export function SignIn({
   failed?: boolean;
   className?: string;
 }) {
+  const t = useTexts();
   const [error, setError] = useState(failed);
   const [pending, setPending] = useState(false);
 
@@ -61,7 +62,7 @@ export function SignIn({
         <span aria-hidden="true" className={`grid size-[26px] flex-none place-items-center rounded-full text-sm leading-none font-extrabold ${night ? "bg-paper text-ink" : "bg-ink text-paper"}`}>
           G
         </span>
-        Đăng nhập bằng Google
+        {t.landing.signIn}
       </button>
       {error ? (
         <div className={night ? "day" : ""}>
@@ -74,11 +75,11 @@ export function SignIn({
             }`}
           >
             <Icon name="close" size={night ? 18 : 17} strokeWidth={2} />
-            {message("MSG01")}
+            {t.messages.MSG01}
           </p>
         </div>
       ) : (
-        note && <p>Lần đầu đăng nhập là có tài khoản luôn.</p>
+        note && <p className="text-balance">{t.landing.firstTime}</p>
       )}
     </div>
   );

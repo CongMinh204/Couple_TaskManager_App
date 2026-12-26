@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PALETTES } from "@/constants/palettes";
 import { SONG_IDS } from "@/constants/songs";
+import { LANGUAGE_KEYS } from "@/i18n/languages";
 import { isValidTimeZone } from "@/shared/time-zone";
 
 /** Choices for "Nhắc trước" (OI-02, decided 20/12/2026). null = no reminder. */
@@ -23,6 +24,7 @@ export const updateSettingsSchema = z
   .object({
     palette: z.enum(Object.keys(PALETTES) as [keyof typeof PALETTES, ...(keyof typeof PALETTES)[]]),
     snowfall: z.boolean(),
+    language: z.enum(LANGUAGE_KEYS),
     weekStart: z.number().int().min(1).max(7),
     defaultLeadMinutes: z.union([z.literal(LEAD_MINUTES), z.null()]),
     allDayReminderTime: z.string().regex(HHMM, "HH:MM"),

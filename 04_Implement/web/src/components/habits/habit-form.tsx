@@ -6,31 +6,17 @@ import { DateField } from "@/components/ui/date-field";
 import { FormDialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icons";
 import { TimeField } from "@/components/ui/time-field";
-import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useHabit, useSaveHabit } from "@/hooks/use-habits";
 import { useLeave } from "@/hooks/use-leave";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useTexts } from "@/i18n/use-texts";
 import { weekdayHeaders } from "@/lib/calendar";
 import { localDate } from "@/lib/task-groups";
 import type { HabitDto } from "@/server/dtos/habit";
-import { HABIT_ICONS, HABIT_LIMITS, habitSchema, type HabitIcon } from "@/shared/habit-schema";
+import { HABIT_ICONS, HABIT_LIMITS, habitSchema } from "@/shared/habit-schema";
 import { HabitPicture } from "./habit-ring";
 
-const ICON_LABELS: Record<HabitIcon, string> = {
-  droplet: "Giọt nước",
-  book: "Sách",
-  moon: "Mặt trăng",
-  sparkle: "Lấp lánh",
-  flame: "Ngọn lửa",
-  cup: "Cốc cà phê",
-  sun: "Mặt trời",
-  timer: "Đồng hồ",
-  history: "Ghi chú",
-  habits: "Mầm cây",
-  check: "Dấu tích",
-  calendar: "Lịch",
-};
 /** What is typed and picked; a missing reminder is "". */
 type FormState = Pick<HabitDto, "name" | "icon" | "color" | "weekdays" | "startDate"> & {
   target: string;
@@ -95,6 +81,7 @@ function Field({ caption: text, as: Tag = "label", children }: { caption: string
 
 /** SC-10 Add / Edit Habit (UC-27). */
 function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string; onClose: () => void }) {
+  const t = useTexts();
   const wide = useMediaQuery("(min-width: 880px)");
   const weekStart = useSettings().data?.settings.weekStart ?? 1;
   const save = useSaveHabit(habit?.id);
@@ -111,14 +98,14 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
   function submit() {
     const body = habitSchema.safeParse(toRequest(f));
     // The other fields cannot hold a wrong value.
-    if (!body.success) return setErrors({ name: message("MSG02", { field: "tên thói quen" }) });
+    if (!body.success) return setErrors({ name: t.messages.MSG02.habit });
     setErrors({});
-    save.mutate(body.data, { onSuccess: onClose, onError: () => setErrors({ form: message("MSG04") }) });
+    save.mutate(body.data, { onSuccess: onClose, onError: () => setErrors({ form: t.messages.MSG04 }) });
   }
 
   return (
     <FormDialog
-      title={habit ? "Sửa thói quen" : "Thêm thói quen"}
+      title={habit ? t.habits.edit : t.habits.add}
       place="min-[880px]:mt-10 min-[880px]:mb-8"
       saving={save.isPending}
       onClose={onClose}
@@ -134,7 +121,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
         <HabitPicture icon={f.icon} color={f.color} className="size-14" />
         <div className="min-w-0 flex-1">
           <label className="flex flex-col gap-1">
-            <span className={caption}>Tên thói quen *</span>
+            <span className={caption}>{t.habits.form.name}</span>
             <input
               ref={name}
               autoComplete="off"
@@ -154,13 +141,13 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
         </div>
       </div>
 
-      <Section title="Biểu tượng" role="radiogroup" className="grid grid-cols-6 gap-2">
+      <Section title={t.habits.form.icon} role="radiogroup" className="grid grid-cols-6 gap-2">
         {HABIT_ICONS.map((icon) => (
           <label key={icon} className={`aspect-square ${choice}`}>
             <input
               type="radio"
               name="icon"
-              aria-label={ICON_LABELS[icon]}
+              aria-label={t.habits.form.icons[icon]}
               checked={f.icon === icon}
               onChange={() => set("icon", icon)}
               className="sr-only"
@@ -172,8 +159,8 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
 
       <ColorPicker value={f.color} onChange={(color) => set("color", color)} />
 
-      <Section title="Lặp theo thứ" role="group" className="grid grid-cols-7 gap-1.5">
-        {weekdayHeaders(weekStart).map((label, i) => {
+      <Section title={t.habits.form.weekdays} role="group" className="grid grid-cols-7 gap-1.5">
+        {weekdayHeaders(weekStart, t.dates.weekdays).map((label, i) => {
           const day = ((weekStart - 1 + i) % 7) + 1;
           const others = f.weekdays.filter((d) => d !== day);
           return (
@@ -192,7 +179,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
       </Section>
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
-        <Field caption="Mục tiêu mỗi ngày">
+        <Field caption={t.habits.form.target}>
           <input
             inputMode="numeric"
             autoComplete="off"
@@ -202,7 +189,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
             className={fieldCls}
           />
         </Field>
-        <Field caption="Đơn vị">
+        <Field caption={t.habits.form.unit}>
           <input
             autoComplete="off"
             value={f.unit}
@@ -211,12 +198,12 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
             className={fieldCls}
           />
         </Field>
-        <Field caption="Giờ nhắc" as="div">
-          <TimeField label="Giờ nhắc" none="Không nhắc" value={f.reminder} onChange={(v) => set("reminder", v)} className={fieldCls} />
+        <Field caption={t.habits.form.reminder} as="div">
+          <TimeField label={t.habits.form.reminder} none={t.habits.form.noReminder} value={f.reminder} onChange={(v) => set("reminder", v)} className={fieldCls} />
         </Field>
-        <Field caption="Ngày bắt đầu" as="div">
+        <Field caption={t.habits.form.startDate} as="div">
           <DateField
-            label="Ngày bắt đầu"
+            label={t.habits.form.startDate}
             value={f.startDate}
             today={today}
             weekStart={weekStart}
@@ -239,13 +226,14 @@ export function NewHabitScreen({ fallback }: { fallback?: string }) {
 
 /** Only the owner edits. */
 export function EditHabitScreen({ id, fallback }: { id: string; fallback?: string }) {
+  const t = useTexts();
   const leave = useLeave(fallback);
   const settings = useSettings().data;
   const { data, isError } = useHabit(id);
   if (isError || data?.readOnly) {
     return (
-      <FormDialog title="Sửa thói quen" onClose={leave}>
-        <p className="py-6 text-center text-ink-muted">{isError ? "Thói quen này không còn nữa." : message("MSG18")}</p>
+      <FormDialog title={t.habits.edit} onClose={leave}>
+        <p className="py-6 text-center text-ink-muted">{isError ? t.habits.gone : t.messages.MSG18}</p>
       </FormDialog>
     );
   }

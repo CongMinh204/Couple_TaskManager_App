@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/constants/app";
 import { isChristmas, type Palette } from "@/constants/palettes";
 import { SONGS, songUrl, type Song, type SongId } from "@/constants/songs";
 import { onEveryTap } from "./taps";
@@ -123,7 +124,7 @@ function showOnDevice(song: Song) {
   navigator.mediaSession.metadata = new MediaMetadata({
     title: song.title,
     artist: song.by,
-    album: "Cúp pồ",
+    album: APP_NAME,
     artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
   });
   navigator.mediaSession.setActionHandler("pause", () => audio?.pause());

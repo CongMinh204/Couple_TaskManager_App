@@ -5,17 +5,18 @@ import { useRef, useState, type ReactNode } from "react";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { Lights, SnowCap } from "@/components/noel/ornaments";
 import { PageHeader } from "@/components/shell/page-header";
-import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
 import { useClock } from "@/hooks/use-clock";
 import { turnStyle, useCards, type Side } from "@/hooks/use-motion";
 import { useLabels, useSetTaskDone, useTaskGroups } from "@/hooks/use-tasks";
+import { named } from "@/i18n/named";
+import { useTexts } from "@/i18n/use-texts";
 import { cutInTwo, localDate, sortTasks, type SortMode } from "@/lib/task-groups";
 import type { TaskDto } from "@/server/dtos/task";
 import { useDeleteTask } from "./delete-task";
 import { PartnerDay } from "./partner-day";
 import { usePendingDeletes } from "./pending-deletes";
-import { labelStroke, longDate } from "./task-format";
+import { labelStroke } from "./task-format";
 import { TaskDetailPane } from "./task-detail-pane";
 import { TaskRow } from "./task-row";
 import { Icon } from "@/components/ui/icons";
@@ -24,10 +25,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
 import { useViewing } from "@/hooks/use-viewing";
 
-const SORTS: { value: SortMode; label: string }[] = [
-  { value: "time", label: "Theo giờ" },
-  { value: "priority", label: "Theo ưu tiên" },
-];
+const SORTS: SortMode[] = ["time", "priority"];
 
 /** The rows of a group: they come in one after the other, and glide when one comes, goes or moves. */
 function TaskRows({ ids, first, side, className, children }: { ids: string[]; first: number; side: Side; className: string; children: ReactNode }) {
@@ -50,6 +48,7 @@ const ROOMY = "(min-width: 1360px)";
 
 /** SC-02 Hôm nay (UC-04); the partner's view is read-only (UC-03). */
 export function TaskListScreen() {
+  const t = useTexts();
   const session = useSession();
   const { viewing, ownerId, readOnly, partner } = useViewing();
   /** The person shown first; none once the other one was: their rows come from the side, as on Thói quen. */
@@ -75,27 +74,28 @@ export function TaskListScreen() {
   const now = useClock();
   const visible = (list: TaskDto[]) =>
     sortTasks(
-      list.filter((t) => !isHidden(t)),
+      list.filter((task) => !isHidden(task)),
       sort,
     );
   const sections = data
     ? ([
-        ["Quá hạn", visible(data.overdue)],
-        ["Hôm nay", visible(data.today)],
-        ["Sắp tới", visible(data.upcoming)],
+        ["overdue", visible(data.overdue)],
+        ["today", visible(data.today)],
+        ["upcoming", visible(data.upcoming)],
       ] as const)
     : [];
-  const todays = data ? data.today.filter((t) => !isHidden(t)) : [];
-  const doneToday = todays.filter((t) => t.status === "done").length;
+  const todays = data ? data.today.filter((task) => !isHidden(task)) : [];
+  const doneToday = todays.filter((task) => task.status === "done").length;
   const all = sections.flatMap(([, list]) => list);
   const wide = useMediaQuery(WIDE);
   const roomy = useMediaQuery(ROOMY);
+  const computer = useMediaQuery("(min-width: 880px)");
   const [openId, setOpenId] = useState<string>();
   // The picked task while it is listed, else the first one still to do today.
   const open =
     wide && data && !readOnly && !data.readOnly
-      ? (all.find((t) => t.id === openId) ??
-        sections[1]?.[1].find((t) => t.status === "todo") ??
+      ? (all.find((task) => task.id === openId) ??
+        sections[1]?.[1].find((task) => task.status === "todo") ??
         all[0])
       : undefined;
   const empty = data && sections.every(([, list]) => list.length === 0);
@@ -104,9 +104,9 @@ export function TaskListScreen() {
   // At once, so that the list does not move when it is there.
   const theirs = wide && readOnly && (data || !groups.isError) ? partner : null;
 
-  const shown = sections.filter(([title, list]) => list.length > 0 || (title === "Hôm nay" && !empty));
+  const shown = sections.filter(([group, list]) => list.length > 0 || (group === "today" && !empty));
   // The groups keep their column while tasks are ticked: they are only divided again when one comes or goes.
-  const groupsKey = `${ownerId}|${labelId}|${shown.map(([title]) => title).join()}`;
+  const groupsKey = `${ownerId}|${labelId}|${shown.map(([group]) => group).join()}`;
   const [cut, setCut] = useState({ key: "", at: 0 });
   if (cut.key !== groupsKey) setCut({ key: groupsKey, at: cutInTwo(shown.map(([, list]) => list.length)) });
   const columns = roomy && shown.length > 1 ? [shown.slice(0, cut.at), shown.slice(cut.at)] : [shown];
@@ -128,7 +128,7 @@ export function TaskListScreen() {
       className={`flex min-w-0 items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink-muted ${roomy ? "h-10 flex-1" : "h-11"}`}
     >
       <Icon name="search" size={18} />
-      <span className="truncate">Tìm việc, ghi chú, nhãn…</span>
+      <span className="truncate">{t.tasks.search.hint}</span>
     </Link>
   );
   const add = !readOnly && (
@@ -139,11 +139,12 @@ export function TaskListScreen() {
     >
       <SnowCap />
       <Icon name="plus" size={16} />
-      Thêm việc
+      {t.tasks.add}
     </Link>
   );
   // Known before the tasks are, so that what is beside the title stays in its place.
-  const subtitle = data || session.data ? longDate(data?.todayDate ?? localDate(new Date(now), viewerTz)) : "\u00a0";
+  const today = data?.todayDate ?? localDate(new Date(now), viewerTz);
+  const subtitle = data || session.data ? (computer ? t.dates.long(today) : t.dates.underTitle(today)) : "\u00a0";
 
   return (
     <div className="flex w-full">
@@ -154,7 +155,7 @@ export function TaskListScreen() {
           {roomy ? (
             <>
               <div className="flex items-center gap-4">
-                <PageHeader title="Hôm nay" subtitle={subtitle} />
+                <PageHeader title={t.nav.tasks} subtitle={subtitle} />
                 <ViewPill compact />
                 {search}
                 {add}
@@ -164,7 +165,7 @@ export function TaskListScreen() {
           ) : (
             <>
               <PageHeader
-                title="Hôm nay"
+                title={t.nav.tasks}
                 subtitle={subtitle}
                 action={
                   !readOnly && (
@@ -178,12 +179,12 @@ export function TaskListScreen() {
               {theirs ? <ViewPill /> : <ViewSwitch />}
               {search}
               {data && (
-                <section aria-label="Tiến độ hôm nay" className="flex items-center gap-3">
+                <section aria-label={t.tasks.progress} className="flex items-center gap-3">
                   <div className="text-[22px] leading-[1.45] font-bold">
                     {doneToday}
                     <span className="text-sm font-medium text-ink-muted">
-                      /{todays.length} việc
-                      {!readOnly && <span className="hidden min-[880px]:inline"> hôm nay</span>}
+                      /{todays.length} {t.tasks.taskWord(todays.length)}
+                      {!readOnly && <span className="hidden min-[880px]:inline"> {t.tasks.afterTaskWord}</span>}
                     </span>
                   </div>
                   {progress}
@@ -197,7 +198,7 @@ export function TaskListScreen() {
               <div
                 className="fade-in flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] min-[880px]:flex-wrap"
                 role="group"
-                aria-label="Lọc theo nhãn"
+                aria-label={t.tasks.byLabel}
               >
                 <button
                   type="button"
@@ -205,7 +206,7 @@ export function TaskListScreen() {
                   aria-pressed={!labelId}
                   onClick={() => setLabelId(undefined)}
                 >
-                  Tất cả
+                  {t.tasks.allLabels}
                 </button>
                 {labels.data.map((l) => (
                   <button
@@ -229,24 +230,24 @@ export function TaskListScreen() {
             <div
               className={`flex flex-none items-center gap-2 text-[13px] text-ink-muted ${roomy ? "ml-auto" : ""}`}
               role="group"
-              aria-label="Sắp xếp"
+              aria-label={t.tasks.sort}
             >
-              <span>Sắp xếp</span>
-              <PillSwitch label="Thứ tự" value={sort} options={SORTS} onChange={setSort} item="px-2.5 py-1" />
+              <span>{t.tasks.sort}</span>
+              <PillSwitch label={t.tasks.order} value={sort} options={named(SORTS, t.tasks.sorts)} onChange={setSort} item="px-2.5 py-1" />
             </div>
           </div>
 
           {groups.isPending && (
-            <p className="late py-6 text-center text-sm text-ink-muted">Đang tải…</p>
+            <p className="late py-6 text-center text-sm text-ink-muted">{t.common.loading}</p>
           )}
           {groups.isError && (
             <p role="alert" className="py-6 text-center text-sm text-danger">
-              Không tải được danh sách việc.
+              {t.tasks.failed}
             </p>
           )}
           {empty && (
             <p className="rise py-10 text-center text-sm text-ink-muted">
-              {message("MSG20")}
+              {t.messages.MSG20}
             </p>
           )}
 
@@ -255,18 +256,19 @@ export function TaskListScreen() {
             <div key={viewing} className={columns.length > 1 ? "grid grid-cols-2 items-start gap-x-7" : "contents"}>
               {columns.map((groups, column) => (
                 <div key={column} className={columns.length > 1 ? "flex min-w-0 flex-col gap-4" : "contents"}>
-                  {groups.map(([title, list], at) => {
+                  {groups.map(([group, list], at) => {
+                    const title = t.tasks.groups[group];
                     // The place of this heading among all that comes in, one after the other.
                     const turn = groups.slice(0, at).reduce((n, [, above]) => n + above.length + 1, 0);
                     return (
-                      <section key={title} aria-label={title} className={`transition-opacity duration-200 ${waiting ? "opacity-60 delay-150" : ""}`}>
-                        {roomy && title === "Hôm nay" ? (
+                      <section key={group} aria-label={title} className={`transition-opacity duration-200 ${waiting ? "opacity-60 delay-150" : ""}`}>
+                        {roomy && group === "today" ? (
                           <div className="rise flex min-h-9 items-center gap-1.5 px-1 pb-1.5" style={turnStyle(turn)}>
                             <h2 className="text-[15px] font-bold">{title}</h2>
                             {todays.length > 0 && (
                               <>
                                 <span className="mr-2 text-[13px] font-medium whitespace-nowrap text-ink-muted">
-                                  <b className="text-[17px] font-bold text-ink">{doneToday}</b>/{todays.length} việc
+                                  <b className="text-[17px] font-bold text-ink">{doneToday}</b>/{todays.length} {t.tasks.taskWord(todays.length)}
                                 </span>
                                 {progress}
                               </>
@@ -274,16 +276,16 @@ export function TaskListScreen() {
                           </div>
                         ) : (
                           <h2
-                            className={`rise flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${title === "Quá hạn" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
+                            className={`rise flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${group === "overdue" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
                             style={turnStyle(turn)}
                           >
-                            {title === "Quá hạn" && <Icon name="flag" size={14} />}
+                            {group === "overdue" && <Icon name="flag" size={14} />}
                             {title} <span className="font-medium">· {list.length}</span>
                           </h2>
                         )}
                         {roomy && !list.length && (
                           <p className="rise border-t border-hairline px-1 py-2.5 text-sm text-ink-muted" style={turnStyle(turn + 1)}>
-                            {labelId ? "Hôm nay không có việc nào với nhãn này" : "Hôm nay chưa có việc nào"}
+                            {labelId ? t.tasks.noneWithLabel : t.tasks.noneToday}
                           </p>
                         )}
                         <TaskRows
@@ -321,7 +323,7 @@ export function TaskListScreen() {
           )}
           {setDone.isError && (
             <p role="alert" className="text-center text-sm text-danger">
-              {message("MSG21")}
+              {t.messages.MSG21}
             </p>
           )}
 
@@ -329,7 +331,7 @@ export function TaskListScreen() {
             <Link
               href="/tasks/new"
               scroll={false}
-              aria-label="Thêm việc"
+              aria-label={t.tasks.add}
               className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)] min-[880px]:hidden"
             >
               <SnowCap />

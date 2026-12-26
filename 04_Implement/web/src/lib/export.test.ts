@@ -48,6 +48,7 @@ const data: ExportDataDto = {
     settings: {
       palette: "snowy",
       snowfall: true,
+      language: "vi",
       weekStart: 1,
       defaultLeadMinutes: 15,
       allDayReminderTime: "09:00",

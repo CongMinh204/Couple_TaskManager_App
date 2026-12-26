@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
-import { labelStroke, longDate, timeRange } from "@/components/tasks/task-format";
+import { labelStroke, timeRange } from "@/components/tasks/task-format";
 import { TaskLink } from "@/components/tasks/task-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
-import { message } from "@/constants/messages";
+import { useTexts } from "@/i18n/use-texts";
 import { dayBlocks, hourRange } from "@/lib/calendar";
 import type { TaskDto } from "@/server/dtos/task";
 
@@ -14,10 +14,11 @@ const HOUR_PX = 44;
 
 /** Timed tasks of the day by start and end; overlapping ones share the width. */
 function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; timeZone: string }) {
+  const t = useTexts();
   const blocks = dayBlocks(tasks, date, timeZone);
   const { fromHour, toHour } = hourRange(blocks, 6, 22);
   return (
-    <div className="relative" role="group" aria-label="Lịch theo giờ">
+    <div className="relative" role="group" aria-label={t.calendar.byHour}>
       {Array.from({ length: toHour - fromHour }, (_, i) => fromHour + i).map((h) => (
         <div key={h} className="grid h-11 grid-cols-[44px_1fr]">
           <span className="-translate-y-[7px] text-[11px] text-ink-muted">{String(h).padStart(2, "0")}:00</span>
@@ -39,7 +40,7 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
           }}
         >
           <b className={`block truncate text-[13px] ${task.status === "done" ? "text-ink-muted line-through" : ""}`}>{task.title}</b>
-          <span className="text-ink-muted">{timeRange(task, timeZone)}</span>
+          <span className="text-ink-muted">{timeRange(t, task, timeZone)}</span>
         </TaskLink>
       ))}
     </div>
@@ -66,7 +67,8 @@ export function DayPanel({
   /** As high as its parent, with the hours scrolling inside. */
   fill?: boolean;
 }) {
-  const allDay = tasks.filter((t) => t.isAllDay);
+  const t = useTexts();
+  const allDay = tasks.filter((task) => task.isAllDay);
   const scroller = useRef<HTMLDivElement>(null);
   // A day whose first task is late would look empty: it opens at that task, before it is first painted.
   useLayoutEffect(() => {
@@ -78,18 +80,18 @@ export function DayPanel({
 
   return (
     <section
-      aria-label="Việc của ngày đã chọn"
+      aria-label={t.calendar.pickedDay}
       className={`rise flex flex-col gap-2.5 [--turn:1] min-[880px]:gap-3 ${fill ? "h-full" : ""}`}
     >
       <div className="flex items-baseline justify-between">
-        <h2 className="text-[16px] font-bold min-[880px]:text-[17px]">{longDate(date)}</h2>
-        <span className={`text-[13px] text-ink-muted ${loading ? "late" : ""}`}>{loading ? "Đang tải…" : `${tasks.length} việc`}</span>
+        <h2 className="text-[16px] font-bold min-[880px]:text-[17px]">{t.dates.long(date)}</h2>
+        <span className={`text-[13px] text-ink-muted ${loading ? "late" : ""}`}>{loading ? t.common.loading : t.tasks.count(tasks.length)}</span>
       </div>
 
       <div ref={scroller} className={fill ? "-mt-2 -mr-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-2 pr-3 [scrollbar-width:thin]" : "contents"}>
         {!loading && tasks.length === 0 && (
           <EmptyState icon="calendar" className={fill ? "flex-1 justify-center" : ""}>
-            {message("MSG20")}
+            {t.messages.MSG20}
             {!readOnly && (
               <Link
                 href={`/tasks/new?date=${date}`}
@@ -97,7 +99,7 @@ export function DayPanel({
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
               >
                 <Icon name="plus" size={16} />
-                Thêm việc vào ngày này
+                {t.calendar.addToDay}
               </Link>
             )}
           </EmptyState>
@@ -105,17 +107,17 @@ export function DayPanel({
 
         {allDay.length > 0 && (
           <div>
-            <div className="mb-1.5 hidden text-[13px] font-semibold text-ink-muted min-[880px]:block">Cả ngày</div>
+            <div className="mb-1.5 hidden text-[13px] font-semibold text-ink-muted min-[880px]:block">{t.tasks.allDay}</div>
             <ul className="flex flex-wrap gap-1.5 min-[880px]:-my-[3px]">
-              {allDay.map((t) => (
-                <li key={t.id} className="fade-in min-w-0">
+              {allDay.map((task) => (
+                <li key={task.id} className="fade-in min-w-0">
                   <TaskLink
-                    id={t.id}
+                    id={task.id}
                     className={`block truncate rounded-lg bg-highlight px-2.5 py-1.5 text-[13px] font-medium min-[880px]:leading-4 ${
-                      t.status === "done" ? "text-ink-muted line-through" : ""
+                      task.status === "done" ? "text-ink-muted line-through" : ""
                     }`}
                   >
-                    {t.title}
+                    {task.title}
                   </TaskLink>
                 </li>
               ))}

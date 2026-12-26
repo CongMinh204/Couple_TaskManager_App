@@ -8,10 +8,10 @@ import { ChipGroup } from "@/components/ui/chip-group";
 import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
-import { message } from "@/constants/messages";
 import { useFocusMusic } from "@/hooks/use-focus-music";
 import { useTaskGroups } from "@/hooks/use-tasks";
 import { useTimeLeft, useTimerCommand, type TimerState } from "@/hooks/use-timer";
+import { useTexts } from "@/i18n/use-texts";
 import { unlockEndSound } from "@/lib/end-sound";
 import { musicHere, musicNotHere } from "@/lib/focus-music";
 import { localDate } from "@/lib/task-groups";
@@ -20,7 +20,7 @@ import type { TaskDto } from "@/server/dtos/task";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
 import { TimeRing } from "./rings";
 import { TimerCard } from "./timer-card";
-import { TYPE_LABELS, usualMinutes, type TimerSettings } from "./timer-format";
+import { usualMinutes, type TimerSettings } from "./timer-format";
 import { TodayPanel } from "./today-panel";
 
 const TYPES: SessionType[] = ["focus", "short_break", "long_break", "custom"];
@@ -61,6 +61,7 @@ function Ring({
   /** Under the place in the cycle. */
   children?: ReactNode;
 }) {
+  const t = useTexts();
   const total = minutes * 60_000;
   const counted = useTimeLeft({ session, skew });
   const left = session ? counted : total;
@@ -70,12 +71,12 @@ function Ring({
       <SnowGlobe gone={gone} className="inset-[5.4%]" />
       <TimeRing gone={gone} />
       <div className="night relative text-center">
-        <div className="text-[13px] text-ink-muted">{TYPE_LABELS[type]}</div>
+        <div className="text-[13px] text-ink-muted">{t.timer.types[type]}</div>
         <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[20cqw]">
           <Digits>{countdownText(left)}</Digits>
         </div>
         <div className="text-[13px] text-ink-muted">
-          Phiên {position}/{CYCLE}
+          {t.timer.position(position, CYCLE)}
         </div>
         {children}
       </div>
@@ -84,13 +85,14 @@ function Ring({
 }
 
 function TaskCard({ title }: { title: string }) {
+  const t = useTexts();
   return (
     <>
       <span className="text-ink-muted">
         <Icon name="today" />
       </span>
       <span className="min-w-0 flex-1 break-words">
-        <span className="block text-[12px] text-ink-muted">Việc đang tập trung</span>
+        <span className="block text-[12px] text-ink-muted">{t.timer.task}</span>
         {title}
       </span>
       <Icon name="chevron" size={16} />
@@ -125,6 +127,7 @@ export function Countdown({
   askedTaskId?: string;
   modePill: ReactNode;
 }) {
+  const t = useTexts();
   const command = useTimerCommand();
   const music = useFocusMusic();
   const { isHidden } = usePendingDeletes();
@@ -144,16 +147,18 @@ export function Countdown({
   const minutes = session?.minutes ?? (choice === "custom" ? Number(custom) : usual[choice]);
   const invalid = !session && (minutes < 1 || minutes > 180);
 
-  const todo = groups && {
-    "Quá hạn": groups.overdue,
-    "Hôm nay": groups.today.filter((t) => t.status === "todo"),
-    "Sắp tới": groups.upcoming,
-  };
-  const tasks = Object.entries(todo ?? {}).flatMap(([group, list]) =>
-    list.filter((t) => !isHidden(t)).map((t) => ({ ...t, group })),
+  const todo: [string, TaskDto[]][] = groups
+    ? [
+        [t.tasks.groups.overdue, groups.overdue],
+        [t.tasks.groups.today, groups.today.filter((task) => task.status === "todo")],
+        [t.tasks.groups.upcoming, groups.upcoming],
+      ]
+    : [];
+  const tasks = todo.flatMap(([group, list]) =>
+    list.filter((task) => !isHidden(task)).map((task) => ({ ...task, group })),
   );
   const wanted = picked ?? taskToContinue(recent)?.id;
-  const chosen = tasks.find((t) => t.id === wanted);
+  const chosen = tasks.find((task) => task.id === wanted);
 
   const start = () => {
     void unlockEndSound();
@@ -175,15 +180,15 @@ export function Countdown({
   return (
     <div className="flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:flex-wrap min-[880px]:items-start min-[880px]:gap-6 wide:flex-1 wide:flex-nowrap wide:items-stretch wide:gap-5">
       <TimerCard
-        label="Hẹn giờ"
+        label={t.timer.modes.countdown}
         modePill={<div className="self-center min-[880px]:self-start wide:self-center">{modePill}</div>}
         className="min-[880px]:flex-[1_1_420px]"
       >
         <div className="flex flex-col gap-3.5 wide:flex-row wide:flex-wrap wide:justify-center">
           <ChipGroup
-            label="Loại phiên"
+            label={t.timer.type}
             value={type}
-            options={TYPES.map((t) => ({ value: t, label: t === "custom" ? TYPE_LABELS[t] : `${TYPE_LABELS[t]} ${usual[t]}` }))}
+            options={TYPES.map((kind) => ({ value: kind, label: kind === "custom" ? t.timer.types[kind] : `${t.timer.types[kind]} ${usual[kind]}` }))}
             onChange={setChoice}
             disabled={!!session}
             className="justify-center min-[880px]:justify-start"
@@ -191,7 +196,7 @@ export function Countdown({
           {!session && choice === "custom" && (
             <div className="flex flex-col items-center gap-1 text-[13px] min-[880px]:items-start">
               <label className="flex items-center gap-2">
-                Số phút
+                {t.timer.length}
                 <input
                   inputMode="numeric"
                   value={custom}
@@ -200,7 +205,7 @@ export function Countdown({
                   className="w-14 rounded-md border border-outline bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-ink aria-[invalid=true]:border-danger"
                 />
               </label>
-              {invalid && <p className="text-danger">{message("MSG19")}</p>}
+              {invalid && <p className="text-danger">{t.messages.MSG19}</p>}
             </div>
           )}
         </div>
@@ -217,16 +222,16 @@ export function Countdown({
                 className={`${button} bg-track`}
               >
                 <Icon name={session.pausedAt ? "play" : "timer"} size={16} />
-                {session.pausedAt ? "Tiếp tục" : "Tạm dừng"}
+                {session.pausedAt ? t.timer.resume : t.timer.pause}
               </button>
               <button type="button" onClick={() => change("stop")} disabled={command.isPending} className={`${button} bg-track`}>
                 <Icon name="stop" size={16} />
-                Dừng
+                {t.timer.stop}
               </button>
               {isFocus(session.type) && (
                 <button
                   type="button"
-                  aria-label={music.on ? "Nhạc: đang bật" : "Nhạc: đang tắt"}
+                  aria-label={music.on ? t.timer.musicOn : t.timer.musicOff}
                   onClick={() => music.turn(!music.on)}
                   className={`grid size-[50px] flex-none place-items-center rounded-[14px] min-[880px]:size-12 min-[880px]:rounded-xl ${
                     music.on ? "bg-highlight" : "bg-track text-ink-muted"
@@ -244,13 +249,13 @@ export function Countdown({
               className={`${button} bg-ink text-paper`}
             >
               <Icon name="play" size={16} />
-              Bắt đầu
+              {t.timer.start}
             </button>
           )}
         </div>
         {command.isError && (
           <p role="alert" className="text-center text-[13px] text-danger">
-            {message("MSG04")}
+            {t.messages.MSG04}
           </p>
         )}
         {session
@@ -261,16 +266,16 @@ export function Countdown({
             )
           : isFocus(choice) && (
               <SelectField
-                label="Việc đang tập trung"
+                label={t.timer.task}
                 value={chosen?.id ?? ""}
                 options={[
-                  { value: "", label: "Không gắn việc" },
-                  ...tasks.map((t) => ({ value: t.id, label: t.title, group: t.group })),
+                  { value: "", label: t.timer.noTask },
+                  ...tasks.map((task) => ({ value: task.id, label: task.title, group: task.group })),
                 ]}
                 onChange={setPicked}
                 className={`${card} text-left`}
               >
-                <TaskCard title={chosen?.title ?? "Không gắn việc"} />
+                <TaskCard title={chosen?.title ?? t.timer.noTask} />
               </SelectField>
             )}
       </TimerCard>

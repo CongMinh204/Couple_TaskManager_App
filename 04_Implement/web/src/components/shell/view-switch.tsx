@@ -7,12 +7,14 @@ import { useSession } from "@/hooks/use-account";
 import { useSlidingPill } from "@/hooks/use-motion";
 import { setViewing, useViewing } from "@/hooks/use-viewing";
 import { PairingHint } from "@/app/(main)/tasks/pairing-hint";
+import { useTexts } from "@/i18n/use-texts";
 
 /**
  * SC-02 field 2: "Của tôi" / "Của (tên người ấy)". `compact` is the smaller pill of the week boards, which
  * sits in the title row on computers. Nothing is shown without a partner: see `ViewNote`.
  */
 export function ViewPill({ compact = false }: { compact?: boolean }) {
+  const t = useTexts();
   const me = useSession().data;
   const { viewing, partner } = useViewing();
   const group = useRef<HTMLDivElement>(null);
@@ -25,12 +27,12 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
     <div
       ref={group}
       role="group"
-      aria-label="Xem dữ liệu của"
+      aria-label={t.couple.whose}
       className={`relative isolate flex min-w-0 rounded-full bg-track p-[3px] min-[880px]:max-w-[426px] ${compact ? "min-[880px]:inline-flex" : ""}`}
     >
       <button type="button" className={btn} aria-pressed={viewing === "me"} onClick={() => setViewing("me")}>
         <Avatar name={me.displayName} src={me.avatarUrl} size={22} />
-        <span className="whitespace-nowrap">Của tôi</span>
+        <span className="whitespace-nowrap">{t.couple.mine}</span>
       </button>
       <button
         type="button"
@@ -40,7 +42,7 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
         onClick={() => setViewing("partner")}
       >
         <Avatar name={partner.ownName} src={partner.avatarUrl} size={22} partner />
-        <span className="truncate">Của {partner.displayName}</span>
+        <span className="truncate">{t.couple.theirs(partner.displayName)}</span>
       </button>
     </div>
   );
@@ -51,6 +53,7 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
  * screen has days instead of times, and these stay in the zone of the partner (BR-28).
  */
 export function ViewNote({ days = false }: { days?: boolean }) {
+  const t = useTexts();
   const me = useSession().data;
   const { viewing, partner } = useViewing();
   if (!me) return null;
@@ -58,7 +61,7 @@ export function ViewNote({ days = false }: { days?: boolean }) {
   if (viewing === "me") return null;
   return (
     <Note icon="eye" className={days ? "min-[880px]:max-w-[426px]" : "max-w-[546px]"}>
-      Chỉ xem · {days ? `ngày tính theo múi giờ của ${partner.displayName}` : "giờ đã đổi sang múi giờ của bạn"}
+      {days ? t.couple.readOnlyDays(partner.displayName) : t.couple.readOnly}
     </Note>
   );
 }

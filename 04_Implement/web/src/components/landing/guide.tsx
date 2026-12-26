@@ -3,6 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { SnowCap } from "@/components/noel/ornaments";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { useTexts } from "@/i18n/use-texts";
+import type { Texts } from "@/i18n/vi";
 import { copyText } from "@/lib/clipboard";
 import type { Visitor } from "@/lib/visitor";
 
@@ -17,8 +19,6 @@ function Key({ icon, size = 21, word }: { icon?: IconName; size?: number; word?:
     </span>
   );
 }
-const dots = <b role="img" aria-label="ba chấm ngang">⋯</b>;
-const dotsUpright = <b role="img" aria-label="ba chấm dọc">⋮</b>;
 
 interface Step {
   words: ReactNode;
@@ -27,25 +27,29 @@ interface Step {
   keys: ReactNode;
 }
 
-const IPHONE: Step[] = [
-  {
-    words: <>Bấm {dots} rồi chọn <b>Chia&nbsp;sẻ</b></>,
-    or: "Máy cũ: bấm thẳng Chia\u00a0sẻ",
-    keys: <><Key icon="dots" size={20} /><Key icon="share" size={20} /></>,
-  },
-  { words: <>Kéo xuống, chọn <b>Thêm vào Màn&nbsp;hình&nbsp;chính</b></>, keys: <Key icon="addToHome" /> },
-  // An iPhone keeps what is signed in there apart from Safari.
-  { words: <>Bấm <b>Thêm</b>, mở biểu tượng mới rồi đăng&nbsp;nhập</>, keys: <Key word="Thêm" /> },
-];
-const ANDROID: Step[] = [
-  { words: <>Bấm {dotsUpright} ở góc trên bên phải</>, keys: <Key icon="dotsUpright" size={20} /> },
-  { words: <>Chọn <b>Cài đặt và tạo lối tắt</b></>, or: "Hoặc: Thêm vào màn\u00a0hình\u00a0chính", keys: <Key icon="addToHome" /> },
-  { words: <>Bấm <b>Cài đặt</b></>, keys: <Key word="Cài đặt" /> },
-];
-const outside = (browser: string): Step[] => [
-  { words: <>Bấm {dots} hoặc {dotsUpright} ở góc màn&nbsp;hình</>, keys: <><Key icon="dots" size={20} /><Key icon="dotsUpright" size={20} /></> },
-  { words: <>Chọn <b>mở bằng trình duyệt</b></>, or: `Hoặc: Mở trong ${browser}`, keys: <Key icon="compass" /> },
-];
+/** What to do on each kind of phone, and in another app, to get out of it into the browser. */
+function stepsOf({ landing: { guide } }: Texts) {
+  const dots = <b role="img" aria-label={guide.dots}>⋯</b>;
+  const dotsUpright = <b role="img" aria-label={guide.dotsUpright}>⋮</b>;
+  const { iphone, android, outside } = guide;
+  return {
+    iphone: [
+      { words: iphone.share(dots), or: iphone.shareOr, keys: <><Key icon="dots" size={20} /><Key icon="share" size={20} /></> },
+      { words: iphone.add, keys: <Key icon="addToHome" /> },
+      // An iPhone keeps what is signed in there apart from Safari.
+      { words: iphone.confirm, keys: <Key word={iphone.confirmKey} /> },
+    ],
+    android: [
+      { words: android.menu(dotsUpright), keys: <Key icon="dotsUpright" size={20} /> },
+      { words: android.add, or: android.addOr, keys: <Key icon="addToHome" /> },
+      { words: android.confirm, keys: <Key word={android.confirmKey} /> },
+    ],
+    outside: (browser: string): Step[] => [
+      { words: outside.menu(dots, dotsUpright), keys: <><Key icon="dots" size={20} /><Key icon="dotsUpright" size={20} /></> },
+      { words: outside.open, or: outside.openOr(browser), keys: <Key icon="compass" /> },
+    ],
+  };
+}
 
 function Steps({ steps }: { steps: Step[] }) {
   return (
@@ -81,7 +85,6 @@ function Frame({ title, words, children }: { title: string; words: string; child
     </section>
   );
 }
-const ADD = { title: "Thêm vào màn hình chính", words: "Mở như một app, không phải gõ\u00a0địa\u00a0chỉ." };
 
 const button =
   "relative flex items-center justify-center rounded-xl bg-ink font-semibold whitespace-nowrap text-paper transition-transform duration-[120ms] ease-(--ease) active:scale-[0.98]";
@@ -93,6 +96,7 @@ interface InstallPrompt extends Event {
 
 /** Chrome lets the page itself ask, once someone has been here for a while: then one button is enough. */
 function Android() {
+  const t = useTexts();
   const [offer, setOffer] = useState<InstallPrompt>();
   const [isInstalled, setInstalled] = useState(false);
   useEffect(() => {
@@ -116,21 +120,22 @@ function Android() {
     if (outcome === "accepted") setInstalled(true);
   };
   return (
-    <Frame {...ADD}>
+    <Frame title={t.landing.guide.title} words={t.landing.guide.words}>
       {offer ? (
         <button type="button" onClick={install} className={`${button} h-12 gap-2 px-5`}>
           <SnowCap />
           <Icon name="download" size={18} strokeWidth={2} />
-          Cài đặt Cúp pồ
+          {t.landing.guide.install}
         </button>
       ) : (
-        <Steps steps={ANDROID} />
+        <Steps steps={stepsOf(t).android} />
       )}
     </Frame>
   );
 }
 
 function CopyAddress({ browser }: { browser: string }) {
+  const texts = useTexts().landing.guide.outside;
   const [result, setResult] = useState<"copied" | "failed">();
   useEffect(() => {
     if (result !== "copied") return;
@@ -140,13 +145,9 @@ function CopyAddress({ browser }: { browser: string }) {
   return (
     <div className="flex items-center gap-3">
       <span className="min-w-0 flex-1 text-[14px] leading-[1.4]">
-        {result === "failed" ? (
-          <>
-            Chưa chép được. Giữ vào địa chỉ để chép: <span className="break-all select-all">{window.location.origin}</span>
-          </>
-        ) : (
-          `Không thấy nút đó? Chép địa chỉ rồi dán vào ${browser}.`
-        )}
+        {result === "failed"
+          ? texts.copyFailed(<span className="break-all select-all">{window.location.origin}</span>)
+          : texts.copyHint(browser)}
       </span>
       <button
         type="button"
@@ -154,10 +155,10 @@ function CopyAddress({ browser }: { browser: string }) {
         className={`${button} h-11 flex-none gap-[7px] px-3.5 text-[14px]`}
       >
         <Icon name={result === "copied" ? "check" : "copy"} size={17} />
-        Sao chép
+        {texts.copy}
       </button>
       <span role="status" className="sr-only">
-        {result === "copied" && "Đã chép địa chỉ."}
+        {result === "copied" && texts.copied}
       </span>
     </div>
   );
@@ -168,11 +169,12 @@ function CopyAddress({ browser }: { browser: string }) {
  * first, because Google lets nobody sign in there.
  */
 export function Guide({ phone, inside }: Visitor) {
+  const t = useTexts();
   if (inside) {
     const browser = phone === "iphone" ? "Safari" : "Chrome";
     return (
-      <Frame title={`Mở bằng ${browser} để đăng nhập`} words="Google không cho đăng nhập ngay trong Zalo hay Messenger.">
-        <Steps steps={outside(browser)} />
+      <Frame title={t.landing.guide.outside.title(browser)} words={t.landing.guide.outside.words}>
+        <Steps steps={stepsOf(t).outside(browser)} />
         <div className="h-px bg-hairline" />
         <CopyAddress browser={browser} />
       </Frame>
@@ -181,8 +183,8 @@ export function Guide({ phone, inside }: Visitor) {
   if (phone === "android") return <Android />;
   if (phone === "iphone")
     return (
-      <Frame {...ADD}>
-        <Steps steps={IPHONE} />
+      <Frame title={t.landing.guide.title} words={t.landing.guide.words}>
+        <Steps steps={stepsOf(t).iphone} />
       </Frame>
     );
   return null;

@@ -11,6 +11,8 @@ import { acrossWords, downWords, snowfall } from "@/components/noel/weather";
 import { TimeRing } from "@/components/timer/rings";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePalette } from "@/hooks/use-palette";
+import { useTexts } from "@/i18n/use-texts";
+import type { Texts } from "@/i18n/vi";
 import type { Dim, Weather } from "@/lib/snow";
 import { PartnerNow, SampleHabit, SampleWeek, SESSION, TwoDevices } from "./samples";
 
@@ -47,7 +49,7 @@ function DaySnow({ words = false }: { words?: boolean }) {
   return <Snowfall weather={DAY_SNOW[light][device]} level={1} dim={words && light === "light" ? awayFromWords[device] : undefined} className="text-(color:--drift)" />;
 }
 
-// An and Linh ---------------------------------------------------------------------
+// Minh and Xiao Baoo ---------------------------------------------------------------------
 
 /** Two circles behind the devices on phones, one lower than the other. */
 function CirclesDown({ first, second, r, height, fills, className }: { first: number; second: number; r: number; height: number; fills: [string, string]; className: string }) {
@@ -69,6 +71,7 @@ function CirclesDown({ first, second, r, height, fills, className }: { first: nu
 }
 
 export function TwoDays() {
+  const t = useTexts();
   const [isPrivate, setPrivate] = useState(true);
   return (
     <section className="relative overflow-hidden pt-[52px] pb-[84px] min-[880px]:pt-6 min-[880px]:pb-32">
@@ -76,17 +79,20 @@ export function TwoDays() {
       <div className={`${wrap} grid items-center gap-10 min-[1001px]:grid-cols-[minmax(270px,0.74fr)_minmax(0,2fr)] min-[1001px]:gap-[clamp(76px,7cqw,130px)]`}>
         {/* Narrow computer windows have no room for them beside the two. */}
         <div className="flex flex-col gap-3 min-[880px]:gap-5 min-[880px]:max-[1001px]:grid min-[880px]:max-[1001px]:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)] min-[880px]:max-[1001px]:gap-x-12 min-[880px]:max-[1001px]:gap-y-3.5">
-          <h2 className={`${h2} min-[880px]:max-[1001px]:row-span-2`}>Thấy ngày của nhau</h2>
+          <h2 className={`${h2} min-[880px]:max-[1001px]:row-span-2`}>{t.landing.days.title}</h2>
           <p className={`${p} ${phone}`}>
-            Cúp pồ là app quản lý công việc cho đúng hai người. Việc của An nằm ngay trên máy của Linh, xem được chứ không sửa được, giờ tự đổi
-            theo từng máy.
+            {t.landing.days.wordsPhone}
           </p>
           <p className={`${p} ${computer}`}>
-            Việc của An nằm ngay trên máy của Linh, xem được chứ không sửa được. Hai đứa ở hai múi giờ thì giờ tự đổi theo từng máy.
+            {t.landing.days.words}
           </p>
           <p className={p}>
-            Quà bất ngờ thì bật Riêng tư. Thử tắt đi rồi nhìn <span className={phone}>xuống</span>
-            <span className={computer}>sang</span> máy của Linh.
+            {t.landing.days.try((down, beside) => (
+              <>
+                <span className={phone}>{down}</span>
+                <span className={computer}>{beside}</span>
+              </>
+            ))}
           </p>
         </div>
         <div className="relative [--gap:36px] max-[880px]:min-h-[590px] min-[880px]:py-[34px]">
@@ -119,6 +125,7 @@ const BARS = [8, 14, 18, 11, 16, 9, 13];
 
 /** The timer as in a session. Its words grow with it. */
 function Timer() {
+  const t = useTexts();
   const small = "text-[clamp(12px,4.6cqw,22px)] leading-[1.45] text-ink-muted";
   return (
     <div className="@container relative grid aspect-square w-[300px] place-items-center min-[880px]:w-[clamp(400px,38cqw,600px)]">
@@ -126,9 +133,9 @@ function Timer() {
       <Globe gone={0.44} level={1} className="inset-[5.4%]" />
       <TimeRing gone={1 - SESSION.part} />
       <div className="relative text-center">
-        <div className={small}>Pomodoro</div>
+        <div className={small}>{t.timer.types.focus}</div>
         <div className="text-[20cqw] leading-none font-semibold tracking-[-0.03em]">{SESSION.left}</div>
-        <div className={small}>Phiên 2/4</div>
+        <div className={small}>{t.timer.position(2, 4)}</div>
         <div className="mt-[2.6cqw] flex flex-col items-center gap-0.5">
           <span aria-hidden="true" className="flex h-[6.6cqw] items-center gap-[1.1cqw]">
             {BARS.map((height, i) => (
@@ -147,6 +154,7 @@ function Timer() {
 }
 
 export function Focus() {
+  const t = useTexts();
   const device = useIsPhone() ? "phone" : "computer";
   return (
     <section className="relative overflow-hidden bg-(--sky) pt-[66px] pb-[84px] min-[880px]:pt-[118px] min-[880px]:pb-[158px]">
@@ -166,12 +174,12 @@ export function Focus() {
           <Timer />
         </div>
         <div className="flex max-w-[520px] flex-col gap-3.5 min-[880px]:gap-5">
-          <h2 className={h2}>Biết khi nào nên nhắn</h2>
-          <p className={p}>Linh bấm giờ làm báo cáo, máy của bạn hiện đồng hồ đang đếm và việc Linh đang làm. Hết phiên rồi hẵng nhắn.</p>
+          <h2 className={h2}>{t.landing.focus.title}</h2>
+          <p className={p}>{t.landing.focus.words}</p>
           <div className="day my-1 flex flex-col gap-2.5 rounded-[18px] bg-paper p-3 min-[880px]:my-1.5 min-[880px]:gap-3 min-[880px]:p-3.5">
             <PartnerNow />
           </div>
-          <p className={p}>Trong phiên có nhạc không lời, hết giờ có một tiếng chuông nhẹ.</p>
+          <p className={p}>{t.landing.focus.music}</p>
         </div>
       </div>
     </section>
@@ -202,6 +210,7 @@ function OnCircle({ title, words, className, children, picture }: { title: strin
 
 /** On the logo, as large as the page. */
 export function Both() {
+  const t = useTexts();
   return (
     <section className="relative overflow-hidden max-[880px]:h-[1090px] min-[880px]:pt-10 min-[880px]:pb-[150px]">
       <div className={computer}>
@@ -213,19 +222,19 @@ export function Both() {
           <Pair apart={0.78} bare />
         </div>
         <OnCircle
-          title="Giữ lửa mỗi ngày"
-          words="Mỗi thói quen có một ngọn lửa. Chuỗi ngày càng dài, lửa cháy càng mạnh."
+          title={t.landing.streaks.title}
+          words={t.landing.streaks.words}
           className="text-on-accent-2 max-[880px]:top-[274px] max-[880px]:left-[max(16px,50%-167px)] min-[880px]:left-[9.6%]"
           picture={
             <div
               role="img"
-              aria-label="Ngọn lửa sau 3, 12 và 40 ngày"
+              aria-label={t.landing.streaks.flames}
               className="mb-1.5 flex items-end gap-[26px] text-[14px] font-semibold [--spark:var(--ink)] min-[880px]:mb-2 min-[880px]:gap-[clamp(26px,2.6cqw,44px)] min-[880px]:text-[15px] snowy:[--spark:var(--accent)]"
             >
               {FLAMES.map(({ days, size }) => (
                 <span key={days} className="flex flex-col items-center gap-[7px] min-[880px]:gap-2">
                   <Flame streak={days} done className={size} />
-                  {days} ngày
+                  {t.dates.days(days)}
                 </span>
               ))}
             </div>
@@ -234,8 +243,8 @@ export function Both() {
           <SampleHabit />
         </OnCircle>
         <OnCircle
-          title="Tuần này ai chăm hơn?"
-          words="Bật So sánh là thấy số việc hai đứa làm xong mỗi ngày, cạnh nhau."
+          title={t.landing.week.title}
+          words={t.landing.week.words}
           className="text-on-accent max-[880px]:top-[784px] max-[880px]:left-[max(16px,50%-151px)] min-[880px]:left-[59.4%]"
         >
           <SampleWeek />
@@ -256,12 +265,12 @@ const CODE = "K7M2QX";
 const DROP = 58;
 
 /** On a wire, one beside the other. Each is as high as a ball: 150 px. */
-const HANGING: ReactNode[] = [
+const hanging = ({ landing: { end } }: Texts): ReactNode[] => [
   <span key="you" className="relative grid size-[150px] place-items-center text-[21px] font-bold text-on-accent">
     <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible">
       <Ball fill="var(--accent)" string={DROP / 1.5} />
     </svg>
-    <span className="relative">Bạn</span>
+    <span className="relative">{end.you}</span>
   </span>,
   // A board on two strings.
   <span key="code" className="relative block">
@@ -282,15 +291,15 @@ const HANGING: ReactNode[] = [
   </span>,
   <span key="pair" className="relative block h-[150px] w-[258px] text-center text-[18px] leading-[1.2] font-bold">
     <Pair apart={0.72} heart={1.5} string={(DROP + 2) / 1.5} />
-    <span className="absolute inset-y-0 left-[5%] grid w-[33%] place-items-center text-on-accent-2">Người ấy</span>
-    <span className="absolute inset-y-0 right-[5%] grid w-[33%] place-items-center text-on-accent">Bạn</span>
+    <span className="absolute inset-y-0 left-[5%] grid w-[33%] place-items-center text-on-accent-2">{end.partner}</span>
+    <span className="absolute inset-y-0 right-[5%] grid w-[33%] place-items-center text-on-accent">{end.you}</span>
   </span>,
 ];
 
 /** The same on one string, one under the other: 108 px wide. */
-const ON_STRING: ReactNode[] = [
+const onString = ({ landing: { end } }: Texts): ReactNode[] => [
   <SmallBall key="you" fill="var(--accent)" className="text-[18px] text-on-accent">
-    Bạn
+    {end.you}
   </SmallBall>,
   <SmallBall key="code" fill="var(--cream)" className="text-[21px] text-(--sky)">
     {CODE.slice(0, 3)}
@@ -312,14 +321,9 @@ function SmallBall({ fill, className, children }: { fill: string; className: str
   );
 }
 
-const STEPS = [
-  { title: "Đăng nhập bằng Google", words: "Lần đầu là có tài khoản luôn." },
-  { title: "Gửi mã cho người ấy", words: "Mã có 6 ký tự, dùng được 24 giờ." },
-  { title: "Người ấy nhập mã", words: "Thành một cặp, từ đó thấy ngày của nhau." },
-];
-
 /** `children`: the button, if there can be one. */
 export function End({ children }: { children: ReactNode }) {
+  const t = useTexts();
   const device = useIsPhone() ? "phone" : "computer";
   return (
     <section className="relative min-h-[900px] overflow-hidden min-[880px]:min-h-[1010px]">
@@ -337,28 +341,28 @@ export function End({ children }: { children: ReactNode }) {
       </AtNight>
       <div className="night relative mx-auto max-w-[430px] px-(--side) pt-[70px] min-[880px]:max-w-none min-[880px]:px-0 min-[880px]:pt-28">
         <h2 className="text-[36px] leading-[1.16] font-bold tracking-[-0.03em] text-balance min-[880px]:text-center min-[880px]:text-[clamp(42px,4.2cqw,64px)] min-[880px]:leading-[1.14]">
-          Hai người, một mã
+          {t.landing.end.title}
         </h2>
         <ol className="relative mt-1.5 flex flex-col gap-12 pt-10 max-[880px]:h-[488px] max-[880px]:pl-5 min-[880px]:mt-11 min-[880px]:mb-[52px] min-[880px]:flex-row min-[880px]:gap-0 min-[880px]:pt-0">
           <svg aria-hidden="true" viewBox="-40 0 80 382" width={80} height={382} fill="none" stroke="var(--accent-2)" strokeWidth={1.5} strokeLinejoin="round" className={`absolute top-0 left-[34px] ${phone}`}>
             <path d="M0 0V338M-26 366L0 338L26 366" />
           </svg>
-          {STEPS.map(({ title, words }, i) => (
+          {t.landing.end.steps.map(({ title, words }, i) => (
             <li
-              key={title}
+              key={i}
               className="relative flex h-[108px] flex-none items-center gap-[22px] min-[880px]:h-auto min-[880px]:min-w-0 min-[880px]:flex-1 min-[880px]:flex-col min-[880px]:gap-6 min-[880px]:px-[clamp(12px,1.6cqw,28px)] min-[880px]:pt-20 min-[880px]:text-center"
             >
               <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" className={`absolute top-0 left-0 h-10 w-full overflow-visible ${computer}`}>
                 <path d="M0 2Q50 42 100 2" fill="none" stroke="color-mix(in srgb, var(--cream) 45%, var(--sky))" strokeWidth={2} vectorEffect="non-scaling-stroke" />
               </svg>
               <span aria-hidden="true" className={`grid h-[150px] origin-top place-items-center max-[1001px]:scale-[0.84] ${computer}`}>
-                {HANGING[i]}
+                {hanging(t)[i]}
               </span>
               <span aria-hidden="true" className={`flex-none ${phone}`}>
-                {ON_STRING[i]}
+                {onString(t)[i]}
               </span>
               <span className="-mr-2 flex flex-col gap-[3px] min-[880px]:mr-0 min-[880px]:gap-1">
-                <b className="text-[17px] leading-[1.3] tracking-[-0.02em] min-[880px]:text-[21px] min-[880px]:tracking-[-0.01em]">{title}</b>
+                <b className="text-[17px] leading-[1.3] tracking-[-0.02em] text-balance min-[880px]:text-[21px] min-[880px]:tracking-[-0.01em]">{title}</b>
                 <span className="text-[15px] leading-[1.45] text-balance min-[880px]:text-[17px] min-[880px]:leading-normal">{words}</span>
               </span>
             </li>

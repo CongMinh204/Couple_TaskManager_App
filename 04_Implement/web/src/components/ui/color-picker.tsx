@@ -5,19 +5,21 @@ import { labelColor } from "@/components/tasks/task-format";
 import { colorNames } from "@/constants/colors";
 import { DEFAULT_PALETTE } from "@/constants/palettes";
 import { useSettings } from "@/hooks/use-account";
+import { useTexts } from "@/i18n/use-texts";
 import { LABEL_COLORS, type LabelColor } from "@/shared/label-schema";
 
 /** "Màu" of a label or a habit (boards "Sửa nhãn"): ten swatches in two rows, the name of the picked one at the top. */
 export function ColorPicker({ value, onChange }: { value: LabelColor; onChange: (color: LabelColor) => void }) {
-  const names = colorNames(useSettings().data?.settings.palette ?? DEFAULT_PALETTE);
+  const t = useTexts();
+  const names = colorNames(t, useSettings().data?.settings.palette ?? DEFAULT_PALETTE);
   const name = useId();
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between text-[13px] font-semibold">
-        <span className="text-ink-muted">Màu</span>
+        <span className="text-ink-muted">{t.fields.color}</span>
         <span>{names[value]}</span>
       </div>
-      <div role="radiogroup" aria-label="Màu" className="grid grid-cols-5 gap-y-3.5">
+      <div role="radiogroup" aria-label={t.fields.color} className="grid grid-cols-5 gap-y-3.5">
         {LABEL_COLORS.map((color) => (
           <label key={color} className="relative grid cursor-pointer place-items-center">
             <input

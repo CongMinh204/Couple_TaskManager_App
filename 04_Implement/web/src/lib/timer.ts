@@ -102,11 +102,6 @@ export function focusTotals(sessions: Pick<TimerSessionDto, "type" | "minutes">[
   return { minutes: focus.reduce((sum, s) => sum + s.minutes, 0), count: focus.length };
 }
 
-/** "0g 50p" */
-export function hoursMinutes(minutes: number): string {
-  return `${Math.floor(minutes / 60)}g ${minutes % 60}p`;
-}
-
 /** The day, week or month that contains `date`, or the one `back` periods before it. */
 export function periodRange(period: HistoryPeriod, date: string, weekStart: number, back = 0): { from: string; to: string } {
   if (period === "week") return weekRange(addDays(date, -7 * back), weekStart);

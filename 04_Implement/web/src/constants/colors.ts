@@ -1,16 +1,9 @@
 import { shownPalette, type Palette } from "@/constants/palettes";
+import type { Texts } from "@/i18n/vi";
 import type { LabelColor } from "@/shared/label-schema";
 
-type Names = Record<LabelColor, string>;
-
-/** The six that every palette calls the same, each in a shade of its own (`--label-…` in globals.css). */
-const OTHERS = { orange: "Cam", pink: "Hồng", purple: "Tím", blue: "Xanh dương", green: "Xanh lá", brown: "Nâu" };
-
-const NAMES: Partial<Record<Palette, Names>> & { snowy: Names } = {
-  snowy: { "accent-2": "Vàng", accent: "Đỏ", muted: "Nhạt", ink: "Xanh thông", ...OTHERS },
-  knit: { "accent-2": "Vàng", accent: "Xanh thông", muted: "Nhạt", ink: "Đỏ rượu", ...OTHERS },
-  yule: { "accent-2": "Đỏ san hô", accent: "Vàng", muted: "Nhạt", ink: "Kem", ...OTHERS },
-};
-
-/** What the colours are called on the screen of a saved palette. */
-export const colorNames = (saved: Palette): Names => NAMES[shownPalette(saved)] ?? NAMES.snowy;
+/** What the label colours are called on the screen of a saved palette. */
+export function colorNames({ colors }: Texts, saved: Palette): Record<LabelColor, string> {
+  const shown = shownPalette(saved);
+  return shown in colors ? colors[shown as keyof typeof colors] : colors.snowy;
+}

@@ -9,11 +9,12 @@ import { Icon, type IconName } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/ui/time-field";
-import { LEAD_OPTIONS } from "@/components/settings/settings-options";
-import { message } from "@/constants/messages";
+import { leadOptions } from "@/components/settings/settings-options";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCreateTask, useLabels, useUpdateTask } from "@/hooks/use-tasks";
+import { named } from "@/i18n/named";
+import { useTexts } from "@/i18n/use-texts";
 import { addMonths } from "@/lib/calendar";
 import { localDate } from "@/lib/task-groups";
 import type { DeleteScope, Priority, RepeatType, TaskDto } from "@/server/dtos/task";
@@ -21,7 +22,7 @@ import { ApiClientError } from "@/services/api-client";
 import { createTaskSchema, TASK_LIMITS, type CreateTaskRequest } from "@/shared/task-schema";
 import { SubtaskFields, type SubtaskRow } from "./subtask-fields";
 import { PriorityBars } from "./task-bits";
-import { clock, labelStroke, numericDate, PRIORITY_LABELS, REPEAT_LABELS } from "./task-format";
+import { clock, labelStroke } from "./task-format";
 
 interface FormState {
   title: string;
@@ -68,24 +69,24 @@ export function emptyForm(dueDate: string, defaultLead: number | null, now: Date
   };
 }
 
-export function formFromTask(t: TaskDto, viewerTz: string): FormState {
-  const r = t.recurrence;
+export function formFromTask(task: TaskDto, viewerTz: string): FormState {
+  const r = task.recurrence;
   return {
-    title: t.title,
-    notes: t.notes ?? "",
-    dueDate: t.dueDate,
-    isAllDay: t.isAllDay,
-    startTime: t.startAt ? clock(t.startAt, viewerTz) : "09:00",
-    endTime: t.endAt ? clock(t.endAt, viewerTz) : "10:00",
-    lead: t.leadMinutes === null ? "" : String(t.leadMinutes),
+    title: task.title,
+    notes: task.notes ?? "",
+    dueDate: task.dueDate,
+    isAllDay: task.isAllDay,
+    startTime: task.startAt ? clock(task.startAt, viewerTz) : "09:00",
+    endTime: task.endAt ? clock(task.endAt, viewerTz) : "10:00",
+    lead: task.leadMinutes === null ? "" : String(task.leadMinutes),
     repeat: r?.type ?? "",
     repeatEnd: r?.endDate ? "date" : r?.count ? "count" : "never",
     endDate: r?.endDate ?? "",
     count: String(r?.count ?? 5),
-    priority: t.priority,
-    labelId: t.label?.id ?? null,
-    isPrivate: t.isPrivate,
-    subtasks: t.subtasks.map((s) => ({ key: s.id, id: s.id, title: s.title, isDone: s.isDone })),
+    priority: task.priority,
+    labelId: task.label?.id ?? null,
+    isPrivate: task.isPrivate,
+    subtasks: task.subtasks.map((s) => ({ key: s.id, id: s.id, title: s.title, isDone: s.isDone })),
   };
 }
 
@@ -118,11 +119,7 @@ export function endOn(f: FormState, repeatEnd: FormState["repeatEnd"]): FormStat
 }
 
 const REPEATS = ["", "daily", "weekly", "monthly"] as const;
-const REPEAT_ENDS = [
-  { value: "never", label: "Không bao giờ" },
-  { value: "date", label: "Đến ngày" },
-  { value: "count", label: "Sau số lần" },
-];
+const REPEAT_ENDS = ["never", "date", "count"] as const;
 
 const caption = "text-[13px] font-semibold text-ink-muted";
 const errorCls = "text-[13px] font-medium text-danger";
@@ -154,6 +151,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /** SC-05 Add / Edit Task (UC-05, UC-06): the same fields everywhere, in two columns on computers. */
 export function TaskForm({ initial, task, onClose }: { initial: FormState; task?: TaskDto; onClose: () => void }) {
+  const t = useTexts();
   const wide = useMediaQuery("(min-width: 880px)");
   const [f, setF] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -181,9 +179,9 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     for (const issue of parsed.error.issues) {
       const key = String(issue.path[0]);
       if (e[key]) continue;
-      if (key === "title") e[key] = message("MSG02", { field: "tên việc" });
-      else if (key === "recurrence") e[key] = `Ngày kết thúc phải từ ${numericDate(f.dueDate)} trở đi.`;
-      else e[key] = issue.message === "MSG03" ? message("MSG03") : "Giá trị chưa hợp lệ.";
+      if (key === "title") e[key] = t.messages.MSG02.task;
+      else if (key === "recurrence") e[key] = t.tasks.form.endTooEarly(t.dates.numeric(f.dueDate));
+      else e[key] = issue.message === "MSG03" ? t.messages.MSG03 : t.tasks.form.wrongValue;
     }
     setErrors(e);
     return null;
@@ -191,14 +189,14 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
 
   function onError(err: unknown) {
     const invalid = err instanceof ApiClientError && err.error.status === 400;
-    setErrors({ form: invalid ? "Giá trị chưa hợp lệ, vui lòng kiểm tra lại." : message("MSG04") });
+    setErrors({ form: invalid ? t.tasks.form.wrongValues : t.messages.MSG04 });
   }
 
   function save(scope?: DeleteScope) {
     const body = validate();
     if (!body) return;
     if (!navigator.onLine) {
-      setErrors({ form: message("MSG04") });
+      setErrors({ form: t.messages.MSG04 });
       return;
     }
     if (!task) {
@@ -224,7 +222,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
   const name = (
     <div>
       <label className="flex flex-col gap-1">
-        <span className={caption}>Tên việc *</span>
+        <span className={caption}>{t.tasks.form.name}</span>
         <input
           ref={titleRef}
           autoComplete="off"
@@ -241,11 +239,11 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
   );
   const notes = (
     <label className="flex flex-col gap-1 min-[880px]:flex-1">
-      <span className={caption}>Ghi chú</span>
+      <span className={caption}>{t.tasks.notes}</span>
       <textarea
         value={f.notes}
         maxLength={TASK_LIMITS.notes}
-        placeholder="Thêm ghi chú"
+        placeholder={t.tasks.form.addNotes}
         onChange={(e) => set("notes", e.target.value)}
         // On computers it is as high as the other column leaves room for.
         className="box-content h-14 resize-none placeholder:text-ink-muted rounded-lg border border-outline bg-surface px-3 py-2.5 outline-none focus:border-ink min-[880px]:h-auto min-[880px]:min-h-12 min-[880px]:flex-1"
@@ -253,16 +251,16 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     </label>
   );
   const subtasks = (
-    <Section title="Việc con">
+    <Section title={t.tasks.subtasks}>
       <SubtaskFields rows={f.subtasks} onChange={(rows) => set("subtasks", rows)} />
     </Section>
   );
   const timePill = `${pill} ${errors.startTime || errors.endTime ? "border-danger" : "border-outline"}`;
   const when = (
     <div className={`overflow-hidden ${box}`}>
-      <Row icon="calendar" label="Ngày">
+      <Row icon="calendar" label={t.tasks.form.date}>
         <DateField
-          label="Ngày"
+          label={t.tasks.form.date}
           value={f.dueDate}
           today={today}
           weekStart={weekStart}
@@ -270,24 +268,24 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           className={`${pill} border-outline`}
         />
       </Row>
-      <Row icon="sun" label="Cả ngày">
-        <Switch label="Cả ngày" checked={f.isAllDay} onChange={(v) => set("isAllDay", v)} />
+      <Row icon="sun" label={t.tasks.allDay}>
+        <Switch label={t.tasks.allDay} checked={f.isAllDay} onChange={(v) => set("isAllDay", v)} />
       </Row>
       {!f.isAllDay && (
-        <Row icon="clock" label="Giờ">
-          <TimeField label="Bắt đầu" value={f.startTime} onChange={(v) => set("startTime", v)} className={timePill} />
+        <Row icon="clock" label={t.tasks.form.time}>
+          <TimeField label={t.tasks.form.start} value={f.startTime} onChange={(v) => set("startTime", v)} className={timePill} />
           –
-          <TimeField label="Kết thúc" value={f.endTime} onChange={(v) => set("endTime", v)} className={timePill} />
+          <TimeField label={t.tasks.form.end} value={f.endTime} onChange={(v) => set("endTime", v)} className={timePill} />
         </Row>
       )}
       {(errors.endTime ?? errors.startTime) && (
         <p role="alert" className={`px-3 pb-2.5 text-right ${errorCls}`}>{errors.endTime ?? errors.startTime}</p>
       )}
-      <Row icon="bell" label="Nhắc trước">
+      <Row icon="bell" label={t.tasks.lead}>
         <SelectField
-          label="Nhắc trước"
+          label={t.tasks.lead}
           value={f.lead}
-          options={LEAD_OPTIONS}
+          options={leadOptions(t)}
           onChange={(v) => set("lead", v)}
           className={`${pill} border-outline`}
         />
@@ -295,27 +293,27 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     </div>
   );
   const repeat = (
-    <Section title="Lặp lại">
+    <Section title={t.tasks.repeat}>
       <ChipGroup
-        label="Lặp lại"
+        label={t.tasks.repeat}
         value={f.repeat}
         onChange={(v) => set("repeat", v)}
-        options={REPEATS.map((r) => ({ value: r, label: r ? REPEAT_LABELS[r] : "Không lặp" }))}
+        options={REPEATS.map((r) => ({ value: r, label: t.tasks.repeats[r || "none"] }))}
       />
       {f.repeat && (
         <div className="mt-2.5">
-          <Row alone icon="repeat" label={<span className="whitespace-nowrap">Kết thúc</span>}>
+          <Row alone icon="repeat" label={<span className="whitespace-nowrap">{t.tasks.form.repeatEnds}</span>}>
             <span className="flex flex-wrap justify-end gap-2">
               <SelectField
-                label="Kết thúc lặp"
+                label={t.tasks.form.repeatEnd}
                 value={f.repeatEnd}
-                options={REPEAT_ENDS}
+                options={named(REPEAT_ENDS, t.tasks.form.ends)}
                 onChange={(v) => setF((s) => endOn(s, v as FormState["repeatEnd"]))}
                 className={`${pill} border-outline`}
               />
               {f.repeatEnd === "date" && (
                 <DateField
-                  label="Lặp đến ngày"
+                  label={t.tasks.form.lastDay}
                   value={f.endDate}
                   today={today}
                   weekStart={weekStart}
@@ -326,7 +324,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
               {f.repeatEnd === "count" && (
                 <label className={`${pill} cursor-text border-outline focus-within:border-ink`}>
                   <input
-                    aria-label="Số lần lặp"
+                    aria-label={t.tasks.form.times}
                     inputMode="numeric"
                     autoComplete="off"
                     value={f.count}
@@ -336,7 +334,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
                     style={{ width: `${Math.max(f.count.length, 1)}ch` }}
                     className="bg-transparent text-right outline-none"
                   />{" "}
-                  lần
+                  {t.tasks.form.timeWord(Number(f.count))}
                 </label>
               )}
             </span>
@@ -347,27 +345,27 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     </Section>
   );
   const priority = (
-    <Section title="Ưu tiên">
+    <Section title={t.tasks.priority}>
       <ChipGroup
-        label="Ưu tiên"
+        label={t.tasks.priority}
         value={f.priority}
         onChange={(v) => set("priority", v)}
         options={(["high", "medium", "low"] as const).map((p) => ({
           value: p,
-          label: PRIORITY_LABELS[p],
+          label: t.tasks.priorities[p],
           icon: () => <PriorityBars priority={p} />,
         }))}
       />
     </Section>
   );
   const label = (
-    <Section title="Nhãn">
+    <Section title={t.tasks.label}>
       <ChipGroup
-        label="Nhãn"
+        label={t.tasks.label}
         value={f.labelId ?? ""}
         onChange={(v) => set("labelId", v || null)}
         options={[
-          { value: "", label: "Không có" },
+          { value: "", label: t.tasks.noLabel },
           ...(labels.data ?? []).map((l) => ({
             value: l.id,
             label: l.name,
@@ -385,19 +383,19 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       icon="lock"
       label={
         <>
-          Riêng tư
-          <span className="block text-[12px] text-ink-muted">Người ấy sẽ không thấy việc này</span>
+          {t.tasks.private}
+          <span className="block text-[12px] text-ink-muted">{t.tasks.privateHint}</span>
         </>
       }
     >
-      <Switch label="Riêng tư" checked={f.isPrivate} onChange={(v) => set("isPrivate", v)} />
+      <Switch label={t.tasks.private} checked={f.isPrivate} onChange={(v) => set("isPrivate", v)} />
     </Row>
   );
   const column = "flex min-w-0 flex-col gap-3.5";
 
   return (
     <FormDialog
-      title={task ? "Sửa việc" : "Thêm việc"}
+      title={task ? t.tasks.edit : t.tasks.add}
       width="min-[880px]:w-[920px]"
       saving={create.isPending || update.isPending}
       onClose={onClose}
@@ -433,13 +431,13 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       )}
 
       <ConfirmDialog open={askScope} onClose={() => setAskScope(false)}>
-        <h3 className="text-[17px] font-bold">Sửa việc lặp lại</h3>
+        <h3 className="text-[17px] font-bold">{t.tasks.form.editRepeating}</h3>
         <Button variant="secondary" onClick={() => (setAskScope(false), save("this"))}>
-          Chỉ lần này
+          {t.messages.MSG06.once}
         </Button>
-        <Button onClick={() => (setAskScope(false), save("series"))}>Cả chuỗi</Button>
+        <Button onClick={() => (setAskScope(false), save("series"))}>{t.messages.MSG06.series}</Button>
         <button type="button" className="h-10 text-sm font-semibold text-ink-muted" onClick={() => setAskScope(false)}>
-          Hủy
+          {t.common.cancel}
         </button>
       </ConfirmDialog>
     </FormDialog>

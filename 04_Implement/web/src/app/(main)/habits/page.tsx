@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
 import { HabitListScreen } from "@/components/habits/habit-list-screen";
-
-export const metadata: Metadata = { title: "Thói quen · Cúp pồ" };
+import { PageTitle } from "@/components/ui/page-title";
 
 export default function Page() {
-  return <HabitListScreen />;
+  return (
+    <>
+      <PageTitle of="habits" />
+      <HabitListScreen />
+    </>
+  );
 }

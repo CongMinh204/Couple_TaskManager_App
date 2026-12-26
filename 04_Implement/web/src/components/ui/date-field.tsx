@@ -1,8 +1,8 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { longDate, numericDate } from "@/components/tasks/task-format";
-import { monthTitle, sixWeeks, weekdayHeaders } from "@/lib/calendar";
+import { useTexts } from "@/i18n/use-texts";
+import { sixWeeks, weekdayHeaders } from "@/lib/calendar";
 import { Icon } from "./icons";
 import { PickerField } from "./picker-field";
 import { focusDay, useDayCursor } from "./use-day-cursor";
@@ -18,6 +18,7 @@ function DatePicker({
   weekStart: number;
   onPick: (date: string) => void;
 }) {
+  const t = useTexts();
   const { cursor, goBy, gridRef, onKeyDown } = useDayCursor(value, weekStart);
   useLayoutEffect(() => focusDay(gridRef.current, value), [gridRef, value]);
   const arrow = "grid size-10 place-items-center rounded-lg hover:bg-track min-[880px]:size-9";
@@ -25,24 +26,24 @@ function DatePicker({
   return (
     <>
       <div className="flex items-center">
-        <button type="button" aria-label="Tháng trước" onClick={() => goBy(-1)} className={arrow}>
+        <button type="button" aria-label={t.dates.previousMonth} onClick={() => goBy(-1)} className={arrow}>
           <Icon name="back" size={18} />
         </button>
         <b aria-live="polite" className="flex-1 text-center">
-          {monthTitle(cursor)}
+          {t.dates.month(cursor)}
         </b>
-        <button type="button" aria-label="Tháng sau" onClick={() => goBy(1)} className={arrow}>
+        <button type="button" aria-label={t.dates.nextMonth} onClick={() => goBy(1)} className={arrow}>
           <Icon name="chevron" size={18} />
         </button>
       </div>
       <div
         ref={gridRef}
         role="group"
-        aria-label={monthTitle(cursor)}
+        aria-label={t.dates.month(cursor)}
         onKeyDown={onKeyDown}
         className="grid grid-cols-[repeat(7,40px)] text-center min-[880px]:grid-cols-[repeat(7,36px)]"
       >
-        {weekdayHeaders(weekStart).map((h) => (
+        {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
           <span key={h} className="py-1.5 text-[12px] font-semibold text-ink-muted">
             {h}
           </span>
@@ -53,7 +54,7 @@ function DatePicker({
             type="button"
             data-date={d}
             tabIndex={d === cursor ? 0 : -1}
-            aria-label={longDate(d)}
+            aria-label={t.dates.long(d)}
             aria-pressed={d === value}
             aria-current={d === today ? "date" : undefined}
             onClick={() => onPick(d)}
@@ -72,7 +73,7 @@ function DatePicker({
         onClick={() => onPick(today)}
         className="mt-2 h-10 w-full rounded-lg bg-track text-[13px] font-semibold min-[880px]:h-9"
       >
-        Hôm nay
+        {t.common.today}
       </button>
     </>
   );
@@ -94,8 +95,9 @@ export function DateField({
   onChange: (date: string) => void;
   className: string;
 }) {
+  const t = useTexts();
   return (
-    <PickerField label={label} text={numericDate(value)} className={className}>
+    <PickerField label={label} text={t.dates.numeric(value)} className={className}>
       {(close) => (
         <DatePicker
           value={value}

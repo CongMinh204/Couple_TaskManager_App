@@ -1,10 +1,10 @@
 "use client";
 
 import { FormDialog } from "@/components/ui/dialog";
-import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useLeave } from "@/hooks/use-leave";
 import { useTask } from "@/hooks/use-tasks";
+import { useTexts } from "@/i18n/use-texts";
 import { localDate } from "@/lib/task-groups";
 import { emptyForm, formFromTask, TaskForm } from "./task-form";
 
@@ -26,13 +26,14 @@ export function NewTaskScreen({ date, fallback }: { date?: string; fallback?: st
 
 /** UC-06: only the owner edits. */
 export function EditTaskScreen({ id, fallback }: { id: string; fallback?: string }) {
+  const t = useTexts();
   const leave = useLeave(fallback);
   const session = useSession();
   const task = useTask(id);
   if (task.isError || (session.data && task.data && task.data.ownerId !== session.data.id)) {
     return (
-      <FormDialog title="Sửa việc" onClose={leave}>
-        <p className="py-6 text-center text-ink-muted">{task.isError ? "Việc này không còn nữa." : message("MSG18")}</p>
+      <FormDialog title={t.tasks.edit} onClose={leave}>
+        <p className="py-6 text-center text-ink-muted">{task.isError ? t.tasks.gone : t.messages.MSG18}</p>
       </FormDialog>
     );
   }

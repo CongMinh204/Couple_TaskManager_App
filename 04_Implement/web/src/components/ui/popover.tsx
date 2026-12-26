@@ -7,18 +7,19 @@ import { growFrom, shrink } from "@/lib/motion";
 const GAP = 6;
 const EDGE = 8;
 
-/** Under the field with the right edges in line, over it where there is no room, and always inside the window. */
-function place(field: HTMLElement, card: HTMLElement, [right, down]: readonly [number, number]) {
+/** Under the field with the edges at one `side` in line, over it where there is no room, and always inside the window. */
+function place(field: HTMLElement, card: HTMLElement, side: "left" | "right", least: number | undefined, [right, down]: readonly [number, number]) {
   const at = field.getBoundingClientRect();
   const windowWidth = document.documentElement.clientWidth;
   // Never narrower than before: a filtered list would pull its edge away from under the pointer.
-  card.style.minWidth = `${Math.min(Math.max(at.width, card.offsetWidth), windowWidth - 2 * EDGE)}px`;
+  card.style.minWidth = `${Math.min(Math.max(least ?? at.width, card.offsetWidth), windowWidth - 2 * EDGE)}px`;
   const { offsetWidth: width, offsetHeight: height } = card;
   const lowest = window.innerHeight - EDGE - height;
   const under = at.bottom + GAP + down;
   const over = at.top - GAP - height + down;
   card.style.top = `${under <= lowest ? under : over >= EDGE ? over : Math.max(EDGE, lowest)}px`;
-  card.style.left = `${Math.max(EDGE, Math.min(at.right, windowWidth - EDGE) - width) + right}px`;
+  const left = side === "left" ? at.left : at.right - width;
+  card.style.left = `${Math.max(EDGE, Math.min(left, windowWidth - EDGE - width)) + right}px`;
 }
 
 /** Scrolls the list around an item (its `relative` parent), and nothing else, until the item shows. */
@@ -41,6 +42,8 @@ export function Popover({
   field,
   label,
   look = "rounded-xl p-3",
+  side = "right",
+  minWidth,
   move: [right, down] = [0, 0],
   onClose,
   children,
@@ -50,6 +53,10 @@ export function Popover({
   label?: string;
   /** Corners of the card and the space inside it. */
   look?: string;
+  /** Where its edge is in line with the one of the field. */
+  side?: "left" | "right";
+  /** Pixels, for a field that is much wider than what the card shows. Otherwise it is at least as wide as its field. */
+  minWidth?: number;
   /** Pixels to the right and down from the usual place. */
   move?: readonly [number, number];
   onClose: (cancel: boolean) => void;
@@ -63,7 +70,7 @@ export function Popover({
     const anchor = field.current;
     if (!card || !anchor) return;
     const move = () => {
-      if (anchor.getClientRects().length) place(anchor, card, [right, down]);
+      if (anchor.getClientRects().length) place(anchor, card, side, minWidth, [right, down]);
       // The window has got so wide that the screen shows other controls instead.
       else close(false);
     };
@@ -80,7 +87,7 @@ export function Popover({
       window.removeEventListener("resize", move);
       window.removeEventListener("scroll", move, true);
     };
-  }, [field, right, down]);
+  }, [field, side, minWidth, right, down]);
 
   // After the card has its place.
   useLayoutEffect(() => {
@@ -98,7 +105,8 @@ export function Popover({
       if (!ref.current?.contains(at) && !field.current?.contains(at)) close(false);
     };
     const escape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      // Of two, a list and the menu that it is in, only the inner one.
+      if (e.key !== "Escape" || ref.current?.querySelector("[data-popover]")) return;
       // The form around the picker stays open.
       e.preventDefault();
       e.stopPropagation();
@@ -117,6 +125,7 @@ export function Popover({
   return (
     <div
       ref={ref}
+      data-popover
       role={label ? "dialog" : undefined}
       aria-label={label}
       // Pressing beside the buttons leaves the focus where the keys are read. It would go to the form and close this.

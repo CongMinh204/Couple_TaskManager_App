@@ -17,18 +17,9 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { useChange } from "@/hooks/use-motion";
 import { useCalendar } from "@/hooks/use-tasks";
 import { useViewing } from "@/hooks/use-viewing";
-import {
-  addDays,
-  addMonths,
-  bucketByDay,
-  monthRange,
-  monthTitle,
-  monthWeeks,
-  rangeTitle,
-  taskDay,
-  threeDays,
-  weekDays,
-} from "@/lib/calendar";
+import { named } from "@/i18n/named";
+import { useTexts } from "@/i18n/use-texts";
+import { addDays, addMonths, bucketByDay, monthRange, monthWeeks, taskDay, threeDays, weekDays } from "@/lib/calendar";
 import { dateParam } from "@/lib/dates";
 import { move } from "@/lib/motion";
 import { localDate } from "@/lib/task-groups";
@@ -40,13 +31,7 @@ import { TimeGrid } from "./time-grid";
 import { WideMonth } from "./wide-month";
 
 type View = "month" | "week" | "days";
-const VIEWS: { value: View; label: string }[] = [
-  { value: "month", label: "Tháng" },
-  { value: "week", label: "Tuần" },
-  { value: "days", label: "3 ngày" },
-];
-/** Names of one step back and forth. */
-const STEP: Record<View, string> = { month: "Tháng", week: "Tuần", days: "3 ngày" };
+const VIEWS: View[] = ["month", "week", "days"];
 /** Wider than the computer boards (1280), whose month would leave the rest of the window empty. */
 const WIDE = "(min-width: 1360px)";
 
@@ -58,7 +43,7 @@ function useCalendarPlace() {
   const params = useSearchParams();
   // Read once: a form open over the calendar has an address of its own.
   const [place, setPlace] = useState(() => ({
-    view: VIEWS.find((v) => v.value === params.get("view"))?.value ?? null,
+    view: VIEWS.find((v) => v === params.get("view")) ?? null,
     date: dateParam(params.get("date")) ?? null,
   }));
   const go = (to: Partial<{ view: View; date: string | null }>) => {
@@ -77,11 +62,12 @@ const todayButton = "inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px
 
 /** Shown until the account is known: it decides the time zone, and the device the layout. */
 export function CalendarLoading() {
+  const t = useTexts();
   return (
     <main className="px-[18px] pt-(--top) min-[880px]:px-9 min-[880px]:pt-7">
       <div className="night-top relative">
         <TitleSky className="-inset-x-[18px]" />
-        <h1 className={`${title} leading-[44px] min-[880px]:leading-[1.15]`}>Lịch</h1>
+        <h1 className={`${title} leading-[44px] min-[880px]:leading-[1.15]`}>{t.nav.calendar}</h1>
       </div>
     </main>
   );
@@ -93,6 +79,7 @@ export function CalendarLoading() {
  * On wide windows the month has the frame of the week and fills the window.
  */
 export function CalendarScreen() {
+  const t = useTexts();
   const session = useSession().data;
   const weekStart = useSettings().data?.settings.weekStart ?? 1;
   const phone = !useMediaQuery("(min-width: 880px)");
@@ -135,10 +122,11 @@ export function CalendarScreen() {
   if (!session) return <CalendarLoading />;
 
   const readOnly = viewing.readOnly || (calendar.data?.readOnly ?? false);
-  const tasks = (calendar.data?.tasks ?? []).filter((t) => !isHidden(t));
+  const tasks = (calendar.data?.tasks ?? []).filter((task) => !isHidden(task));
   const tasksByDay = bucketByDay(tasks, timeZone, from, to);
-  const open = tasks.find((t) => t.id === openId && taskDay(t, timeZone) >= from && taskDay(t, timeZone) <= to);
+  const open = tasks.find((task) => task.id === openId && taskDay(task, timeZone) >= from && taskDay(task, timeZone) <= to);
 
+  const views = named(VIEWS, t.calendar.views);
   const go = (to: Parameters<typeof place.go>[0]) => {
     if (to.view && to.view !== view) setBefore(view);
     setOpenId(undefined);
@@ -151,7 +139,7 @@ export function CalendarScreen() {
 
   const failed = calendar.isError && (
     <p role="alert" className="text-center text-[14px] text-danger">
-      Không tải được lịch.
+      {t.calendar.failed}
     </p>
   );
   const grid = (detail?: React.ReactNode) => (
@@ -212,17 +200,17 @@ export function CalendarScreen() {
       <main ref={screen} className="flex flex-col gap-3.5 px-[18px] pt-(--top) pb-8">
         <div className="night-top relative">
           <TitleSky className="-inset-x-[18px]" />
-          <h1 className={title}>Lịch</h1>
+          <h1 className={title}>{t.nav.calendar}</h1>
         </div>
         <ViewSwitch />
         <div className="flex items-center justify-between">
-          <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
+          <PillSwitch label={t.calendar.look} value={view} from={before} options={views} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
           <div className="flex items-center gap-0.5">
-            <button type="button" aria-label="Tháng trước" onClick={() => step(-1)} className={arrow}>
+            <button type="button" aria-label={t.calendar.previous.month} onClick={() => step(-1)} className={arrow}>
               <Icon name="back" />
             </button>
-            <b aria-live="polite" className="relative px-1 text-[15px] whitespace-nowrap">{monthTitle(day)}</b>
-            <button type="button" aria-label="Tháng sau" onClick={() => step(1)} className={arrow}>
+            <b aria-live="polite" className="relative px-1 text-[15px] whitespace-nowrap">{t.dates.shortMonth(day)}</b>
+            <button type="button" aria-label={t.calendar.next.month} onClick={() => step(1)} className={arrow}>
               <Icon name="chevron" />
             </button>
           </div>
@@ -238,23 +226,23 @@ export function CalendarScreen() {
     const card = "flex min-w-0 flex-[1_1_380px] flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-4";
     return (
       <main ref={screen} className="flex w-full max-w-[1112px] flex-col gap-4 px-9 pt-7 pb-12">
-        <h1 className={`${title} leading-[1.15]`}>Lịch</h1>
+        <h1 className={`${title} leading-[1.15]`}>{t.nav.calendar}</h1>
         <ViewSwitch />
         <div className="flex flex-wrap items-start gap-5">
-          <section aria-label="Tháng" className={card}>
+          <section aria-label={t.calendar.views.month} className={card}>
             <div className="flex items-center justify-between">
-              <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} />
+              <PillSwitch label={t.calendar.look} value={view} from={before} options={views.slice(0, 2)} onChange={(v) => go({ view: v })} />
               <button type="button" onClick={goToday} className={todayButton}>
                 <Icon name="calendar" size={16} />
-                Hôm nay
+                {t.common.today}
               </button>
             </div>
             <div className="flex items-center gap-0.5">
-              <button type="button" aria-label="Tháng trước" onClick={() => step(-1)}>
+              <button type="button" aria-label={t.calendar.previous.month} onClick={() => step(-1)}>
                 <Icon name="back" />
               </button>
-              <b aria-live="polite" className="flex-1 text-center text-[16px]">{monthTitle(day)}</b>
-              <button type="button" aria-label="Tháng sau" onClick={() => step(1)}>
+              <b aria-live="polite" className="flex-1 text-center text-[16px]">{t.dates.month(day)}</b>
+              <button type="button" aria-label={t.calendar.next.month} onClick={() => step(1)}>
                 <Icon name="chevron" />
               </button>
             </div>
@@ -277,7 +265,7 @@ export function CalendarScreen() {
           </SidebarExtra>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
+          <h1 className={`${title} flex-1 leading-[1.15]`}>{t.nav.calendar}</h1>
           <ViewPill compact />
           {!readOnly && (
             <Link
@@ -287,25 +275,25 @@ export function CalendarScreen() {
             >
               <SnowCap />
               <Icon name="plus" size={16} />
-              Thêm việc
+              {t.tasks.add}
             </Link>
           )}
         </div>
         <ViewNote />
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={goToday} className={todayButton}>
-            Hôm nay
+            {t.common.today}
           </button>
-          <button type="button" aria-label={`${STEP[view]} trước`} onClick={() => step(-1)} className={arrow}>
+          <button type="button" aria-label={t.calendar.previous[view]} onClick={() => step(-1)} className={arrow}>
             <Icon name="back" />
           </button>
-          <button type="button" aria-label={`${STEP[view]} sau`} onClick={() => step(1)} className={arrow}>
+          <button type="button" aria-label={t.calendar.next[view]} onClick={() => step(1)} className={arrow}>
             <Icon name="chevron" />
           </button>
           <b aria-live="polite" className="flex-1 text-[18px] whitespace-nowrap">
-            {view === "week" ? rangeTitle(from, to) : monthTitle(day)}
+            {view === "week" ? t.dates.range(from, to) : t.dates.month(day)}
           </b>
-          <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <PillSwitch label={t.calendar.look} value={view} from={before} options={views.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
         </div>
         {failed}
         {view === "week" ? (
@@ -330,23 +318,23 @@ export function CalendarScreen() {
       <div className="flex flex-col gap-2.5 px-3.5 pt-(--top) pb-2">
         <div className="night-top relative flex items-center">
           <TitleSky className="-inset-x-3.5" />
-          <h1 className={`${title} flex-1 leading-[1.15]`}>Lịch</h1>
+          <h1 className={`${title} flex-1 leading-[1.15]`}>{t.nav.calendar}</h1>
           <AccountMenu className="grid size-11 flex-none place-items-center" />
         </div>
         <ViewPill compact />
         <ViewNote />
         <div className="flex items-center justify-between">
-          <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <PillSwitch label={t.calendar.look} value={view} from={before} options={views} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
           <button type="button" onClick={goToday} className={todayButton}>
-            Hôm nay
+            {t.common.today}
           </button>
         </div>
         <div className="flex items-center">
-          <button type="button" aria-label={`${STEP[view]} trước`} onClick={() => step(-1)} className={arrow}>
+          <button type="button" aria-label={t.calendar.previous[view]} onClick={() => step(-1)} className={arrow}>
             <Icon name="back" />
           </button>
-          <b aria-live="polite" className="flex-1 text-center text-[16px]">{rangeTitle(from, to)}</b>
-          <button type="button" aria-label={`${STEP[view]} sau`} onClick={() => step(1)} className={arrow}>
+          <b aria-live="polite" className="flex-1 text-center text-[16px]">{t.dates.range(from, to)}</b>
+          <button type="button" aria-label={t.calendar.next[view]} onClick={() => step(1)} className={arrow}>
             <Icon name="chevron" />
           </button>
         </div>
@@ -356,7 +344,7 @@ export function CalendarScreen() {
 
       {summary ? (
         <section
-          aria-label="Chi tiết việc"
+          aria-label={t.tasks.details}
           className="rise fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)]"
         >
           {summary}
@@ -366,7 +354,7 @@ export function CalendarScreen() {
           <Link
             href={`/tasks/new?date=${day}`}
             scroll={false}
-            aria-label="Thêm việc"
+            aria-label={t.tasks.add}
             className="fixed right-[18px] bottom-[calc(var(--tab-bar)+10px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)]"
           >
             <SnowCap />

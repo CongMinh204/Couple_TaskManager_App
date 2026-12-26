@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { Language } from "@/i18n/languages";
 import type { PartnerDto, SessionUserDto } from "@/server/dtos/session";
 import { UnauthorizedError } from "@/shared/errors/app-errors";
 import { maskEmail } from "@/shared/invite-code";
@@ -22,9 +23,10 @@ export class ProfileService {
 
   /**
    * Creates the user row and default settings on the first sign-in (BR-02),
-   * with the browser's time zone. Safe to call again: existing rows are kept.
+   * with the browser's time zone and language. Safe to call again: existing rows are kept. Returns the language of the
+   * account.
    */
-  async bootstrapProfile(user: User, browserTimeZone: string | null): Promise<void> {
+  async bootstrapProfile(user: User, browserTimeZone: string | null, language: Language): Promise<Language> {
     const meta = user.user_metadata ?? {};
     const displayName =
       String(meta.full_name ?? meta.name ?? "").trim().slice(0, 100) || (user.email ?? "bạn").split("@")[0];
@@ -44,12 +46,12 @@ export class ProfileService {
       if (inserted.error && inserted.error.code !== "23505") throw inserted.error;
     }
 
-    const settings = await this.db.from("settings").select("user_id").eq("user_id", user.id).maybeSingle();
+    const settings = await this.db.from("settings").select("language").eq("user_id", user.id).maybeSingle<{ language: Language }>();
     if (settings.error) throw settings.error;
-    if (!settings.data) {
-      const created = await this.db.from("settings").insert({ user_id: user.id });
-      if (created.error && created.error.code !== "23505") throw created.error;
-    }
+    if (settings.data) return settings.data.language;
+    const created = await this.db.from("settings").insert({ user_id: user.id, language });
+    if (created.error && created.error.code !== "23505") throw created.error;
+    return language;
   }
 
   /** SessionUserDto of the caller and the partner (SDD 4.1.1 getSession). */

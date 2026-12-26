@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { LanguageField } from "@/components/ui/language-field";
 import { Menu } from "@/components/ui/menu";
 import { SwitchMark } from "@/components/ui/switch";
 import { Toast } from "@/components/ui/toast";
@@ -11,6 +12,8 @@ import { songsPlayed } from "@/constants/songs";
 import { useSession, useSettings, useSignOut, useUpdateSettings } from "@/hooks/use-account";
 import { usePalette } from "@/hooks/use-palette";
 import { openSettings } from "@/hooks/use-settings-place";
+import { LANGUAGES } from "@/i18n/languages";
+import { useTexts } from "@/i18n/use-texts";
 import { errorText } from "@/lib/error-text";
 import type { UpdateSettingsRequest } from "@/shared/settings-schema";
 
@@ -53,10 +56,11 @@ function Toggle({ icon, label, checked, onChange }: { icon: IconName; label: str
 const Line = () => <hr className="mx-3 my-1.5 border-hairline" />;
 
 /**
- * The menu behind the user's picture (boards "Bấm ảnh đại diện"): the photo, the palettes, the switches that are used
- * much, and the way to Settings. `sidebar`: at the bottom of it, with the menu over the button.
+ * The menu behind the user's picture (boards "Bấm ảnh đại diện"): the photo, the palettes, the language, the switches
+ * that are used much, and the way to Settings. `sidebar`: at the bottom of it, with the menu over the button.
  */
 export function AccountMenu({ sidebar = false, className, children }: { sidebar?: boolean; className: string; children?: ReactNode }) {
+  const t = useTexts();
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState<string>();
@@ -65,14 +69,14 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
   const palette = usePalette();
   const signOut = useSignOut();
   const { mutate } = useUpdateSettings();
-  const update = (patch: UpdateSettingsRequest) => mutate(patch, { onError: (e) => setSaid(errorText(e)) });
+  const update = (patch: UpdateSettingsRequest) => mutate(patch, { onError: (e) => setSaid(errorText(t, e)) });
 
   return (
     <>
       <button
         ref={button}
         type="button"
-        aria-label="Mở menu tài khoản"
+        aria-label={t.account.open}
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={signOut.isPending}
@@ -84,7 +88,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
       {open && me && (
         <Menu
           field={button}
-          label="Tài khoản"
+          label={t.account.title}
           look="rounded-2xl p-2 max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain"
           width="w-[312px] max-w-[calc(100vw-32px)]"
           move={sidebar ? [3, 0] : [3, -6]}
@@ -94,7 +98,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
             <button
               type="button"
               role="menuitem"
-              aria-label="Đổi ảnh đại diện"
+              aria-label={t.account.changePhoto}
               onClick={() => openSettings("account", "photo")}
               className="relative mt-1 flex-none rounded-full transition-[scale] active:scale-[0.92]"
             >
@@ -110,15 +114,15 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
           </div>
           <div className="flex min-h-11 items-center gap-3 px-3">
             <Icon name="palette" size={19} />
-            <span className="flex-1 text-[14px] font-medium">Bộ màu</span>
-            <span role="group" aria-label="Bộ màu" className="flex gap-3 pr-1">
+            <span className="flex-1 text-[14px] font-medium">{t.settings.palette}</span>
+            <span role="group" aria-label={t.settings.palette} className="flex gap-3 pr-1">
               {SHOWN_PALETTES.map((key) => (
                 <button
                   key={key}
                   type="button"
                   role="menuitemradio"
                   aria-checked={key === palette}
-                  aria-label={PALETTES[key].label}
+                  aria-label={t.palettes[key]}
                   onClick={() => update({ palette: key })}
                   style={{ background: `linear-gradient(135deg, ${PALETTES[key].colors[0]} 50%, ${PALETTES[key].colors[1]} 50%)` }}
                   // The dot is small: a press a little beside it counts too.
@@ -127,23 +131,34 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
               ))}
             </span>
           </div>
+          <LanguageField
+            inMenu
+            value={t.language}
+            onChange={(language) => update({ language })}
+            className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985] aria-expanded:bg-track"
+            after={<Icon name="down" size={16} className="-ml-1.5 text-ink-muted" />}
+          >
+            <Icon name="globe" size={19} />
+            <span className="min-w-0 flex-1">{t.settings.language}</span>
+            <span className="text-[13px] font-normal text-ink-muted">{LANGUAGES[t.language].name}</span>
+          </LanguageField>
           <Line />
           {settings && (
             <>
               <Item
                 icon="note"
-                label="Danh sách nhạc"
-                note={`${songsPlayed(settings.skippedSongs)} bài`}
+                label={t.account.music}
+                note={t.account.songs(songsPlayed(settings.skippedSongs))}
                 opens
                 onClick={() => openSettings("timer", "songs")}
               />
               {isChristmas(palette) && (
-                <Toggle icon="snow" label="Tuyết rơi" checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />
+                <Toggle icon="snow" label={t.settings.snow} checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />
               )}
               {me.partner && (
                 <Toggle
                   icon="eye"
-                  label="Chia sẻ phiên đang chạy"
+                  label={t.settings.shareTimer}
                   checked={settings.shareTimer}
                   onChange={(shareTimer) => update({ shareTimer })}
                 />
@@ -151,15 +166,15 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
               <Line />
             </>
           )}
-          {!me.partner && <Item icon="people" label="Ghép cặp" onClick={() => openSettings("pairing")} />}
-          <Item icon="tag" label="Nhãn" onClick={() => openSettings("labels")} />
+          {!me.partner && <Item icon="people" label={t.settings.sections.pairing} onClick={() => openSettings("pairing")} />}
+          <Item icon="tag" label={t.settings.sections.labels} onClick={() => openSettings("labels")} />
           <Item
             icon="gear"
-            label="Tất cả cài đặt"
-            note={sidebar ? (isMac() ? "⌘," : "Ctrl+,") : undefined}
+            label={t.account.allSettings}
+            note={sidebar ? (isMac() ? "⌘," : `${t.account.ctrl}+,`) : undefined}
             onClick={() => openSettings()}
           />
-          <Item icon="signOut" label="Đăng xuất" onClick={() => signOut.mutate()} />
+          <Item icon="signOut" label={t.account.signOut} onClick={() => signOut.mutate()} />
         </Menu>
       )}
       {said && (

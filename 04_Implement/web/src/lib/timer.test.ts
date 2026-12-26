@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { vi } from "@/i18n/vi";
 import type { SessionType, TaskRefDto, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
 import {
   applyCommand,
@@ -6,7 +7,6 @@ import {
   cyclePosition,
   focusDone,
   focusTotals,
-  hoursMinutes,
   lapExtremes,
   nextType,
   periodRange,
@@ -55,7 +55,7 @@ describe("texts", () => {
     expect(stopwatchText(0)).toEqual(["00:00", ".00"]);
   });
   it("writes hours and minutes", () => {
-    expect([hoursMinutes(50), hoursMinutes(135)]).toEqual(["0g 50p", "2g 15p"]);
+    expect([vi.time.short(50), vi.time.short(135)]).toEqual(["0g 50p", "2g 15p"]);
   });
 });
 

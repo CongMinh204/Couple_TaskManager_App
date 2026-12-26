@@ -4,7 +4,6 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type Rea
 import { Icon, type IconName } from "@/components/ui/icons";
 import { CloseButton, Floating } from "@/components/ui/popup";
 import { Toast } from "@/components/ui/toast";
-import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useLeaving } from "@/hooks/use-leaving";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -21,6 +20,7 @@ import {
   type SettingsSection,
 } from "@/hooks/use-settings-place";
 import { useLabels } from "@/hooks/use-tasks";
+import { useTexts } from "@/i18n/use-texts";
 import { changePane, move } from "@/lib/motion";
 import { foldSearch } from "@/shared/search";
 import type { SessionUserDto, SettingsDto } from "@/server/dtos/session";
@@ -28,14 +28,14 @@ import { SettingGroups, type SettingGroup } from "./setting-row";
 import { SettingsPopup } from "./settings-popup";
 import { sectionHints, useSettingGroups } from "./use-setting-groups";
 
-const SECTIONS: Record<SettingsSection, { label: string; icon: IconName }> = {
-  account: { label: "Tài khoản", icon: "user" },
-  pairing: { label: "Ghép cặp", icon: "people" },
-  general: { label: "Chung", icon: "sliders" },
-  reminders: { label: "Nhắc nhở", icon: "bell" },
-  timer: { label: "Hẹn giờ", icon: "timer" },
-  labels: { label: "Nhãn", icon: "tag" },
-  data: { label: "Dữ liệu", icon: "download" },
+const ICONS: Record<SettingsSection, IconName> = {
+  account: "user",
+  pairing: "people",
+  general: "sliders",
+  reminders: "bell",
+  timer: "timer",
+  labels: "tag",
+  data: "download",
 };
 /** A line goes before these. */
 const NEW_GROUP: SettingsSection[] = ["general", "data"];
@@ -47,9 +47,9 @@ function matches(text: string, find: string): boolean {
 }
 
 /** Rows that match, under the names of their sections. All of a section or group whose name matches. */
-function search(all: Record<SettingsSection, SettingGroup[]>, find: string): SettingGroup[] {
+function search(all: Record<SettingsSection, SettingGroup[]>, names: Record<SettingsSection, string>, find: string): SettingGroup[] {
   return SETTINGS_SECTIONS.flatMap((section) => {
-    const { label } = SECTIONS[section];
+    const label = names[section];
     const found = all[section].map(({ title, rows, after }) => {
       const whole = matches(`${label}\n${title}`, find);
       return { rows: whole ? rows : rows.filter((r) => matches([r.title, r.detail, r.words].join("\n"), find)), after: whole && after };
@@ -107,15 +107,16 @@ function OpenSettings({
   section: SettingsSection | undefined;
   popup: string | undefined;
 }) {
+  const t = useTexts();
   const wide = useMediaQuery("(min-width: 880px)");
   const [said, setSaid] = useState<string>();
   const [find, setFind] = useState("");
   const groups = useSettingGroups(me, data, setSaid);
-  const hints = sectionHints(me, data, useLabels().data?.length);
+  const hints = sectionHints(t, me, data, useLabels().data?.length);
 
   const looking = wide && !!find.trim();
   const shown = section ?? (wide ? "account" : undefined);
-  const rows = looking ? search(groups, find) : shown && groups[shown];
+  const rows = looking ? search(groups, t.settings.sections, find) : shown && groups[shown];
   const line = (at: SettingsSection, look: string) => NEW_GROUP.includes(at) && <hr className={`border-hairline ${look}`} />;
 
   return (
@@ -123,15 +124,15 @@ function OpenSettings({
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {wide && (
           <nav
-            aria-label="Mục cài đặt"
+            aria-label={t.settings.list}
             className="relative flex w-[248px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-hairline px-3.5 py-4 text-[14px]"
           >
             <Mark at={looking ? "" : (shown ?? "")} />
             <label className="relative mb-3 flex h-[38px] flex-none items-center gap-2.5 rounded-[9px] bg-track px-[11px] text-ink-muted focus-within:shadow-[inset_0_0_0_1px_var(--ink)]">
               <Icon name="search" size={17} />
               <input
-                aria-label="Tìm cài đặt"
-                placeholder="Tìm cài đặt"
+                aria-label={t.settings.find}
+                placeholder={t.settings.find}
                 autoComplete="off"
                 value={find}
                 onChange={(e) => setFind(e.target.value)}
@@ -150,8 +151,8 @@ function OpenSettings({
                   }}
                   className="relative flex h-[38px] flex-none items-center gap-3 rounded-[9px] px-[11px] font-medium hover:bg-surface aria-[current=page]:font-semibold aria-[current=page]:hover:bg-transparent"
                 >
-                  <Icon name={SECTIONS[s].icon} size={18} />
-                  {SECTIONS[s].label}
+                  <Icon name={ICONS[s]} size={18} />
+                  {t.settings.sections[s]}
                 </button>
               </Fragment>
             ))}
@@ -164,16 +165,16 @@ function OpenSettings({
           className="flex min-w-0 flex-1 flex-col gap-[30px] overflow-y-auto overscroll-contain bg-paper px-[18px] pt-[18px] pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:gap-[34px] min-[880px]:px-7 min-[880px]:py-6"
         >
           {rows && <SettingGroups groups={rows} />}
-          {looking && !rows?.length && <p className="text-[14px] text-ink-muted">{message("MSG12")}</p>}
+          {looking && !rows?.length && <p className="text-[14px] text-ink-muted">{t.messages.MSG12}</p>}
           {!shown && (
-            <nav aria-label="Mục cài đặt">
+            <nav aria-label={t.settings.list}>
               {SETTINGS_SECTIONS.map((s) => (
                 <Fragment key={s}>
                   {line(s, "my-2")}
                   <button type="button" onClick={() => openSection(s)} className="flex min-h-[58px] w-full items-center gap-3.5 text-left">
-                    <Icon name={SECTIONS[s].icon} />
+                    <Icon name={ICONS[s]} />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{SECTIONS[s].label}</span>
+                      <span className="block font-medium">{t.settings.sections[s]}</span>
                       <span className="text-[13px] text-ink-muted wrap-break-word">{hints[s]}</span>
                     </span>
                     <Icon name="chevron" size={16} />
@@ -209,6 +210,7 @@ function OpenSettings({
  * a window with the sections beside their rows on computers. Ctrl+, opens it.
  */
 export function SettingsWindow() {
+  const t = useTexts();
   const id = useId();
   const place = useSettingsPlace();
   const me = useSession();
@@ -248,20 +250,20 @@ export function SettingsWindow() {
           className="flex h-14 flex-none touch-none items-center gap-0.5 border-b border-hairline px-2 min-[880px]:touch-auto min-[880px]:pr-2.5 min-[880px]:pl-[22px]"
         >
           {inSection && (
-            <button type="button" aria-label="Quay lại" onClick={closeSection} className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
+            <button type="button" aria-label={t.common.back} onClick={closeSection} className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
               <Icon name="back" />
             </button>
           )}
           <h2 id={id} className={`flex-1 text-[17px] font-bold min-[880px]:text-[18px] ${inSection || wide ? "" : "pl-3"}`}>
-            {inSection ? SECTIONS[section].label : "Cài đặt"}
+            {inSection ? t.settings.sections[section] : t.settings.title}
           </h2>
-          <CloseButton label="Đóng cài đặt" />
+          <CloseButton label={t.settings.close} />
         </div>
         {me.data && settings.data ? (
           <OpenSettings me={me.data} data={settings.data} section={section} popup={popup} />
         ) : (
           <p role={settings.isError ? "alert" : undefined} className="p-[22px] text-[14px] text-ink-muted">
-            {settings.isError || me.isError ? "Không tải được cài đặt. Kiểm tra kết nối rồi mở lại." : "Đang tải…"}
+            {settings.isError || me.isError ? t.settings.failed : t.common.loading}
           </p>
         )}
       </div>

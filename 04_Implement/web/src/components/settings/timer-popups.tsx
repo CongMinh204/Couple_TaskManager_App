@@ -4,21 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
 import { CancelButton, Popup } from "@/components/ui/popup";
-import { message } from "@/constants/messages";
 import { SONGS, songUrl, type SongId } from "@/constants/songs";
 import { useUpdateSettings } from "@/hooks/use-account";
+import { named } from "@/i18n/named";
+import { useTexts } from "@/i18n/use-texts";
 import { playEndSound, unlockEndSound } from "@/lib/end-sound";
 import { errorText } from "@/lib/error-text";
 import { tryingSong } from "@/lib/focus-music";
-import { sessionMinutes, type EndBell } from "@/shared/settings-schema";
+import { END_BELLS, sessionMinutes, type EndBell } from "@/shared/settings-schema";
 import { ErrorLine } from "./popup-parts";
-import { BELL_OPTIONS } from "./settings-options";
 import type { PopupProps } from "./settings-popup";
 
 const LENGTHS = [
-  { name: "pomodoroMinutes", label: "Pomodoro" },
-  { name: "shortBreakMinutes", label: "Nghỉ ngắn" },
-  { name: "longBreakMinutes", label: "Nghỉ dài" },
+  { name: "pomodoroMinutes", type: "focus" },
+  { name: "shortBreakMinutes", type: "short_break" },
+  { name: "longBreakMinutes", type: "long_break" },
 ] as const;
 const STEP = 5;
 
@@ -30,6 +30,7 @@ function step(minutes: number, up: boolean): number {
 
 /** "Thời lượng phiên" (BR-25). */
 export function LengthsPopup({ settings, onClose }: PopupProps) {
+  const t = useTexts();
   const update = useUpdateSettings();
   const [text, setText] = useState(() => Object.fromEntries(LENGTHS.map(({ name }) => [name, String(settings[name])])));
   const [refused, setRefused] = useState(false);
@@ -44,20 +45,21 @@ export function LengthsPopup({ settings, onClose }: PopupProps) {
   };
   return (
     <Popup
-      title="Thời lượng phiên"
-      description="Mỗi loại từ 1 đến 180 phút"
+      title={t.settings.popups.lengths}
+      description={t.settings.popups.lengthsWords}
       onClose={onClose}
       onSave={save}
       footer={
         <>
           <CancelButton />
           <Button type="submit" size="popup" disabled={update.isPending}>
-            Lưu
+            {t.common.save}
           </Button>
         </>
       }
     >
-      {LENGTHS.map(({ name, label }) => {
+      {LENGTHS.map(({ name, type }) => {
+        const label = t.timer.types[type];
         const button = (icon: "minus" | "plus", verb: string) => (
           <button
             type="button"
@@ -71,7 +73,7 @@ export function LengthsPopup({ settings, onClose }: PopupProps) {
         return (
           <div key={name} className="flex items-center gap-2.5 border-t border-hairline py-[9px]">
             <span className="flex-1 font-medium">{label}</span>
-            {button("minus", "Bớt")}
+            {button("minus", t.settings.popups.less)}
             <input
               aria-label={label}
               inputMode="numeric"
@@ -81,12 +83,12 @@ export function LengthsPopup({ settings, onClose }: PopupProps) {
               onChange={(e) => set(name, e.target.value.replace(/\D/g, ""))}
               className="h-10 w-[52px] rounded-lg border border-outline bg-paper text-center font-semibold outline-none focus:border-ink"
             />
-            {button("plus", "Thêm")}
-            <span className="w-8 text-[13px] text-ink-muted">phút</span>
+            {button("plus", t.settings.popups.more)}
+            <span className="w-8 text-[13px] text-ink-muted">{t.time.minuteWord(Number(text[name]))}</span>
           </div>
         );
       })}
-      <ErrorLine>{refused ? message("MSG19") : update.isError && errorText(update.error)}</ErrorLine>
+      <ErrorLine>{refused ? t.messages.MSG19 : update.isError && errorText(t, update.error)}</ErrorLine>
     </Popup>
   );
 }
@@ -116,18 +118,19 @@ function useTriedSong() {
 
 /** "Bài được phát": at least one stays. */
 export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupProps) {
+  const t = useTexts();
   const update = useUpdateSettings();
   const { tried, play } = useTriedSong();
   const toggle = (id: SongId) =>
     update.mutate(
       { skippedSongs: skippedSongs.includes(id) ? skippedSongs.filter((s) => s !== id) : [...skippedSongs, id] },
-      { onError: (e) => say(errorText(e)) },
+      { onError: (e) => say(errorText(t, e)) },
     );
   return (
     <Popup
       tall
-      title="Bài được phát"
-      description="Chỉ phát các bài có dấu, theo thứ tự ngẫu nhiên"
+      title={t.settings.songs}
+      description={t.settings.popups.songsWords}
       onClose={onClose}
       footer={
         <>
@@ -137,10 +140,10 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
             rel="noreferrer"
             className="mr-auto text-[13px] text-ink-muted underline"
           >
-            Nguồn nhạc và giấy phép
+            {t.settings.popups.songSources}
           </a>
           <Button size="popup" onClick={onClose}>
-            Xong
+            {t.common.done}
           </Button>
         </>
       }
@@ -153,7 +156,7 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
             <li key={id} className="flex items-center gap-3 border-t border-hairline px-1 py-[7px]">
               <button
                 type="button"
-                aria-label={playing ? `Dừng ${title}` : `Nghe thử ${title}`}
+                aria-label={playing ? t.settings.popups.stopSong(title) : t.settings.popups.trySong(title)}
                 onClick={() => play(playing ? null : id)}
                 className={`grid size-[34px] flex-none place-items-center rounded-[10px] ${playing ? "bg-highlight" : "bg-track"}`}
               >
@@ -163,7 +166,7 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
                 type="button"
                 role="checkbox"
                 aria-checked={on}
-                aria-label={`Phát bài ${title}`}
+                aria-label={t.settings.popups.playSong(title)}
                 disabled={on && skippedSongs.length === SONGS.length - 1}
                 onClick={() => toggle(id)}
                 className="group flex min-w-0 flex-1 items-center gap-3 text-left"
@@ -188,21 +191,22 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
 
 /** "Chuông báo" (UC-22). */
 export function BellPopup({ settings: { endBell }, onClose, say }: PopupProps) {
+  const t = useTexts();
   const update = useUpdateSettings();
-  const pick = (bell: EndBell) => bell !== endBell && update.mutate({ endBell: bell }, { onError: (e) => say(errorText(e)) });
+  const pick = (bell: EndBell) => bell !== endBell && update.mutate({ endBell: bell }, { onError: (e) => say(errorText(t, e)) });
   return (
     <Popup
-      title="Chuông báo"
-      description="Kêu một lần khi hết phiên và khi hết giờ nghỉ"
+      title={t.settings.bell}
+      description={t.settings.popups.bellWords}
       onClose={onClose}
       footer={
         <Button size="popup" onClick={onClose}>
-          Xong
+          {t.common.done}
         </Button>
       }
     >
-      <div role="radiogroup" aria-label="Chuông báo">
-        {BELL_OPTIONS.map(({ value, label }) => {
+      <div role="radiogroup" aria-label={t.settings.bell}>
+        {named(END_BELLS, t.settings.bells).map(({ value, label }) => {
           const picked = value === endBell;
           return (
             <div key={value} className={`-mx-2 flex min-h-[50px] items-center gap-3 rounded-lg px-2 ${picked ? "bg-highlight font-semibold" : ""}`}>
@@ -219,7 +223,7 @@ export function BellPopup({ settings: { endBell }, onClose, say }: PopupProps) {
               {value !== "off" && (
                 <button
                   type="button"
-                  aria-label={`Nghe thử ${label}`}
+                  aria-label={t.settings.popups.tryBell(label)}
                   onClick={() => void unlockEndSound().then(() => playEndSound(value))}
                   className="grid size-10 flex-none place-items-center rounded-[10px] bg-track"
                 >

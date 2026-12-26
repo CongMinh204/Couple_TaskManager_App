@@ -37,12 +37,13 @@ function Row({ row: { title, detail, lead, end, under } }: { row: SettingRow }) 
 }
 
 export function SettingGroups({ groups }: { groups: SettingGroup[] }) {
-  return groups.map(({ title, rows, after }) => (
-    <section key={title}>
+  // The titles are no keys: with another language they are others.
+  return groups.map(({ title, rows, after }, i) => (
+    <section key={i}>
       <h3 className="mb-1 text-[16px] font-bold">{title}</h3>
       <div>
-        {rows.map((row) => (
-          <Row key={row.title} row={row} />
+        {rows.map((row, i) => (
+          <Row key={i} row={row} />
         ))}
       </div>
       {after}

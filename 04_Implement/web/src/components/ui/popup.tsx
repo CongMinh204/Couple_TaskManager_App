@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { useLeaving } from "@/hooks/use-leaving";
+import { useTexts } from "@/i18n/use-texts";
 import { arrive, closeAway, isStill, shut } from "@/lib/motion";
 import { Button } from "./button";
 import { useScrollLock } from "./dialog";
@@ -88,11 +89,12 @@ export function Floating({
 }
 
 /** Closes the window around the button. */
-export function CloseButton({ label = "Đóng", className = "" }: { label?: string; className?: string }) {
+export function CloseButton({ label, className = "" }: { label?: string; className?: string }) {
+  const t = useTexts();
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={label ?? t.common.close}
       onClick={(e) => shut(e.currentTarget.closest("dialog"))}
       className={`grid size-10 flex-none place-items-center rounded-lg hover:bg-track ${className}`}
     >
@@ -159,10 +161,11 @@ export function Popup({
 }
 
 /** Closes the popup around it without a change. */
-export function CancelButton({ children = "Hủy" }: { children?: ReactNode }) {
+export function CancelButton({ children }: { children?: ReactNode }) {
+  const t = useTexts();
   return (
     <Button variant="secondary" size="popup" onClick={(e) => shut(e.currentTarget.closest("dialog"))}>
-      {children}
+      {children ?? t.common.cancel}
     </Button>
   );
 }
