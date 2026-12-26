@@ -14,6 +14,12 @@ const DISC: Record<HabitColor, string> = {
   accent: "fill-accent",
   ink: "fill-ink",
   muted: "fill-track stroke-ink",
+  orange: "fill-label-orange",
+  pink: "fill-label-pink",
+  purple: "fill-label-purple",
+  blue: "fill-label-blue",
+  green: "fill-label-green",
+  brown: "fill-label-brown",
 };
 
 const LINE = 4.5;

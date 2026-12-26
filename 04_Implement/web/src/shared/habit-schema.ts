@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LABEL_COLORS, type LabelColor } from "@/shared/label-schema";
 import { HHMM } from "@/shared/settings-schema";
 
 /** In the order of the form (SC-10). The database accepts these only. */
@@ -7,9 +8,9 @@ export const HABIT_ICONS = [
 ] as const;
 export type HabitIcon = (typeof HABIT_ICONS)[number];
 
-/** Keys of the current palette: "Màu 1", "Màu 2", "Màu 3" and "Trung tính". */
-export const HABIT_COLORS = ["accent-2", "accent", "ink", "muted"] as const;
-export type HabitColor = (typeof HABIT_COLORS)[number];
+/** A habit has the colours of the labels. */
+export const HABIT_COLORS = LABEL_COLORS;
+export type HabitColor = LabelColor;
 
 /** Name and unit: D3, decided 20/12/2026. */
 export const HABIT_LIMITS = { name: 60, unit: 20, target: 999 } as const;

@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/ui/time-field";
 import { message } from "@/constants/messages";
 import { isChristmas, PALETTES, SHOWN_PALETTES, shownPalette, type Palette } from "@/constants/palettes";
-import { SONGS } from "@/constants/songs";
+import { songsPlayed } from "@/constants/songs";
 import { useSignOut, useUpdateSettings } from "@/hooks/use-account";
 import { useClock } from "@/hooks/use-clock";
 import { useFocusMusic } from "@/hooks/use-focus-music";
@@ -380,7 +380,7 @@ export function useSettingGroups(
           },
           {
             title: "Bài được phát",
-            detail: `${SONGS.length - settings.skippedSongs.length || SONGS.length} bài, thứ tự ngẫu nhiên`,
+            detail: `${songsPlayed(settings.skippedSongs)} bài, thứ tự ngẫu nhiên`,
             words: "nhạc bài hát",
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("timer", "songs")}>

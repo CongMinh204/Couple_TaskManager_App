@@ -58,11 +58,16 @@ export function CheckMark({ checked }: { checked: boolean }) {
         checked ? "bg-ink" : "border-[1.5px] border-ink-muted"
       }`}
     >
-      {checked && (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-      )}
+      {/* Drawn when it is ticked. */}
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={checked ? "" : "opacity-0"}>
+        <path
+          d="M5 12.5l4.5 4.5L19 7.5"
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={checked ? 0 : 1}
+          className="transition-[stroke-dashoffset] duration-300 ease-[var(--ease)]"
+        />
+      </svg>
     </span>
   );
 }

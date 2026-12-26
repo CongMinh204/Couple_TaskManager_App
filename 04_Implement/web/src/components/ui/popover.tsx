@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useLeaving } from "@/hooks/use-leaving";
+import { growFrom, shrink } from "@/lib/motion";
 
 const GAP = 6;
 const EDGE = 8;
@@ -79,6 +81,16 @@ export function Popover({
       window.removeEventListener("scroll", move, true);
     };
   }, [field, right, down]);
+
+  // After the card has its place.
+  useLayoutEffect(() => {
+    const card = ref.current;
+    if (!card || !field.current) return;
+    growFrom(card, field.current);
+    return () => card.getAnimations?.().forEach((a) => a.cancel());
+  }, [field]);
+  // And after the focus went back to the field.
+  useLeaving(ref, shrink);
 
   useEffect(() => {
     const away = (e: Event) => {

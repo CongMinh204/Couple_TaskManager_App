@@ -45,6 +45,19 @@
   /* On the days of a streak: stripes, and the light that runs along them. */
   --stripe: transparent;
   --gleam: var(--paper);
+  /* BR-06: six colours for labels and habits beside the four of a palette, and what is written on each. */
+  --label-orange: #c97a31;
+  --on-label-orange: color-mix(in srgb, var(--ink) 55%, black);
+  --label-pink: #da60a8;
+  --on-label-pink: color-mix(in srgb, var(--ink) 55%, black);
+  --label-purple: #6e238e;
+  --on-label-purple: var(--paper);
+  --label-blue: #2a75b9;
+  --on-label-blue: var(--paper);
+  --label-green: #1b813e;
+  --on-label-green: var(--paper);
+  --label-brown: #744a21;
+  --on-label-brown: var(--paper);
 }
 
 [data-palette="jungle"] {
@@ -105,6 +118,18 @@
   --snow: #fffaf2;
   --drift: color-mix(in srgb, var(--ink) 11%, transparent);
   --stripe: color-mix(in srgb, var(--paper) 30%, transparent);
+  --label-orange: #d46300;
+  --on-label-orange: color-mix(in srgb, var(--ink) 55%, black);
+  --label-pink: #bf5693;
+  --on-label-pink: color-mix(in srgb, var(--ink) 55%, black);
+  --label-purple: #643888;
+  --on-label-purple: var(--paper);
+  --label-blue: #2b8fcd;
+  --on-label-blue: color-mix(in srgb, var(--ink) 55%, black);
+  --label-green: #699a2e;
+  --on-label-green: color-mix(in srgb, var(--ink) 55%, black);
+  --label-brown: #874a2a;
+  --on-label-brown: var(--paper);
 }
 
 [data-palette="yule"] {
@@ -132,6 +157,18 @@
   --stripe: color-mix(in srgb, var(--paper) 24%, transparent);
   --gleam: white;
   color-scheme: dark;
+  --label-orange: #e78100;
+  --on-label-orange: var(--sky);
+  --label-pink: #f996c5;
+  --on-label-pink: var(--sky);
+  --label-purple: #ad77da;
+  --on-label-purple: var(--sky);
+  --label-blue: #4d98d9;
+  --on-label-blue: var(--sky);
+  --label-green: #84e295;
+  --on-label-green: var(--sky);
+  --label-brown: #9b795a;
+  --on-label-brown: var(--sky);
 }
 
 :root {
@@ -223,6 +260,18 @@
   --color-on-danger: var(--on-danger);
   --color-snow: var(--snow);
   --color-on-ink: var(--on-ink);
+  --color-label-orange: var(--label-orange);
+  --color-on-label-orange: var(--on-label-orange);
+  --color-label-pink: var(--label-pink);
+  --color-on-label-pink: var(--on-label-pink);
+  --color-label-purple: var(--label-purple);
+  --color-on-label-purple: var(--on-label-purple);
+  --color-label-blue: var(--label-blue);
+  --color-on-label-blue: var(--on-label-blue);
+  --color-label-green: var(--label-green);
+  --color-on-label-green: var(--on-label-green);
+  --color-label-brown: var(--label-brown);
+  --color-on-label-brown: var(--on-label-brown);
   --font-sans: var(--font-be-vietnam), "Segoe UI", system-ui, sans-serif;
 }
 
@@ -440,6 +489,36 @@ body {
   from {
     --days: 0;
   }
+}
+
+/* The shade of a window comes with it, and goes while it leaves (lib/motion). */
+dialog::backdrop {
+  transition: opacity 0.26s ease-out;
+}
+dialog[open]::backdrop {
+  animation: appear 0.26s ease-out;
+}
+dialog[data-leaving]::backdrop {
+  opacity: 0;
+}
+
+/* Another palette: the old colours pass into the new ones. Presses go through meanwhile. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+html.fading,
+html.fading * {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    fill 0.35s ease,
+    stroke 0.35s ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

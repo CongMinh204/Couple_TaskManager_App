@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 /** Colour keys of the current palette, in the order of the swatches (board "Sửa nhãn"). */
-export const LABEL_COLORS = ["accent-2", "accent", "muted", "ink"] as const;
+/** BR-06: the colours of labels and habits, in the order of the pickers. The database accepts these only. */
+export const LABEL_COLORS = ["accent-2", "accent", "muted", "ink", "orange", "pink", "purple", "blue", "green", "brown"] as const;
 export type LabelColor = (typeof LABEL_COLORS)[number];
 
 export const LABEL_NAME_MAX = 30;

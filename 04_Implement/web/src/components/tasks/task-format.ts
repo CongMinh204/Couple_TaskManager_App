@@ -74,6 +74,12 @@ export function labelColor(key: string): string {
     "accent-2": "var(--accent-2)",
     ink: "var(--ink)",
     muted: "var(--track)",
+    orange: "var(--label-orange)",
+    pink: "var(--label-pink)",
+    purple: "var(--label-purple)",
+    blue: "var(--label-blue)",
+    green: "var(--label-green)",
+    brown: "var(--label-brown)",
   };
   return map[key] ?? "var(--ink-muted)";
 }

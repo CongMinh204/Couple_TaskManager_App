@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Icon } from "./icons";
+import { arrive } from "@/lib/motion";
 import { EdgeStrip } from "./top-edge";
 
 /** Modal confirm dialog (native <dialog>: focus trap and Esc to close). */
@@ -24,7 +25,10 @@ export function ConfirmDialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      arrive(dialog, "grow");
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
   return (

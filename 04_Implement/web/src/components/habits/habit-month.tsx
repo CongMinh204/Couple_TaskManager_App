@@ -7,7 +7,7 @@ import { isDue, streakStart } from "@/lib/habits";
 import { leave, move, placeOf } from "@/lib/motion";
 import type { HabitDto, HabitLogDto } from "@/server/dtos/habit";
 import type { HabitColor } from "@/shared/habit-schema";
-import { HABIT_FILL, HABIT_ON, HABIT_PALE } from "./habit-colors";
+import { HABIT_FILL, HABIT_ON, HABIT_PALE, HABIT_RING } from "./habit-colors";
 import { TodayRow } from "./habit-today";
 
 /** Those of the candy canes in the list, weaker and away from the colour of the number: it stays easy to read. */
@@ -120,7 +120,7 @@ export function HabitMonth({
             const style = { backgroundPositionX: `calc(${i % 7} * -100cqw / 7${before ? "" : " - var(--side)"})` };
             const day = Number(date.slice(8));
             if (date === today) {
-              const ring = done && habit.color === "ink" ? "shadow-[inset_0_0_0_2px_var(--paper)]" : "shadow-[inset_0_0_0_2px_var(--ink)]";
+              const ring = done ? HABIT_RING[habit.color] : "shadow-[inset_0_0_0_2px_var(--ink)]";
               return (
                 <span key={date} aria-current="date" style={style} className={look}>
                   {day}

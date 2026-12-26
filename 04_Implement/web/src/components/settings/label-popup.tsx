@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { labelColor } from "@/components/tasks/task-format";
 import { Button } from "@/components/ui/button";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { CancelButton, Popup } from "@/components/ui/popup";
 import { message } from "@/constants/messages";
 import { useLabelMutations, useLabels } from "@/hooks/use-tasks";
@@ -90,22 +90,8 @@ function LabelForm({ label, onClose }: { label?: LabelDto; onClose: () => void }
           setError(undefined);
         }}
       />
-      <div className="mt-4 flex flex-col gap-2.5">
-        <span className="text-[13px] font-semibold text-ink-muted">Màu</span>
-        <div role="radiogroup" aria-label="Màu" className="flex gap-3.5 p-1">
-          {LABEL_COLORS.map((c, i) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={color === c}
-              aria-label={`Màu ${i + 1}`}
-              onClick={() => setColor(c)}
-              style={{ background: labelColor(c) }}
-              className="size-8 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_18%,transparent)] aria-checked:shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)]"
-            />
-          ))}
-        </div>
+      <div className="mt-3.5">
+        <ColorPicker value={color} onChange={setColor} />
       </div>
       <ErrorLine>{error}</ErrorLine>
     </Popup>

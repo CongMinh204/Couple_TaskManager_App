@@ -1,12 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { CloseButton, Floating } from "@/components/ui/popup";
 import { Toast } from "@/components/ui/toast";
 import { message } from "@/constants/messages";
 import { useSession, useSettings } from "@/hooks/use-account";
+import { useLeaving } from "@/hooks/use-leaving";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { usePull } from "@/hooks/use-pull";
 import {
   changeSection,
   closePopup,
@@ -19,6 +21,7 @@ import {
   type SettingsSection,
 } from "@/hooks/use-settings-place";
 import { useLabels } from "@/hooks/use-tasks";
+import { changePane, move } from "@/lib/motion";
 import { foldSearch } from "@/shared/search";
 import type { SessionUserDto, SettingsDto } from "@/server/dtos/session";
 import { SettingGroups, type SettingGroup } from "./setting-row";
@@ -57,6 +60,42 @@ function search(all: Record<SettingsSection, SettingGroup[]>, find: string): Set
   });
 }
 
+/** What one section shows. It slides or settles in when another takes its place (`changePane`). */
+function Pane({ level, className, children }: { level: number; className: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLeaving(ref, changePane);
+  return (
+    <div ref={ref} data-pane={level} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/** The mark under the section that shows, which moves to the next one. */
+function Mark({ at }: { at: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const mark = ref.current;
+    const row = mark?.parentElement?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!mark) return;
+    mark.hidden = !row;
+    if (!row) return;
+    const place = () => {
+      const from = mark.offsetHeight ? mark.style.transform : "";
+      const to = `translateY(${row.offsetTop}px)`;
+      mark.style.height = `${row.offsetHeight}px`;
+      mark.style.transform = to;
+      if (from && from !== to) move(mark, [{ transform: from }, { transform: to }], { duration: 260, curve: "spring" });
+    };
+    place();
+    // The first time, the window is not on the screen yet: nothing has a size until it is.
+    const size = new ResizeObserver(place);
+    size.observe(row);
+    return () => size.disconnect();
+  }, [at]);
+  return <span ref={ref} aria-hidden className="pointer-events-none absolute inset-x-3.5 top-0 rounded-[9px] bg-track" />;
+}
+
 function OpenSettings({
   me,
   data,
@@ -81,13 +120,14 @@ function OpenSettings({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {wide && (
           <nav
             aria-label="Mục cài đặt"
-            className="flex w-[248px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-hairline px-3.5 py-4 text-[14px]"
+            className="relative flex w-[248px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-hairline px-3.5 py-4 text-[14px]"
           >
-            <label className="mb-3 flex h-[38px] flex-none items-center gap-2.5 rounded-[9px] bg-track px-[11px] text-ink-muted focus-within:shadow-[inset_0_0_0_1px_var(--ink)]">
+            <Mark at={looking ? "" : (shown ?? "")} />
+            <label className="relative mb-3 flex h-[38px] flex-none items-center gap-2.5 rounded-[9px] bg-track px-[11px] text-ink-muted focus-within:shadow-[inset_0_0_0_1px_var(--ink)]">
               <Icon name="search" size={17} />
               <input
                 aria-label="Tìm cài đặt"
@@ -108,7 +148,7 @@ function OpenSettings({
                     setFind("");
                     changeSection(s);
                   }}
-                  className="flex h-[38px] flex-none items-center gap-3 rounded-[9px] px-[11px] font-medium hover:bg-surface aria-[current=page]:bg-track aria-[current=page]:font-semibold"
+                  className="relative flex h-[38px] flex-none items-center gap-3 rounded-[9px] px-[11px] font-medium hover:bg-surface aria-[current=page]:font-semibold aria-[current=page]:hover:bg-transparent"
                 >
                   <Icon name={SECTIONS[s].icon} size={18} />
                   {SECTIONS[s].label}
@@ -117,10 +157,11 @@ function OpenSettings({
             ))}
           </nav>
         )}
-        <div
+        <Pane
           // Another section starts at its top.
           key={looking ? "search" : (shown ?? "")}
-          className="flex min-w-0 flex-1 flex-col gap-[30px] overflow-y-auto overscroll-contain px-[18px] pt-[18px] pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:gap-[34px] min-[880px]:px-7 min-[880px]:py-6"
+          level={shown && !looking ? 1 : 0}
+          className="flex min-w-0 flex-1 flex-col gap-[30px] overflow-y-auto overscroll-contain bg-paper px-[18px] pt-[18px] pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:gap-[34px] min-[880px]:px-7 min-[880px]:py-6"
         >
           {rows && <SettingGroups groups={rows} />}
           {looking && !rows?.length && <p className="text-[14px] text-ink-muted">{message("MSG12")}</p>}
@@ -141,7 +182,7 @@ function OpenSettings({
               ))}
             </nav>
           )}
-        </div>
+        </Pane>
       </div>
       {section && popup && (
         <SettingsPopup
@@ -173,6 +214,7 @@ export function SettingsWindow() {
   const me = useSession();
   const settings = useSettings();
   const wide = useMediaQuery("(min-width: 880px)");
+  const pull = usePull(wide);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -190,6 +232,7 @@ export function SettingsWindow() {
   return (
     <Floating
       labelledBy={id}
+      big
       onClose={closeSettings}
       onBack={() => {
         if (inSection) closeSection();
@@ -199,7 +242,11 @@ export function SettingsWindow() {
       className="inset-x-0 top-[max(var(--clock)-4px,12px)] bottom-0 h-auto max-h-none w-full overflow-hidden rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:h-[720px] min-[880px]:max-h-[calc(100dvh-48px)] min-[880px]:w-[1040px] min-[880px]:max-w-[calc(100vw-48px)] min-[880px]:rounded-[18px]"
     >
       <div className="flex h-full flex-col">
-        <div className="flex h-14 flex-none items-center gap-0.5 border-b border-hairline px-2 min-[880px]:pr-2.5 min-[880px]:pl-[22px]">
+        <div
+          // Pulled down, the sheet of the phone closes.
+          {...pull}
+          className="flex h-14 flex-none touch-none items-center gap-0.5 border-b border-hairline px-2 min-[880px]:touch-auto min-[880px]:pr-2.5 min-[880px]:pl-[22px]"
+        >
           {inSection && (
             <button type="button" aria-label="Quay lại" onClick={closeSection} className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
               <Icon name="back" />

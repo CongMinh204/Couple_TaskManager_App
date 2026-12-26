@@ -27,3 +27,6 @@ export type SongId = Song["id"];
 export const SONG_IDS = SONGS.map((s) => s.id) as [SongId, ...SongId[]];
 
 export const songUrl = (id: SongId) => `/music/${id}.mp3`;
+
+/** How many of them play: the ones not left out, or all of them when every one is. */
+export const songsPlayed = (skipped: readonly unknown[]) => SONGS.length - skipped.length || SONGS.length;

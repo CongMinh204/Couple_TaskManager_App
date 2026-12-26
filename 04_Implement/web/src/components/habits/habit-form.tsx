@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { DateField } from "@/components/ui/date-field";
 import { FormDialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icons";
@@ -13,8 +14,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { weekdayHeaders } from "@/lib/calendar";
 import { localDate } from "@/lib/task-groups";
 import type { HabitDto } from "@/server/dtos/habit";
-import { HABIT_COLORS, HABIT_ICONS, HABIT_LIMITS, habitSchema, type HabitColor, type HabitIcon } from "@/shared/habit-schema";
-import { HABIT_FILL } from "./habit-colors";
+import { HABIT_ICONS, HABIT_LIMITS, habitSchema, type HabitIcon } from "@/shared/habit-schema";
 import { HabitPicture } from "./habit-ring";
 
 const ICON_LABELS: Record<HabitIcon, string> = {
@@ -31,13 +31,6 @@ const ICON_LABELS: Record<HabitIcon, string> = {
   check: "Dấu tích",
   calendar: "Lịch",
 };
-const COLOR_LABELS: Record<HabitColor, string> = {
-  "accent-2": "Màu 1",
-  accent: "Màu 2",
-  ink: "Màu 3",
-  muted: "Trung tính",
-};
-
 /** What is typed and picked; a missing reminder is "". */
 type FormState = Pick<HabitDto, "name" | "icon" | "color" | "weekdays" | "startDate"> & {
   target: string;
@@ -177,23 +170,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
         ))}
       </Section>
 
-      <Section title="Màu" role="radiogroup" className="flex gap-2.5">
-        {HABIT_COLORS.map((color) => (
-          <label
-            key={color}
-            className={`relative size-9 cursor-pointer rounded-full border-[3px] border-paper shadow-[0_0_0_1px_var(--outline)] has-checked:shadow-[0_0_0_2px_var(--ink)] has-focus-visible:outline-offset-4 ${HABIT_FILL[color]} ${focusRing}`}
-          >
-            <input
-              type="radio"
-              name="color"
-              aria-label={COLOR_LABELS[color]}
-              checked={f.color === color}
-              onChange={() => set("color", color)}
-              className="sr-only"
-            />
-          </label>
-        ))}
-      </Section>
+      <ColorPicker value={f.color} onChange={(color) => set("color", color)} />
 
       <Section title="Lặp theo thứ" role="group" className="grid grid-cols-7 gap-1.5">
         {weekdayHeaders(weekStart).map((label, i) => {

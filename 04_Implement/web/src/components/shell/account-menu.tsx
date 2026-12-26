@@ -4,35 +4,69 @@ import { useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Menu } from "@/components/ui/menu";
-import { PALETTES, shownPalette } from "@/constants/palettes";
-import { useSession, useSettings, useSignOut } from "@/hooks/use-account";
+import { SwitchMark } from "@/components/ui/switch";
+import { Toast } from "@/components/ui/toast";
+import { isChristmas, PALETTES, SHOWN_PALETTES } from "@/constants/palettes";
+import { songsPlayed } from "@/constants/songs";
+import { useSession, useSettings, useSignOut, useUpdateSettings } from "@/hooks/use-account";
+import { usePalette } from "@/hooks/use-palette";
 import { openSettings } from "@/hooks/use-settings-place";
+import { errorText } from "@/lib/error-text";
+import type { UpdateSettingsRequest } from "@/shared/settings-schema";
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
-/**
- * The menu behind the user's picture (boards "Bấm ảnh đại diện"): the way to Settings and to what is changed most.
- * `sidebar`: at the bottom of it, with the menu over the button.
- */
-export function AccountMenu({ sidebar = false, className, children }: { sidebar?: boolean; className: string; children?: ReactNode }) {
-  const button = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  const me = useSession().data;
-  const palette = useSettings().data?.settings.palette;
-  const signOut = useSignOut();
-
-  const item = (icon: IconName, label: string, onClick: () => void, note?: string) => (
+/** A row that goes somewhere: it closes the menu. */
+function Item({ icon, label, note, opens = false, onClick }: { icon: IconName; label: string; note?: string; opens?: boolean; onClick: () => void }) {
+  return (
     <button
       type="button"
       role="menuitem"
       onClick={onClick}
-      className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium hover:bg-track"
+      className="flex min-h-[42px] w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985]"
     >
       <Icon name={icon} size={19} />
       <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
       {note && <span className="text-[13px] font-normal text-ink-muted">{note}</span>}
+      {opens && <Icon name="chevron" size={16} className="-ml-1.5 text-ink-muted" />}
     </button>
   );
+}
+
+/** A setting that is on or off, as a whole row. */
+function Toggle({ icon, label, checked, onChange }: { icon: IconName; label: string; checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] leading-[1.3] font-medium transition-[scale] hover:bg-track active:scale-[0.985]"
+    >
+      <Icon name={icon} size={19} />
+      <span className="min-w-0 flex-1">{label}</span>
+      <SwitchMark mini checked={checked} />
+    </button>
+  );
+}
+
+const Line = () => <hr className="mx-3 my-1.5 border-hairline" />;
+
+/**
+ * The menu behind the user's picture (boards "Bấm ảnh đại diện"): the photo, the palettes, the switches that are used
+ * much, and the way to Settings. `sidebar`: at the bottom of it, with the menu over the button.
+ */
+export function AccountMenu({ sidebar = false, className, children }: { sidebar?: boolean; className: string; children?: ReactNode }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [said, setSaid] = useState<string>();
+  const me = useSession().data;
+  const settings = useSettings().data?.settings;
+  const palette = usePalette();
+  const signOut = useSignOut();
+  const { mutate } = useUpdateSettings();
+  const update = (patch: UpdateSettingsRequest) => mutate(patch, { onError: (e) => setSaid(errorText(e)) });
+
   return (
     <>
       <button
@@ -43,7 +77,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
         aria-expanded={open}
         disabled={signOut.isPending}
         onClick={() => setOpen(!open)}
-        className={className}
+        className={`${className} transition-[scale] duration-150 active:scale-[0.95]`}
       >
         {children ?? <Avatar name={me?.displayName ?? ""} src={me?.avatarUrl} size={36} />}
       </button>
@@ -51,21 +85,87 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
         <Menu
           field={button}
           label="Tài khoản"
-          look="rounded-2xl p-2"
-          width={sidebar ? "w-[270px]" : "w-[254px]"}
+          look="rounded-2xl p-2 max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain"
+          width="w-[312px] max-w-[calc(100vw-32px)]"
           move={sidebar ? [3, 0] : [3, -6]}
           onClose={() => setOpen(false)}
         >
-          <div className="truncate px-3 pt-1.5 pb-2 text-[13px] font-semibold text-ink-muted">{me.email}</div>
-          {item("gear", "Cài đặt", () => openSettings(), sidebar ? (isMac() ? "⌘," : "Ctrl+,") : undefined)}
-          {item("camera", "Đổi ảnh đại diện", () => openSettings("account", "photo"))}
-          {me.partner
-            ? item("heart", `Biệt danh của ${me.partner.ownName}`, () => openSettings("pairing", "nickname"))
-            : item("people", "Ghép cặp", () => openSettings("pairing"))}
-          {item("palette", "Bộ màu", () => openSettings("general"), palette && PALETTES[shownPalette(palette)].label)}
-          <hr className="mx-3 my-1.5 border-hairline" />
-          {item("signOut", "Đăng xuất", () => signOut.mutate())}
+          <div className="flex items-center gap-3.5 px-2.5 pt-3.5 pb-3">
+            <button
+              type="button"
+              role="menuitem"
+              aria-label="Đổi ảnh đại diện"
+              onClick={() => openSettings("account", "photo")}
+              className="relative mt-1 flex-none rounded-full transition-[scale] active:scale-[0.92]"
+            >
+              <Avatar name={me.displayName} src={me.avatarUrl} size={52} />
+              <span className="absolute -right-1 -bottom-[3px] grid size-6 place-items-center rounded-full bg-popover shadow-[0_0_0_1px_var(--outline)]">
+                <Icon name="camera" size={13} strokeWidth={2} />
+              </span>
+            </button>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[17px] leading-[1.3] font-bold">{me.displayName}</span>
+              <span className="truncate text-[12.5px] text-ink-muted">{me.email}</span>
+            </span>
+          </div>
+          <div className="flex min-h-11 items-center gap-3 px-3">
+            <Icon name="palette" size={19} />
+            <span className="flex-1 text-[14px] font-medium">Bộ màu</span>
+            <span role="group" aria-label="Bộ màu" className="flex gap-3 pr-1">
+              {SHOWN_PALETTES.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={key === palette}
+                  aria-label={PALETTES[key].label}
+                  onClick={() => update({ palette: key })}
+                  style={{ background: `linear-gradient(135deg, ${PALETTES[key].colors[0]} 50%, ${PALETTES[key].colors[1]} 50%)` }}
+                  // The dot is small: a press a little beside it counts too.
+                  className="relative size-[26px] rounded-full shadow-[inset_0_0_0_1px_var(--outline)] transition-[scale,box-shadow] duration-200 ease-[var(--spring)] after:absolute after:-inset-1.5 active:scale-[0.86] aria-checked:shadow-[0_0_0_2px_var(--popover),0_0_0_4px_var(--ink)]"
+                />
+              ))}
+            </span>
+          </div>
+          <Line />
+          {settings && (
+            <>
+              <Item
+                icon="note"
+                label="Danh sách nhạc"
+                note={`${songsPlayed(settings.skippedSongs)} bài`}
+                opens
+                onClick={() => openSettings("timer", "songs")}
+              />
+              {isChristmas(palette) && (
+                <Toggle icon="snow" label="Tuyết rơi" checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />
+              )}
+              {me.partner && (
+                <Toggle
+                  icon="eye"
+                  label="Chia sẻ phiên đang chạy"
+                  checked={settings.shareTimer}
+                  onChange={(shareTimer) => update({ shareTimer })}
+                />
+              )}
+              <Line />
+            </>
+          )}
+          {!me.partner && <Item icon="people" label="Ghép cặp" onClick={() => openSettings("pairing")} />}
+          <Item icon="tag" label="Nhãn" onClick={() => openSettings("labels")} />
+          <Item
+            icon="gear"
+            label="Tất cả cài đặt"
+            note={sidebar ? (isMac() ? "⌘," : "Ctrl+,") : undefined}
+            onClick={() => openSettings()}
+          />
+          <Item icon="signOut" label="Đăng xuất" onClick={() => signOut.mutate()} />
         </Menu>
+      )}
+      {said && (
+        <Toast key={said} onDone={() => setSaid(undefined)}>
+          {said}
+        </Toast>
       )}
     </>
   );

@@ -1,11 +1,34 @@
 import { DEFAULT_PALETTE, SHOWN_PALETTES, shownPalette, type Palette } from "@/constants/palettes";
+import { isStill } from "./motion";
 
 const KEY = "cuppo-palette";
+
+/** On its way to the screen. */
+let coming: Palette | undefined;
+
+/** Its colours pass into the new ones, where the browser can or with a transition of each. */
+function show(palette: Palette) {
+  const root = document.documentElement;
+  if (palette === (coming ?? root.dataset.palette)) return;
+  if (!root.dataset.palette || isStill()) {
+    root.dataset.palette = palette;
+    return;
+  }
+  coming = palette;
+  const change = () => {
+    if (coming) root.dataset.palette = coming;
+    coming = undefined;
+  };
+  if (document.startViewTransition) return void document.startViewTransition(change);
+  root.classList.add("fading");
+  change();
+  setTimeout(() => root.classList.remove("fading"), 420);
+}
 
 /** Applies a palette to <html> and remembers it on this device (no flash on next load). */
 export function applyPalette(saved: Palette) {
   const palette = shownPalette(saved);
-  document.documentElement.dataset.palette = palette;
+  show(palette);
   try {
     localStorage.setItem(KEY, palette);
   } catch {
@@ -14,6 +37,7 @@ export function applyPalette(saved: Palette) {
 }
 
 export function forgetPalette() {
+  coming = undefined;
   try {
     localStorage.removeItem(KEY);
   } catch {}

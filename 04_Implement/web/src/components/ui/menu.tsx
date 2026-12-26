@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { move as play } from "@/lib/motion";
 import { Popover } from "./popover";
 
 /** The commands of a ⋯ button: `menuitem` elements that the arrow keys move between. */
@@ -24,6 +25,13 @@ export function Menu({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.focus(), []);
+  // The rows follow the card, one after the other.
+  useLayoutEffect(() => {
+    [...(ref.current?.children ?? [])].forEach((row, i) => {
+      play(row, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: i * 18 });
+      play(row, [{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 260, delay: i * 18 });
+    });
+  }, []);
 
   return (
     <Popover field={field} look={look} move={move} onClose={onClose}>
@@ -39,7 +47,8 @@ export function Menu({
           onClose();
         }}
         onKeyDown={(e) => {
-          const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
+          // Also the choices and the switches of a menu (menuitemradio, menuitemcheckbox), which leave it open.
+          const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role^=menuitem]")];
           const at = items.indexOf(document.activeElement as HTMLElement);
           const to = { ArrowDown: at + 1, ArrowUp: Math.max(at, 0) - 1, Home: 0, End: -1 }[e.key];
           if (to === undefined) return;

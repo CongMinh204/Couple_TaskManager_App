@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import { labelColor } from "@/components/tasks/task-format";
 import { OTHERS, type LabelPart, type LabelShare } from "@/lib/statistics";
 
-/** How much of its colour a label keeps when another one has the same colour already (BR-06: there are only four). */
-const PALE: Record<string, string> = { accent: "32%", "accent-2": "35%", ink: "30%" };
+/** How much of its colour a label keeps when another one has the same colour already (BR-06). */
+const PALE: Record<string, string> = { accent: "32%", "accent-2": "35%", ink: "30%", orange: "35%", pink: "35%", purple: "35%", blue: "35%", green: "35%", brown: "35%" };
 
 const SURFACE = "var(--surface)";
 const HATCH = "repeating-linear-gradient(135deg, var(--track) 0 4px, var(--paper) 4px 8px)";
