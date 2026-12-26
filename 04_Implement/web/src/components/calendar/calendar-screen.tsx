@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TitleSky } from "@/components/noel/night-sky";
 import { SnowCap } from "@/components/noel/ornaments";
 import { AccountMenu } from "@/components/shell/account-menu";
@@ -14,6 +14,7 @@ import { Icon } from "@/components/ui/icons";
 import { PillSwitch } from "@/components/ui/pill-switch";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useChange } from "@/hooks/use-motion";
 import { useCalendar } from "@/hooks/use-tasks";
 import { useViewing } from "@/hooks/use-viewing";
 import {
@@ -29,6 +30,7 @@ import {
   weekDays,
 } from "@/lib/calendar";
 import { dateParam } from "@/lib/dates";
+import { move } from "@/lib/motion";
 import { localDate } from "@/lib/task-groups";
 import { DayPanel } from "./day-panel";
 import { MiniMonth } from "./mini-month";
@@ -99,6 +101,8 @@ export function CalendarScreen() {
   const { isHidden } = usePendingDeletes();
   const place = useCalendarPlace();
   const [openId, setOpenId] = useState<string>();
+  /** The kind of view shown before: a month has a screen of its own, so its switch comes anew. */
+  const [before, setBefore] = useState<View>();
   const del = useDeleteTask(() => setOpenId(undefined));
 
   useEffect(() => {
@@ -120,6 +124,14 @@ export function CalendarScreen() {
   // Only the wide month also shows the tasks of the days around it.
   const { from, to } = view === "month" && !wide ? monthRange(day) : { from: days[0], to: days[days.length - 1] };
   const calendar = useCalendar({ ownerId: viewing.ownerId, from, to });
+  const screen = useRef<HTMLElement>(null);
+  // A step to other days, or to the other person, brings them in from where they are. A kind of view rises.
+  useChange(`${viewing.viewing} ${view} ${days[0]}`, (was) => {
+    const [who, kind, start] = was.split(" ");
+    const x = who !== viewing.viewing ? (viewing.readOnly ? 34 : -34) : kind !== view ? 0 : days[0] > start ? 34 : -34;
+    const frames = [{ opacity: 0, transform: x ? `translateX(${x}px)` : "translateY(22px)" }, { opacity: 1, transform: "none" }];
+    move(screen.current?.querySelector("[data-days]"), frames, { duration: 420 });
+  });
   if (!session) return <CalendarLoading />;
 
   const readOnly = viewing.readOnly || (calendar.data?.readOnly ?? false);
@@ -128,6 +140,7 @@ export function CalendarScreen() {
   const open = tasks.find((t) => t.id === openId && taskDay(t, timeZone) >= from && taskDay(t, timeZone) <= to);
 
   const go = (to: Parameters<typeof place.go>[0]) => {
+    if (to.view && to.view !== view) setBefore(view);
     setOpenId(undefined);
     place.go(to);
   };
@@ -183,6 +196,7 @@ export function CalendarScreen() {
   );
   const dayPanel = (
     <DayPanel
+      key={day}
       date={day}
       tasks={tasksByDay[day] ?? []}
       viewerTimeZone={timeZone}
@@ -195,14 +209,14 @@ export function CalendarScreen() {
   if (view === "month" && phone) {
     const arrow = "-m-3 p-3";
     return (
-      <main className="flex flex-col gap-3.5 px-[18px] pt-(--top) pb-8">
+      <main ref={screen} className="flex flex-col gap-3.5 px-[18px] pt-(--top) pb-8">
         <div className="night-top relative">
           <TitleSky className="-inset-x-[18px]" />
           <h1 className={title}>Lịch</h1>
         </div>
         <ViewSwitch />
         <div className="flex items-center justify-between">
-          <PillSwitch label="Kiểu xem" value={view} options={VIEWS} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
+          <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
           <div className="flex items-center gap-0.5">
             <button type="button" aria-label="Tháng trước" onClick={() => step(-1)} className={arrow}>
               <Icon name="back" />
@@ -223,13 +237,13 @@ export function CalendarScreen() {
   if (view === "month" && !wide) {
     const card = "flex min-w-0 flex-[1_1_380px] flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-4";
     return (
-      <main className="flex w-full max-w-[1112px] flex-col gap-4 px-9 pt-7 pb-12">
+      <main ref={screen} className="flex w-full max-w-[1112px] flex-col gap-4 px-9 pt-7 pb-12">
         <h1 className={`${title} leading-[1.15]`}>Lịch</h1>
         <ViewSwitch />
         <div className="flex flex-wrap items-start gap-5">
           <section aria-label="Tháng" className={card}>
             <div className="flex items-center justify-between">
-              <PillSwitch label="Kiểu xem" value={view} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} />
+              <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} />
               <button type="button" onClick={goToday} className={todayButton}>
                 <Icon name="calendar" size={16} />
                 Hôm nay
@@ -256,7 +270,7 @@ export function CalendarScreen() {
   if (!phone) {
     const arrow = "grid size-9 place-items-center rounded-lg";
     return (
-      <main className={`flex min-w-0 flex-col gap-3.5 px-6 pt-6 ${view === "week" ? "pb-8" : "h-dvh min-h-[620px] pb-6"}`}>
+      <main ref={screen} className={`flex min-w-0 flex-col gap-3.5 px-6 pt-6 ${view === "week" ? "pb-8" : "h-dvh min-h-[620px] pb-6"}`}>
         {view === "week" && (
           <SidebarExtra>
             <MiniMonth days={days} today={today} weekStart={weekStart} onPick={(date) => go({ date })} />
@@ -291,7 +305,7 @@ export function CalendarScreen() {
           <b aria-live="polite" className="flex-1 text-[18px] whitespace-nowrap">
             {view === "week" ? rangeTitle(from, to) : monthTitle(day)}
           </b>
-          <PillSwitch label="Kiểu xem" value={view} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
         </div>
         {failed}
         {view === "week" ? (
@@ -312,7 +326,7 @@ export function CalendarScreen() {
   const arrow = "grid h-9 w-11 place-items-center";
   return (
     // The hours scroll inside the screen, between the header and the tab bar.
-    <main className="flex h-[calc(100dvh-var(--tab-bar))] flex-col">
+    <main ref={screen} className="flex h-[calc(100dvh-var(--tab-bar))] flex-col">
       <div className="flex flex-col gap-2.5 px-3.5 pt-(--top) pb-2">
         <div className="night-top relative flex items-center">
           <TitleSky className="-inset-x-3.5" />
@@ -322,7 +336,7 @@ export function CalendarScreen() {
         <ViewPill compact />
         <ViewNote />
         <div className="flex items-center justify-between">
-          <PillSwitch label="Kiểu xem" value={view} options={VIEWS} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <PillSwitch label="Kiểu xem" value={view} from={before} options={VIEWS} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
           <button type="button" onClick={goToday} className={todayButton}>
             Hôm nay
           </button>
@@ -343,7 +357,7 @@ export function CalendarScreen() {
       {summary ? (
         <section
           aria-label="Chi tiết việc"
-          className="fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)]"
+          className="rise fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)]"
         >
           {summary}
         </section>

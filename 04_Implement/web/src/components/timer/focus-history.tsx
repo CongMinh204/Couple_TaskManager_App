@@ -77,7 +77,7 @@ export function FocusHistoryScreen() {
           </div>
         </div>
 
-        <div className="flex items-start gap-7">
+        <div className="rise flex items-start gap-7">
           <section
             aria-label="Thời gian theo việc"
             className={`flex min-w-0 flex-1 flex-col gap-3.5 ${open ? "max-[880px]:hidden min-[880px]:flex-[1.35_1_420px]" : "min-[880px]:gap-4"}`}

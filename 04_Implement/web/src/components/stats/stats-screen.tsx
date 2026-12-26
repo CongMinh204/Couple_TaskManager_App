@@ -22,7 +22,7 @@ function Numbers({ shown: { span, partnerId, people }, name, stale }: { shown: S
   return (
     <div
       aria-busy={stale}
-      className={`flex flex-col gap-3.5 transition-opacity duration-200 min-[880px]:flex-1 min-[880px]:gap-4 min-[1600px]:gap-5 ${stale ? "opacity-60" : ""}`}
+      className={`flex flex-col gap-3.5 transition-opacity duration-200 *:rise *:nth-2:[--turn:1] min-[880px]:flex-1 min-[880px]:gap-4 min-[1600px]:gap-5 ${stale ? "opacity-60" : ""}`}
     >
       <div className="flex flex-col gap-3.5 min-[880px]:flex-1 min-[880px]:gap-4 min-[1240px]:flex-row min-[1600px]:gap-5">
         <MeasureCard key={`tasks ${key}`} people={named} measure="completed" span={span} />
@@ -79,7 +79,7 @@ export function StatsScreen() {
             </label>
           )}
         </div>
-        {isPending && !failed && <p className="text-[14px] text-ink-muted">Đang tải…</p>}
+        {isPending && !failed && <p className="late text-[14px] text-ink-muted">Đang tải…</p>}
         {failed && (
           <p role="alert" className="text-[14px] text-danger">
             Không tải được thống kê.

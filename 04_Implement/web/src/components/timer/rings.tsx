@@ -8,7 +8,7 @@ export function TimeRing({ gone }: { gone: number }) {
   return (
     <svg viewBox="0 0 260 260" fill="none" strokeWidth={12} aria-hidden="true" className="absolute inset-0 size-full -rotate-90">
       <circle {...circle} className="stroke-track" />
-      <circle {...circle} strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={AROUND * gone} className="stroke-ink" />
+      <circle {...circle} strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={AROUND * gone} className="animate-[draw-in_800ms_var(--ease)_backwards] stroke-ink" />
     </svg>
   );
 }

@@ -19,7 +19,7 @@ export function MonthGrid({
   onPick: (date: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-7" role="group" aria-label={monthTitle(day)}>
+    <div data-days className="rise grid grid-cols-7" role="group" aria-label={monthTitle(day)}>
       {weekdayHeaders(weekStart).map((h) => (
         <div key={h} className="pt-0.5 pb-1.5 text-center text-[12px] font-semibold text-ink-muted">
           {h}
@@ -50,7 +50,7 @@ export function MonthGrid({
               {Number(cell.slice(8))}
             </span>
             {count > 0 && (
-              <span aria-hidden="true" className="absolute bottom-px left-1/2 -ml-0.5 size-1 rounded-full bg-ink-muted min-[880px]:bottom-0.5" />
+              <span aria-hidden="true" className="fade-in absolute bottom-px left-1/2 -ml-0.5 size-1 rounded-full bg-ink-muted min-[880px]:bottom-0.5" />
             )}
           </button>
         );

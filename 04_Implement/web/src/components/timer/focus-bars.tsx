@@ -153,7 +153,7 @@ export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: 
   const shown = historyAddress({ ...place, row: undefined });
   const [all, setAll] = useState<string>();
 
-  if (isPending) return <p className="text-[14px] text-ink-muted">Đang tải…</p>;
+  if (isPending) return <p className="late text-[14px] text-ink-muted">Đang tải…</p>;
   if (isError) {
     return (
       <p role="alert" className="text-[14px] text-danger">

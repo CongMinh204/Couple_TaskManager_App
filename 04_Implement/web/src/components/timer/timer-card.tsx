@@ -21,7 +21,7 @@ export function TimerCard({
       className={`flex min-w-0 flex-col gap-3.5 wide:flex-[3_1_0] wide:gap-4 wide:rounded-[10px] wide:border wide:border-hairline wide:bg-surface wide:p-6 ${className}`}
     >
       {modePill}
-      <div className="contents wide:flex wide:flex-1 wide:flex-col wide:items-center wide:justify-center wide:gap-4">{children}</div>
+      <div className="contents *:rise wide:flex wide:flex-1 wide:flex-col wide:items-center wide:justify-center wide:gap-4">{children}</div>
     </section>
   );
 }

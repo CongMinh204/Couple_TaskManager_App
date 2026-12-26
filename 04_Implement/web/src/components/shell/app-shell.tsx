@@ -72,8 +72,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </aside>
 
+      {/* Clipped at the sides: what slides in from there must not widen the page, which would move the tab bar. */}
       <div
-        className={`flex min-w-0 flex-1 flex-col pb-(--tab-bar) min-[880px]:pb-0 ${onTab ? "" : "[--tab-bar:env(safe-area-inset-bottom,0px)]"}`}
+        className={`flex min-w-0 flex-1 flex-col overflow-x-clip pb-(--tab-bar) min-[880px]:pb-0 ${onTab ? "" : "[--tab-bar:env(safe-area-inset-bottom,0px)]"}`}
       >
         <SidebarSlot value={slot}>{children}</SidebarSlot>
       </div>

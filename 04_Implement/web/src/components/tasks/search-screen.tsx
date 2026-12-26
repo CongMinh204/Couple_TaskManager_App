@@ -103,7 +103,7 @@ export function SearchScreen({ ownerId }: { ownerId?: string }) {
       </div>
 
       {active ? (
-        <section aria-label="Kết quả">
+        <section aria-label="Kết quả" className="fade-in">
           {results.isPending && <p className="py-4 text-center text-sm text-ink-muted">Đang tìm…</p>}
           {results.isError && <p role="alert" className="py-4 text-center text-sm text-danger">Không tìm được, thử lại sau.</p>}
           {results.isSuccess && list.length === 0 && <p className="py-8 text-center text-sm text-ink-muted">{message("MSG12")}</p>}

@@ -146,7 +146,7 @@ export function HabitListScreen() {
             <ChainDates today={today} className="leading-4 not-min-[1180px]:hidden min-[1180px]:col-start-4" />
           )}
         </div>
-        {list.isPending && <p className="text-[14px] text-ink-muted">Đang tải…</p>}
+        {list.isPending && <p className="late text-[14px] text-ink-muted">Đang tải…</p>}
         {list.isError && (
           <p role="alert" className="text-[14px] text-danger">
             Không tải được thói quen.

@@ -1,10 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { isStill, leave, move, placeOf, type Place } from "@/lib/motion";
 
 /** Between one card that comes in and the next, in ms. */
 const STEP = 80;
+/** The most turns that something waits: a long list does not take longer than this. */
+const LAST = 6;
+
+/** For the `rise` class: the place of a block among those that come one after the other. */
+export const turnStyle = (place: number) => ({ "--turn": Math.min(place, LAST) }) as CSSProperties;
 
 /** When the card around a part comes in, on the clock of `performance.now()`: its parts follow it. Infinity: not yet. */
 export const Turn = createContext(0);
@@ -79,8 +84,9 @@ export type Side = keyof typeof FROM;
 /**
  * The cards of a list come in one after the other. Later, one that is added comes in alone, and the others glide to
  * their new places. `ids` has an id for each child of the list, which must be positioned. Nothing moves until `ready`.
+ * `first`: the turn of the first card, when something comes before the list.
  */
-export function useCards(list: RefObject<HTMLElement | null>, ids: string[], side: Side = "below", ready = true) {
+export function useCards(list: RefObject<HTMLElement | null>, ids: string[], side: Side = "below", ready = true, first = 0) {
   const places = useRef(new Map<string, Place>());
   const order = ids.join();
   /** Without those that are on their way out, which are `inert`. */
@@ -99,7 +105,7 @@ export function useCards(list: RefObject<HTMLElement | null>, ids: string[], sid
       const [old, now] = [before.get(id), places.current.get(id)!];
       if (!old) {
         const from = { opacity: 0, transform: FROM[before.size ? "below" : side] };
-        move(card, [from, { opacity: 1, transform: "none" }], { duration: 520, delay: before.size ? 0 : STEP * i });
+        move(card, [from, { opacity: 1, transform: "none" }], { duration: 520, delay: before.size ? 0 : STEP * Math.min(first + i, LAST) });
       } else if (old.x !== now.x || old.y !== now.y) {
         move(card, [{ transform: `translate(${old.x - now.x}px, ${old.y - now.y}px)` }, { transform: "none" }], { duration: 450 });
       }
@@ -118,4 +124,27 @@ export function useCards(list: RefObject<HTMLElement | null>, ids: string[], sid
     observer.observe(list.current!);
     return () => observer.disconnect();
   }, [list, ready]);
+}
+
+/**
+ * The light part of a switch (the `::before` of the pressed button) slides over from the button that was pressed
+ * before. `value`: what is pressed now. `from`: the place in the group of the button that was pressed when this
+ * switch was last on screen.
+ */
+export function useSlidingPill(group: RefObject<HTMLElement | null>, value: unknown, from?: number) {
+  const last = useRef<{ value: unknown; place: Place }>(undefined);
+  useLayoutEffect(() => {
+    const now = group.current?.querySelector<HTMLElement>(":scope > [aria-pressed=true]");
+    if (!now) return;
+    const before = last.current;
+    last.current = { value, place: placeOf(now) };
+    const old = from === undefined ? undefined : (group.current!.children[from] as HTMLElement | undefined);
+    const was = before ? (before.value === value ? undefined : before.place) : old && placeOf(old);
+    if (!was || (was.x === now.offsetLeft && was.y === now.offsetTop)) return;
+    const frames = [
+      { transform: `translate(${was.x - now.offsetLeft}px, ${was.y - now.offsetTop}px)`, width: `${was.width}px` },
+      { transform: "none", width: `${now.offsetWidth}px` },
+    ];
+    move(now, frames, { duration: 500, curve: "spring", pseudoElement: "::before" });
+  });
 }

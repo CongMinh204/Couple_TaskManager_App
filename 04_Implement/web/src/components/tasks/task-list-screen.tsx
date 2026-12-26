@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { Lights, SnowCap } from "@/components/noel/ornaments";
 import { PageHeader } from "@/components/shell/page-header";
 import { message } from "@/constants/messages";
 import { useSession } from "@/hooks/use-account";
 import { useClock } from "@/hooks/use-clock";
+import { turnStyle, useCards, type Side } from "@/hooks/use-motion";
 import { useLabels, useSetTaskDone, useTaskGroups } from "@/hooks/use-tasks";
 import { cutInTwo, localDate, sortTasks, type SortMode } from "@/lib/task-groups";
 import type { TaskDto } from "@/server/dtos/task";
@@ -18,9 +19,26 @@ import { labelStroke, longDate } from "./task-format";
 import { TaskDetailPane } from "./task-detail-pane";
 import { TaskRow } from "./task-row";
 import { Icon } from "@/components/ui/icons";
+import { PillSwitch } from "@/components/ui/pill-switch";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
 import { useViewing } from "@/hooks/use-viewing";
+
+const SORTS: { value: SortMode; label: string }[] = [
+  { value: "time", label: "Theo giờ" },
+  { value: "priority", label: "Theo ưu tiên" },
+];
+
+/** The rows of a group: they come in one after the other, and glide when one comes, goes or moves. */
+function TaskRows({ ids, first, side, className, children }: { ids: string[]; first: number; side: Side; className: string; children: ReactNode }) {
+  const list = useRef<HTMLUListElement>(null);
+  useCards(list, ids, side, true, first);
+  return (
+    <ul ref={list} className={`relative ${className}`}>
+      {children}
+    </ul>
+  );
+}
 
 const chip =
   "inline-flex h-[33px] flex-none items-center gap-[5px] rounded-full border border-outline px-3 text-[13px] font-medium transition-colors duration-150 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
@@ -33,7 +51,11 @@ const ROOMY = "(min-width: 1360px)";
 /** SC-02 Hôm nay (UC-04); the partner's view is read-only (UC-03). */
 export function TaskListScreen() {
   const session = useSession();
-  const { ownerId, readOnly, partner } = useViewing();
+  const { viewing, ownerId, readOnly, partner } = useViewing();
+  /** The person shown first; none once the other one was: their rows come from the side, as on Thói quen. */
+  const [first, setFirst] = useState<typeof viewing | undefined>(viewing);
+  if (first && first !== viewing) setFirst(undefined);
+  const side: Side = first ? "below" : readOnly ? "right" : "left";
   const [filter, setFilter] = useState<{ owner?: string; labelId?: string }>(
     {},
   );
@@ -77,6 +99,8 @@ export function TaskListScreen() {
         all[0])
       : undefined;
   const empty = data && sections.every(([, list]) => list.length === 0);
+  // The list of another label is on its way: the one on screen is dimmed meanwhile.
+  const waiting = groups.isPlaceholderData;
   // At once, so that the list does not move when it is there.
   const theirs = wide && readOnly && (data || !groups.isError) ? partner : null;
 
@@ -92,7 +116,7 @@ export function TaskListScreen() {
       <Lights done={doneToday} total={todays.length} className="hidden noel:block" />
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
         <div
-          className="h-full rounded-full bg-ink transition-[width] duration-300"
+          className="h-full animate-[fill-in_700ms_var(--ease)_backwards] rounded-full bg-ink transition-[width] duration-300"
           style={{ width: `${todays.length ? (doneToday / todays.length) * 100 : 0}%` }}
         />
       </div>
@@ -171,7 +195,7 @@ export function TaskListScreen() {
           <div className={`flex justify-between gap-2.5 ${roomy ? "items-start" : "flex-wrap items-center"}`}>
             {labels.data && labels.data.length > 0 && (
               <div
-                className="flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] min-[880px]:flex-wrap"
+                className="fade-in flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] min-[880px]:flex-wrap"
                 role="group"
                 aria-label="Lọc theo nhãn"
               >
@@ -208,29 +232,12 @@ export function TaskListScreen() {
               aria-label="Sắp xếp"
             >
               <span>Sắp xếp</span>
-              <div className="inline-flex rounded-full bg-track p-[3px]">
-                {(
-                  [
-                    ["time", "Theo giờ"],
-                    ["priority", "Theo ưu tiên"],
-                  ] as const
-                ).map(([mode, text]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={sort === mode}
-                    onClick={() => setSort(mode)}
-                    className="rounded-full px-2.5 py-1 aria-pressed:bg-paper aria-pressed:font-semibold aria-pressed:text-ink"
-                  >
-                    {text}
-                  </button>
-                ))}
-              </div>
+              <PillSwitch label="Thứ tự" value={sort} options={SORTS} onChange={setSort} item="px-2.5 py-1" />
             </div>
           </div>
 
           {groups.isPending && (
-            <p className="py-6 text-center text-sm text-ink-muted">Đang tải…</p>
+            <p className="late py-6 text-center text-sm text-ink-muted">Đang tải…</p>
           )}
           {groups.isError && (
             <p role="alert" className="py-6 text-center text-sm text-danger">
@@ -238,65 +245,76 @@ export function TaskListScreen() {
             </p>
           )}
           {empty && (
-            <p className="py-10 text-center text-sm text-ink-muted">
+            <p className="rise py-10 text-center text-sm text-ink-muted">
               {message("MSG20")}
             </p>
           )}
 
           {data && (
-            <div className={columns.length > 1 ? "grid grid-cols-2 items-start gap-x-7" : "contents"}>
+            // The other person's tasks are another list: it comes in anew, from their side.
+            <div key={viewing} className={columns.length > 1 ? "grid grid-cols-2 items-start gap-x-7" : "contents"}>
               {columns.map((groups, column) => (
                 <div key={column} className={columns.length > 1 ? "flex min-w-0 flex-col gap-4" : "contents"}>
-                  {groups.map(([title, list]) => (
-                    <section key={title} aria-label={title}>
-                      {roomy && title === "Hôm nay" ? (
-                        <div className="flex min-h-9 items-center gap-1.5 px-1 pb-1.5">
-                          <h2 className="text-[15px] font-bold">{title}</h2>
-                          {todays.length > 0 && (
-                            <>
-                              <span className="mr-2 text-[13px] font-medium whitespace-nowrap text-ink-muted">
-                                <b className="text-[17px] font-bold text-ink">{doneToday}</b>/{todays.length} việc
-                              </span>
-                              {progress}
-                            </>
-                          )}
-                        </div>
-                      ) : (
-                        <h2
-                          className={`flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${title === "Quá hạn" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
+                  {groups.map(([title, list], at) => {
+                    // The place of this heading among all that comes in, one after the other.
+                    const turn = groups.slice(0, at).reduce((n, [, above]) => n + above.length + 1, 0);
+                    return (
+                      <section key={title} aria-label={title} className={`transition-opacity duration-200 ${waiting ? "opacity-60 delay-150" : ""}`}>
+                        {roomy && title === "Hôm nay" ? (
+                          <div className="rise flex min-h-9 items-center gap-1.5 px-1 pb-1.5" style={turnStyle(turn)}>
+                            <h2 className="text-[15px] font-bold">{title}</h2>
+                            {todays.length > 0 && (
+                              <>
+                                <span className="mr-2 text-[13px] font-medium whitespace-nowrap text-ink-muted">
+                                  <b className="text-[17px] font-bold text-ink">{doneToday}</b>/{todays.length} việc
+                                </span>
+                                {progress}
+                              </>
+                            )}
+                          </div>
+                        ) : (
+                          <h2
+                            className={`rise flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${title === "Quá hạn" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
+                            style={turnStyle(turn)}
+                          >
+                            {title === "Quá hạn" && <Icon name="flag" size={14} />}
+                            {title} <span className="font-medium">· {list.length}</span>
+                          </h2>
+                        )}
+                        {roomy && !list.length && (
+                          <p className="rise border-t border-hairline px-1 py-2.5 text-sm text-ink-muted" style={turnStyle(turn + 1)}>
+                            {labelId ? "Hôm nay không có việc nào với nhãn này" : "Hôm nay chưa có việc nào"}
+                          </p>
+                        )}
+                        <TaskRows
+                          ids={list.map((task) => task.id)}
+                          first={turn + 1}
+                          side={side}
+                          className={`border-hairline ${roomy && !list.length ? "border-t" : "border-y"}`}
                         >
-                          {title === "Quá hạn" && <Icon name="flag" size={14} />}
-                          {title} <span className="font-medium">· {list.length}</span>
-                        </h2>
-                      )}
-                      {roomy && !list.length && (
-                        <p className="border-t border-hairline px-1 py-2.5 text-sm text-ink-muted">
-                          {labelId ? "Hôm nay không có việc nào với nhãn này" : "Hôm nay chưa có việc nào"}
-                        </p>
-                      )}
-                      <ul className={`border-hairline ${roomy && !list.length ? "border-t" : "border-y"}`}>
-                        {list.map((task) => (
-                          <TaskRow
-                            key={task.id}
-                            task={task}
-                            today={data.todayDate}
-                            viewerTimeZone={viewerTz}
-                            readOnly={data.readOnly || readOnly}
-                            onToggle={(done) => setDone.mutate({ id: task.id, done })}
-                            onDelete={() => del.request(task)}
-                            selected={open?.id === task.id}
-                            column={columns.length > 1}
-                            onOpen={(e) => {
-                              // Keep "open in a new tab" working.
-                              if (!open || e.ctrlKey || e.metaKey || e.shiftKey) return;
-                              e.preventDefault();
-                              setOpenId(task.id);
-                            }}
-                          />
-                        ))}
-                      </ul>
-                    </section>
-                  ))}
+                          {list.map((task) => (
+                            <TaskRow
+                              key={task.id}
+                              task={task}
+                              today={data.todayDate}
+                              viewerTimeZone={viewerTz}
+                              readOnly={data.readOnly || readOnly}
+                              onToggle={(done) => setDone.mutate({ id: task.id, done })}
+                              onDelete={() => del.request(task)}
+                              selected={open?.id === task.id}
+                              column={columns.length > 1}
+                              onOpen={(e) => {
+                                // Keep "open in a new tab" working.
+                                if (!open || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                                e.preventDefault();
+                                setOpenId(task.id);
+                              }}
+                            />
+                          ))}
+                        </TaskRows>
+                      </section>
+                    );
+                  })}
                 </div>
               ))}
             </div>

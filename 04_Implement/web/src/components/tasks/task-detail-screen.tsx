@@ -40,7 +40,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
         <Icon name="back" />
       </button>
 
-      {task.isPending && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      {task.isPending && <p className="late text-sm text-ink-muted">Đang tải…</p>}
       {(task.isError || (t && isHidden(t))) && (
         <p className="rounded-[10px] border border-dashed border-hairline p-4 text-sm text-ink-muted">
           Việc này không còn nữa. <Link href="/tasks" className="font-semibold text-ink underline">Về Hôm nay</Link>
@@ -48,7 +48,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
       )}
 
       {t && !isHidden(t) && (
-        <>
+        <div className="rise flex flex-col gap-3.5">
           <div className="flex items-start gap-3">
             <span className="mt-[7px]">
               <CheckBox
@@ -93,7 +93,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
               </button>
             </div>
           )}
-        </>
+        </div>
       )}
       {del.dialog}
     </main>

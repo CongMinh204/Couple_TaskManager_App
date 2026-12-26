@@ -4,9 +4,8 @@ import { useRef } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Note } from "@/components/ui/note";
 import { useSession } from "@/hooks/use-account";
-import { useChange } from "@/hooks/use-motion";
+import { useSlidingPill } from "@/hooks/use-motion";
 import { setViewing, useViewing } from "@/hooks/use-viewing";
-import { move } from "@/lib/motion";
 import { PairingHint } from "@/app/(main)/tasks/pairing-hint";
 
 /**
@@ -17,17 +16,7 @@ export function ViewPill({ compact = false }: { compact?: boolean }) {
   const me = useSession().data;
   const { viewing, partner } = useViewing();
   const group = useRef<HTMLDivElement>(null);
-  useChange(viewing, () => {
-    if (!group.current) return;
-    // The light part slides over from the other one.
-    const [mine, theirs] = [...group.current.children] as HTMLElement[];
-    const [now, was] = viewing === "me" ? [mine, theirs] : [theirs, mine];
-    const frames = [
-      { transform: `translateX(${was.offsetLeft - now.offsetLeft}px)`, width: `${was.offsetWidth}px` },
-      { transform: "none", width: `${now.offsetWidth}px` },
-    ];
-    move(now, frames, { duration: 500, curve: "spring", pseudoElement: "::before" });
-  });
+  useSlidingPill(group, viewing);
   if (!me || !partner) return null;
   const btn = `relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] text-ink-muted transition-colors duration-200 before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-full before:rounded-full aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:before:bg-paper aria-pressed:before:shadow-[0_1px_3px_color-mix(in_srgb,var(--shade)_18%,transparent)] ${
     compact ? "px-[13px] py-1.5 font-medium min-[880px]:flex-initial" : "px-2.5 py-[7px] font-semibold"

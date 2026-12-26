@@ -61,7 +61,7 @@ export function Stopwatch({ modePill }: { modePill: ReactNode }) {
 
       <section
         aria-label="Các vòng"
-        className={`min-w-0 wide:flex wide:flex-[2_1_0] wide:flex-col wide:gap-1 wide:rounded-[10px] wide:border wide:border-hairline wide:bg-surface wide:p-4 ${laps ? "" : "hidden"}`}
+        className={`rise min-w-0 [--turn:1] wide:flex wide:flex-[2_1_0] wide:flex-col wide:gap-1 wide:rounded-[10px] wide:border wide:border-hairline wide:bg-surface wide:p-4 ${laps ? "" : "hidden"}`}
       >
         <div className="hidden items-center justify-between wide:flex">
           <b className="text-[15px]">Các vòng</b>
@@ -72,7 +72,7 @@ export function Stopwatch({ modePill }: { modePill: ReactNode }) {
             <ul className="border-b border-hairline [scrollbar-width:thin] wide:absolute wide:inset-0 wide:overflow-y-auto wide:border-b-0 wide:pr-2">
               {watch.laps
                 .map((lap, i) => (
-                  <li key={i} className="flex justify-between border-t border-hairline px-1 py-3 text-[14px]">
+                  <li key={i} className="fade-in flex justify-between border-t border-hairline px-1 py-3 text-[14px]">
                     <span>
                       Vòng {i + 1} {i === slowest && <b className="text-danger">· chậm nhất</b>}
                       {i === fastest && <b>· nhanh nhất</b>}

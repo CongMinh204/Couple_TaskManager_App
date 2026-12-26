@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icons";
 import { Popover } from "@/components/ui/popover";
 import { CloseButton, Floating, POPUP_PLACE } from "@/components/ui/popup";
 import { useSettings } from "@/hooks/use-account";
+import { useSlidingPill } from "@/hooks/use-motion";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { barRanges } from "@/lib/statistics";
 import { localDate } from "@/lib/task-groups";
@@ -22,6 +23,8 @@ export function SpanPills({ span, timeZone, onChange }: { span: StatSpan; timeZo
   const title = useId();
   const own = "period" in span ? undefined : span;
   const days = own && rangeText(own, picking ?? localDate(new Date(), timeZone));
+  const buttons = useRef<HTMLDivElement>(null);
+  useSlidingPill(buttons, picking || !("period" in span) ? "own" : span.period);
 
   const pick = ({ from, to }: DayRange) => {
     setPicking(undefined);
@@ -30,7 +33,7 @@ export function SpanPills({ span, timeZone, onChange }: { span: StatSpan; timeZo
   };
   const picker = picking && <RangePicker start={barRanges(span, picking, weekStart)} today={picking} weekStart={weekStart} onPick={pick} />;
   const pill =
-    "flex flex-auto items-center justify-center rounded-full px-3 py-[5px] text-ink-muted aria-pressed:bg-paper aria-pressed:font-semibold aria-pressed:text-ink max-[389px]:px-2 max-[339px]:px-1.5";
+    "relative flex flex-auto items-center justify-center rounded-full px-3 py-[5px] text-ink-muted transition-colors duration-200 before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-full before:rounded-full aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:before:bg-paper max-[389px]:px-2 max-[339px]:px-1.5";
 
   return (
     <div
@@ -38,24 +41,26 @@ export function SpanPills({ span, timeZone, onChange }: { span: StatSpan; timeZo
       aria-label="Khoảng thời gian"
       className="flex rounded-full bg-track p-[3px] text-[13px] whitespace-nowrap max-[339px]:text-[12px]"
     >
-      {PERIODS.map(({ value, label }) => (
-        <button key={value} type="button" aria-pressed={!picking && "period" in span && span.period === value} onClick={() => onChange({ period: value })} className={pill}>
-          {label}
+      <div ref={buttons} className="relative isolate flex flex-auto">
+        {PERIODS.map(({ value, label }) => (
+          <button key={value} type="button" aria-pressed={!picking && "period" in span && span.period === value} onClick={() => onChange({ period: value })} className={pill}>
+            {label}
+          </button>
+        ))}
+        <button
+          ref={field}
+          type="button"
+          aria-pressed={!!own || !!picking}
+          aria-haspopup="dialog"
+          aria-expanded={!!picking}
+          onClick={() => setPicking(picking ? undefined : localDate(new Date(), timeZone))}
+          className={`${pill} gap-[5px] pl-2.5!`}
+        >
+          {/* Days with their years need its room on phones. */}
+          <Icon name="calendar" size={14} className={days && days.length > 13 ? "max-[439px]:hidden" : ""} />
+          {days ?? "Tùy chọn"}
         </button>
-      ))}
-      <button
-        ref={field}
-        type="button"
-        aria-pressed={!!own || !!picking}
-        aria-haspopup="dialog"
-        aria-expanded={!!picking}
-        onClick={() => setPicking(picking ? undefined : localDate(new Date(), timeZone))}
-        className={`${pill} gap-[5px] pl-2.5!`}
-      >
-        {/* Days with their years need its room on phones. */}
-        <Icon name="calendar" size={14} className={days && days.length > 13 ? "max-[439px]:hidden" : ""} />
-        {days ?? "Tùy chọn"}
-      </button>
+      </div>
       {picker &&
         (computer ? (
           // The right edge is that of the pills, which have 3 px around them.

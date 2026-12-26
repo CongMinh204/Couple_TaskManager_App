@@ -13,7 +13,7 @@ function SessionRow({ session, timeZone }: { session: TimerSessionDto; timeZone:
   const type = TYPE_LABELS[session.type];
   const start = clock(session.startedAt, timeZone);
   return (
-    <li className="flex items-center gap-3 border-t border-hairline px-1 py-[11px]">
+    <li className="fade-in flex items-center gap-3 border-t border-hairline px-1 py-[11px]">
       <span className={`grid size-9 flex-none place-items-center rounded-[10px] ${focus ? "bg-highlight" : "bg-track"}`}>
         <Icon name={focus ? "timer" : "cup"} size={16} />
       </span>
@@ -28,7 +28,7 @@ function SessionRow({ session, timeZone }: { session: TimerSessionDto; timeZone:
   );
 }
 
-const column = "hidden min-w-0 flex-[1_1_340px] flex-col min-[880px]:flex wide:flex-[2_1_34px]";
+const column = "rise hidden min-w-0 flex-[1_1_340px] flex-col [--turn:1] min-[880px]:flex wide:flex-[2_1_34px]";
 const card = "rounded-[10px] border border-hairline bg-surface px-4 pt-4";
 const half = `flex flex-col wide:min-h-0 wide:flex-[1_1_0] ${card}`;
 /** The scrollbar goes into the space at the right. */

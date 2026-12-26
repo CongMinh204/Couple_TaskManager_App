@@ -44,7 +44,8 @@ export function WideMonth({
   return (
     <section
       aria-label="Tháng"
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-hairline bg-surface"
+      data-days
+      className="rise flex min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-hairline bg-surface"
     >
       <div className="grid grid-cols-7 py-2 text-center text-[12px] font-semibold text-ink-muted">
         {weekdayHeaders(weekStart).map((h) => (
@@ -81,14 +82,14 @@ export function WideMonth({
               {shown.map((t) => (
                 <span
                   key={t.id}
-                  className={`flex-none truncate rounded-[5px] px-1.5 text-[12px] leading-[18px] font-semibold ${t.status === "done" ? "line-through" : ""}`}
+                  className={`fade-in flex-none truncate rounded-[5px] px-1.5 text-[12px] leading-[18px] font-semibold ${t.status === "done" ? "line-through" : ""}`}
                   style={{ ...blockColors(t), boxShadow: blockRing(t, false) }}
                 >
                   {t.title}
                 </span>
               ))}
               {tasks.length > shown.length && (
-                <span className="flex-none px-1.5 text-[12px] leading-[18px] font-semibold text-ink-muted">
+                <span className="fade-in flex-none px-1.5 text-[12px] leading-[18px] font-semibold text-ink-muted">
                   +{tasks.length - shown.length} việc
                 </span>
               )}

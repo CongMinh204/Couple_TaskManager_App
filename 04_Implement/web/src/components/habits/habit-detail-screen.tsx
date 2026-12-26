@@ -9,7 +9,7 @@ import { Toast } from "@/components/ui/toast";
 import { message } from "@/constants/messages";
 import { useSettings } from "@/hooks/use-account";
 import { useCheckIn, useHabit } from "@/hooks/use-habits";
-import { Turn, useTurns } from "@/hooks/use-motion";
+import { Turn, turnStyle, useTurns } from "@/hooks/use-motion";
 import type { HabitDetailDto, HabitDto } from "@/server/dtos/habit";
 import type { HabitColor } from "@/shared/habit-schema";
 import { Flame } from "./flame";
@@ -21,15 +21,12 @@ import { HabitMonth } from "./habit-month";
 const card = "rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:px-4";
 const heading = "text-[12px] font-semibold text-ink-muted";
 const unit = <span className="text-[13px] font-semibold"> ngày</span>;
-/** The cards come in one after the other: `turn` is the place of one of them. */
-const rise = "animate-[rise_520ms_var(--ease)_backwards] [animation-delay:calc(var(--turn)*80ms)]";
-const turn = (place: number) => ({ "--turn": place }) as CSSProperties;
 
 /** SC-11 field 2. The streak of now comes first and is the largest. */
 function Tiles({ habit, rate }: { habit: HabitDto; rate: number }) {
   const { currentStreak, longestStreak, isDoneToday } = habit;
   const small = (place: number, label: string, value: ReactNode) => (
-    <div style={turn(place)} className={`flex flex-col justify-center gap-[5px] ${rise} ${card} max-[374px]:px-2 max-[339px]:px-1.5`}>
+    <div style={turnStyle(place)} className={`flex flex-col justify-center gap-[5px] rise ${card} max-[374px]:px-2 max-[339px]:px-1.5`}>
       <dt className={`${heading} max-[339px]:text-[11px]`}>{label}</dt>
       <dd className="flex min-h-8 items-center text-[22px] leading-[1.15] font-bold whitespace-nowrap min-[880px]:min-h-0 min-[880px]:text-[28px]">
         <span>{value}</span>
@@ -38,7 +35,7 @@ function Tiles({ habit, rate }: { habit: HabitDto; rate: number }) {
   );
   return (
     <dl className="grid grid-cols-[minmax(0,1.45fr)_repeat(2,minmax(0,1fr))] gap-2 min-[880px]:grid-cols-2 min-[880px]:gap-3">
-      <div style={turn(0)} className={`flex flex-col gap-[5px] ${rise} min-[880px]:relative min-[880px]:col-span-2 min-[880px]:justify-center min-[880px]:gap-1 min-[880px]:pl-[74px] ${card} max-[374px]:px-2`}>
+      <div style={turnStyle(0)} className={`flex flex-col gap-[5px] rise min-[880px]:relative min-[880px]:col-span-2 min-[880px]:justify-center min-[880px]:gap-1 min-[880px]:pl-[74px] ${card} max-[374px]:px-2`}>
         <dt className={heading}>Chuỗi hiện tại</dt>
         <dd className="flex items-center gap-[7px] text-[28px] leading-none font-bold whitespace-nowrap min-[880px]:text-[46px]">
           <Flame streak={currentStreak} done={isDoneToday} className="h-8 min-[880px]:absolute min-[880px]:top-1/2 min-[880px]:left-4 min-[880px]:h-14 min-[880px]:-translate-y-1/2" />
@@ -61,7 +58,7 @@ const WEEKS = ["3 tuần trước", "2 tuần trước", "Tuần trước", "Tu�
 /** SC-11 field 5: done days of each week, 13px for a day. On computers 7 days are the height of the card. */
 function WeekChart({ days, color }: { days: number[]; color: HabitColor }) {
   return (
-    <section aria-labelledby="week-chart" style={turn(3)} className={`${rise} flex min-w-0 flex-col gap-2 min-[880px]:min-h-[220px] min-[880px]:py-4 ${card}`}>
+    <section aria-labelledby="week-chart" style={turnStyle(3)} className={`rise flex min-w-0 flex-col gap-2 min-[880px]:min-h-[220px] min-[880px]:py-4 ${card}`}>
       <h2 id="week-chart" className="text-[13px] font-bold text-ink-muted">
         4 tuần gần nhất
       </h2>
@@ -102,7 +99,7 @@ function HabitBoard({ data, ...month }: { data: HabitDetailDto } & Pick<Componen
       </Turn>
       <Turn value={at(2)}>
         <HabitMonth
-          className={`min-[880px]:col-start-1 min-[880px]:row-span-2 min-[880px]:row-start-1 ${rise} [--turn:2]`}
+          className={`min-[880px]:col-start-1 min-[880px]:row-span-2 min-[880px]:row-start-1 rise [--turn:2]`}
           habit={data.habit}
           logs={data.monthLogs}
           today={data.today}
@@ -133,7 +130,7 @@ export function HabitDetailScreen({ id }: { id: string }) {
           <h1 className="min-w-0 flex-1 text-[17px] font-bold wrap-break-word min-[880px]:text-[26px]">{habit?.name}</h1>
           {habit && !data.readOnly && <HabitActions habit={habit} />}
         </div>
-        {isPending && <p className="text-[14px] text-ink-muted">Đang tải…</p>}
+        {isPending && <p className="late text-[14px] text-ink-muted">Đang tải…</p>}
         {isError && (
           <p role="alert" className="text-[14px] text-danger">
             Không tải được thói quen.

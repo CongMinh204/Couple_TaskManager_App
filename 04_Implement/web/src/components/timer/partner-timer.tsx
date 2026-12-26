@@ -83,7 +83,7 @@ export function PartnerTimer() {
         session ? "min-[880px]:flex-row min-[880px]:items-start min-[880px]:gap-6 wide:flex-1 wide:items-stretch" : ""
       }`}
     >
-      <section aria-label={`Phiên của ${partner.displayName}`} className={`min-w-0 empty:hidden ${session ? "min-[880px]:flex-[1_1_340px]" : ""}`}>
+      <section aria-label={`Phiên của ${partner.displayName}`} className={`rise min-w-0 empty:hidden ${session ? "min-[880px]:flex-[1_1_340px]" : ""}`}>
         {session && <LiveSession session={session} left={left} name={partner.displayName} timeZone={history.timeZone} />}
         {!session && isError && (
           <p role="alert" className="text-[14px] text-danger">
@@ -99,7 +99,7 @@ export function PartnerTimer() {
       </section>
       <section
         aria-labelledby="partner-history"
-        className={`flex min-w-0 flex-col gap-3.5 ${session ? "min-[880px]:flex-[1.25_1_420px]" : ""}`}
+        className={`rise flex min-w-0 flex-col gap-3.5 [--turn:1] ${session ? "min-[880px]:flex-[1.25_1_420px]" : ""}`}
       >
         <div className="flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:items-center min-[880px]:justify-between">
           <h2 id="partner-history" className="mt-1 text-[15px] font-bold">

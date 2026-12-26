@@ -11,7 +11,8 @@ export function Providers({ children }: { children: ReactNode }) {
         // The screens say that something went wrong; what it was would be lost without this.
         queryCache: new QueryCache({ onError: (error) => reportProblem(error) }),
         mutationCache: new MutationCache({ onError: (error) => reportProblem(error) }),
-        defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
+        // What was seen stays for half an hour: a screen that is opened again is there at once, and is read anew.
+        defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, gcTime: 30 * 60_000 } },
       }),
   );
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;

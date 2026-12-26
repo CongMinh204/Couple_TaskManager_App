@@ -424,6 +424,31 @@ body {
   }
 }
 
+/* The same way in on every screen: its blocks come one after the other. --turn: the place of one (use-motion). */
+@utility rise {
+  animation: rise 520ms var(--ease) backwards;
+  animation-delay: calc(var(--turn, 0) * 80ms);
+}
+/* What comes with data that was not there yet. */
+@utility fade-in {
+  animation: appear 260ms ease-out backwards;
+}
+/* Words that are only worth showing when the wait is long: "Đang tải…". */
+@utility late {
+  animation: appear 200ms ease-out 300ms backwards;
+}
+/* A bar and the line of the timer are drawn from nothing. */
+@keyframes fill-in {
+  from {
+    width: 0;
+  }
+}
+@keyframes draw-in {
+  from {
+    stroke-dashoffset: 754;
+  }
+}
+
 /* The light that runs along a streak towards today, and the ring of a day that is still open. */
 @keyframes gleam {
   0%,

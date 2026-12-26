@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { labelStroke, longDate, timeRange } from "@/components/tasks/task-format";
 import { TaskLink } from "@/components/tasks/task-link";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -29,7 +29,7 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
           key={task.id}
           data-block
           id={task.id}
-          className="absolute overflow-hidden rounded-lg border border-l-[3px] border-hairline bg-surface px-2.5 py-[5px] text-[12px]"
+          className="fade-in absolute overflow-hidden rounded-lg border border-l-[3px] border-hairline bg-surface px-2.5 py-[5px] text-[12px]"
           style={{
             top: ((startMin - fromHour * 60) * HOUR_PX) / 60,
             height: Math.max(28, ((endMin - startMin) * HOUR_PX) / 60 - 3),
@@ -68,8 +68,8 @@ export function DayPanel({
 }) {
   const allDay = tasks.filter((t) => t.isAllDay);
   const scroller = useRef<HTMLDivElement>(null);
-  // A day whose first task is late would look empty: it opens at that task.
-  useEffect(() => {
+  // A day whose first task is late would look empty: it opens at that task, before it is first painted.
+  useLayoutEffect(() => {
     const el = scroller.current;
     if (!fill || !el) return;
     const below = (el.querySelector("[data-block]")?.getBoundingClientRect().bottom ?? 0) - el.getBoundingClientRect().top + el.scrollTop;
@@ -79,11 +79,11 @@ export function DayPanel({
   return (
     <section
       aria-label="Việc của ngày đã chọn"
-      className={`flex flex-col gap-2.5 min-[880px]:gap-3 ${fill ? "h-full" : ""}`}
+      className={`rise flex flex-col gap-2.5 [--turn:1] min-[880px]:gap-3 ${fill ? "h-full" : ""}`}
     >
       <div className="flex items-baseline justify-between">
         <h2 className="text-[16px] font-bold min-[880px]:text-[17px]">{longDate(date)}</h2>
-        <span className="text-[13px] text-ink-muted">{loading ? "Đang tải…" : `${tasks.length} việc`}</span>
+        <span className={`text-[13px] text-ink-muted ${loading ? "late" : ""}`}>{loading ? "Đang tải…" : `${tasks.length} việc`}</span>
       </div>
 
       <div ref={scroller} className={fill ? "-mt-2 -mr-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-2 pr-3 [scrollbar-width:thin]" : "contents"}>
@@ -108,7 +108,7 @@ export function DayPanel({
             <div className="mb-1.5 hidden text-[13px] font-semibold text-ink-muted min-[880px]:block">Cả ngày</div>
             <ul className="flex flex-wrap gap-1.5 min-[880px]:-my-[3px]">
               {allDay.map((t) => (
-                <li key={t.id} className="min-w-0">
+                <li key={t.id} className="fade-in min-w-0">
                   <TaskLink
                     id={t.id}
                     className={`block truncate rounded-lg bg-highlight px-2.5 py-1.5 text-[13px] font-medium min-[880px]:leading-4 ${

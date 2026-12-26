@@ -70,6 +70,8 @@ export function TimerScreen() {
   const timer = useTimerState();
   const watch = useStopwatch();
   const [picked, setPicked] = useState<Mode>();
+  /** What was picked before: the switch is inside what it switches, and comes anew with it. */
+  const [before, setBefore] = useState<Mode>();
 
   if (readOnly) {
     return (
@@ -90,7 +92,11 @@ export function TimerScreen() {
       label="Cách đếm"
       value={mode}
       options={MODES}
-      onChange={setPicked}
+      from={before}
+      onChange={(next) => {
+        setBefore(mode);
+        setPicked(next);
+      }}
       item={mode === "countdown" ? "px-3.5 py-[5px] min-[880px]:px-3" : undefined}
     />
   );

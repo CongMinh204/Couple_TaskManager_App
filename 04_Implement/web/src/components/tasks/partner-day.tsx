@@ -221,7 +221,7 @@ export function PartnerDay({ partner }: { partner: PartnerDto }) {
   return (
     <aside
       aria-label={`Ngày của ${partner.displayName}`}
-      className="sticky top-0 flex h-dvh w-[360px] flex-none flex-col gap-4 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-6 wide:w-[clamp(360px,27vw,480px)]"
+      className="sticky top-0 flex h-dvh w-[360px] flex-none flex-col gap-4 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-6 *:rise wide:w-[clamp(360px,27vw,480px)]"
     >
       <div>
         <h2 className="text-[20px] leading-[1.25] font-bold tracking-[-0.01em]">Ngày của {partner.displayName}</h2>

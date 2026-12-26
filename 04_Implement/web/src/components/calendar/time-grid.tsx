@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { clock, longDate, timeRange } from "@/components/tasks/task-format";
 import { useClock } from "@/hooks/use-clock";
 import { dayBlocks, hourRange, minuteOfDay, weekdayLabel } from "@/lib/calendar";
@@ -14,7 +14,8 @@ const TODAY_TINT = "color-mix(in srgb, var(--accent-2) 12%, transparent)";
 /** Red line at the current time, across today's column. */
 function NowLine({ top, reveal }: { top: number; reveal: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  // Before the first paint: the hours would jump.
+  useLayoutEffect(() => {
     if (reveal) ref.current?.scrollIntoView({ block: "nearest" });
   }, [reveal]);
   return (
@@ -74,7 +75,7 @@ export function TimeGrid({
   const side = `calc((100% - ${gutter}px) * ${(onRight ? openDay + 1 : days.length - openDay) / days.length} + ${onRight ? gutter + 8 : 8}px)`;
 
   return (
-    <div>
+    <div data-days className="rise">
       <div className={phone ? "sticky top-0 z-[3] bg-paper" : ""}>
         <div className="grid" style={columns}>
           <div className="self-end pb-1.5 text-[11px] text-ink-muted">
@@ -120,7 +121,7 @@ export function TimeGrid({
                     aria-label={describe(t)}
                     aria-pressed={t.id === openId}
                     onClick={() => toggle(t)}
-                    className={`overflow-hidden rounded-[5px] text-left leading-[1.3] font-semibold whitespace-nowrap ${
+                    className={`fade-in overflow-hidden rounded-[5px] text-left leading-[1.3] font-semibold whitespace-nowrap ${
                       narrow ? "px-[3px] py-0.5 text-[10.5px]" : phone ? "px-[3px] py-0.5 text-[12.5px]" : "px-[7px] py-[3px] text-[12px] text-ellipsis"
                     } ${t.status === "done" ? "line-through" : ""}`}
                     style={{ ...blockColors(t), boxShadow: blockRing(t, t.id === openId) }}
@@ -166,7 +167,7 @@ export function TimeGrid({
                   aria-label={describe(task)}
                   aria-pressed={task.id === openId}
                   onClick={() => toggle(task)}
-                  className={`absolute flex flex-col justify-start overflow-hidden rounded-md text-left leading-tight ${
+                  className={`fade-in absolute flex flex-col justify-start overflow-hidden rounded-md text-left leading-tight ${
                     phone ? "px-[3px]" : "px-[7px]"
                   } ${narrow ? "text-[11px]" : phone ? "text-[13px]" : "text-[12.5px]"} ${task.id === openId ? "z-[1]" : ""}`}
                   style={{
@@ -206,7 +207,7 @@ export function TimeGrid({
             ref={(el) => {
               if (el) el.style.top = `${Math.max(4, Math.min(openTop - 9, height - el.offsetHeight - 4))}px`;
             }}
-            className="absolute z-[3] w-[330px] rounded-xl bg-popover p-4 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--shade)_50%,transparent)]"
+            className="fade-in absolute z-[3] w-[330px] rounded-xl bg-popover p-4 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--shade)_50%,transparent)]"
             style={onRight ? { left: side } : { right: side }}
           >
             {detail}

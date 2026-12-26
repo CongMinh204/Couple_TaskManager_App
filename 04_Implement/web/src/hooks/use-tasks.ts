@@ -18,7 +18,12 @@ export const taskKeys = {
 };
 
 export function useTaskGroups(q: { ownerId?: string; labelId?: string }) {
-  return useQuery({ queryKey: taskKeys.groups(q), queryFn: () => tasks.getTaskGroups(q) });
+  return useQuery({
+    queryKey: taskKeys.groups(q),
+    queryFn: () => tasks.getTaskGroups(q),
+    // Another label of the same person: what is on screen stays until the new list is there.
+    placeholderData: (previous, query) => (query?.queryKey[2] === (q.ownerId ?? "me") ? previous : undefined),
+  });
 }
 
 /** The part of today's tasks that are done, from 0 to 1. It never asks for them: a screen that shows them does. */
