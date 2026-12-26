@@ -26,7 +26,9 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   });
   const body = (await res.json().catch(() => null)) as ApiResponse<T> | null;
   if (res.status === 401) {
-    // Session gone: a full load drops all cached state of the signed-out user.
+    // Session gone: a full load drops all cached state of the signed-out user. The cookie goes first: its token can
+    // still look good to the proxy (an account deleted since), which would send /login straight back here, for ever.
+    await fetch("/api/auth/sign-out", { method: "POST" }).catch(() => undefined);
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/login");
   }
