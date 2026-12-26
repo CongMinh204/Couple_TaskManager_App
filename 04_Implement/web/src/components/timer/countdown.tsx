@@ -5,6 +5,7 @@ import { SnowGlobe } from "@/components/noel/snow-globe";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
 import { TaskLink } from "@/components/tasks/task-link";
 import { ChipGroup } from "@/components/ui/chip-group";
+import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
 import { message } from "@/constants/messages";
@@ -71,7 +72,7 @@ function Ring({
       <div className="night relative text-center">
         <div className="text-[13px] text-ink-muted">{TYPE_LABELS[type]}</div>
         <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[20cqw]">
-          {countdownText(left)}
+          <Digits>{countdownText(left)}</Digits>
         </div>
         <div className="text-[13px] text-ink-muted">
           Phiên {position}/{CYCLE}

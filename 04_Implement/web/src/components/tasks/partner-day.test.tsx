@@ -108,6 +108,8 @@ function text({ mine = [], theirs = [], session = null, done = [], habits = [] }
       <PartnerDay partner={linh} />
     </QueryClientProvider>,
   )
+    // A running time has each digit in a cell of its own (Digits), and still reads as one.
+    .replace(/<span class="[^"]*before:content-[^"]*">(\d)<\/span>/g, "$1")
     .replace(/<[^>]+>/g, "|")
     .replace(/\|+/g, "|");
 }

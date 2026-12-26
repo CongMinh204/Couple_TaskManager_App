@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { PriorityChip } from "@/components/tasks/task-bits";
 import { clock } from "@/components/tasks/task-format";
+import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { historyAddress, useShownHistory } from "@/hooks/use-shown-history";
 import { usePartnerSession } from "@/hooks/use-timer";
@@ -52,7 +53,7 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
         <div className="night relative text-center">
           <div className="text-[13px] text-ink-muted">{TYPE_LABELS[session.type]}</div>
           <div role="timer" className="text-[47px] leading-[1.05] font-semibold tracking-[-0.03em] min-[880px]:text-[25cqw]">
-            {countdownText(left)}
+            <Digits>{countdownText(left)}</Digits>
           </div>
           <div className="text-[13px] text-ink-muted">{paused ? "Tạm dừng" : `xong lúc ${clock(session.endsAt, timeZone)}`}</div>
         </div>

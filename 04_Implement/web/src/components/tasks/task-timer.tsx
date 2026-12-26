@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { useTaskTimer, useTimeLeft, type TaskSession } from "@/hooks/use-timer";
 import { countdownText } from "@/lib/timer";
@@ -12,7 +13,10 @@ function TimeLeft({ running, className }: { running: TaskSession; className: str
   const left = countdownText(useTimeLeft(running));
   return (
     <Link href="/timer" aria-label={`${told(running)}, còn ${left}. Về Hẹn giờ`} className={`${className} bg-highlight`}>
-      <Icon name="timer" size={16} /> Còn {left}
+      <Icon name="timer" size={16} />
+      <span>
+        Còn <Digits>{left}</Digits>
+      </span>
     </Link>
   );
 }
@@ -52,7 +56,7 @@ export function TimeLeftPill({ running }: { running: TaskSession }) {
       className="-mt-1 inline-flex h-7 flex-none items-center gap-[5px] self-start rounded-full bg-ink pr-2.5 pl-2 text-[13px] font-semibold text-paper"
     >
       <Icon name="timer" size={15} />
-      {left}
+      <Digits>{left}</Digits>
     </span>
   );
 }

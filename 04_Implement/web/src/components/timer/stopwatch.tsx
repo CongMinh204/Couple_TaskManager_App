@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { Digits } from "@/components/ui/digits";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { addLap, elapsedAt, startStopwatch, stopStopwatch, useStopwatch, type StopwatchState } from "@/hooks/use-stopwatch";
@@ -21,8 +22,10 @@ function Elapsed({ watch }: { watch: StopwatchState }) {
   const [time, hundredths] = stopwatchText(elapsedAt(watch, now));
   return (
     <div role="timer" className="pt-7 pb-2 text-center text-[56px] leading-none font-semibold tracking-[-0.03em] wide:py-14 wide:text-[96px]">
-      {time}
-      <span className="text-[.5em] text-ink-muted">{hundredths}</span>
+      <Digits>{time}</Digits>
+      <span className="text-[.5em] text-ink-muted">
+        <Digits>{hundredths}</Digits>
+      </span>
     </div>
   );
 }

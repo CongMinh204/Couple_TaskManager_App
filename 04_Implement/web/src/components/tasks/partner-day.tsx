@@ -6,6 +6,7 @@ import { Flame } from "@/components/habits/flame";
 import { HabitRing } from "@/components/habits/habit-ring";
 import { SmallRing } from "@/components/timer/rings";
 import { Avatar } from "@/components/ui/avatar";
+import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { useSession } from "@/hooks/use-account";
 import { useClock } from "@/hooks/use-clock";
@@ -47,7 +48,7 @@ function Now({ partner, today, timeZone }: { partner: PartnerDto; today: string;
       {!isKnown ? null : session ? (
         <>
           <SmallRing part={left / (session.minutes * 60_000)} paused={paused}>
-            {countdownText(left)}
+            <Digits>{countdownText(left)}</Digits>
           </SmallRing>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex items-center gap-1.5 text-[12px] text-ink-muted">

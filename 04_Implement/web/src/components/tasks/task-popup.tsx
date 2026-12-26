@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId } from "react";
 import { TYPE_LABELS } from "@/components/timer/timer-format";
+import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { CloseButton, Floating, POPUP_PLACE } from "@/components/ui/popup";
 import { message } from "@/constants/messages";
@@ -39,7 +40,7 @@ function RunningSession({ running, focusSeconds, timeZone }: { running: TaskSess
           </span>
         </span>
         <b role="timer" className={`text-[28px] leading-none font-semibold tracking-[-0.03em] ${paused ? "text-ink-muted" : ""}`}>
-          {countdownText(left)}
+          <Digits>{countdownText(left)}</Digits>
         </b>
       </div>
       <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-track">
