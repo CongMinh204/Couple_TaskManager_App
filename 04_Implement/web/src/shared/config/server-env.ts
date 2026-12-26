@@ -13,7 +13,6 @@ const schema = z.object({
   VAPID_PRIVATE_KEY: z.string().min(20),
   VAPID_SUBJECT: z.string().regex(/^(mailto:|https:)/, "must start with mailto: or https:"),
   JOB_SECRET: z.string().min(32, "use at least 32 random characters"),
-  SPIKE_ACCESS_CODE: z.string().min(8).optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;
