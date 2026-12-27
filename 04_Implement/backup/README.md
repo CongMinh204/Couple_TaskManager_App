@@ -9,8 +9,8 @@ because the one with the code is public.
 - Then it is tried out: restored into an empty Supabase, saved again, and the two are compared. The run is only green
   if everything came back.
 
-Not in it: who is signed in at the moment, the test tables of phase 0, and the settings of Supabase, Vercel and Google
-(see "The project is gone").
+Not in it: who is signed in at the moment, which reminders were sent today, the test tables of phase 0, and the settings
+of Supabase, Vercel and Google (see "The project is gone").
 
 ## Set it up, once
 
@@ -51,7 +51,8 @@ same name has been made since, for instance a label: rename the new one and run 
 1. Make a new project on Supabase, in the region Singapore.
 2. Restore into it as above, with its own address. The tables are made first.
 3. Set up again what is not in the backup, as in `04_Implement/web/README.md`: Google sign-in, the two secrets for the
-   every-minute job, and on Vercel the three values of Supabase. Everyone signs in once more and finds their data.
+   job that sends the reminders, and on Vercel the three values of Supabase. Everyone signs in once more and finds their
+   data.
 4. Run `reader.sql` there, with the new project's name in its address, and change `DATABASE_URL`.
 
 ## Look into a file

@@ -20,6 +20,8 @@ insert into public.avatars (user_id, mime_type, image) values
 insert into public.pair_invites (code, inviter_id, expires_at, used_by, used_at) values
   ('ABC234', '00000000-0000-0000-0000-00000000000a', now(), '00000000-0000-0000-0000-00000000000b', now());
 insert into public.pair_attempts (user_id) values ('00000000-0000-0000-0000-00000000000b');
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
+  ('00000000-0000-0000-0000-00000000000b', 'https://push.test.local/send/a-b_c?x=1&y=%2F', 'BMade-up_key', 'made-up_secret');
 
 insert into public.labels (id, owner_id, name, color) values
   ('00000000-0000-0000-0001-000000000001', '00000000-0000-0000-0000-00000000000a', 'Học tập', 'accent');
