@@ -21,6 +21,7 @@ function gtag(..._: unknown[]) {
 }
 
 let started = false;
+let counted: string | undefined;
 
 /**
  * Google Analytics: which screens are opened, and nothing about what is on them. The address is sent without the ids of
@@ -33,19 +34,23 @@ export function Analytics() {
     if (!ID) return;
     const screen = path.replace(/\/[0-9a-f-]{36}/g, "/:id");
     const page = { page_location: location.origin + screen, page_title: screen };
+    // Google's tag counts the page it is loaded on by itself, whatever `send_page_view` says. So the address is set
+    // before anything else, and that first screen is not counted a second time.
     if (!started) {
       started = true;
+      gtag("set", { ...page, page_referrer: document.referrer && new URL(document.referrer).origin });
       gtag("js", new Date());
       gtag("config", ID, {
-        ...page,
-        page_referrer: document.referrer && new URL(document.referrer).origin,
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
       });
+      counted = screen;
+    } else if (counted !== screen) {
+      counted = screen;
+      gtag("set", page);
+      gtag("event", "page_view");
     }
-    gtag("set", page);
-    gtag("event", "page_view");
   }, [path]);
 
   return ID ? <Script src={`https://www.googletagmanager.com/gtag/js?id=${ID}`} /> : null;
