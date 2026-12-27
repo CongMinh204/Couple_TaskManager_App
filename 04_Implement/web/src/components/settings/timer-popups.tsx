@@ -1,5 +1,6 @@
 "use client";
 
+import { wholeValue } from "@/lib/whole-value";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
@@ -80,6 +81,7 @@ export function LengthsPopup({ settings, onClose }: PopupProps) {
               autoComplete="off"
               maxLength={3}
               value={text[name]}
+              {...wholeValue}
               onChange={(e) => set(name, e.target.value.replace(/\D/g, ""))}
               className="h-10 w-[52px] rounded-lg border border-outline bg-paper text-center font-semibold outline-none focus:border-ink"
             />

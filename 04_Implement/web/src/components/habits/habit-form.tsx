@@ -1,5 +1,6 @@
 "use client";
 
+import { wholeValue } from "@/lib/whole-value";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DeviceHint } from "@/components/settings/device-hint";
 import { ColorPicker } from "@/components/ui/color-picker";
@@ -186,6 +187,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
             inputMode="numeric"
             autoComplete="off"
             value={f.target}
+            {...wholeValue}
             onChange={(e) => set("target", e.target.value.replace(/\D/g, "").slice(0, 3))}
             onBlur={() => set("target", String(Number(f.target) || 1))}
             className={fieldCls}

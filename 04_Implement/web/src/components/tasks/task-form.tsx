@@ -1,5 +1,6 @@
 "use client";
 
+import { wholeValue } from "@/lib/whole-value";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip-group";
@@ -333,7 +334,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
                     inputMode="numeric"
                     autoComplete="off"
                     value={f.count}
-                    onFocus={(e) => e.target.select()}
+                    {...wholeValue}
                     onChange={(e) => set("count", e.target.value.replace(/\D/g, "").slice(0, 3))}
                     onBlur={() => set("count", String(Number(f.count) || 1))}
                     style={{ width: `${Math.max(f.count.length, 1)}ch` }}

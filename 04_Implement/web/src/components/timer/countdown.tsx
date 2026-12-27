@@ -1,5 +1,6 @@
 "use client";
 
+import { wholeValue } from "@/lib/whole-value";
 import { useState, type ReactNode } from "react";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
@@ -200,6 +201,7 @@ export function Countdown({
                 <input
                   inputMode="numeric"
                   value={custom}
+                  {...wholeValue}
                   onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
                   aria-invalid={invalid}
                   className="w-14 rounded-md border border-outline bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-ink aria-[invalid=true]:border-danger"

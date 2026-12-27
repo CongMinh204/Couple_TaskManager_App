@@ -1,13 +1,16 @@
 "use client";
 
+import { wholeValue } from "@/lib/whole-value";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTexts } from "@/i18n/use-texts";
 import { clockTime, parseClock, shiftClock } from "@/lib/clock";
 import { PickerField } from "./picker-field";
-import { reveal } from "./popover";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
+
+/** Pixels of a number in a wheel; five show, and the band of the one that is set stands in the middle. */
+const ROW = 44;
 
 function Column({
   label,
@@ -21,39 +24,55 @@ function Column({
   onPick: (n: number) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const opened = useRef(false);
+  // What the wheel said itself: it is not to be moved there again while it still turns.
+  const told = useRef<number>(undefined);
   useLayoutEffect(() => {
-    reveal(list.current?.querySelector<HTMLElement>("[aria-pressed=true]"), !opened.current);
-    opened.current = true;
-  }, [value]);
+    if (told.current === value || !list.current) return;
+    told.current = value;
+    list.current.scrollTop = numbers.indexOf(value) * ROW;
+  }, [value, numbers]);
   return (
     <div className="flex-1">
       <div className="py-1.5 text-center text-[12px] font-semibold text-ink-muted">{label}</div>
-      <div
-        ref={list}
-        role="group"
-        aria-label={label}
-        className="relative h-[216px] overflow-y-auto overscroll-contain [scrollbar-width:thin]"
-      >
-        {numbers.map((n) => (
-          <button
-            key={n}
-            type="button"
-            // The keyboard has the field above.
-            tabIndex={-1}
-            aria-pressed={n === value}
-            onClick={() => onPick(n)}
-            className={`block h-9 w-full rounded-lg ${n === value ? "bg-ink font-bold text-paper" : "font-medium hover:bg-track"}`}
-          >
-            {String(n).padStart(2, "0")}
-          </button>
-        ))}
+      <div className="relative">
+        <div aria-hidden className="absolute inset-x-0 top-[88px] h-11 rounded-lg bg-ink" />
+        <div
+          ref={list}
+          role="group"
+          aria-label={label}
+          onScroll={(e) => {
+            const n = numbers[Math.max(0, Math.min(numbers.length - 1, Math.round(e.currentTarget.scrollTop / ROW)))];
+            if (n === told.current) return;
+            told.current = n;
+            onPick(n);
+          }}
+          className="relative h-[220px] snap-y snap-mandatory overflow-y-auto overscroll-contain py-[88px] [scrollbar-width:none]"
+        >
+          {numbers.map((n) => (
+            <button
+              key={n}
+              type="button"
+              // The keyboard has the field above.
+              tabIndex={-1}
+              aria-pressed={n === value}
+              onClick={() =>
+                list.current?.scrollTo({
+                  top: numbers.indexOf(n) * ROW,
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                })
+              }
+              className={`block h-11 w-full snap-center ${n === value ? "font-bold text-paper" : "font-medium"}`}
+            >
+              {String(n).padStart(2, "0")}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-/** Hours and minutes to press, steps of 5; the field above them takes any other minute. */
+/** Wheels of hours and of minutes in steps of 5; the field above them takes any other minute. */
 function TimePicker({
   label,
   value,
@@ -76,6 +95,9 @@ function TimePicker({
   }, []);
 
   const [hour, minute] = value.split(":").map(Number);
+  // A typed minute between the steps keeps its row, so that the others do not move under the finger.
+  const [minutes, setMinutes] = useState(MINUTES);
+  if (!minutes.includes(minute)) setMinutes([...minutes, minute].sort((a, b) => a - b));
   const show = (time: string) => {
     setText(time);
     onChange(time);
@@ -89,6 +111,7 @@ function TimePicker({
         autoComplete="off"
         maxLength={5}
         value={text}
+        {...wholeValue}
         onChange={(e) => {
           setText(e.target.value);
           const time = parseClock(e.target.value);
@@ -109,12 +132,7 @@ function TimePicker({
       />
       <div className="flex gap-2 pt-1">
         <Column label={t.time.hour} numbers={HOURS} value={hour} onPick={(h) => show(clockTime(h, minute))} />
-        <Column
-          label={t.time.minute}
-          numbers={MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort((a, b) => a - b)}
-          value={minute}
-          onPick={(m) => onDone(clockTime(hour, m))}
-        />
+        <Column label={t.time.minute} numbers={minutes} value={minute} onPick={(m) => show(clockTime(hour, m))} />
       </div>
     </div>
   );
