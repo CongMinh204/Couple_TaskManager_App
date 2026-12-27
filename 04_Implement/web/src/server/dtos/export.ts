@@ -11,5 +11,5 @@ export interface ExportDataDto {
   timerSessions: TimerSessionDto[];
   habits: Omit<HabitDto, "recentDays">[];
   habitLogs: ({ habitId: string } & HabitLogDto)[];
-  settings: SettingsDto;
+  settings: Omit<SettingsDto, "isReminded">;
 }

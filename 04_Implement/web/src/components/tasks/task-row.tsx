@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icons";
 import { SwipeRow } from "@/components/ui/swipe-row";
 import { useTaskTimer } from "@/hooks/use-timer";
 import { useTexts } from "@/i18n/use-texts";
+import { isRefused } from "@/lib/refusal";
 import type { TaskDto } from "@/server/dtos/task";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
 import { timeRange } from "./task-format";
@@ -54,7 +55,7 @@ export function TaskRow({
   const onKeyDown = (e: KeyboardEvent) => {
     if (!readOnly && (e.key === "Delete" || e.key === "Backspace") && e.target === e.currentTarget.querySelector("a")) {
       e.preventDefault();
-      onDelete();
+      if (!isRefused(e.currentTarget)) onDelete();
     }
   };
 
@@ -144,6 +145,7 @@ export function TaskRow({
           <button
             type="button"
             onClick={onDelete}
+            data-changes=""
             aria-label={t.tasks.deleteOf(task.title)}
             className="-my-1.5 hidden size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track hover:text-danger min-[880px]:group-focus-within:grid min-[880px]:group-hover:grid"
           >

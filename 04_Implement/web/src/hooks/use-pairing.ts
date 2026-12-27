@@ -12,7 +12,6 @@ export function usePairing() {
 export function useCreateInvite() {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: createInvite,
     onSuccess: (invite) =>
       client.setQueryData<PairingDto>(pairingKey, (old) =>
@@ -25,7 +24,6 @@ export function useCreateInvite() {
 function usePairChange<T>(fn: (arg: T) => Promise<PairingDto>) {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: fn,
     onSuccess: async (pairing) => {
       client.setQueryData(pairingKey, pairing);

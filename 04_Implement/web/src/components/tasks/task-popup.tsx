@@ -6,18 +6,19 @@ import { useId } from "react";
 import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { CloseButton, Floating, POPUP_PLACE } from "@/components/ui/popup";
-import { useSession } from "@/hooks/use-account";
+import { useSession, useSettings } from "@/hooks/use-account";
 import { closeTask, leaveTask, useOpenTask } from "@/hooks/use-task-place";
 import { useSetTaskDone, useTask } from "@/hooks/use-tasks";
 import { useTaskTimer, useTimeLeft, type TaskSession } from "@/hooks/use-timer";
 import { useTexts } from "@/i18n/use-texts";
 import { taskDay } from "@/lib/calendar";
+import { isGone } from "@/lib/error-text";
 import { countdownText } from "@/lib/timer";
 import { useDeleteTask } from "./delete-task";
 import { usePendingDeletes } from "./pending-deletes";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
 import { FocusedTime, Subtasks, TaskNotes } from "./task-details";
-import { clock, focusLabel, leadLabel, timeRange } from "./task-format";
+import { clock, focusLabel, leadLabel, reminderLabel, timeRange } from "./task-format";
 import { StartButton } from "./task-timer";
 
 /** The session of the task, in place of the time spent on it. */
@@ -64,7 +65,8 @@ function OpenTask({ id }: { id: string }) {
   const t = useTexts();
   const title = useId();
   const me = useSession().data;
-  const { data, isError } = useTask(id);
+  const ownHour = useSettings().data?.settings.allDayReminderTime;
+  const { data, error } = useTask(id);
   const setDone = useSetTaskDone();
   const { running } = useTaskTimer(id);
   const { isHidden } = usePendingDeletes();
@@ -108,14 +110,18 @@ function OpenTask({ id }: { id: string }) {
                     {task.leadMinutes !== null && (
                       <span className="inline-flex items-center gap-1">
                         <Icon name="bell" size={14} />
-                        {task.leadMinutes ? t.tasks.remindedBefore(leadLabel(t, task.leadMinutes)) : t.tasks.remindedAtStart}
+                        {task.isAllDay
+                          ? reminderLabel(t, task, readOnly ? undefined : ownHour)
+                          : task.leadMinutes
+                            ? t.tasks.remindedBefore(leadLabel(t, task.leadMinutes))
+                            : t.tasks.remindedAtStart}
                       </span>
                     )}
                   </div>
                 </>
               ) : (
                 <p id={title} className="text-[14px] text-ink-muted">
-                  {data || isError ? t.tasks.gone : t.common.loading}
+                  {data || isGone(error) ? t.tasks.gone : error ? t.tasks.notLoaded : t.common.loading}
                 </p>
               )}
             </div>
@@ -138,10 +144,10 @@ function OpenTask({ id }: { id: string }) {
               {!readOnly && (
                 <div className="flex flex-wrap gap-2">
                   {!running && <StartButton task={task} className={action} replace onNavigate={leaveTask} />}
-                  <Link href={`/tasks/${id}/edit`} scroll={false} className={`${action} bg-track`}>
+                  <Link href={`/tasks/${id}/edit`} scroll={false} data-changes="" className={`${action} bg-track`}>
                     <Icon name="pencil" size={16} /> {t.common.edit}
                   </Link>
-                  <button type="button" onClick={() => del.request(task)} className={`${action} text-danger hover:bg-track`}>
+                  <button type="button" onClick={() => del.request(task)} data-changes="" className={`${action} text-danger hover:bg-track`}>
                     <Icon name="trash" size={16} /> {t.common.delete}
                   </button>
                 </div>

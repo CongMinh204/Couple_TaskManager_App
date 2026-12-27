@@ -18,6 +18,16 @@ export function leadLabel({ tasks, time }: Texts, lead: number | null): string {
   return tasks.leads[(lead ?? "none") as keyof typeof tasks.leads] ?? time.minutes(lead ?? 0);
 }
 
+/** When an all-day task reminds: on its day, or a day before. A lead in minutes, from when it had a time, means its day. */
+export const allDayLead = (lead: number | null): number | null => (lead === null || lead === 1440 ? lead : 0);
+
+/** "15 phút", and of an all-day task "Đúng ngày, 09:00": `time` is the hour in the settings of its owner. */
+export function reminderLabel(t: Texts, { isAllDay, leadMinutes }: Pick<TaskDto, "isAllDay" | "leadMinutes">, time?: string): string {
+  const lead = isAllDay ? allDayLead(leadMinutes) : null;
+  if (lead === null) return leadLabel(t, leadMinutes);
+  return lead ? t.tasks.remindedDayBefore(time) : t.tasks.remindedOnDay(time);
+}
+
 /** "Hằng tháng · đến 31/12/2027", "Hằng ngày · 10 lần", "Không lặp". */
 export function repeatLabel({ tasks, dates }: Texts, rule: RecurrenceRule | null): string {
   if (!rule) return tasks.repeats.none;

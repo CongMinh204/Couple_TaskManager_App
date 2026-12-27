@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { withSerwist } from "@serwist/turbopack";
@@ -5,6 +7,15 @@ import { withSerwist } from "@serwist/turbopack";
 // Which version of the app a report comes from. Vercel sets both.
 const release = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
 const deployment = process.env.VERCEL_ENV ?? "local";
+
+// What the answers of the server look like, as a short code. A version of the app in which they look different does not
+// read those that an older one has left on the device (src/lib/kept-answers.ts).
+const answers = createHash("sha256");
+for (const folder of ["src/server/dtos", "src/shared", "src/hooks"]) {
+  for (const { name } of readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isFile())) {
+    answers.update(readFileSync(`${folder}/${name}`));
+  }
+}
 
 // Sent with every answer. The app is never shown inside another site, and uses no camera, microphone or place.
 const protection = [
@@ -16,12 +27,19 @@ const protection = [
 ];
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_DEPLOYMENT: deployment },
+  env: {
+    NEXT_PUBLIC_RELEASE: release,
+    NEXT_PUBLIC_DEPLOYMENT: deployment,
+    NEXT_PUBLIC_ANSWERS: answers.digest("hex").slice(0, 12),
+  },
   // Cache Components is off: with it on, the Serwist route ignores its
   // `dynamic = "force-static"` export and would bundle the service worker with
   // esbuild at request time on Vercel. Data is fetched on the client with
   // TanStack Query (SDD 1.2.1), so this app does not rely on Cache Components.
   cacheComponents: false,
+  // The tabs are the same for everyone, and are fetched before they are opened. For an hour they open from memory, also
+  // without a connection; after that from what the service worker keeps (src/app/sw.ts), or a newer version of the app.
+  experimental: { staleTimes: { static: 3600 } },
   // Only while developing: at the left it would cover the user's picture, which opens the menu.
   devIndicators: { position: "bottom-right" },
   async redirects() {

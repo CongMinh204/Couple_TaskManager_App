@@ -1,13 +1,13 @@
-import { NextResponse } from "next/server";
+import { handle } from "@/server/http/handle";
 import { isAuthorizedJob } from "@/server/jobs/authorize-job";
+import { supabaseAdmin } from "@/server/persistence/supabase-admin";
+import { ReminderService } from "@/server/services/reminder-service";
+import { UnauthorizedError } from "@/shared/errors/app-errors";
 
-/**
- * Called every minute by pg_cron through pg_net (SDD 1.1, BR-23).
- * Nothing to send yet: ReminderDispatchService comes here with the reminders (M6).
- */
+/** POST /api/jobs/dispatch: sends what is due (SDD 3.5.2). The database looks every ten seconds and calls only then. */
 export async function POST(request: Request) {
-  if (!isAuthorizedJob(request)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  return NextResponse.json({ ok: true });
+  return handle(async () => {
+    if (!isAuthorizedJob(request)) throw new UnauthorizedError();
+    return new ReminderService(supabaseAdmin()).sendDue();
+  });
 }

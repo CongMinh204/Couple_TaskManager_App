@@ -54,6 +54,8 @@ export interface Settings {
 export interface SettingsDto {
   settings: Settings;
   timeZone: string;
+  /** Whether any device of the person gets reminders (UC-18). */
+  isReminded: boolean;
 }
 
 /** SDD 4.3.38 */

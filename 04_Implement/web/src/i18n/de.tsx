@@ -143,10 +143,24 @@ export const de: Texts = {
     MSG02: { task: "Gib der Aufgabe bitte einen Namen.", habit: "Gib der Routine bitte einen Namen.", label: "Gib dem Label bitte einen Namen." },
     MSG03: "Das Ende muss nach dem Beginn liegen.",
     MSG04: "Zum Speichern brauchst du Internet.",
-    MSG05: (time) => `Du bist offline. Stand von ${time} Uhr.`,
+    MSG05: (time, day) => `Du bist offline${time ? `. Stand ${day ? `vom ${day},` : "von"} ${time} Uhr` : ""}`,
     MSG06: { question: "Wiederkehrende Aufgabe löschen", once: "Nur diese", series: "Die ganze Serie" },
     MSG07: { deleted: "Gelöscht", undo: "Rückgängig" },
-    MSG08: (task, time) => `Demnächst: ${task} um ${time} Uhr`,
+    MSG08: {
+      now: (name) => `Zeit für: ${name}`,
+      soon: (task) => `Gleich: ${task}`,
+      today: (task) => `Heute: ${task}`,
+      tomorrow: (task) => `Morgen: ${task}`,
+      at: (time) => `Um ${time} Uhr`,
+      allDay: "Ganztägig",
+      streak: (n) => `Streak: ${days(n)}`,
+      private: {
+        at: (time) => `Du hast um ${time} Uhr eine Aufgabe`,
+        today: "Du hast heute eine Aufgabe",
+        tomorrow: "Du hast morgen eine Aufgabe",
+        tomorrowAt: (time) => `Du hast morgen um ${time} Uhr eine Aufgabe`,
+      },
+    },
     MSG09: "Die Fokuszeit ist um",
     MSG10: "Die Pause ist um",
     MSG11: "Die Zeit ist um! Kurze oder lange Pause starten?",
@@ -166,6 +180,51 @@ export const de: Texts = {
     MSG25: "Eines der beiden Konten ist schon mit jemand anderem verbunden.",
     MSG26: "Zu viele falsche Codes. Versuch es in 15 Minuten noch einmal.",
     MSG27: (name) => `Verbindung mit ${name} beenden? Ihr seht eure Daten dann nicht mehr gegenseitig.`,
+  },
+
+  reminders: {
+    turnedOn: { title: "Mitteilungen sind an", body: "Cúp pồ erinnert dich auf diesem Gerät." },
+
+    title: "Mitteilungen",
+    device: "Auf diesem Gerät erhalten",
+    words: "Anstehende Aufgaben, Routinen und wenn die Zeit um ist. Auch wenn Cúp\u00a0pồ geschlossen ist.",
+    iphone: {
+      words: "Ein iPhone zeigt Mitteilungen nur, wenn Cúp\u00a0pồ vom Home-Bildschirm geöffnet wird.",
+      end: "Komm danach hierher zurück und schalte sie ein.",
+    },
+    phone: {
+      words: "Dein Handy blockiert die Mitteilungen von Cúp\u00a0pồ.",
+      open: (
+        <>
+          Öffne die <b>Einstellungen</b> deines Handys
+        </>
+      ),
+      choose: (
+        <>
+          Wähle <b>Mitteilungen</b> und dann <b>Cúp&nbsp;pồ</b>
+        </>
+      ),
+      allow: (
+        <>
+          Schalte <b>Mitteilungen erlauben</b> ein
+        </>
+      ),
+      end: "Komm danach hierher zurück und schalte sie ein.",
+    },
+    browser: {
+      words: "Dein Browser blockiert die Mitteilungen von Cúp\u00a0pồ.",
+      open: "Drücke auf das Symbol links neben der Adresse der Seite",
+      allow: (
+        <>
+          Schalte <b>Benachrichtigungen</b> ein
+        </>
+      ),
+      end: "Komm danach hierher zurück und schalte sie ein.",
+    },
+    impossible: "Dieser Browser kann keine Mitteilungen zeigen.",
+
+    off: "Auf diesem Gerät sind Mitteilungen aus",
+    turnOn: "Einschalten",
   },
 
   palettes: { snowy: "Schneenacht", knit: "Strickpulli", yule: "Heiligabend", olive: "Olive", jungle: "Dschungel", diner: "Diner" },
@@ -229,6 +288,7 @@ export const de: Texts = {
     details: "Aufgabe im Detail",
     failed: "Die Aufgaben ließen sich nicht laden.",
     gone: "Diese Aufgabe gibt es nicht mehr.",
+    notLoaded: "Diese Aufgabe konnte nicht geladen werden.",
     toToday: "Zurück zu Heute",
     count: tasks,
     taskWord: word("Aufgabe", "Aufgaben"),
@@ -270,6 +330,8 @@ export const de: Texts = {
     },
     remindedBefore: (lead) => `Erinnerung ${lead}`,
     remindedAtStart: "Erinnerung zu Beginn",
+    remindedOnDay: (time) => (time ? `Am selben Tag, ${time}` : "Am selben Tag"),
+    remindedDayBefore: (time) => (time ? `1 Tag vorher, ${time}` : "1 Tag vorher"),
     repeat: "Wiederholung",
     repeats: { none: "Nie", daily: "Täglich", weekly: "Wöchentlich", monthly: "Monatlich" },
     until: (day) => `bis ${day}`,

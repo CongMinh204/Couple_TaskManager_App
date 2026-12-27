@@ -66,6 +66,13 @@ it("has another word for one than for more, where a language has", () => {
   expect(said(de)).toEqual(["1 Aufgabe", "1 Tag", "1 Phase", "2 Aufgaben", "2 Tage", "2 Phasen"]);
 });
 
+it("says without a connection how old it is what is shown, as far as that is known", () => {
+  const said = ({ messages: { MSG05 }, dates }: Texts) => [MSG05("19:42"), MSG05("19:42", dates.dayMonth("2026-12-26")), MSG05()];
+  expect(said(vi)).toEqual(["Đang offline, cập nhật lúc 19:42", "Đang offline, cập nhật lúc 19:42 ngày 26/12", "Đang offline"]);
+  expect(said(en)).toEqual(["You’re offline. Last updated at 19:42", "You’re offline. Last updated on 26/12 at 19:42", "You’re offline"]);
+  expect(said(de)).toEqual(["Du bist offline. Stand von 19:42 Uhr", "Du bist offline. Stand vom 26.12., 19:42 Uhr", "Du bist offline"]);
+});
+
 /** Every text that is there without anything put into it. */
 function written(it: unknown): string[] {
   if (typeof it === "string") return [it];
@@ -76,7 +83,7 @@ function written(it: unknown): string[] {
 it.each([en, de])("has no Vietnamese left in $language", (texts) => {
   // The words that find a setting are those of every language.
   const { alsoFoundBy, ...settings } = texts.settings;
-  const all = written({ ...texts, settings }).map((text) => text.replaceAll("Cúp pồ", ""));
+  const all = written({ ...texts, settings }).map((text) => text.replace(/Cúp[ \u00a0]pồ/g, ""));
   expect(all.length).toBeGreaterThan(500);
   expect(all.filter((text) => /[ăâđêôơưạảãằắặẳẵầấậẩẫẹẻẽềếệểễịỉĩọỏõồốộổỗờớợởỡụủũừứựửữỳỵỷỹ]/i.test(text))).toEqual([]);
   expect(alsoFoundBy.language).toBe(vi.settings.alsoFoundBy.language);

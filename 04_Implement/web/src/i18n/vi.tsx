@@ -126,10 +126,27 @@ export const vi = {
     MSG02: { task: "Vui lòng nhập tên việc.", habit: "Vui lòng nhập tên thói quen.", label: "Vui lòng nhập tên nhãn." },
     MSG03: "Giờ kết thúc phải sau giờ bắt đầu.",
     MSG04: "Cần kết nối mạng để lưu.",
-    MSG05: (time: string) => `Đang offline, cập nhật lúc ${time}.`,
+    /** When what is on the screen came, and the day if that was not today. Nothing: it is not known. */
+    MSG05: (time?: string, day?: string) =>
+      `Đang offline${time ? `, cập nhật lúc ${time}` : ""}${day ? ` ngày ${day}` : ""}`,
     MSG06: { question: "Xóa việc lặp lại", once: "Chỉ lần này", series: "Cả chuỗi" },
     MSG07: { deleted: "Đã xóa", undo: "Hoàn tác" },
-    MSG08: (task: string, time: string) => `Sắp tới: ${task} lúc ${time}`,
+    /** Reminders of tasks and habits (BR-20), in two lines. A locked phone shows them to everyone. */
+    MSG08: {
+      now: (name: string) => `Đến giờ: ${name}`,
+      soon: (task: string) => `Sắp tới: ${task}`,
+      today: (task: string) => `Hôm nay: ${task}`,
+      tomorrow: (task: string) => `Ngày mai: ${task}`,
+      at: (time: string) => `Lúc ${time}`,
+      allDay: "Việc cả ngày",
+      streak: (n: number) => `chuỗi ${n} ngày`,
+      private: {
+        at: (time: string) => `Bạn có một việc lúc ${time}`,
+        today: "Hôm nay bạn có một việc",
+        tomorrow: "Ngày mai bạn có một việc",
+        tomorrowAt: (time: string) => `Ngày mai bạn có một việc lúc ${time}`,
+      },
+    },
     MSG09: "Hết giờ tập trung",
     MSG10: "Hết giờ nghỉ",
     MSG11: "Hết giờ! Bắt đầu nghỉ ngắn / nghỉ dài?",
@@ -149,6 +166,36 @@ export const vi = {
     MSG25: "Một trong hai người đã ghép cặp với người khác.",
     MSG26: "Bạn nhập sai quá nhiều lần. Thử lại sau 15 phút.",
     MSG27: (name: string) => `Hủy ghép cặp với ${name}? Hai bạn sẽ không còn xem được dữ liệu của nhau.`,
+  },
+
+  reminders: {
+    /** The first notification of a device, at once: so the person sees that it works. */
+    turnedOn: { title: "Đã bật thông báo", body: "Cúp pồ sẽ nhắc bạn trên máy này." },
+
+    /** In Settings: the switch of this device, and why it cannot be turned on. */
+    title: "Thông báo",
+    device: "Nhận trên thiết bị này",
+    words: "Việc sắp tới, thói quen, hết giờ. Báo cả khi Cúp\u00a0pồ đang đóng.",
+    iphone: { words: "iPhone chỉ nhận thông báo khi mở Cúp\u00a0pồ từ màn hình chính.", end: "Xong thì vào lại đây để bật." },
+    /** The words on the screen of the phone, and of the browser. */
+    phone: {
+      words: "Điện thoại đang chặn thông báo của Cúp\u00a0pồ.",
+      open: <>Mở <b>Cài đặt</b> của điện thoại</>,
+      choose: <>Chọn <b>Thông báo</b>, rồi chọn <b>Cúp&nbsp;pồ</b></>,
+      allow: <>Bật <b>Cho phép thông&nbsp;báo</b></>,
+      end: "Xong thì quay lại đây để bật.",
+    },
+    browser: {
+      words: "Trình duyệt đang chặn thông báo của Cúp\u00a0pồ.",
+      open: "Bấm biểu tượng ở bên trái địa chỉ trang",
+      allow: <>Bật <b>Thông báo</b></>,
+      end: "Xong thì quay lại đây để bật.",
+    },
+    impossible: "Trình duyệt này không nhận được thông báo.",
+
+    /** In a form, under a reminder, while none of the person's devices would show it. */
+    off: "Máy này chưa bật thông báo",
+    turnOn: "Bật",
   },
 
   palettes: { snowy: "Đêm tuyết", knit: "Áo len", yule: "Đêm Noel", olive: "Ô liu", jungle: "Rừng xanh", diner: "Quán ăn" },
@@ -220,6 +267,7 @@ export const vi = {
     details: "Chi tiết việc",
     failed: "Không tải được danh sách việc.",
     gone: "Việc này không còn nữa.",
+    notLoaded: "Không tải được việc này.",
     toToday: "Về Hôm nay",
     count: (n: number) => `${n} việc`,
     /** After "2/5". */
@@ -255,6 +303,9 @@ export const vi = {
     leads: { none: "Không nhắc", 0: "Đúng giờ", 5: "5 phút", 15: "15 phút", 30: "30 phút", 60: "1 giờ", 1440: "1 ngày" },
     remindedBefore: (lead: string) => `Nhắc trước ${lead}`,
     remindedAtStart: "Nhắc đúng giờ",
+    /** Of an all-day task, "Đúng ngày, 09:00". The hour of the partner is not known. */
+    remindedOnDay: (time?: string) => (time ? `Đúng ngày, ${time}` : "Đúng ngày"),
+    remindedDayBefore: (time?: string) => (time ? `Trước 1 ngày, ${time}` : "Trước 1 ngày"),
     repeat: "Lặp lại",
     repeats: { none: "Không lặp", daily: "Hằng ngày", weekly: "Hằng tuần", monthly: "Hằng tháng" },
     /** After one of `repeats`. */

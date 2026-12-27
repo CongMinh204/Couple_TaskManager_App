@@ -166,6 +166,7 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
               <Link
                 href="/habits/new"
                 onClick={open}
+                data-changes="add"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
               >
                 <Icon name="plus" size={16} />

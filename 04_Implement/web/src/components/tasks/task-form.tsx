@@ -9,7 +9,8 @@ import { Icon, type IconName } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/ui/time-field";
-import { leadOptions } from "@/components/settings/settings-options";
+import { DeviceHint } from "@/components/settings/device-hint";
+import { allDayLeadOptions, leadOptions } from "@/components/settings/settings-options";
 import { useSession, useSettings } from "@/hooks/use-account";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCreateTask, useLabels, useUpdateTask } from "@/hooks/use-tasks";
@@ -22,7 +23,7 @@ import { ApiClientError } from "@/services/api-client";
 import { createTaskSchema, TASK_LIMITS, type CreateTaskRequest } from "@/shared/task-schema";
 import { SubtaskFields, type SubtaskRow } from "./subtask-fields";
 import { PriorityBars } from "./task-bits";
-import { clock, labelStroke } from "./task-format";
+import { allDayLead, clock, labelStroke } from "./task-format";
 
 interface FormState {
   title: string;
@@ -90,6 +91,12 @@ export function formFromTask(task: TaskDto, viewerTz: string): FormState {
   };
 }
 
+/** The reminder that is picked. "Cả ngày" shows it as one of an all-day task, and turned off again as it was. */
+function leadOf({ lead, isAllDay }: FormState): number | null {
+  const minutes = lead === "" ? null : Number(lead);
+  return isAllDay ? allDayLead(minutes) : minutes;
+}
+
 export function toRequest(f: FormState): unknown {
   return {
     title: f.title,
@@ -98,7 +105,7 @@ export function toRequest(f: FormState): unknown {
     isAllDay: f.isAllDay,
     startTime: f.isAllDay ? null : f.startTime,
     endTime: f.isAllDay ? null : f.endTime,
-    leadMinutes: f.lead === "" ? null : Number(f.lead),
+    leadMinutes: leadOf(f),
     recurrence: f.repeat
       ? {
           type: f.repeat,
@@ -159,7 +166,8 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
   const titleRef = useRef<HTMLInputElement>(null);
   const labels = useLabels();
   const today = localDate(new Date(), useSession().data?.timeZone ?? "UTC");
-  const weekStart = useSettings().data?.settings.weekStart ?? 1;
+  const settings = useSettings().data?.settings;
+  const weekStart = settings?.weekStart ?? 1;
   const create = useCreateTask();
   const update = useUpdateTask(task?.id ?? "");
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -195,10 +203,6 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
   function save(scope?: DeleteScope) {
     const body = validate();
     if (!body) return;
-    if (!navigator.onLine) {
-      setErrors({ form: t.messages.MSG04 });
-      return;
-    }
     if (!task) {
       create.mutate(body, { onSuccess: onClose, onError });
       return;
@@ -284,12 +288,13 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       <Row icon="bell" label={t.tasks.lead}>
         <SelectField
           label={t.tasks.lead}
-          value={f.lead}
-          options={leadOptions(t)}
+          value={String(leadOf(f) ?? "")}
+          options={f.isAllDay ? allDayLeadOptions(t, settings?.allDayReminderTime) : leadOptions(t)}
           onChange={(v) => set("lead", v)}
           className={`${pill} border-outline`}
         />
       </Row>
+      {f.lead !== "" && <DeviceHint />}
     </div>
   );
   const repeat = (

@@ -104,7 +104,7 @@ export function HabitMonth({
             <span key={h}>{h}</span>
           ))}
         </div>
-        <div ref={days} className="@container grid grid-cols-7 gap-y-[5px] [--side:2.5px] min-[880px]:flex-1 min-[880px]:auto-rows-[minmax(36px,1fr)] min-[880px]:gap-y-1.5 min-[880px]:[--side:3px]">
+        <div ref={days} data-changes="" className="@container grid grid-cols-7 gap-y-[5px] [--side:2.5px] min-[880px]:flex-1 min-[880px]:auto-rows-[minmax(36px,1fr)] min-[880px]:gap-y-1.5 min-[880px]:[--side:3px]">
           {monthCells(first, weekStart).map((date, i) => {
             if (!date) return <span key={i} />;
             const done = isDone(date);

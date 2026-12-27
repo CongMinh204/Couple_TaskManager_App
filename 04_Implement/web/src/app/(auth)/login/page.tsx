@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { LandingPage } from "@/components/landing/landing-page";
+import { APP_NAME } from "@/constants/app";
 import { InLanguage } from "@/i18n/in-language";
 import { textsOf } from "@/i18n/texts";
 import { visitorOf } from "@/lib/visitor";
 import { languageOfRequest } from "@/server/http/language";
 
+/** What a chat shows under a link to Cúp pồ: the words that computers see first, in the page itself. */
 export async function generateMetadata(): Promise<Metadata> {
-  return { description: (await textsOf(await languageOfRequest())).app.about };
+  const { hero } = (await textsOf(await languageOfRequest())).landing;
+  const description = `${hero.letter} ${hero.enjoy} 🧡`;
+  return { description, openGraph: { type: "website", siteName: APP_NAME, title: `${APP_NAME} · ${hero.title.join(" ")}`, description } };
 }
 
 /** SC-01 Login (UC-01). */

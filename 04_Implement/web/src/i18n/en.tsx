@@ -137,10 +137,24 @@ export const en: Texts = {
     MSG02: { task: "Please give the task a name.", habit: "Please give the habit a name.", label: "Please give the label a name." },
     MSG03: "The end has to be after the start.",
     MSG04: "You need to be online to save.",
-    MSG05: (time) => `You’re offline. Last updated at ${time}.`,
+    MSG05: (time, day) => `You’re offline${time ? `. Last updated ${day ? `on ${day} ` : ""}at ${time}` : ""}`,
     MSG06: { question: "Delete repeating task", once: "Only this one", series: "The whole series" },
     MSG07: { deleted: "Deleted", undo: "Undo" },
-    MSG08: (task, time) => `Coming up: ${task} at ${time}`,
+    MSG08: {
+      now: (name) => `Time for: ${name}`,
+      soon: (task) => `Coming up: ${task}`,
+      today: (task) => `Today: ${task}`,
+      tomorrow: (task) => `Tomorrow: ${task}`,
+      at: (time) => `At ${time}`,
+      allDay: "All day",
+      streak: (n) => `${n}-day streak`,
+      private: {
+        at: (time) => `You have a task at ${time}`,
+        today: "You have a task today",
+        tomorrow: "You have a task tomorrow",
+        tomorrowAt: (time) => `You have a task tomorrow at ${time}`,
+      },
+    },
     MSG09: "Focus time is over",
     MSG10: "Your break is over",
     MSG11: "Time’s up! Start a short or a long break?",
@@ -160,6 +174,48 @@ export const en: Texts = {
     MSG25: "One of you is already paired with someone else.",
     MSG26: "Too many wrong codes. Try again in 15 minutes.",
     MSG27: (name) => `Unpair from ${name}? You’ll no longer see each other’s data.`,
+  },
+
+  reminders: {
+    turnedOn: { title: "Notifications are on", body: "Cúp pồ will remind you on this device." },
+
+    title: "Notifications",
+    device: "Get them on this device",
+    words: "Upcoming tasks, habits, and when time is up. Even while Cúp\u00a0pồ is closed.",
+    iphone: { words: "An iPhone only gets notifications when Cúp\u00a0pồ is opened from the home screen.", end: "Then come back here to turn them on." },
+    phone: {
+      words: "Your phone is blocking notifications from Cúp\u00a0pồ.",
+      open: (
+        <>
+          Open the <b>Settings</b> of your phone
+        </>
+      ),
+      choose: (
+        <>
+          Choose <b>Notifications</b>, then <b>Cúp&nbsp;pồ</b>
+        </>
+      ),
+      allow: (
+        <>
+          Turn on <b>Allow Notifications</b>
+        </>
+      ),
+      end: "Then come back here to turn them on.",
+    },
+    browser: {
+      words: "Your browser is blocking notifications from Cúp\u00a0pồ.",
+      open: "Press the icon to the left of the page’s address",
+      allow: (
+        <>
+          Turn on <b>Notifications</b>
+        </>
+      ),
+      end: "Then come back here to turn them on.",
+    },
+    impossible: "This browser can’t show notifications.",
+
+    off: "Notifications are off on this device",
+    turnOn: "Turn on",
   },
 
   palettes: { snowy: "Snowy night", knit: "Jumper", yule: "Christmas", olive: "Olive", jungle: "Jungle", diner: "Diner" },
@@ -222,6 +278,7 @@ export const en: Texts = {
     details: "Task details",
     failed: "Couldn’t load the tasks.",
     gone: "This task no longer exists.",
+    notLoaded: "This task could not be loaded.",
     toToday: "Back to Today",
     count: tasks,
     taskWord: word("task"),
@@ -263,6 +320,8 @@ export const en: Texts = {
     },
     remindedBefore: (lead) => `Reminder ${lead}`,
     remindedAtStart: "Reminder at the start",
+    remindedOnDay: (time) => (time ? `On the day, ${time}` : "On the day"),
+    remindedDayBefore: (time) => (time ? `1 day before, ${time}` : "1 day before"),
     repeat: "Repeat",
     repeats: { none: "Never", daily: "Daily", weekly: "Weekly", monthly: "Monthly" },
     until: (day) => `until ${day}`,

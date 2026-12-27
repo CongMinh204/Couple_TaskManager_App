@@ -21,7 +21,6 @@ export function ExportPopup({ me: { partner }, timeZone, onClose, say }: PopupPr
   const t = useTexts();
   const [format, setFormat] = useState<ExportFormat>("json");
   const make = useMutation({
-    networkMode: "always",
     mutationFn: async () => exportFile(await getExport(), format, localDate(new Date(), timeZone)),
     onSuccess: (file) => {
       downloadFile(file);

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { leadLabel, timeRange } from "@/components/tasks/task-format";
+import { reminderLabel, timeRange } from "@/components/tasks/task-format";
 import { StartButton } from "@/components/tasks/task-timer";
 import { Icon } from "@/components/ui/icons";
+import { useSettings } from "@/hooks/use-account";
 import { useTexts } from "@/i18n/use-texts";
 import { taskDay } from "@/lib/calendar";
 import type { TaskDto } from "@/server/dtos/task";
@@ -26,10 +27,11 @@ export function TaskSummary({
   onDelete: () => void;
 }) {
   const t = useTexts();
+  const ownHour = useSettings().data?.settings.allDayReminderTime;
   const rows = [
     [t.tasks.label, task.label?.name ?? t.tasks.noLabel],
     [t.tasks.priority, t.tasks.priorities[task.priority]],
-    [t.tasks.lead, leadLabel(t, task.leadMinutes)],
+    [t.tasks.lead, reminderLabel(t, task, readOnly ? undefined : ownHour)],
   ];
   return (
     <>
@@ -60,10 +62,10 @@ export function TaskSummary({
       {!readOnly && (
         <div className="flex flex-wrap gap-1.5">
           <StartButton task={task} className={action} />
-          <Link href={`/tasks/${task.id}/edit`} scroll={false} className={`${action} bg-track`}>
+          <Link href={`/tasks/${task.id}/edit`} scroll={false} data-changes="" className={`${action} bg-track`}>
             <Icon name="pencil" size={16} /> {t.common.edit}
           </Link>
-          <button type="button" onClick={onDelete} className={`${action} text-danger`}>
+          <button type="button" onClick={onDelete} data-changes="" className={`${action} text-danger`}>
             <Icon name="trash" size={16} /> {t.common.delete}
           </button>
         </div>

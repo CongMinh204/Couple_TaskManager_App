@@ -90,6 +90,7 @@ export function CheckButton({
       aria-label={`${once ? t.habits.doneToday : isDoneToday ? t.habits.undoLast : t.habits.oneMore}: ${name}`}
       aria-pressed={once ? isDoneToday : undefined}
       disabled={disabled}
+      data-changes=""
       onClick={press}
       className={`${button} ${className}`}
     >
@@ -153,7 +154,7 @@ export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: st
         )}
       </p>
       {counting ? (
-        <span className="flex gap-2">
+        <span data-changes="" className="flex gap-2">
           {step(t.habits.oneLess, "minus", -1)}
           {step(t.habits.oneMore, "plus", 1)}
         </span>

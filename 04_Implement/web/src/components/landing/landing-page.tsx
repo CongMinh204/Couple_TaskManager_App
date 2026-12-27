@@ -1,10 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { TopEdge } from "@/components/ui/top-edge";
 import { APP_NAME } from "@/constants/app";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useTexts } from "@/i18n/use-texts";
+import { forgetKept } from "@/lib/kept-answers";
 import { isTablet, type Visitor } from "@/lib/visitor";
 import { Hero, Opened, PhoneTop } from "./first-screen";
 import { Guide } from "./guide";
@@ -23,11 +24,13 @@ export function LandingPage({ failed, visitor }: { failed: boolean; visitor: Vis
   const isIpad = useSyncExternalStore(never, () => isTablet(navigator), () => false);
   // An app on the home screen of an iPhone looks like a page inside another app.
   const isApp = useMediaQuery("(display-mode: standalone)");
+  // Nobody is signed in, also after signing out on another device.
+  useEffect(() => void forgetKept(), []);
   const guide = { phone: visitor.phone ?? (isIpad ? "iphone" : null), inside: visitor.inside && !isApp } as const;
   const small = "text-center text-[14px] leading-[1.45]";
   return (
     <>
-      <title>{`${APP_NAME} · ${t.app.slogan.join(" ")}`}</title>
+      <title>{`${APP_NAME} · ${t.landing.hero.title.join(" ")}`}</title>
       <TopEdge night />
       <main className="@container flex-1 overflow-x-clip">
         <div className="hidden standalone:max-[880px]:block">

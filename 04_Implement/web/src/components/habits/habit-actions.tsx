@@ -31,7 +31,7 @@ export function HabitActions({ habit: { id, isArchived } }: { habit: HabitDto })
     const filled = inMenu ? look : `${look} bg-track`;
     return (
       <>
-        <Link href={`/habits/${id}/edit`} scroll={false} role={role} className={filled}>
+        <Link href={`/habits/${id}/edit`} scroll={false} role={role} data-changes="" className={filled}>
           <Icon name="pencil" size={size} />
           {t.common.edit}
         </Link>
@@ -40,13 +40,14 @@ export function HabitActions({ habit: { id, isArchived } }: { habit: HabitDto })
           role={role}
           disabled={archive.isPending}
           onClick={() => archive.mutate({ id, archived: !isArchived })}
+          data-changes=""
           className={filled}
         >
           <Icon name={isArchived ? "restore" : "archive"} size={size} />
           {isArchived ? t.habits.restore : t.habits.archive}
         </button>
         {inMenu && <hr className="mx-3 my-1.5 border-hairline" />}
-        <button type="button" role={role} onClick={() => setAsking(true)} className={`${look} text-danger`}>
+        <button type="button" role={role} onClick={() => setAsking(true)} data-changes="" className={`${look} text-danger`}>
           <Icon name="trash" size={size} />
           {t.habits.deleteForever}
         </button>

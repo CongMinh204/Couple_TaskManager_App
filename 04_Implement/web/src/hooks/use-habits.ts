@@ -14,10 +14,10 @@ export const habitKeys = {
   detail: (id: string, month?: string) => ["habits", "detail", id, month ?? "now"] as const,
 };
 
+export const habitsQuery = (ownerId?: string) => ({ queryKey: habitKeys.list(ownerId), queryFn: () => habits.getHabits(ownerId) });
+
 /** UC-26: the habits of the person being viewed. */
-export function useHabits(ownerId?: string) {
-  return useQuery({ queryKey: habitKeys.list(ownerId), queryFn: () => habits.getHabits(ownerId) });
-}
+export const useHabits = (ownerId?: string) => useQuery(habitsQuery(ownerId));
 
 /** UC-29. Another month opens on the current numbers while its days load. */
 export function useHabit(id: string, month?: string) {
@@ -57,8 +57,6 @@ export function useCheckIn() {
   return useMutation({
     mutationKey: CHECK_IN,
     scope: { id: "habit-check-ins" },
-    // Offline this fails right away (MSG21) instead of waiting for the connection.
-    networkMode: "always",
     mutationFn: ({ id, date, delta }: CheckIn) => habits.checkInHabit(id, { date, delta }),
     onMutate: async (checkIn) => {
       await client.cancelQueries({ queryKey: habitKeys.all });
@@ -76,7 +74,6 @@ export function useCheckIn() {
 export function useSaveHabit(id?: string) {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: (body: HabitRequest) => (id ? habits.updateHabit(id, body) : habits.createHabit(body)),
     onSuccess: () => client.invalidateQueries({ queryKey: habitKeys.all }),
   });
@@ -86,7 +83,6 @@ export function useSaveHabit(id?: string) {
 export function useArchiveHabit() {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: ({ id, archived }: { id: string; archived: boolean }) => habits.archiveHabit(id, archived),
     onSuccess: () => client.invalidateQueries({ queryKey: habitKeys.all }),
   });
@@ -96,7 +92,6 @@ export function useArchiveHabit() {
 export function useDeleteHabit() {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: (id: string) => habits.deleteHabit(id),
     onSuccess: (_result, id) => {
       // Habit Details itself is still on the screen, and would load the habit again.

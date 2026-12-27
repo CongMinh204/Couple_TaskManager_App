@@ -93,6 +93,7 @@ export function CheckBox({
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
+      data-changes=""
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

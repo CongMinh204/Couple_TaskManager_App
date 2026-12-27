@@ -28,6 +28,11 @@ describe("toRequest", () => {
   it("sends no times for an all-day task", () => {
     expect(toRequest({ ...form, isAllDay: true })).toMatchObject({ startTime: null, endTime: null });
   });
+  it("reminds of an all-day task on its day or the day before, or not", () => {
+    const lead = (isAllDay: boolean, lead: string) => (toRequest({ ...form, isAllDay, lead }) as { leadMinutes: number | null }).leadMinutes;
+    expect(["", "0", "15", "1440"].map((l) => lead(true, l))).toEqual([null, 0, 0, 1440]);
+    expect(["", "0", "15", "1440"].map((l) => lead(false, l))).toEqual([null, 0, 15, 1440]);
+  });
   it("sends the sub-tasks in their order, without the empty rows", () => {
     const rows = [" Rau ", "", "  ", "Thịt"].map((title, i) => ({ key: String(i), title, isDone: false }));
     expect(toRequest({ ...form, subtasks: rows })).toMatchObject({ subtasks: ["Rau", "Thịt"] });

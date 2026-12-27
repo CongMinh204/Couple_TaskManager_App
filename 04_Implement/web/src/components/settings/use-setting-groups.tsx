@@ -26,6 +26,7 @@ import type { SessionUserDto, SettingsDto } from "@/server/dtos/session";
 import type { UpdateSettingsRequest } from "@/shared/settings-schema";
 import type { SettingGroup } from "./setting-row";
 import { leadOptions, timeZoneOptions } from "./settings-options";
+import { useDeviceRow } from "./use-device-row";
 
 const picker =
   "flex h-9 flex-none items-center gap-2 rounded-lg bg-track pr-2.5 pl-[13px] text-[14px] font-medium whitespace-nowrap";
@@ -77,6 +78,7 @@ export function useSettingGroups(
   const t = useTexts();
   const { mutate } = useUpdateSettings();
   const update = (patch: UpdateSettingsRequest) => mutate(patch, { onError: (e) => say(errorText(t, e)) });
+  const device = useDeviceRow(say);
   const music = useFocusMusic();
   const signOut = useSignOut();
   const pairing = usePairing();
@@ -213,6 +215,7 @@ export function useSettingGroups(
                   variant="secondary"
                   size="row"
                   disabled={newInvite.isPending}
+                  data-changes=""
                   onClick={() => newInvite.mutate(undefined, { onError: (e) => say(errorText(t, e)) })}
                 >
                   <Icon name="restore" size={16} />
@@ -304,6 +307,7 @@ export function useSettingGroups(
     ],
 
     reminders: [
+      { title: t.reminders.title, rows: [device] },
       {
         title: t.settings.taskReminders,
         rows: [
@@ -433,7 +437,7 @@ export function useSettingGroups(
         })),
         after: (
           <div className="mt-[30px] flex flex-wrap items-center gap-3 min-[880px]:mt-[34px]">
-            <Button variant="secondary" size="row" onClick={() => openPopup("labels", "new")}>
+            <Button variant="secondary" size="row" data-changes="add" onClick={() => openPopup("labels", "new")}>
               <Icon name="plus" size={16} />
               {t.settings.addLabel}
             </Button>
@@ -451,6 +455,7 @@ export function useSettingGroups(
             title: t.settings.export,
             detail: t.settings.exportWords,
             words: t.settings.alsoFoundBy.export,
+            offline: true,
             end: (
               <Button variant="secondary" size="row" onClick={() => openPopup("data", "export")}>
                 {t.settings.exportButton}

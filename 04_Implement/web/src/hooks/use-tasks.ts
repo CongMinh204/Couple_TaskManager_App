@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { CalendarDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
+import type { Kept } from "@/lib/kept-answers";
 import { snowParty } from "@/lib/snow-party";
 import * as tasks from "@/services/tasks";
 import { useSnowParties } from "./use-palette";
@@ -17,33 +18,64 @@ export const taskKeys = {
   labels: (ownerId?: string) => ["labels", ownerId ?? "me"] as const,
 };
 
+export const groupsQuery = (q: { ownerId?: string; labelId?: string }) => ({
+  queryKey: taskKeys.groups(q),
+  queryFn: () => tasks.getTaskGroups(q),
+});
+
 export function useTaskGroups(q: { ownerId?: string; labelId?: string }) {
   return useQuery({
-    queryKey: taskKeys.groups(q),
-    queryFn: () => tasks.getTaskGroups(q),
+    ...groupsQuery(q),
     // Another label of the same person: what is on screen stays until the new list is there.
     placeholderData: (previous, query) => (query?.queryKey[2] === (q.ownerId ?? "me") ? previous : undefined),
+    meta: { elsewhere: (client: QueryClient) => groupsOfLabel(client, q) },
   });
 }
+
+/** The tasks with a label, from those of all labels: what stands in for them without a connection. */
+function groupsOfLabel(client: QueryClient, { ownerId, labelId }: { ownerId?: string; labelId?: string }): Kept<TaskGroupsDto> | undefined {
+  const all = client.getQueryState<TaskGroupsDto>(taskKeys.groups({ ownerId }));
+  if (!labelId || !all?.data) return undefined;
+  const [overdue, today, upcoming] = [all.data.overdue, all.data.today, all.data.upcoming].map((list) =>
+    list.filter((task) => task.label?.id === labelId),
+  );
+  return { data: { ...all.data, overdue, today, upcoming, progress: progressOf(today) }, at: all.dataUpdatedAt };
+}
+
+const progressOf = (today: TaskDto[]) => ({ done: today.filter((t) => t.status === "done").length, total: today.length });
 
 /** The part of today's tasks that are done, from 0 to 1. It never asks for them: a screen that shows them does. */
 export function useDoneShare(): number {
   const { data } = useQuery({
-    queryKey: taskKeys.groups({}),
-    queryFn: () => tasks.getTaskGroups({}),
+    ...groupsQuery({}),
     enabled: false,
     select: ({ progress: { done, total } }) => (total ? done / total : 0),
   });
   return data ?? 0;
 }
 
+export const calendarQuery = (q: { ownerId?: string; from: string; to: string }) => ({
+  queryKey: taskKeys.calendar(q),
+  queryFn: () => tasks.getCalendar(q),
+});
+
 /** UC-15/UC-16: tasks around [from, to] of the person being viewed. Stays on screen while the next range loads. */
 export function useCalendar(q: { ownerId?: string; from: string; to: string }) {
   return useQuery({
-    queryKey: taskKeys.calendar(q),
-    queryFn: () => tasks.getCalendar(q),
+    ...calendarQuery(q),
     placeholderData: (previous) => previous,
+    meta: { elsewhere: (client: QueryClient) => rangeAround(client, q) },
   });
+}
+
+/** The last calendar that was read with all these days in it. */
+function rangeAround(client: QueryClient, { ownerId, from, to }: { ownerId?: string; from: string; to: string }): Kept<CalendarDto> | undefined {
+  return client
+    .getQueryCache()
+    .findAll({ queryKey: ["tasks", "calendar", ownerId ?? "me"] })
+    .filter(({ queryKey: [, , , first, last], state }) => state.data && (first as string) <= from && to <= (last as string))
+    .map(({ state }) => ({ data: state.data as CalendarDto, at: state.dataUpdatedAt }))
+    .sort((a, b) => b.at - a.at)[0];
 }
 
 /** A task that is already in a list on screen opens at once, while the current version loads. */
@@ -52,19 +84,23 @@ export function useTask(id: string) {
   return useQuery({
     queryKey: taskKeys.detail(id),
     queryFn: () => tasks.getTask(id),
-    placeholderData: () => listedTask(client, id),
+    placeholderData: () => listedTask(client, id)?.data,
+    meta: { elsewhere: (client: QueryClient) => listedTask(client, id) },
   });
 }
 
-function listedTask(client: QueryClient, id: string): TaskDto | undefined {
-  const groups = client.getQueriesData<TaskGroupsDto>({ queryKey: ["tasks", "groups"] });
-  const calendars = client.getQueriesData<CalendarDto>({ queryKey: ["tasks", "calendar"] });
-  const searches = client.getQueriesData<TaskDto[]>({ queryKey: ["tasks", "search"] });
+/** The task as one of the lists has it, and when that list was read. */
+function listedTask(client: QueryClient, id: string): Kept<TaskDto> | undefined {
+  const states = <T>(kind: string) =>
+    client
+      .getQueryCache()
+      .findAll({ queryKey: ["tasks", kind] })
+      .map(({ state }) => ({ list: state.data as T | undefined, at: state.dataUpdatedAt }));
   return [
-    ...groups.flatMap(([, g]) => (g ? [...g.overdue, ...g.today, ...g.upcoming] : [])),
-    ...calendars.flatMap(([, c]) => c?.tasks ?? []),
-    ...searches.flatMap(([, found]) => found ?? []),
-  ].find((t) => t.id === id);
+    ...states<TaskGroupsDto>("groups").map(({ list, at }) => ({ tasks: list && [...list.overdue, ...list.today, ...list.upcoming], at })),
+    ...states<CalendarDto>("calendar").map(({ list, at }) => ({ tasks: list?.tasks, at })),
+    ...states<TaskDto[]>("search").map(({ list, at }) => ({ tasks: list, at })),
+  ].flatMap(({ tasks = [], at }) => tasks.filter((t) => t.id === id).map((data) => ({ data, at })))[0];
 }
 
 export function useLabels(ownerId?: string) {
@@ -82,7 +118,7 @@ function patchCachedTask(client: QueryClient, id: string, fn: (t: TaskDto) => Ta
       overdue: map(old.overdue),
       today,
       upcoming: map(old.upcoming),
-      progress: { done: today.filter((t) => t.status === "done").length, total: today.length },
+      progress: progressOf(today),
     };
   });
   client.setQueriesData<CalendarDto>({ queryKey: ["tasks", "calendar"] }, (old) =>
@@ -173,7 +209,6 @@ export function useCompletedCount() {
 export function useDeleteCompletedTasks() {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: tasks.deleteCompletedTasks,
     // They were also in the counts of the labels, on the sessions and in the statistics.
     onSuccess: () =>
@@ -186,12 +221,11 @@ export function useLabelMutations() {
   const client = useQueryClient();
   const refresh = () => Promise.all(["labels", "tasks", "stats"].map((name) => client.invalidateQueries({ queryKey: [name] })));
   return {
-    create: useMutation({ networkMode: "always", mutationFn: tasks.createLabel, onSuccess: refresh }),
+    create: useMutation({ mutationFn: tasks.createLabel, onSuccess: refresh }),
     update: useMutation({
-      networkMode: "always",
       mutationFn: ({ id, ...body }: { id: string; name: string; color: string }) => tasks.updateLabel(id, body),
       onSuccess: refresh,
     }),
-    remove: useMutation({ networkMode: "always", mutationFn: (id: string) => tasks.deleteLabel(id), onSuccess: refresh }),
+    remove: useMutation({ mutationFn: (id: string) => tasks.deleteLabel(id), onSuccess: refresh }),
   };
 }

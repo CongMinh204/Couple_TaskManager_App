@@ -53,7 +53,8 @@ like the real one.
 Set `cuppo-dev` up, once:
 
 1. Supabase → New project: `cuppo-dev`, Singapore, free plan. Then `npx supabase link <ref>` and
-   `npx supabase db push --remote`. Its every-minute job does nothing, because the two secrets for it are missing there.
+   `npx supabase db push --remote`. Its job for the reminders does nothing, because the two secrets for it are missing
+   there; on a computer `npm run reminders` takes its place.
    After a week without use a free project is paused: wake it up in the dashboard.
 2. Google sign-in as below, with the same OAuth client: one more redirect URI there, and at `cuppo-dev` the Site URL
    `http://localhost:3000` and the redirect URLs `http://localhost:3000/auth/callback` and
@@ -70,7 +71,7 @@ To take the sample out of the real database, run the script with the file that w
 
 ```
 src/app/                 pages, layouts, API route handlers (Controllers)
-src/app/sw.ts            service worker: offline cache (Serwist) + push + notification click
+src/app/sw.ts            service worker (Serwist): the pages without a connection + push + notification click
 src/app/serwist/[path]   builds and serves /serwist/sw.js at build time
 src/server/              persistence, push, jobs (server-only)
 src/shared/config        typed environment values
@@ -113,11 +114,14 @@ Production needs one Supabase project and one Vercel project (both free).
 
 1. Supabase: create the project, then `npx supabase link <ref>` and `npx supabase db push --remote`.
 2. Vercel: import the repository, set **Root Directory** to `04_Implement/web`, add the environment values, deploy.
-3. Supabase SQL editor (turns on the every-minute job):
+3. Supabase SQL editor (turns on the job that sends the reminders):
    ```sql
    select vault.create_secret('https://<your-app>.vercel.app/api/jobs/dispatch', 'dispatch_url');
    select vault.create_secret('<JOB_SECRET>', 'job_secret');
    ```
+
+A migration that adds or changes a job of `pg_cron` needs another one after it that calls `pg_reload_conf()`, as
+`20261227020000_reload_jobs.sql` does. Without it the hosted scheduler goes on with the old list of jobs.
 
 The test pages of phase 0 are gone; their tables (`spike_*`) are still in the database.
 
@@ -162,7 +166,7 @@ coding and wait for a confirmation.
 | H5 | In the details a tap on a past day gives it all the checks it misses (UC-30: one check), and a tap on a done day clears it. | `habit-month.tsx` |
 | H6 | A habit can start on a later day. It takes no checks before that day, and none while it is archived. | `check_in_habit()` |
 | H7 | The days of a habit are those of its owner (BR-28), also for the partner. The 4 weeks of the chart start on the first weekday of the person looking. | `HabitService.getDetail()` |
-| H8 | The reminder time is only saved. Sending it comes with M6 (OI-11). | `habits.reminder_time` |
+| H8 | A habit reminds at its time on its weekdays, unless the day is complete or the habit archived (P1). | `habits.reminder_time` |
 | H9 | `GET /api/habits` returns the owner's today with the active and the archived habits, without the `date` and `archived` parameters of SDD 4.3.25. A habit comes with its done days of the last 37 days (`recentDays`), not in the export, which has them all. | `server/dtos/habit.ts` |
 | H10 | The details have a row for today with − and + (one ✓ with a target of 1). Only there can more checks than the target be added (BR-27: 10/8). | `habit-today.tsx` |
 | H11 | Edit, archive or restore, and delete are a ⋯ menu on phones and three buttons on computers. Archiving stays on the screen, which then takes no checks; deleting asks first (MSG13) and goes back to the list. | `habit-actions.tsx`, `delete-habit.tsx` |
@@ -180,7 +184,7 @@ K2, K4, K8 and K9, the 600 ms of H4 and where a habit in K7 leads were chosen wh
 | T10 | The history opens with the latest day, week or month that has a session, and its arrows skip the empty ones. It shows 8 tasks at first. A row opens its sessions; in a month with more than 8 of them only the latest day is unfolded. | `use-shown-history.ts`, `focus-task.tsx` |
 | T11 | A saved session can be given another task, or none. Its time goes along. | `move_timer_session()` |
 | T12 | Music plays while a focus session runs, in the tab where it was started, in random order. It comes up at the start and goes down before the end; an iPhone does not let a page set the volume, so there it just begins and stops. After a reload the browser waits for a tap. | `lib/focus-music.ts` |
-| T13 | A soft bell rings once at the end of a focus session and of a break, "Hai nốt" unless another one or none is chosen. With the app closed or the phone locked it may not ring until M6 sends notifications. | `lib/end-sound.ts` |
+| T13 | A soft bell rings once at the end of a focus session and of a break, "Hai nốt" unless another one or none is chosen. With the app closed or the phone locked a notification comes instead (P1). | `lib/end-sound.ts` |
 | T14 | The details of a task are a popup over the screen it was opened from. Phones have it for the running session only and open the page from their lists; computers have it everywhere but beside the list of today, which has its pane. The task is in the address (`#task/<id>`): Back closes the popup, a reload keeps it. "Sửa" shows the form in its place and returns to it. | `task-popup.tsx`, `task-link.tsx`, `use-task-place.ts` |
 | T15 | Nothing can be started while a session runs or is paused. Its own task shows the time left where "Bắt đầu" was, as a link to the timer; the other tasks have no such button, and no clock in the lists. Nor has a done task. | `task-timer.tsx`, `useTaskTimer()` |
 | T16 | Beside the timer, computers show the sessions of today, breaks included, and under them where their time went, as in the history (T6). A day without sessions has one card. | `today-panel.tsx` |
@@ -267,3 +271,37 @@ The app in three languages: the plan is approved by the project owner, and the m
 | W2 | The accounts from before stay in Vietnamese until someone changes it. A new one has the language in which its owner signed in. Who comes for the first time gets the language of the device, or English if the app does not have it. | `languageOfDevice()`, `bootstrapProfile()` |
 | W3 | Dates are written as the language does ("12 tháng 12", "12 December", "12. Dezember"), and a day has 24 hours in all of them. The first day of the week and the time zone stay as in Settings. What people wrote, the names of the songs and "Cúp pồ" are not translated. | `i18n/vi.tsx`, `en.tsx`, `de.tsx` |
 | W4 | While coding: a device keeps its language in the cookie `cuppo-language`, and the introduction comes from the server in it. The screens come in Vietnamese for everybody, so that they are ready before anyone asks; in another language the words are not seen until its own are there. Under "Hôm nay" on phones the weekday is short in English and German, to leave the trees beside it alone. | `in-language.tsx`, `saved-language.ts` |
+
+### Added 27/12/2026
+
+Reminders: built from the plan of 24/12/2026 on the word of the project owner, and drawn first (boards "Nhac…").
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| P1 | What reminds: a task at "Nhắc trước", one for the whole day at the hour of Settings, a habit at its time, the end of a session of the timer. Not what is done, complete, archived or paused. | `private.due_reminders()` |
+| P2 | Only the devices of the owner get it, never those of the partner. The name of a private task is not in it, as others may see the locked phone. | `take_due_reminders()`, `reminder-message.ts` |
+| P3 | Nothing is planned ahead: every ten seconds the database works out what is due. So a changed time, zone, rule or language counts at once, and there is no list that could be wrong. It calls the website only when something is due. | `private.call_dispatch()` |
+| P4 | A task that repeats reminds on each of its days, also when the one before was not ticked. | `private.is_later_day()` |
+| P5 | What could not be sent is tried again every minute, for ten minutes. A device that the push service does not know any more is forgotten. | `reminder-service.ts` |
+| P6 | An open app rings by itself at the end of a session. The notification is for a closed one, and comes at most 15 seconds late. | `session-end.tsx`, `private.call_dispatch()` |
+| P7 | A device is turned on in Settings and gets a first notification at once; if that fails it stays off, and so it does when the push service of the browser has not answered in 30 seconds. It says that it is still there each time the app opens. Signing out turns it off, and a device where somebody else signs in reminds of theirs only. A person has up to 10. | `lib/device.ts`, `device-service.ts` |
+| P8 | The partner cannot learn from the rules of repeating tasks that there is a private one. | `recurrences_select` |
+| P9 | An all-day task has three choices: "Không nhắc", "Đúng ngày" and "Trước 1 ngày", both at the hour of Settings. "15 phút" from when it had a time means its day. The partner sees the day without the hour, which is not theirs to know. | `allDayLead()`, `reminderLabel()` |
+| P10 | Where a device cannot be turned on, its switch is faded, with why and with the steps out of it: an iPhone needs the app on its home screen, and what the person refused is undone in the settings of the phone or of the browser. | `use-device-row.tsx` |
+| P11 | Under a reminder in a form it says so while none of the person's devices is on, with the button to turn this one on. | `device-hint.tsx` |
+| P12 | A link to Cúp pồ in a chat shows the words that the project owner wrote for the first screen. Whoever does not say their language, as the robots of the chats, gets the Vietnamese ones. | `(auth)/login/page.tsx` |
+
+To try them on a computer, run `npm run reminders` beside `npm run dev`. The first time it makes the missing keys in
+`.env.local`.
+
+Without a connection (UC-38): on the boards from the beginning ("HomNayOffline", "WebHomNayOffline").
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| O1 | A line lies over every screen: "Đang offline, cập nhật lúc 19:42". The time is that of the oldest answer on the screen. From another day the date stands beside it; when nothing is known it is only "Đang offline". | `shell/offline.tsx` |
+| O2 | What counts is an answer of the server, not what the browser thinks: behind a VPN or in a tunnel a network can swallow everything. When a request fails, or is silent for 3 seconds, the app asks for a small file, and is offline without an answer in 5 seconds. A question that fails at once is asked again after a second: on the way from Wi-Fi to the mobile network, and when a phone wakes up, everything fails for a moment. In the background it is never offline. Once it is, it asks again every 10 seconds, and at once when it comes to the front. | `lib/connection.ts` |
+| O3 | The app opens without a connection. Once someone is signed in, the service worker keeps the five tabs, the history, the search and one page for any task or habit, with nothing of anyone in them. They are taken when a page does not come in 5 seconds; one that is only slow is waited for. The number of the build, which every page has in it, tells that a page is of this version; with Skew Protection of Vercel, which this project does not have, it would not be there. Any other address opens "Hôm nay". | `app/sw.ts`, `lib/kept-pages.ts` |
+| O4 | The last 60 answers of the server stay on the device, for the two people they are about. Some seconds after it was opened the app also reads what the tabs begin with. Signing out deletes them, and so do another partner (BR-41) and a version of the app in which they look different. What was searched for and the codes to pair with are not kept. | `lib/kept-answers.ts`, `use-kept-tabs.ts` |
+| O5 | Nothing can be changed, and nothing is saved for later (BR-36). A press on what changes something only says "Cần kết nối mạng để thay đổi."; what adds something is faded too. In the code both have `data-changes`. An open form stays as it is, and saving it says "Cần kết nối mạng để lưu." | `lib/refusal.ts`, `shell/offline.tsx` |
+| O6 | The rest goes on: the tabs, the labels over the list, the sorting, the running timer with its bell at the end, silencing the music, copying the code to pair with, and turning the reminders of this device off. | `use-tasks.ts`, `session-end.tsx` |
+| O7 | While coding: on phones a task opens as a popup instead of its page (T14). One that the device does not have says "Không tải được việc này." and not that it is gone. Missing without a connection are the search and what was never opened, as the details of a habit or a month far away. | `task-link.tsx`, `isGone()` |

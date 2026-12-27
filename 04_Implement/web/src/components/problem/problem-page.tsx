@@ -67,7 +67,7 @@ export function ProblemPage({
   const t = useTexts();
   const { title, more } = t.problem[problem];
   return (
-    <main className={inApp ? "fixed inset-0 overflow-y-auto min-[880px]:left-[220px]" : "relative flex-1"}>
+    <main className={inApp ? "fixed inset-0 top-(--banner) overflow-y-auto min-[880px]:left-[220px]" : "relative flex-1"}>
       <PageTitle of={problem === "address" ? "noSuchPage" : undefined} />
       {inApp ? <EdgeStrip over="night" /> : <TopEdge night />}
       <div className={`relative overflow-hidden ${inApp ? "min-h-full" : "min-h-dvh"}`}>

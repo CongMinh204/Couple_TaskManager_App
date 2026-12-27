@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DeviceHint } from "@/components/settings/device-hint";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { DateField } from "@/components/ui/date-field";
 import { FormDialog } from "@/components/ui/dialog";
@@ -12,6 +13,7 @@ import { useLeave } from "@/hooks/use-leave";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useTexts } from "@/i18n/use-texts";
 import { weekdayHeaders } from "@/lib/calendar";
+import { isGone } from "@/lib/error-text";
 import { localDate } from "@/lib/task-groups";
 import type { HabitDto } from "@/server/dtos/habit";
 import { HABIT_ICONS, HABIT_LIMITS, habitSchema } from "@/shared/habit-schema";
@@ -212,6 +214,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
           />
         </Field>
       </div>
+      {f.reminder && <DeviceHint alone />}
     </FormDialog>
   );
 }
@@ -229,11 +232,11 @@ export function EditHabitScreen({ id, fallback }: { id: string; fallback?: strin
   const t = useTexts();
   const leave = useLeave(fallback);
   const settings = useSettings().data;
-  const { data, isError } = useHabit(id);
-  if (isError || data?.readOnly) {
+  const { data, error } = useHabit(id);
+  if (error || data?.readOnly) {
     return (
       <FormDialog title={t.habits.edit} onClose={leave}>
-        <p className="py-6 text-center text-ink-muted">{isError ? t.habits.gone : t.messages.MSG18}</p>
+        <p className="py-6 text-center text-ink-muted">{!error ? t.messages.MSG18 : isGone(error) ? t.habits.gone : t.habits.failed}</p>
       </FormDialog>
     );
   }

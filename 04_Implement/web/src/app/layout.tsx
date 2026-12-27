@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {/* Back online, each screen reads its data again. Loading the whole page again would stop the music of a
             focus session and lose what is being typed. */}
-        <SerwistProvider swUrl="/serwist/sw.js" reloadOnOnline={false}>
+        <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false} reloadOnOnline={false}>
           <Providers>{children}</Providers>
         </SerwistProvider>
       </body>

@@ -38,11 +38,10 @@ export type TaskSession = { session: TimerSessionDto; skew: number };
 
 /** What the timer means for one task on any screen. `SessionEnd`, which is on all of them, asks the server. */
 export function useTaskTimer(taskId: string) {
-  const { data, isPending, isPaused } = useQuery({ ...stateQuery, enabled: false });
+  const { data, isPending } = useQuery({ ...stateQuery, enabled: false });
   const session = data?.session ?? null;
   const running: TaskSession | null = data && session?.task?.id === taskId ? { session, skew: data.skew } : null;
-  // Offline there is nothing to wait for.
-  return { running, canStart: !session, isPending: isPending && !isPaused };
+  return { running, canStart: !session, isPending };
 }
 
 /** UC-21, UC-22: start, pause, resume, stop and complete. Shown at once and taken back on error. */
@@ -50,8 +49,6 @@ export function useTimerCommand() {
   const client = useQueryClient();
   return useMutation({
     scope: { id: "timer" },
-    // Offline this fails right away (MSG04) instead of waiting for the connection.
-    networkMode: "always",
     mutationFn: (command: TimerCommand) => {
       if (command.action !== "start") return timer.changeSession(command.id, command.action).then(withSkew);
       const { type, minutes, task } = command;
@@ -126,7 +123,6 @@ export function useFocusHistory(q: HistoryQuery) {
 export function useMoveSession() {
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
     mutationFn: ({ id, task }: { id: string; task: HistoryTaskDto | null }) => timer.moveSession(id, task?.id ?? null),
     onMutate: async ({ id, task }) => {
       await client.cancelQueries({ queryKey: timerKeys.histories });

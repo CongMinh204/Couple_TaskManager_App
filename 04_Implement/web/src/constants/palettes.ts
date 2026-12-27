@@ -2,9 +2,9 @@ interface Look {
   colors: readonly [string, string, string, string];
   /**
    * The bar of the browser or the phone over the page takes the colour of its top edge: on the five tabs, where the
-   * Christmas palettes have the night sky, and on the other screens.
+   * Christmas palettes have the night sky, on the other screens, and under the line that tells of no connection.
    */
-  bar: readonly [tabs: string, others: string];
+  bar: readonly [tabs: string, others: string, line: string];
   hidden?: true;
 }
 
@@ -13,12 +13,12 @@ interface Look {
  * whoever has one saved sees the default, and gets their own back once it is shown again.
  */
 export const PALETTES = {
-  snowy: { colors: ["#12392D", "#C8202F", "#EDB740", "#F8F4EC"], bar: ["#103228", "#F8F4EC"] },
-  knit: { colors: ["#5E1524", "#2F6F55", "#E9A93C", "#FBF1E4"], bar: ["#5E1524", "#FBF1E4"] },
-  yule: { colors: ["#12302A", "#EDB740", "#E05C62", "#F6ECD8"], bar: ["#0B1F1A", "#0B1F1A"] },
-  olive: { colors: ["#F86718", "#AEBD02", "#F1EAD7", "#6F3C06"], bar: ["#F1EAD7", "#F1EAD7"], hidden: true },
-  jungle: { colors: ["#04550F", "#B7C83E", "#E3BD28", "#FFEEE9"], bar: ["#FFEEE9", "#FFEEE9"], hidden: true },
-  diner: { colors: ["#B8171F", "#F9BD04", "#032D65", "#FDFDFF"], bar: ["#FDFDFF", "#FDFDFF"], hidden: true },
+  snowy: { colors: ["#12392D", "#C8202F", "#EDB740", "#F8F4EC"], bar: ["#103228", "#F8F4EC", "#12392D"] },
+  knit: { colors: ["#5E1524", "#2F6F55", "#E9A93C", "#FBF1E4"], bar: ["#5E1524", "#FBF1E4", "#5E1524"] },
+  yule: { colors: ["#12302A", "#EDB740", "#E05C62", "#F6ECD8"], bar: ["#0B1F1A", "#0B1F1A", "#F6ECD8"] },
+  olive: { colors: ["#F86718", "#AEBD02", "#F1EAD7", "#6F3C06"], bar: ["#F1EAD7", "#F1EAD7", "#6F3C06"], hidden: true },
+  jungle: { colors: ["#04550F", "#B7C83E", "#E3BD28", "#FFEEE9"], bar: ["#FFEEE9", "#FFEEE9", "#04550F"], hidden: true },
+  diner: { colors: ["#B8171F", "#F9BD04", "#032D65", "#FDFDFF"], bar: ["#FDFDFF", "#FDFDFF", "#032D65"], hidden: true },
 } satisfies Record<string, Look>;
 
 export type Palette = keyof typeof PALETTES;

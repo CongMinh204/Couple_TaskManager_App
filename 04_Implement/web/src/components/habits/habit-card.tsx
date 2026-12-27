@@ -126,6 +126,7 @@ export function ArchivedCard({
           aria-label={t.habits.restoreOf(habit.name)}
           disabled={busy}
           onClick={onRestore}
+          data-changes=""
           className="relative h-9 flex-none rounded-lg bg-track px-3 text-[13px] font-semibold whitespace-nowrap disabled:opacity-50"
         >
           {t.habits.restore}
@@ -136,6 +137,7 @@ export function ArchivedCard({
           type="button"
           aria-label={t.habits.deleteForeverOf(habit.name)}
           onClick={onDelete}
+          data-changes=""
           className="relative -ml-3 grid size-10 flex-none place-items-center text-danger"
         >
           <Icon name="trash" size={18} />

@@ -67,7 +67,7 @@ function Ring({
   const left = session ? counted : total;
   const gone = 1 - left / (total || 1);
   return (
-    <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,100dvh-464px,440px)]">
+    <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,var(--screen)-464px,440px)]">
       <SnowGlobe gone={gone} className="inset-[5.4%]" />
       <TimeRing gone={gone} />
       <div className="night relative text-center">
@@ -218,13 +218,14 @@ export function Countdown({
               <button
                 type="button"
                 onClick={() => change(session.pausedAt ? "resume" : "pause")}
+                data-changes=""
                 disabled={command.isPending}
                 className={`${button} bg-track`}
               >
                 <Icon name={session.pausedAt ? "play" : "timer"} size={16} />
                 {session.pausedAt ? t.timer.resume : t.timer.pause}
               </button>
-              <button type="button" onClick={() => change("stop")} disabled={command.isPending} className={`${button} bg-track`}>
+              <button type="button" onClick={() => change("stop")} data-changes="" disabled={command.isPending} className={`${button} bg-track`}>
                 <Icon name="stop" size={16} />
                 {t.timer.stop}
               </button>
@@ -233,6 +234,8 @@ export function Countdown({
                   type="button"
                   aria-label={music.on ? t.timer.musicOn : t.timer.musicOff}
                   onClick={() => music.turn(!music.on)}
+                  // Silence needs no connection, nor does the music that was only silenced here.
+                  data-changes={music.on || settings.focusMusic ? undefined : ""}
                   className={`grid size-[50px] flex-none place-items-center rounded-[14px] min-[880px]:size-12 min-[880px]:rounded-xl ${
                     music.on ? "bg-highlight" : "bg-track text-ink-muted"
                   }`}
@@ -245,6 +248,7 @@ export function Countdown({
             <button
               type="button"
               onClick={start}
+              data-changes=""
               disabled={invalid || command.isPending || (!!wanted && taskGroups.isPending)}
               className={`${button} bg-ink text-paper`}
             >

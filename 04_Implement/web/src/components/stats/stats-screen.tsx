@@ -44,17 +44,16 @@ export function StatsScreen() {
   const [comparing, setComparing] = useState<typeof viewing>();
   if (comparing && (!partner || comparing !== viewing)) setComparing(undefined);
   const compare = !!comparing;
-  const { data, isPending, isPaused, isError, isPlaceholderData } = useStatistics(span, compare);
+  const { data, isPending, isError, isPlaceholderData } = useStatistics(span, compare);
   // The habits that are new on the screen are asked for together with the numbers, not after them.
   useHabits(compare === readOnly ? undefined : partner?.id);
-  const failed = isError || (isPending && isPaused);
 
   const myZone = me?.timeZone ?? "UTC";
   const name = (who: Person["who"]) =>
     who === "me" ? { name: t.couple.me, timeZone: myZone } : { name: partner?.displayName ?? "", timeZone: partner?.timeZone ?? myZone };
 
   return (
-    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:px-9 min-[880px]:py-7">
+    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:flex min-[880px]:min-h-(--screen) min-[880px]:px-9 min-[880px]:py-7">
       <div className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:gap-4">
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 min-[880px]:grid-cols-[minmax(0,1fr)_auto_auto] min-[880px]:items-start min-[880px]:gap-4">
           {/* Behind the first row, with the title and the switch. */}
@@ -82,8 +81,8 @@ export function StatsScreen() {
             </label>
           )}
         </div>
-        {isPending && !failed && <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>}
-        {failed && (
+        {isPending && <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>}
+        {isError && (
           <p role="alert" className="text-[14px] text-danger">
             {t.stats.failed}
           </p>

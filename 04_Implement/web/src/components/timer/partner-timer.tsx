@@ -47,7 +47,7 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
           {name} {paused ? t.timer.isPaused : t.timer.isFocusing}
         </b>
       </div>
-      <div className="@container relative grid size-[190px] place-items-center self-center min-[880px]:size-[260px] wide:my-auto wide:size-[clamp(240px,100dvh-440px,440px)]">
+      <div className="@container relative grid size-[190px] place-items-center self-center min-[880px]:size-[260px] wide:my-auto wide:size-[clamp(240px,var(--screen)-440px,440px)]">
         <SnowGlobe gone={1 - part} className="inset-[6.8%] min-[880px]:inset-[5%]" />
         <Arc size={190} part={part} className={`min-[880px]:hidden ${paused ? "opacity-50" : ""}`} />
         <Arc size={260} part={part} className={`hidden min-[880px]:block ${paused ? "opacity-50" : ""}`} />

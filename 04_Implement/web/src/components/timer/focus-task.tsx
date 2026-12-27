@@ -60,12 +60,12 @@ function SessionLine({
       )}
       {menuOpen && onMove && (
         <Menu field={dots} label={t.history.editSession(time)} move={isComputer ? [-1, -4] : [-4, -15]} onClose={() => setMenuOpen(false)}>
-          <button type="button" role="menuitem" onClick={onMove} className={item}>
+          <button type="button" role="menuitem" onClick={onMove} data-changes="" className={item}>
             <Icon name="swap" size={18} />
             {session.task ? t.history.changeTask : t.history.addTask}
           </button>
           <hr className="mx-3 my-1.5 border-hairline" />
-          <button type="button" role="menuitem" onClick={() => removeSession(session.id)} className={`${item} text-danger`}>
+          <button type="button" role="menuitem" onClick={() => removeSession(session.id)} data-changes="" className={`${item} text-danger`}>
             <Icon name="trash" size={18} />
             {t.history.deleteSession}
           </button>

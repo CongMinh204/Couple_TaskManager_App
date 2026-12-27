@@ -135,6 +135,7 @@ export function TaskListScreen() {
     <Link
       href="/tasks/new"
       scroll={false}
+      data-changes="add"
       className="relative hidden h-9 flex-none items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
     >
       <SnowCap />
@@ -148,7 +149,7 @@ export function TaskListScreen() {
 
   return (
     <div className="flex w-full">
-      <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-[18px] [--top:max(var(--clock)+4px,12px)] pt-(--top) pb-28 min-[880px]:gap-4 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
+      <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-[18px] [--top:max(var(--clock)+4px,var(--least-top))] pt-(--top) pb-28 min-[880px]:gap-4 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
         <div
           className={`flex w-full flex-col gap-3.5 min-[880px]:gap-4 ${open || theirs || roomy ? "" : "min-[880px]:max-w-[900px]"}`}
         >
@@ -331,6 +332,7 @@ export function TaskListScreen() {
             <Link
               href="/tasks/new"
               scroll={false}
+              data-changes="add"
               aria-label={t.tasks.add}
               className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)] min-[880px]:hidden"
             >

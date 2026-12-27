@@ -4,6 +4,7 @@ import { useMemo, type CSSProperties } from "react";
 import { TopEdge } from "@/components/ui/top-edge";
 import type { Palette } from "@/constants/palettes";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useOffline } from "@/hooks/use-offline";
 import { usePalette } from "@/hooks/use-palette";
 import { useDoneShare } from "@/hooks/use-tasks";
 import type { Dim, Star, Weather } from "@/lib/snow";
@@ -180,7 +181,7 @@ export function PageSky({ on, title = false, className = "" }: { on: boolean; ti
   const share = useDoneShare();
   return (
     <>
-      <TopEdge night={title && device === "phone"} />
+      <TopEdge night={title && device === "phone"} line={useOffline()} />
       <div
         aria-hidden="true"
         // As high as the window ever gets: the browser's bars come and go while a phone scrolls.

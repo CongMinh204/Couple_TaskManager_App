@@ -89,9 +89,10 @@ describe.each(SHOWN_PALETTES)("palette %s, which can be chosen", (palette) => {
   });
 
   it("gives the bar over the page the colour of what is under it", () => {
-    const [tabs, others] = PALETTES[palette].bar;
+    const [tabs, others, line] = PALETTES[palette].bar;
     expect(hex(color("zenith"))).toBe(tabs);
     expect(others).toBe(palette === "yule" ? tabs : hex(color("paper")));
+    expect(line).toBe(hex(color("ink")));
   });
 });
 

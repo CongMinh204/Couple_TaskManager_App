@@ -7,6 +7,8 @@ import type { SettingsDto } from "@/server/dtos/session";
 import { getSession, getSettings, saveAvatar, signOut, updateSettings } from "@/services/account";
 import { ApiClientError } from "@/services/api-client";
 import type { UpdateSettingsRequest } from "@/shared/settings-schema";
+import { turnOff } from "@/lib/device";
+import { forgetKept } from "@/lib/kept-answers";
 import { applyPalette, forgetPalette } from "@/lib/palette-storage";
 
 export const accountKeys = {
@@ -45,7 +47,6 @@ export function useUpdateSettings() {
   /** An answer does not know about the changes that are still on their way. */
   const isLast = () => client.isMutating({ mutationKey: accountKeys.settings }) === 1;
   return useMutation({
-    networkMode: "always",
     mutationKey: accountKeys.settings,
     // One after the other, so that the last change also is the last one saved.
     scope: { id: "settings" },
@@ -56,6 +57,7 @@ export function useUpdateSettings() {
       if (previous) {
         const { timeZone, ...rest } = patch;
         client.setQueryData<SettingsDto>(accountKeys.settings, {
+          ...previous,
           settings: { ...previous.settings, ...rest },
           timeZone: timeZone ?? previous.timeZone,
         });
@@ -86,19 +88,22 @@ const refreshPeople = (client: ReturnType<typeof useQueryClient>) =>
 /** The user's new picture, already cropped. It is on every screen once this is done. */
 export function useSaveAvatar() {
   const client = useQueryClient();
-  return useMutation({ networkMode: "always", mutationFn: saveAvatar, onSuccess: () => refreshPeople(client) });
+  return useMutation({ mutationFn: saveAvatar, onSuccess: () => refreshPeople(client) });
 }
 
-/** UC-02: nothing of the user stays on the device. */
+/** UC-02: nothing of the user stays on the device, and it gets no reminders any more. */
 export function useSignOut() {
   const router = useRouter();
   const client = useQueryClient();
   return useMutation({
-    networkMode: "always",
-    mutationFn: signOut,
+    mutationFn: async () => {
+      await turnOff().catch(() => undefined);
+      await signOut();
+    },
     onSettled: () => {
       client.clear();
       forgetPalette();
+      void forgetKept();
       router.replace("/login");
     },
   });

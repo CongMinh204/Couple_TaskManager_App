@@ -32,7 +32,7 @@ export function TaskDetailPane({
   return (
     <aside
       aria-label={t.tasks.details}
-      className="sticky top-0 flex h-dvh w-[360px] flex-none flex-col gap-3.5 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-10 *:fade-in wide:w-[clamp(360px,27vw,480px)]"
+      className="sticky top-(--banner) flex h-(--screen) w-[360px] flex-none flex-col gap-3.5 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-10 *:fade-in wide:w-[clamp(360px,27vw,480px)]"
     >
       <div className="text-[13px] text-ink-muted">{t.tasks.details}</div>
       <div className="flex items-start gap-3">
@@ -64,10 +64,10 @@ export function TaskDetailPane({
 
       <div className="flex flex-wrap gap-2">
         <StartButton task={task} className={action} />
-        <Link href={`/tasks/${task.id}/edit`} scroll={false} className={`${action} bg-track`}>
+        <Link href={`/tasks/${task.id}/edit`} scroll={false} data-changes="" className={`${action} bg-track`}>
           <Icon name="pencil" size={16} /> {t.common.edit}
         </Link>
-        <button type="button" onClick={onDelete} className={`${action} text-danger hover:bg-track`}>
+        <button type="button" onClick={onDelete} data-changes="" className={`${action} text-danger hover:bg-track`}>
           <Icon name="trash" size={16} /> {t.common.delete}
         </button>
       </div>

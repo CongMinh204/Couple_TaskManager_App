@@ -2,11 +2,12 @@
 
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { useSettings } from "@/hooks/use-account";
 import { useToggleSubtask } from "@/hooks/use-tasks";
 import { useTexts } from "@/i18n/use-texts";
 import type { TaskDto } from "@/server/dtos/task";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
-import { focusLabel, leadLabel, repeatLabel } from "./task-format";
+import { focusLabel, reminderLabel, repeatLabel } from "./task-format";
 
 const heading = "text-[13px] font-semibold text-ink-muted";
 
@@ -25,6 +26,7 @@ export function DetailRow({ icon, label, children }: { icon: IconName; label: st
 /** SC-04 field 3. Whether a task is private is only told to its owner. */
 export function DetailRows({ task, readOnly = false, children }: { task: TaskDto; readOnly?: boolean; children?: ReactNode }) {
   const t = useTexts();
+  const ownHour = useSettings().data?.settings.allDayReminderTime;
   return (
     <div className="border-b border-hairline">
       <DetailRow icon="flag" label={t.tasks.priority}>
@@ -34,7 +36,7 @@ export function DetailRows({ task, readOnly = false, children }: { task: TaskDto
         {task.label ? <LabelTag label={task.label} /> : t.tasks.noLabel}
       </DetailRow>
       <DetailRow icon="bell" label={t.tasks.lead}>
-        {leadLabel(t, task.leadMinutes)}
+        {reminderLabel(t, task, readOnly ? undefined : ownHour)}
       </DetailRow>
       <DetailRow icon="repeat" label={t.tasks.repeat}>
         {repeatLabel(t, task.recurrence)}

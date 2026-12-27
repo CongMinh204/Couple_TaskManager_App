@@ -258,7 +258,7 @@ export function CalendarScreen() {
   if (!phone) {
     const arrow = "grid size-9 place-items-center rounded-lg";
     return (
-      <main ref={screen} className={`flex min-w-0 flex-col gap-3.5 px-6 pt-6 ${view === "week" ? "pb-8" : "h-dvh min-h-[620px] pb-6"}`}>
+      <main ref={screen} className={`flex min-w-0 flex-col gap-3.5 px-6 pt-6 ${view === "week" ? "pb-8" : "h-(--screen) min-h-[620px] pb-6"}`}>
         {view === "week" && (
           <SidebarExtra>
             <MiniMonth days={days} today={today} weekStart={weekStart} onPick={(date) => go({ date })} />
@@ -271,6 +271,7 @@ export function CalendarScreen() {
             <Link
               href={`/tasks/new?date=${day}`}
               scroll={false}
+              data-changes="add"
               className="relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper"
             >
               <SnowCap />
@@ -314,7 +315,7 @@ export function CalendarScreen() {
   const arrow = "grid h-9 w-11 place-items-center";
   return (
     // The hours scroll inside the screen, between the header and the tab bar.
-    <main ref={screen} className="flex h-[calc(100dvh-var(--tab-bar))] flex-col">
+    <main ref={screen} className="flex h-[calc(var(--screen)-var(--tab-bar))] flex-col">
       <div className="flex flex-col gap-2.5 px-3.5 pt-(--top) pb-2">
         <div className="night-top relative flex items-center">
           <TitleSky className="-inset-x-3.5" />
@@ -354,6 +355,7 @@ export function CalendarScreen() {
           <Link
             href={`/tasks/new?date=${day}`}
             scroll={false}
+            data-changes="add"
             aria-label={t.tasks.add}
             className="fixed right-[18px] bottom-[calc(var(--tab-bar)+10px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)]"
           >

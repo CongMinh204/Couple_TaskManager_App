@@ -1,3 +1,4 @@
+import { reach } from "@/lib/connection";
 import type { ApiError, ApiResponse } from "@/server/dtos/api-response";
 
 export class ApiClientError extends Error {
@@ -19,7 +20,7 @@ export function queryString(params: Record<string, string | undefined>): string 
 /** Calls an /api route and unwraps ApiResponse<T> (SDD 1.2.1, services/ApiClient). */
 export async function api<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
-  const res = await fetch(path, {
+  const res = await reach(path, {
     ...rest,
     headers: { ...(json !== undefined ? { "content-type": "application/json" } : {}), ...rest.headers },
     body: json !== undefined ? JSON.stringify(json) : rest.body,

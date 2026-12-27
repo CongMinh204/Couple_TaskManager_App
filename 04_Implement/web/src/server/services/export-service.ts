@@ -12,7 +12,7 @@ export class ExportService {
   constructor(private readonly db: SupabaseClient) {}
 
   async collectUserData(userId: string): Promise<ExportDataDto> {
-    const [tasks, labels, timerSessions, { habits, logs }, settings] = await Promise.all([
+    const [tasks, labels, timerSessions, { habits, logs }, { settings, timeZone }] = await Promise.all([
       new TaskService(this.db).getAll(userId),
       new LabelService(this.db).getLabels(userId),
       new TimerService(this.db).getAll(userId),
@@ -26,7 +26,7 @@ export class ExportService {
       timerSessions,
       habits,
       habitLogs: logs,
-      settings,
+      settings: { settings, timeZone },
     };
   }
 }

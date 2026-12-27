@@ -29,21 +29,24 @@ export class SettingsService {
   constructor(private readonly db: SupabaseClient) {}
 
   async getSettings(userId: string): Promise<SettingsDto> {
-    const [settings, user] = await Promise.all([
+    const [settings, user, devices] = await Promise.all([
       this.db.from("settings").select(SELECT).eq("user_id", userId).maybeSingle<Settings>(),
       this.db.from("users").select("time_zone").eq("id", userId).maybeSingle<{ time_zone: string }>(),
+      this.db.from("push_subscriptions").select("id").limit(1),
     ]);
     if (settings.error) throw settings.error;
     if (user.error) throw user.error;
+    if (devices.error) throw devices.error;
     if (!settings.data || !user.data) throw new NotFoundError();
     const allDayReminderTime = settings.data.allDayReminderTime.slice(0, 5); // without the seconds
-    return { settings: { ...settings.data, allDayReminderTime }, timeZone: user.data.time_zone };
+    return {
+      settings: { ...settings.data, allDayReminderTime },
+      timeZone: user.data.time_zone,
+      isReminded: devices.data.length > 0,
+    };
   }
 
-  /**
-   * Saves the given values. A new time zone or all-day reminder time will
-   * recompute unsent reminders once reminders exist (M6, BR-08, BR-21).
-   */
+  /** Saves the given values. The next reminders go by a new time zone or hour by themselves (BR-08, BR-21). */
   async updateSettings(userId: string, request: UpdateSettingsRequest): Promise<SettingsDto> {
     const { timeZone, ...rest } = request;
     const patch = Object.fromEntries(

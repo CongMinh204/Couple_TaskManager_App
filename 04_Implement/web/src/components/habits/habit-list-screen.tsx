@@ -129,6 +129,7 @@ export function HabitListScreen() {
             <Link
               href="/habits/new"
               scroll={false}
+              data-changes="add"
               className="relative hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
             >
               <SnowCap />
@@ -159,6 +160,7 @@ export function HabitListScreen() {
               <Link
                 href="/habits/new"
                 scroll={false}
+                data-changes="add"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
               >
                 <Icon name="plus" size={16} />
@@ -206,6 +208,7 @@ export function HabitListScreen() {
         <Link
           href="/habits/new"
           scroll={false}
+          data-changes="add"
           aria-label={t.habits.add}
           className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper min-[880px]:hidden"
         >

@@ -2,43 +2,19 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { SnowCap } from "@/components/noel/ornaments";
-import { Icon, type IconName } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icons";
+import { iphoneSteps, Key, Steps, type Step } from "@/components/ui/phone-steps";
 import { useTexts } from "@/i18n/use-texts";
 import type { Texts } from "@/i18n/vi";
 import { copyText } from "@/lib/clipboard";
 import type { Visitor } from "@/lib/visitor";
 
-/** A button of the phone, drawn as it looks there. */
-function Key({ icon, size = 21, word }: { icon?: IconName; size?: number; word?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid h-[38px] flex-none place-items-center rounded-[11px] border border-outline bg-paper text-[14px] font-semibold ${word ? "px-3" : "w-[38px]"}`}
-    >
-      {word ?? <Icon name={icon!} size={size} />}
-    </span>
-  );
-}
-
-interface Step {
-  words: ReactNode;
-  /** The same on other phones. */
-  or?: string;
-  keys: ReactNode;
-}
-
-/** What to do on each kind of phone, and in another app, to get out of it into the browser. */
+/** What to do on Android, and in another app, to get out of it into the browser. */
 function stepsOf({ landing: { guide } }: Texts) {
   const dots = <b role="img" aria-label={guide.dots}>⋯</b>;
   const dotsUpright = <b role="img" aria-label={guide.dotsUpright}>⋮</b>;
-  const { iphone, android, outside } = guide;
+  const { android, outside } = guide;
   return {
-    iphone: [
-      { words: iphone.share(dots), or: iphone.shareOr, keys: <><Key icon="dots" size={20} /><Key icon="share" size={20} /></> },
-      { words: iphone.add, keys: <Key icon="addToHome" /> },
-      // An iPhone keeps what is signed in there apart from Safari.
-      { words: iphone.confirm, keys: <Key word={iphone.confirmKey} /> },
-    ],
     android: [
       { words: android.menu(dotsUpright), keys: <Key icon="dotsUpright" size={20} /> },
       { words: android.add, or: android.addOr, keys: <Key icon="addToHome" /> },
@@ -49,25 +25,6 @@ function stepsOf({ landing: { guide } }: Texts) {
       { words: outside.open, or: outside.openOr(browser), keys: <Key icon="compass" /> },
     ],
   };
-}
-
-function Steps({ steps }: { steps: Step[] }) {
-  return (
-    <ol className="flex flex-col gap-[11px]">
-      {steps.map(({ words, or, keys }, i) => (
-        <li key={i} className="flex min-h-10 items-center gap-2.5">
-          <span aria-hidden="true" className="grid size-[26px] flex-none place-items-center rounded-full bg-ink text-[13px] leading-none font-bold text-paper">
-            {i + 1}
-          </span>
-          <span className="min-w-0 flex-1 leading-[1.4]">
-            {words}
-            {or && <span className="mt-px block text-[13px] text-ink-muted">{or}</span>}
-          </span>
-          <span className="flex flex-none gap-1.5">{keys}</span>
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 function Frame({ title, words, children }: { title: string; words: string; children: ReactNode }) {
@@ -184,7 +141,7 @@ export function Guide({ phone, inside }: Visitor) {
   if (phone === "iphone")
     return (
       <Frame title={t.landing.guide.title} words={t.landing.guide.words}>
-        <Steps steps={stepsOf(t).iphone} />
+        <Steps steps={iphoneSteps(t)} />
       </Frame>
     );
   return null;

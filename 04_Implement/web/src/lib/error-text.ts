@@ -8,3 +8,6 @@ export function errorText({ messages, common }: Texts, error: unknown): string {
   const text = code in messages && messages[code as keyof typeof messages];
   return typeof text === "string" ? text : common.failed;
 }
+
+/** The server says that what was asked for is not there. Any other error says nothing about that. */
+export const isGone = (error: unknown) => error instanceof ApiClientError && error.error.status === 404;

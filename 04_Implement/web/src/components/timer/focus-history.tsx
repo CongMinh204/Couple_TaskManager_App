@@ -47,7 +47,7 @@ export function FocusHistoryScreen() {
   }, [gone, list]);
 
   return (
-    <main className="px-[18px] pt-(--clock) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
+    <main className="px-[18px] pt-[calc(var(--clock)+var(--under))] pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
       <div className="flex max-w-[1040px] flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none">
         <div className={`${header} ${open ? "hidden min-[880px]:flex" : ""}`}>
           <Link href={readOnly ? `/timer${list}` : "/timer"} aria-label={t.common.back} className={back}>
@@ -89,7 +89,7 @@ export function FocusHistoryScreen() {
             <section
               key={`${open.key} ${list}`}
               aria-label={shareTitle(t, open)}
-              className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:sticky min-[880px]:top-7 min-[880px]:max-h-[calc(100dvh-56px)] min-[880px]:flex-[1_1_374px] min-[880px]:gap-3 min-[880px]:overflow-y-auto min-[880px]:rounded-[10px] min-[880px]:[scrollbar-width:thin] min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4"
+              className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:sticky min-[880px]:top-[calc(var(--banner)+28px)] min-[880px]:max-h-[calc(var(--screen)-56px)] min-[880px]:flex-[1_1_374px] min-[880px]:gap-3 min-[880px]:overflow-y-auto min-[880px]:rounded-[10px] min-[880px]:[scrollbar-width:thin] min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4"
             >
               <div className="hidden items-start min-[880px]:flex">
                 <h2 className="min-w-0 flex-1 text-[16px] font-bold wrap-break-word">{shareTitle(t, open)}</h2>

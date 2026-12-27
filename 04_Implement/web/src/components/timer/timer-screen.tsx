@@ -27,7 +27,7 @@ type Mode = (typeof MODES)[number];
 function Frame({ width = "max-w-[1040px]", history = true, children }: { width?: string; history?: boolean; children?: ReactNode }) {
   const t = useTexts();
   return (
-    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-dvh wide:pb-7">
+    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-(--screen) wide:pb-7">
       <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none wide:flex-1 ${width}`}>
         <div className="night-top relative flex items-center min-[880px]:gap-3">
           <TitleSky className="-inset-x-[18px]" />
@@ -128,7 +128,7 @@ export function TimerScreen() {
         <>
           {/* The stopwatch needs no network. */}
           <div className="self-center min-[880px]:self-start">{modePill}</div>
-          {(timer.isError || timer.isPaused) && (
+          {timer.isError && (
             <p role="alert" className="text-[14px] text-danger">
               {t.timer.failed}
             </p>

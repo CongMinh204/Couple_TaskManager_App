@@ -49,6 +49,13 @@ export class AlreadyPairedError extends AppError {
   }
 }
 
+/** The push service did not take the first notification of a device (MSG16). */
+export class NotDeliveredError extends AppError {
+  constructor() {
+    super(502, "MSG16", "the push service refused");
+  }
+}
+
 /** 5 wrong codes within 15 minutes (MSG26). */
 export class LockedError extends AppError {
   constructor() {

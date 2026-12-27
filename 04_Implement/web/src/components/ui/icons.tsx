@@ -48,6 +48,7 @@ const PATHS = {
   restore: <path d="M5 14.5a7.5 7.5 0 1 0 1.6-7.6L4 9M4 4.5V9h4.5" />,
   signOut: <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  offline: <path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.4M19 12.5a10 10 0 0 0-3.2-2.1M2 9a15 15 0 0 1 4.3-2.7M22 9a15 15 0 0 0-11-3.9" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>,
   history: <><path d="M6 3.5h8.5l4 4v13H6z" /><path d="M9 12h7M9 16h5" /></>,
@@ -65,6 +66,8 @@ const PATHS = {
   share: <path d="M12 3v12M8 6.6L12 3l4 3.6M8.5 9.5H6.2v11h11.6v-11h-2.3" />,
   addToHome: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.2v7.6M8.2 12h7.6" /></>,
   compass: <><circle cx="12" cy="12" r="8.5" /><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z" /></>,
+  phoneSettings: <><circle cx="12" cy="12" r="3.2" /><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.8 5.8l1.7 1.7M16.5 16.5l1.7 1.7M5.8 18.2l1.7-1.7M16.5 7.5l1.7-1.7" /><circle cx="12" cy="12" r="6.4" /></>,
+  siteSettings: <><path d="M4 8h8M16 8h4M4 16h4M12 16h8" /><circle cx="14" cy="8" r="2" /><circle cx="10" cy="16" r="2" /></>,
 } as const;
 
 export type IconName = keyof typeof PATHS;

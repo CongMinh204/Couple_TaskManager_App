@@ -223,10 +223,16 @@
 :root {
   /* Height of the phone tab bar; what floats above it starts here. */
   --tab-bar: calc(68px + max(22px, env(safe-area-inset-bottom)));
+  /* How high the line is that tells of no connection (components/shell/offline), and how much of the window is under it. */
+  --banner: 0px;
+  --screen: calc(100dvh - var(--banner));
   /* How much of a phone's clock lies over the page: on the boards its 44 px, on phones nothing, it is above the page. */
-  --clock: env(safe-area-inset-top, 0px);
-  /* Over the title of a tab: at least what the hat of the picture beside it needs. */
-  --top: max(var(--clock), 12px);
+  --clock: max(0px, env(safe-area-inset-top, 0px) - var(--banner));
+  /* What a screen leaves free under that line, besides what it leaves under the clock. */
+  --under: min(8px, var(--banner));
+  /* Over the title of a tab: at least what the hat of the picture beside it needs, and under that line 20 px. */
+  --least-top: calc(12px + var(--under));
+  --top: max(var(--clock), var(--least-top));
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Goes a little too far and comes back. */
@@ -324,6 +330,9 @@ html {
   :root:has(.edge[data-over="night"]) {
     --edge: var(--zenith);
   }
+  :root:has(.edge[data-over="line"]) {
+    --edge: var(--base-ink);
+  }
   @media (width < 880px) {
     /* The sky behind the whole screen. */
     [data-palette="yule"] {
@@ -366,6 +375,18 @@ html {
   textarea {
     font-size: 16px;
   }
+}
+
+/* What opens over a screen also covers the line that tells of no connection. */
+dialog {
+  --clock: env(safe-area-inset-top, 0px);
+}
+/* Without one nothing can be added. */
+[data-changes="add"] {
+  transition: opacity 200ms;
+}
+[data-offline] [data-changes="add"] {
+  opacity: 0.42;
 }
 
 /* The browser's own parts follow the palette too. */

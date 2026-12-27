@@ -1,4 +1,5 @@
 import { ApiClientError } from "@/services/api-client";
+import { isOffline } from "./connection";
 
 /**
  * Errors in the browser go to Sentry (README, E1). Sentry itself is loaded once the page has nothing else to do, so
@@ -13,7 +14,7 @@ let loading = false;
 
 /** What is no fault of the code: a refusal of our own server, which reports its errors itself, and a lost network. */
 export function isExpected(error: unknown): boolean {
-  if (navigator.onLine === false) return true;
+  if (isOffline() || navigator.onLine === false) return true;
   if (error instanceof ApiClientError) return error.answered;
   if (error instanceof DOMException) return error.name === "AbortError" || error.name === "TimeoutError";
   return error instanceof TypeError && /failed to fetch|load failed|networkerror/i.test(error.message);

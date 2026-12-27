@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icons";
 import { useSession } from "@/hooks/use-account";
 import { useSetTaskDone, useTask } from "@/hooks/use-tasks";
 import { useTexts } from "@/i18n/use-texts";
+import { isGone } from "@/lib/error-text";
 import { useDeleteTask } from "./delete-task";
 import { usePendingDeletes } from "./pending-deletes";
 import { CheckBox } from "./task-bits";
@@ -20,7 +21,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
   const t = useTexts();
   const router = useRouter();
   const session = useSession();
-  const { data: task, isPending, isError } = useTask(id);
+  const { data: task, isPending, error } = useTask(id);
   const setDone = useSetTaskDone();
   const { isHidden } = usePendingDeletes();
   const del = useDeleteTask(() => router.push("/tasks"));
@@ -30,7 +31,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
   const done = task?.status === "done";
 
   return (
-    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 px-[18px] pt-[calc(var(--clock)+4px)] pb-9 min-[880px]:pt-7">
+    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 px-[18px] pt-[calc(var(--clock)+4px+var(--under))] pb-9 min-[880px]:pt-7">
       <button
         type="button"
         onClick={() => router.back()}
@@ -41,9 +42,9 @@ export function TaskDetailScreen({ id }: { id: string }) {
       </button>
 
       {isPending && <p className="late text-sm text-ink-muted">{t.common.loading}</p>}
-      {(isError || (task && isHidden(task))) && (
+      {(error || (task && isHidden(task))) && (
         <p className="rounded-[10px] border border-dashed border-hairline p-4 text-sm text-ink-muted">
-          {t.tasks.gone} <Link href="/tasks" className="font-semibold text-ink underline">{t.tasks.toToday}</Link>
+          {error && !isGone(error) ? t.tasks.notLoaded : t.tasks.gone} <Link href="/tasks" className="font-semibold text-ink underline">{t.tasks.toToday}</Link>
         </p>
       )}
 
@@ -85,10 +86,10 @@ export function TaskDetailScreen({ id }: { id: string }) {
           {!readOnly && (
             <div className="flex gap-2">
               <StartButton task={task} className={`${action} flex-[1.4_1_0]`} />
-              <Link href={`/tasks/${task.id}/edit`} scroll={false} className={`${action} flex-1 bg-track`}>
+              <Link href={`/tasks/${task.id}/edit`} scroll={false} data-changes="" className={`${action} flex-1 bg-track`}>
                 <Icon name="pencil" size={16} /> {t.common.edit}
               </Link>
-              <button type="button" onClick={() => del.request(task)} className={`${action} flex-1 text-danger hover:bg-track`}>
+              <button type="button" onClick={() => del.request(task)} data-changes="" className={`${action} flex-1 text-danger hover:bg-track`}>
                 <Icon name="trash" size={16} /> {t.common.delete}
               </button>
             </div>

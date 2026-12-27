@@ -27,16 +27,22 @@ export function SwitchMark({ checked, small = false, mini = false }: Look) {
   );
 }
 
-/** On/off switch. */
-export function Switch({ label, onChange, ...look }: Look & { label: string; onChange: (v: boolean) => void }) {
+/** On/off switch. `disabled` it is faded: it cannot be changed, or is just being changed. */
+export function Switch({
+  label,
+  disabled,
+  onChange,
+  ...look
+}: Look & { label: string; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={look.checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!look.checked)}
-      className="flex-none rounded-full"
+      className="flex-none rounded-full transition-opacity duration-200 disabled:opacity-45"
     >
       <SwitchMark {...look} />
     </button>

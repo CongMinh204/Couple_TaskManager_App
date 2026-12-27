@@ -19,13 +19,28 @@ import type { UpdateSettingsRequest } from "@/shared/settings-schema";
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
-/** A row that goes somewhere: it closes the menu. */
-function Item({ icon, label, note, opens = false, onClick }: { icon: IconName; label: string; note?: string; opens?: boolean; onClick: () => void }) {
+/** A row that goes somewhere: it closes the menu. `changes`: it needs a connection. */
+function Item({
+  icon,
+  label,
+  note,
+  opens = false,
+  changes = false,
+  onClick,
+}: {
+  icon: IconName;
+  label: string;
+  note?: string;
+  opens?: boolean;
+  changes?: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
       role="menuitem"
       onClick={onClick}
+      data-changes={changes ? "" : undefined}
       className="flex min-h-[42px] w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985]"
     >
       <Icon name={icon} size={19} />
@@ -44,6 +59,7 @@ function Toggle({ icon, label, checked, onChange }: { icon: IconName; label: str
       role="menuitemcheckbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
+      data-changes=""
       className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] leading-[1.3] font-medium transition-[scale] hover:bg-track active:scale-[0.985]"
     >
       <Icon name={icon} size={19} />
@@ -100,6 +116,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
               role="menuitem"
               aria-label={t.account.changePhoto}
               onClick={() => openSettings("account", "photo")}
+              data-changes=""
               className="relative mt-1 flex-none rounded-full transition-[scale] active:scale-[0.92]"
             >
               <Avatar name={me.displayName} src={me.avatarUrl} size={52} />
@@ -115,7 +132,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
           <div className="flex min-h-11 items-center gap-3 px-3">
             <Icon name="palette" size={19} />
             <span className="flex-1 text-[14px] font-medium">{t.settings.palette}</span>
-            <span role="group" aria-label={t.settings.palette} className="flex gap-3 pr-1">
+            <span role="group" aria-label={t.settings.palette} data-changes="" className="flex gap-3 pr-1">
               {SHOWN_PALETTES.map((key) => (
                 <button
                   key={key}
@@ -131,17 +148,19 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
               ))}
             </span>
           </div>
-          <LanguageField
-            inMenu
-            value={t.language}
-            onChange={(language) => update({ language })}
-            className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985] aria-expanded:bg-track"
-            after={<Icon name="down" size={16} className="-ml-1.5 text-ink-muted" />}
-          >
-            <Icon name="globe" size={19} />
-            <span className="min-w-0 flex-1">{t.settings.language}</span>
-            <span className="text-[13px] font-normal text-ink-muted">{LANGUAGES[t.language].name}</span>
-          </LanguageField>
+          <div data-changes="">
+            <LanguageField
+              inMenu
+              value={t.language}
+              onChange={(language) => update({ language })}
+              className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985] aria-expanded:bg-track"
+              after={<Icon name="down" size={16} className="-ml-1.5 text-ink-muted" />}
+            >
+              <Icon name="globe" size={19} />
+              <span className="min-w-0 flex-1">{t.settings.language}</span>
+              <span className="text-[13px] font-normal text-ink-muted">{LANGUAGES[t.language].name}</span>
+            </LanguageField>
+          </div>
           <Line />
           {settings && (
             <>
@@ -150,6 +169,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
                 label={t.account.music}
                 note={t.account.songs(songsPlayed(settings.skippedSongs))}
                 opens
+                changes
                 onClick={() => openSettings("timer", "songs")}
               />
               {isChristmas(palette) && (
@@ -174,7 +194,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
             note={sidebar ? (isMac() ? "⌘," : `${t.account.ctrl}+,`) : undefined}
             onClick={() => openSettings()}
           />
-          <Item icon="signOut" label={t.account.signOut} onClick={() => signOut.mutate()} />
+          <Item icon="signOut" label={t.account.signOut} changes onClick={() => signOut.mutate()} />
         </Menu>
       )}
       {said && (

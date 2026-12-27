@@ -5,6 +5,7 @@ import { useSession, useSettings } from "@/hooks/use-account";
 import { useLeave } from "@/hooks/use-leave";
 import { useTask } from "@/hooks/use-tasks";
 import { useTexts } from "@/i18n/use-texts";
+import { isGone } from "@/lib/error-text";
 import { localDate } from "@/lib/task-groups";
 import { emptyForm, formFromTask, TaskForm } from "./task-form";
 
@@ -33,7 +34,7 @@ export function EditTaskScreen({ id, fallback }: { id: string; fallback?: string
   if (task.isError || (session.data && task.data && task.data.ownerId !== session.data.id)) {
     return (
       <FormDialog title={t.tasks.edit} onClose={leave}>
-        <p className="py-6 text-center text-ink-muted">{task.isError ? t.tasks.gone : t.messages.MSG18}</p>
+        <p className="py-6 text-center text-ink-muted">{!task.isError ? t.messages.MSG18 : isGone(task.error) ? t.tasks.gone : t.tasks.notLoaded}</p>
       </FormDialog>
     );
   }

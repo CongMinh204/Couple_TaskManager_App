@@ -106,6 +106,7 @@ export function SessionEnd() {
             <button
               type="button"
               onClick={() => startByTap(next)}
+              data-changes=""
               disabled={startNext.isPending}
               className="flex h-[46px] items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-paper disabled:opacity-50"
             >

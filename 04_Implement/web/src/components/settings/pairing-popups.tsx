@@ -84,7 +84,7 @@ function CodeInput({ value, onChange, invalid }: { value: string; onChange: (cod
 export function CodePopup({ onClose, say }: PopupProps) {
   const t = useTexts();
   const [code, setCode] = useState("");
-  const look = useMutation({ networkMode: "always", mutationFn: previewInvite });
+  const look = useMutation({ mutationFn: previewInvite });
   const join = useJoinPair();
   const error = look.error ?? join.error;
 
