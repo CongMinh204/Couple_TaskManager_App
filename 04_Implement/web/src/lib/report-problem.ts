@@ -12,11 +12,22 @@ const waiting: unknown[] = [];
 let send: ((error: unknown) => void) | undefined;
 let loading = false;
 
-/** What is no fault of the code: a refusal of our own server, which reports its errors itself, and a lost network. */
+/** Google's renderer, which reads the public page, refuses to register a service worker: `Error("Rejected")`. */
+const isRefusedWorker = (error: unknown) =>
+  error instanceof Error && error.message === "Rejected" && /serviceWorker(Container)?\.register/i.test(error.stack ?? "");
+
+/**
+ * What is no fault of the code: a refusal of our own server, which reports its errors itself, a lost network, a crawler
+ * that takes no service worker, and a change of screen that the browser dropped because the page was hidden.
+ */
 export function isExpected(error: unknown): boolean {
   if (isOffline() || navigator.onLine === false) return true;
   if (error instanceof ApiClientError) return error.answered;
-  if (error instanceof DOMException) return error.name === "AbortError" || error.name === "TimeoutError";
+  if (error instanceof DOMException) {
+    if (error.name === "InvalidStateError") return /transition was aborted/i.test(error.message);
+    return error.name === "AbortError" || error.name === "TimeoutError";
+  }
+  if (isRefusedWorker(error)) return true;
   return error instanceof TypeError && /failed to fetch|load failed|networkerror/i.test(error.message);
 }
 

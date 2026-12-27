@@ -28,6 +28,20 @@ describe("isExpected", () => {
     (error) => expect(isExpected(error)).toBe(false),
   );
 
+  it("leaves out a change of screen dropped on a hidden page, and no other invalid state", () => {
+    const hidden = "Transition was aborted because of invalid state. Document hidden";
+    expect(isExpected(new DOMException(hidden, "InvalidStateError"))).toBe(true);
+    expect(isExpected(new DOMException("The object is in an invalid state.", "InvalidStateError"))).toBe(false);
+  });
+
+  it("leaves out the service worker a crawler refuses, and no other refusal", () => {
+    const refusal = (stack: string) => Object.assign(new Error("Rejected"), { stack });
+    expect(isExpected(refusal("Error: Rejected\n    at ServiceWorkerContainer.register (<anonymous>:364:195)"))).toBe(true);
+    expect(isExpected(refusal("Error: Rejected\n    at wrsParams.serviceWorkers.navigator.serviceWorker.register"))).toBe(true);
+    expect(isExpected(refusal("Error: Rejected\n    at save (tasks.ts:1:1)"))).toBe(false);
+    expect(isExpected(new TypeError("Failed to register a ServiceWorker"))).toBe(false);
+  });
+
   it("is silent without a network", () => {
     vi.stubGlobal("navigator", { onLine: false });
     expect(isExpected(new TypeError("x is undefined"))).toBe(true);
