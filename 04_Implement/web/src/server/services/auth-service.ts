@@ -6,7 +6,7 @@ import { UnauthorizedError } from "@/shared/errors/app-errors";
 export class AuthService {
   constructor(private readonly db: SupabaseClient) {}
 
-  /** Exchanges the OAuth code for a session stored in httpOnly cookies. */
+  /** Exchanges the OAuth code for a session stored in cookies. */
   async exchangeCode(code: string): Promise<User> {
     const { data, error } = await this.db.auth.exchangeCodeForSession(code);
     if (error || !data.user) throw new UnauthorizedError(error);

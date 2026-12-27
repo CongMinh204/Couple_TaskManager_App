@@ -1,7 +1,7 @@
 # Couple Management App, the web app
 
 Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind 4, Supabase (Postgres, Auth, RLS, pg_cron), Vercel.
-Design: SRS v1.5, SDD v1.2, mockup "Couple Management App mockup". Plan: phase 0 (spikes) → phase 1 (M1–M6).
+Design: SRS v1.6, SDD v1.3, mockup "Couple Management App mockup". Plan: phase 0 (spikes) → phase 1 (M1–M6).
 
 ## Run locally
 
@@ -131,9 +131,10 @@ A migration that adds or changes a job of `pg_cron` needs another one after it t
 
 The test pages of phase 0 are gone; their tables (`spike_*`) are still in the database.
 
-## Decisions not yet in the SRS/SDD (approved 20/12/2026)
+## Rules decided while building (since 20/12/2026)
 
-These fill gaps in the documents and must be copied into the SRS/SDD at their next revision.
+They filled gaps in SRS 1.5 and SDD 1.2 and are part of SRS 1.6 and SDD 1.3 now. Where a rule says that it changes the
+SDD or is not in it, version 1.2 is meant. Here each one stands with its place in the code.
 
 | # | Rule | Where in code |
 |---|------|---------------|
@@ -243,7 +244,7 @@ Error reports, asked for by the project owner. How they work was chosen while co
 
 | # | Rule | Where in code |
 |---|------|---------------|
-| E1 | An error that the code does not expect goes to Sentry, from the server and from the browser. A refusal (wrong input, not signed in, not found) and a lost network are none. The browser loads Sentry three seconds after the page, or at the first error, and sends its reports through `/api/problems`, so that an ad blocker does not stop them. The same error is sent once an hour, and no more than 20 of them: the free plan takes 5,000 a month. No screen changes. | `lib/report-problem.ts`, `server/http/report-problem.ts` |
+| E1 | An error that the code does not expect goes to Sentry, from the server and from the browser. A refusal (wrong input, not signed in, not found) and a lost network are none, nor is a change of screen that the browser dropped because the page was hidden, nor a Service Worker that the robot of Google refuses. The browser loads Sentry three seconds after the page, or at the first error, and sends its reports through `/api/problems`, so that an ad blocker does not stop them. The same error is sent once an hour, and no more than 20 of them: the free plan takes 5,000 a month. No screen changes. | `lib/report-problem.ts`, `server/http/report-problem.ts` |
 | E2 | A report is built anew from the fields named in the code: the error and its place in `src/`, the path of the page with `:id` for ids, the browser, the version, and the requests just before. Texts in quotation marks, e-mail addresses and ids are cut out of messages. So no names of tasks, nothing typed or pressed, no rows of the database, no cookies and no IP addresses are in it. Everything else that the text of an error says is sent, so an error never gets a person's words without quotation marks. | `lib/problem-report.ts` |
 | E3 | `GET /api/health` answers 200 while the website reaches its database, otherwise 503, and tells nothing else. | `app/api/health` |
 

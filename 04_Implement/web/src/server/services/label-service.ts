@@ -10,7 +10,7 @@ function rethrow(error: PostgrestError): never {
   throw error;
 }
 
-/** The owner's label set (SDD 4.2.5, UC-12–UC-14). Writes rely on RLS: own rows only. */
+/** The owner's label set (SDD 4.2.7, UC-12–UC-14). Writes rely on RLS: own rows only. */
 export class LabelService {
   constructor(private readonly db: SupabaseClient) {}
 

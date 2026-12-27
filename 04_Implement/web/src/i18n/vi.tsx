@@ -119,7 +119,7 @@ export const vi = {
     typed: (label: string) => `${label}, giờ và phút`,
   },
 
-  /** The system messages (SRS 5.2, table 22). */
+  /** The system messages (SRS 5.2). */
   messages: {
     MSG01: "Không đăng nhập được. Vui lòng thử lại.",
     MSG02: { task: "Vui lòng nhập tên việc.", habit: "Vui lòng nhập tên thói quen.", label: "Vui lòng nhập tên nhãn." },

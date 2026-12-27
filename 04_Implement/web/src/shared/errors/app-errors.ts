@@ -1,4 +1,4 @@
-/** Application errors and their HTTP status (SDD 5.5, table 100). */
+/** Application errors and their HTTP status (SDD 5.5). */
 export class AppError extends Error {
   constructor(
     readonly status: number,
