@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { SHORT_NAME } from "@/constants/app";
 import { DEFAULT_PALETTE } from "@/constants/palettes";
+import { Analytics } from "@/components/analytics";
 import { Providers } from "@/components/providers";
 import { LANGUAGE_BOOT_SCRIPT } from "@/i18n/saved-language";
 import { vi } from "@/i18n/vi";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false} reloadOnOnline={false}>
           <Providers>{children}</Providers>
         </SerwistProvider>
+        <Analytics />
       </body>
     </html>
   );

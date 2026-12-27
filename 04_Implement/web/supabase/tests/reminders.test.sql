@@ -1,7 +1,7 @@
 -- Reminders and the devices that get them (UC-18–UC-20, UC-22; BR-20–BR-24). Run: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(56);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000aa', 'remind-a@test.local'),
@@ -187,12 +187,14 @@ delete from public.habits;
 -- UC-22
 insert into public.timer_sessions (id, owner_id, session_type, duration_minutes, started_at, ends_at) values
   (pg_temp.new_id('session'), '00000000-0000-0000-0000-0000000000aa', 'focus', 25, '2027-01-05 03:00+00', '2027-01-05 03:25+00');
-select is(pg_temp.due('2027-01-05 10:25:04'), null, 'an open app has five seconds to tell the end of a session');
-select is(pg_temp.due('2027-01-05 10:25:05'), 'session', 'then the devices are told');
+select is(pg_temp.due('2027-01-05 10:24:59'), null, 'a session that still runs has not ended');
+select is(pg_temp.due('2027-01-05 10:25:00'), 'session', 'the devices are told when it ends');
 update public.timer_sessions set paused_at = '2027-01-05 03:20+00';
 select is(pg_temp.due('2027-01-05 10:26'), null, 'a paused session does not end');
 update public.timer_sessions set paused_at = null, status = 'completed', completed_at = ends_at;
-select is(pg_temp.due('2027-01-05 10:26'), null, 'and one that the app has saved was told');
+select is(pg_temp.due('2027-01-05 10:26'), 'session', 'also when an open app has saved it');
+update public.timer_sessions set status = 'stopped';
+select is(pg_temp.due('2027-01-05 10:26'), null, 'but not when it was stopped');
 delete from public.timer_sessions;
 
 -- Sending ---------------------------------------------------------------------------

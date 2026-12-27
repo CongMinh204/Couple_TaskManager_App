@@ -103,6 +103,12 @@ the service worker at request time on Vercel.
 
 What is reported, and what never leaves the app, is under E1 and E2 below.
 
+## Visits (Google Analytics)
+
+With `NEXT_PUBLIC_GA_ID` set, the official site counts which screens are opened (`src/components/analytics.tsx`): no
+names, no contents, no ids of tasks or habits, no words searched for. In the web stream of the property, turn off
+"Page changes based on browser history events" (Enhanced measurement), or Google reads the full addresses by itself.
+
 ## Backup
 
 The free plan of Supabase keeps none. [`04_Implement/backup`](../backup/README.md) saves the data every night in a
@@ -279,12 +285,12 @@ Reminders: built from the plan of 24/12/2026 on the word of the project owner, a
 
 | # | Rule | Where in code |
 |---|------|---------------|
-| P1 | What reminds: a task at "Nhắc trước", one for the whole day at the hour of Settings, a habit at its time, the end of a session of the timer. Not what is done, complete, archived or paused. | `private.due_reminders()` |
+| P1 | What reminds: a task at "Nhắc trước", one for the whole day at the hour of Settings, a habit at its time, the end of a session of the timer. Not what is done, complete, archived, stopped or paused. | `private.due_reminders()` |
 | P2 | Only the devices of the owner get it, never those of the partner. The name of a private task is not in it, as others may see the locked phone. | `take_due_reminders()`, `reminder-message.ts` |
 | P3 | Nothing is planned ahead: every ten seconds the database works out what is due. So a changed time, zone, rule or language counts at once, and there is no list that could be wrong. It calls the website only when something is due. | `private.call_dispatch()` |
 | P4 | A task that repeats reminds on each of its days, also when the one before was not ticked. | `private.is_later_day()` |
 | P5 | What could not be sent is tried again every minute, for ten minutes. A device that the push service does not know any more is forgotten. | `reminder-service.ts` |
-| P6 | An open app rings by itself at the end of a session. The notification is for a closed one, and comes at most 15 seconds late. | `session-end.tsx`, `private.call_dispatch()` |
+| P6 | An open app rings by itself at the end of a session. Every device is told as well, also when an app has saved the session by then, at most 15 seconds late. | `session-end.tsx`, `private.call_dispatch()` |
 | P7 | A device is turned on in Settings and gets a first notification at once; if that fails it stays off, and so it does when the push service of the browser has not answered in 30 seconds. It says that it is still there each time the app opens. Signing out turns it off, and a device where somebody else signs in reminds of theirs only. A person has up to 10. | `lib/device.ts`, `device-service.ts` |
 | P8 | The partner cannot learn from the rules of repeating tasks that there is a private one. | `recurrences_select` |
 | P9 | An all-day task has three choices: "Không nhắc", "Đúng ngày" and "Trước 1 ngày", both at the hour of Settings. "15 phút" from when it had a time means its day. The partner sees the day without the hour, which is not theirs to know. | `allDayLead()`, `reminderLabel()` |
