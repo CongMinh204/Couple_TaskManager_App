@@ -122,7 +122,7 @@ function CopyAddress({ browser }: { browser: string }) {
 }
 
 /**
- * On a phone: how Cúp pồ gets on the home screen, where it opens as an app. `inside` another app it says how to get out
+ * On a phone: how the page gets on the home screen, where it opens as an app. `inside` another app it says how to get out
  * first, because Google lets nobody sign in there.
  */
 export function Guide({ phone, inside }: Visitor) {

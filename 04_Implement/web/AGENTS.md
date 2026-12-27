@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## UI code follows the mockup 100%
 
 Rule from the project owner (23/12/2026): a screen is coded exactly as its boards in the mockup
-["Cúp pồ mockup"](https://claude.ai/artifact/9Jbj9dKvWHvrzf1tA4Ravv), with nothing changed.
+["Couple Management App mockup"](https://claude.ai/artifact/9Jbj9dKvWHvrzf1tA4Ravv), with nothing changed.
 
 - Read both boards of the screen before coding: `Web…` (1280 wide) and the phone board (390 × 844). Copy layout,
   order, sizes, spacing, texts, icons and which controls exist. The computer layout starts at 880px.

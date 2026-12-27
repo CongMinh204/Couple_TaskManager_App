@@ -1,7 +1,7 @@
-# Cúp pồ web app
+# Couple Management App, the web app
 
 Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind 4, Supabase (Postgres, Auth, RLS, pg_cron), Vercel.
-Design: SRS v1.5, SDD v1.2, mockup "Cúp pồ mockup". Plan: phase 0 (spikes) → phase 1 (M1–M6).
+Design: SRS v1.5, SDD v1.2, mockup "Couple Management App mockup". Plan: phase 0 (spikes) → phase 1 (M1–M6).
 
 ## Run locally
 
@@ -149,7 +149,7 @@ coding and wait for a confirmation.
 | C3 | A new task starts with a time (next full hour, one hour long) instead of "Cả ngày", as on the boards. | `task-form.tsx` |
 | C4 | Phones show the tab bar on the five tabs only. The screens under them go back with their own button, as on the boards. | `app-shell.tsx` |
 | C5 | Windows from 1360 px fill their width (the boards are 1280 px wide). The month shows the names of the tasks under the header of the week view, the timer is a card as high as those of today beside it (T16), and "Hôm nay" has two columns (V2). | `wide-month.tsx`, `timer-card.tsx`, `task-list-screen.tsx` |
-| C6 | Dates, times and lists are picked in cards of the app: those of the browser do not follow the palette. A closed field looks as on the boards. Scrollbars, the selection and the focus ring follow the palette too. | `components/ui/popover.tsx`, `globals.css` |
+| C6 | Dates, times and lists are picked in cards of the app: those of the browser do not follow the palette. A closed field looks as on the boards. Scrollbars, the selection and the focus ring follow the palette too. The ring is for those who move with the keys: after a tap or a click there is none, in Safari either. | `components/ui/popover.tsx`, `globals.css`, `lib/focus-frame.ts` |
 | T1 | A session can be paused and resumed ("Tạm dừng" is on the board, not in SDD 2.7.9 and 4.2.11): column `paused_at`, actions `pause` and `resume`. | migration `20261223000000` |
 | T2 | A custom session is focus time: it counts in "Phiên x/4", in the totals and for its task. | `isFocus()` |
 | T3 | "Phiên x/4" counts the focus sessions completed today since the last long break. | `focusDone()` |
@@ -248,14 +248,15 @@ them. What is under "while coding" was chosen then and waits for a confirmation.
 
 | # | Rule | Where in code |
 |---|------|---------------|
-| G1 | Who is not signed in gets `/login`: what the app does, with the sign-in button at the beginning and at the end. The samples in it are parts of the app itself, and it has the palette that the device had last. | `components/landing/` |
+| G1 | Who is not signed in gets `/login`: what the app does, with the sign-in button at the beginning and at the end. Its title is the owner's own, in English for Vietnamese too, and the same on computers and phones; the name of the app is small there. The samples in it are parts of the app itself, and it has the palette that the device had last. | `components/landing/` |
 | G2 | On phones a frame before the button says how the app gets on the home screen. It comes first, because on an iPhone the app there has a sign-in of its own, apart from Safari. Chrome on Android lets the page ask by itself after a while: then one button takes the place of the steps. | `guide.tsx` |
 | G3 | Inside Zalo, Messenger and other apps Google lets nobody sign in. There the frame says how to open the page in the browser, or copies the address, and the button is not shown. What someone holds is read from the `user-agent`. | `guide.tsx`, `lib/visitor.ts` |
-| G4 | Opened from the home screen, the page is only the name and the button. | `first-screen.tsx` |
+| G4 | Opened from the home screen, the page is only the name, the title and the button. | `first-screen.tsx` |
 | G5 | While coding: the tick after "Sao chép" and the line when it fails, "Chrome" instead of "Safari" on Android, and the error of the sign-in on the page of G4. | `guide.tsx`, `sign-in.tsx` |
 | G6 | An iPhone draws the part with the clock itself, and gives it only one colour. It is that of what is right under it, on every screen and while it scrolls: the night, the page, or the page behind a window. The strings of the logo come out of the dark there, and the app does not bounce at its ends. | `top-edge.tsx`, `globals.css` |
 | G7 | The page of a phone begins under the clock: the 44 px that the boards have for it are not in the app. Over the title of a tab 12 px are left, for the hat on the picture beside it, and the hearts of "Áo len" are beside the title instead of over it. The settings leave 12 px of the page too: a press there closes them. | `--clock` and `--top` in `globals.css`, `night-sky.tsx` |
 | G8 | While coding: on iPhones the letters in a field are at least 16 px. In smaller ones the phone enlarges the whole page while someone types, and leaves it so. | `globals.css` |
+| G9 | The app is called "Couple Management App" (it was "Cúp pồ" until 2026-12-27). While coding: where that has no room it is "Couple": under its icon on a phone, on the button that installs it, and in the settings of the phone. Beside the logo in the sidebar it has two lines, and the moon is in the corner over them. What only the code sees keeps `cuppo` in its name. | `constants/app.ts`, `app-shell.tsx` |
 | F1 | The form of a task has the same fields on phones and on computers, there in two columns. The sub-tasks, the end of a series ("Không bao giờ", "Đến ngày", "Sau số lần") and on computers "Cả ngày", "Riêng tư", "Hằng ngày" and "Hằng tháng" had been left out since 23/12/2026. | `task-form.tsx`, `subtask-fields.tsx` |
 | F2 | While coding: Enter in a sub-task goes on to a new one below it, and does not save the form. One without a name is not saved, a done one keeps its tick. "Đến ngày" begins with the day a month after the first one. | `subtask-fields.tsx`, `endOn()` |
 | L1 | "Xin lỗi, màn này bị lỗi" takes the place of a screen that broke, or of a form over it. The sidebar and the tabs go on working, and the error is reported (E1). "Thử lại" reads the data of the screen again, "Về trang chính" loads the app from its start. | `app/(main)/error.tsx` |
@@ -269,7 +270,7 @@ The app in three languages: the plan is approved by the project owner, and the m
 |---|------|---------------|
 | W1 | The app is in Vietnamese, English and German. Everyone has a language of their own, the two of a couple may have different ones. It is chosen in Settings, in the menu behind the picture and on the introduction. | `settings.language`, `language-field.tsx` |
 | W2 | The accounts from before stay in Vietnamese until someone changes it. A new one has the language in which its owner signed in. Who comes for the first time gets the language of the device, or English if the app does not have it. | `languageOfDevice()`, `bootstrapProfile()` |
-| W3 | Dates are written as the language does ("12 tháng 12", "12 December", "12. Dezember"), and a day has 24 hours in all of them. The first day of the week and the time zone stay as in Settings. What people wrote, the names of the songs and "Cúp pồ" are not translated. | `i18n/vi.tsx`, `en.tsx`, `de.tsx` |
+| W3 | Dates are written as the language does ("12 tháng 12", "12 December", "12. Dezember"), and a day has 24 hours in all of them. The first day of the week and the time zone stay as in Settings. What people wrote, the names of the songs and that of the app are not translated. | `i18n/vi.tsx`, `en.tsx`, `de.tsx` |
 | W4 | While coding: a device keeps its language in the cookie `cuppo-language`, and the introduction comes from the server in it. The screens come in Vietnamese for everybody, so that they are ready before anyone asks; in another language the words are not seen until its own are there. Under "Hôm nay" on phones the weekday is short in English and German, to leave the trees beside it alone. | `in-language.tsx`, `saved-language.ts` |
 
 ### Added 27/12/2026
@@ -289,7 +290,7 @@ Reminders: built from the plan of 24/12/2026 on the word of the project owner, a
 | P9 | An all-day task has three choices: "Không nhắc", "Đúng ngày" and "Trước 1 ngày", both at the hour of Settings. "15 phút" from when it had a time means its day. The partner sees the day without the hour, which is not theirs to know. | `allDayLead()`, `reminderLabel()` |
 | P10 | Where a device cannot be turned on, its switch is faded, with why and with the steps out of it: an iPhone needs the app on its home screen, and what the person refused is undone in the settings of the phone or of the browser. | `use-device-row.tsx` |
 | P11 | Under a reminder in a form it says so while none of the person's devices is on, with the button to turn this one on. | `device-hint.tsx` |
-| P12 | A link to Cúp pồ in a chat shows the words that the project owner wrote for the first screen. Whoever does not say their language, as the robots of the chats, gets the Vietnamese ones. | `(auth)/login/page.tsx` |
+| P12 | A link to the app in a chat shows the words that the project owner wrote for the first screen. Whoever does not say their language, as the robots of the chats, gets the Vietnamese ones. | `(auth)/login/page.tsx` |
 
 To try them on a computer, run `npm run reminders` beside `npm run dev`. The first time it makes the missing keys in
 `.env.local`.

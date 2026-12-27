@@ -16,7 +16,7 @@ import type { Texts } from "@/i18n/vi";
 import type { Dim, Weather } from "@/lib/snow";
 import { PartnerNow, SampleHabit, SampleWeek, SESSION, TwoDevices } from "./samples";
 
-/* What Cúp pồ does, one part after the other. Each is one page for phones and computers, besides the drawings in it. */
+/* What the app does, one part after the other. Each is one page for phones and computers, besides the drawings in it. */
 
 const phone = "min-[880px]:hidden";
 const computer = "max-[880px]:hidden";

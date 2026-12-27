@@ -16,7 +16,7 @@ import { SignIn } from "./sign-in";
 const never = () => () => {};
 
 /**
- * SC-01 for people who are not signed in: what Cúp pồ is, and the way in. Phones are told how to put it on their home
+ * SC-01 for people who are not signed in: what the app is, and the way in. Phones are told how to put it on their home
  * screen first; from there it opens with the button alone. `failed`: the last sign-in did not work.
  */
 export function LandingPage({ failed, visitor }: { failed: boolean; visitor: Visitor }) {

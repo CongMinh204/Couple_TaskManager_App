@@ -69,13 +69,13 @@ const data: ExportDataDto = {
 describe("export (UC-37)", () => {
   it("keeps everything in one JSON file", async () => {
     const file = await exportFile(data, "json", "2026-12-24");
-    expect(file.name).toBe("cup-po-export-2026-12-24.json");
+    expect(file.name).toBe("couple-export-2026-12-24.json");
     expect(JSON.parse(await file.text())).toEqual(data);
   });
 
   it("puts a CSV for each table in a zip", async () => {
     const file = await exportFile(data, "csv", "2026-12-24");
-    expect(file.name).toBe("cup-po-export-2026-12-24.zip");
+    expect(file.name).toBe("couple-export-2026-12-24.zip");
     const zip = await JSZip.loadAsync(await file.arrayBuffer());
     expect(Object.keys(zip.files)).toEqual([
       "tasks.csv",

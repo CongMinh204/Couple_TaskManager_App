@@ -29,7 +29,7 @@ describe("the switch for this device", () => {
     expect(html).toContain(`aria-checked="${checked}"`);
     expect(html).not.toContain("disabled=");
     expect(html).not.toContain("<ol");
-    expect(html).toContain("Báo cả khi Cúp\u00a0pồ đang đóng.");
+    expect(html).toContain("Báo cả khi Couple Management App đang đóng.");
   });
 
   it.each([

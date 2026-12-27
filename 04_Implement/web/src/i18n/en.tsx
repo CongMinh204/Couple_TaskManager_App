@@ -1,3 +1,4 @@
+import { APP_NAME, SHORT_NAME } from "@/constants/app";
 import { dateParts } from "@/lib/calendar";
 import { CYCLE } from "@/lib/timer";
 import { vi, type Texts } from "./vi";
@@ -53,7 +54,6 @@ export const en: Texts = {
 
   app: {
     about: "A to-do app for two",
-    slogan: ["Your to-dos,", "side by side"],
   },
 
   common: {
@@ -177,14 +177,14 @@ export const en: Texts = {
   },
 
   reminders: {
-    turnedOn: { title: "Notifications are on", body: "Cúp pồ will remind you on this device." },
+    turnedOn: { title: "Notifications are on", body: `${APP_NAME} will remind you on this device.` },
 
     title: "Notifications",
     device: "Get them on this device",
-    words: "Upcoming tasks, habits, and when time is up. Even while Cúp\u00a0pồ is closed.",
-    iphone: { words: "An iPhone only gets notifications when Cúp\u00a0pồ is opened from the home screen.", end: "Then come back here to turn them on." },
+    words: `Upcoming tasks, habits, and when time is up. Even while ${APP_NAME} is closed.`,
+    iphone: { words: `An iPhone only gets notifications when ${APP_NAME} is opened from the home screen.`, end: "Then come back here to turn them on." },
     phone: {
-      words: "Your phone is blocking notifications from Cúp\u00a0pồ.",
+      words: `Your phone is blocking notifications from ${APP_NAME}.`,
       open: (
         <>
           Open the <b>Settings</b> of your phone
@@ -192,7 +192,7 @@ export const en: Texts = {
       ),
       choose: (
         <>
-          Choose <b>Notifications</b>, then <b>Cúp&nbsp;pồ</b>
+          Choose <b>Notifications</b>, then <b>{SHORT_NAME}</b>
         </>
       ),
       allow: (
@@ -203,7 +203,7 @@ export const en: Texts = {
       end: "Then come back here to turn them on.",
     },
     browser: {
-      words: "Your browser is blocking notifications from Cúp\u00a0pồ.",
+      words: `Your browser is blocking notifications from ${APP_NAME}.`,
       open: "Press the icon to the left of the page’s address",
       allow: (
         <>
@@ -788,7 +788,7 @@ export const en: Texts = {
   },
 
   landing: {
-    logo: "Cúp pồ logo",
+    logo: `${APP_NAME} logo`,
     signIn: "Sign in with Google",
     firstTime: "Signing in for the first time creates your account.",
 
@@ -804,7 +804,7 @@ export const en: Texts = {
       dotsUpright: "three dots one above the other",
       title: "Add it to your home screen",
       words: "Opens like an app, no address to\u00a0type.",
-      install: "Install Cúp pồ",
+      install: `Install ${SHORT_NAME}`,
       iphone: {
         share: (dots) => (
           <>
@@ -863,7 +863,7 @@ export const en: Texts = {
     days: {
       title: "See each other’s day",
       wordsPhone:
-        "Cúp pồ is a to-do app for exactly two people. Minh’s tasks show up on Xiao Baoo’s phone, to look at but not to change, in Xiao Baoo’s own time zone.",
+        `${APP_NAME} is a to-do list for exactly two people. Minh’s tasks show up on Xiao Baoo’s phone, to look at but not to change, in Xiao Baoo’s own time zone.`,
       words: "Minh’s tasks show up on Xiao Baoo’s phone, to look at but not to change. In two time zones, each phone shows its own time.",
       try: (side) => <>Planning a surprise? Turn on Private. Try turning it off and look at Xiao Baoo’s phone {side("below", "beside it")}.</>,
       devices: ["Minh’s phone", "Xiao Baoo’s phone, in Hangzhou"],

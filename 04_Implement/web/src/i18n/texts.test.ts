@@ -83,7 +83,7 @@ function written(it: unknown): string[] {
 it.each([en, de])("has no Vietnamese left in $language", (texts) => {
   // The words that find a setting are those of every language.
   const { alsoFoundBy, ...settings } = texts.settings;
-  const all = written({ ...texts, settings }).map((text) => text.replace(/Cúp[ \u00a0]pồ/g, ""));
+  const all = written({ ...texts, settings });
   expect(all.length).toBeGreaterThan(500);
   expect(all.filter((text) => /[ăâđêôơưạảãằắặẳẵầấậẩẫẹẻẽềếệểễịỉĩọỏõồốộổỗờớợởỡụủũừứựửữỳỵỷỹ]/i.test(text))).toEqual([]);
   expect(alsoFoundBy.language).toBe(vi.settings.alsoFoundBy.language);

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { APP_NAME } from "@/constants/app";
+import { APP_NAME, SHORT_NAME } from "@/constants/app";
 import { DEFAULT_PALETTE, PALETTES } from "@/constants/palettes";
 import { vi } from "@/i18n/vi";
 
@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   const paper = PALETTES[DEFAULT_PALETTE].bar[1];
   return {
     name: APP_NAME,
-    short_name: APP_NAME,
+    short_name: SHORT_NAME,
     description: vi.app.about,
     lang: vi.language,
     start_url: "/",

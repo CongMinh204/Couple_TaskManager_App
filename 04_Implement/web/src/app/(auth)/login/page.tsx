@@ -7,7 +7,7 @@ import { textsOf } from "@/i18n/texts";
 import { visitorOf } from "@/lib/visitor";
 import { languageOfRequest } from "@/server/http/language";
 
-/** What a chat shows under a link to Cúp pồ: the words that computers see first, in the page itself. */
+/** What a chat shows under a link to the app: the words that computers see first, in the page itself. */
 export async function generateMetadata(): Promise<Metadata> {
   const { hero } = (await textsOf(await languageOfRequest())).landing;
   const description = `${hero.letter} ${hero.enjoy} 🧡`;

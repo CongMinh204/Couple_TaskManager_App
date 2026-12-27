@@ -401,6 +401,10 @@ dialog {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
+  /* Not after a tap or a click: see lib/focus-frame.ts. A field that is written in has a look of its own. */
+  [data-pressed] :focus-visible:not(input, textarea) {
+    outline: none;
+  }
   /* The × that empties a search field: Chrome's is blue. */
   input[type="search"]::-webkit-search-cancel-button {
     appearance: none;

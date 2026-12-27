@@ -40,7 +40,7 @@ export function Steps({ steps }: { steps: Step[] }) {
   );
 }
 
-/** How Cúp pồ gets on the home screen of an iPhone. */
+/** How the app gets on the home screen of an iPhone. */
 export function iphoneSteps({ landing: { guide } }: Texts): Step[] {
   const dots = <b role="img" aria-label={guide.dots}>⋯</b>;
   const { share, shareOr, add, confirm, confirmKey } = guide.iphone;

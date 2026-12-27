@@ -8,7 +8,7 @@ import { ProblemPage } from "@/components/problem/problem-page";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
-import { APP_NAME } from "@/constants/app";
+import { REST_OF_NAME, SHORT_NAME } from "@/constants/app";
 import { useServerTrouble, useSession } from "@/hooks/use-account";
 import { useSnowfall } from "@/hooks/use-palette";
 import { useTexts } from "@/i18n/use-texts";
@@ -50,10 +50,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* On phones the days over the calendar are in the colour of the page: the night ends above them. */}
         <PageSky on={snowfall} title={onTab && !isCovered} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:186px]" : ""}`} />
         {/* Over the screen beside it, for the menu that is wider than this. */}
-        <aside className="night sticky top-(--banner) z-20 hidden h-(--screen) w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:252px] has-[[data-weeks='5']]:[--words:458px] has-[[data-weeks='6']]:[--words:484px]">
+        <aside className="night sticky top-(--banner) z-20 hidden h-(--screen) w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:264px] has-[[data-weeks='5']]:[--words:470px] has-[[data-weeks='6']]:[--words:496px]">
           <SidebarSky month={isActive("/calendar") || isActive("/tasks")} />
-          <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] font-bold">
-            <Logo width={32} /> {APP_NAME}
+          <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] leading-[1.15] font-bold">
+            <Logo width={32} />
+            {/* In one line it has no room. */}
+            <span>
+              {SHORT_NAME} <span className="block text-[13px] leading-[1.3] font-semibold">{REST_OF_NAME}</span>
+            </span>
           </div>
           {NAV_ITEMS.map((item) => (
             <Link

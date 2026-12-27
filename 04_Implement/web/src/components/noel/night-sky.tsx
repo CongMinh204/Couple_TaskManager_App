@@ -37,8 +37,8 @@ const sideWeather = (palette: Palette): Weather => ({
 });
 /** Fainter behind the words, which go down to `y`. */
 const under = (words: number): Dim => (_x, y) => min(1, 0.42 + Math.max(0, y - words) / 60);
-const underMenu = under(265);
-const underMonth = under(470);
+const underMenu = under(277);
+const underMonth = under(482);
 
 const SIDE_KNIT: Knit = [
   { motif: "plain", color: "color-mix(in srgb, var(--cream) 16%, transparent)", times: 30 },
@@ -65,7 +65,8 @@ export function SidebarSky({ month }: { month: boolean }) {
       {/* In a low window what stands at the bottom sinks below it, and stays under the words. */}
       <div className="scene relative h-full min-h-[calc(var(--words)+164px)] knit:min-h-[calc(var(--words)+247px)]">
         <Snowfall weather={weather} level={useSnowLevel()} dim={month ? underMonth : underMenu} className="knit:opacity-80" />
-        <Moon className="top-2.5 right-2 size-[60px] knit:hidden" />
+        {/* In the corner, over the second line of the name. */}
+        <Moon className="-top-3 -right-1.5 size-[60px] knit:hidden" />
         <div className="absolute -bottom-px left-0 h-[420px] w-[220px] knit:hidden">
           <svg {...SIDE} viewBox={`0 0 ${SIDE.width} ${SIDE.height}`}>
             <Ground hill={farHill} {...SIDE} fill="var(--far)" />

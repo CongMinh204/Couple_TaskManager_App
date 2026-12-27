@@ -1,3 +1,4 @@
+import { APP_NAME, SHORT_NAME } from "@/constants/app";
 import { dateParts } from "@/lib/calendar";
 import { CYCLE } from "@/lib/timer";
 import { vi, type Texts } from "./vi";
@@ -57,7 +58,6 @@ export const de: Texts = {
 
   app: {
     about: "Eine To-do-App für zwei",
-    slogan: ["Eure To-dos,", "Seite an Seite"],
   },
 
   common: {
@@ -183,17 +183,17 @@ export const de: Texts = {
   },
 
   reminders: {
-    turnedOn: { title: "Mitteilungen sind an", body: "Cúp pồ erinnert dich auf diesem Gerät." },
+    turnedOn: { title: "Mitteilungen sind an", body: `Die ${APP_NAME} erinnert dich auf diesem Gerät.` },
 
     title: "Mitteilungen",
     device: "Auf diesem Gerät erhalten",
-    words: "Anstehende Aufgaben, Routinen und wenn die Zeit um ist. Auch wenn Cúp\u00a0pồ geschlossen ist.",
+    words: `Anstehende Aufgaben, Routinen und wenn die Zeit um ist. Auch wenn die ${APP_NAME} geschlossen ist.`,
     iphone: {
-      words: "Ein iPhone zeigt Mitteilungen nur, wenn Cúp\u00a0pồ vom Home-Bildschirm geöffnet wird.",
+      words: `Ein iPhone zeigt Mitteilungen nur, wenn die ${APP_NAME} vom Home-Bildschirm geöffnet wird.`,
       end: "Komm danach hierher zurück und schalte sie ein.",
     },
     phone: {
-      words: "Dein Handy blockiert die Mitteilungen von Cúp\u00a0pồ.",
+      words: `Dein Handy blockiert die Mitteilungen der ${APP_NAME}.`,
       open: (
         <>
           Öffne die <b>Einstellungen</b> deines Handys
@@ -201,7 +201,7 @@ export const de: Texts = {
       ),
       choose: (
         <>
-          Wähle <b>Mitteilungen</b> und dann <b>Cúp&nbsp;pồ</b>
+          Wähle <b>Mitteilungen</b> und dann <b>{SHORT_NAME}</b>
         </>
       ),
       allow: (
@@ -212,7 +212,7 @@ export const de: Texts = {
       end: "Komm danach hierher zurück und schalte sie ein.",
     },
     browser: {
-      words: "Dein Browser blockiert die Mitteilungen von Cúp\u00a0pồ.",
+      words: `Dein Browser blockiert die Mitteilungen der ${APP_NAME}.`,
       open: "Drücke auf das Symbol links neben der Adresse der Seite",
       allow: (
         <>
@@ -798,7 +798,7 @@ export const de: Texts = {
   },
 
   landing: {
-    logo: "Logo von Cúp pồ",
+    logo: `Logo der ${APP_NAME}`,
     signIn: "Mit Google anmelden",
     firstTime: "Beim ersten Anmelden wird dein Konto angelegt.",
 
@@ -814,7 +814,7 @@ export const de: Texts = {
       dotsUpright: "drei Punkte übereinander",
       title: "Auf den Home-Bildschirm",
       words: "Öffnet sich dann wie eine\u00a0App.",
-      install: "Cúp pồ installieren",
+      install: `${SHORT_NAME} installieren`,
       iphone: {
         share: (dots) => (
           <>
@@ -873,7 +873,7 @@ export const de: Texts = {
     days: {
       title: "Eure Tage auf einen Blick",
       wordsPhone:
-        "Cúp pồ ist eine To-do-App für genau zwei Menschen. Die Aufgaben von Minh erscheinen auch bei Xiao Baoo: zum Ansehen, nicht zum Ändern, und in Xiao Baoos Zeitzone.",
+        `Die ${APP_NAME} ist eine To-do-Liste für genau zwei Menschen. Die Aufgaben von Minh erscheinen auch bei Xiao Baoo: zum Ansehen, nicht zum Ändern, und in Xiao Baoos Zeitzone.`,
       words: "Die Aufgaben von Minh erscheinen auch bei Xiao Baoo: zum Ansehen, nicht zum Ändern. In zwei Zeitzonen zeigt jedes Handy die eigene Zeit.",
       try: (side) => <>Eine Überraschung geplant? Schalte Privat ein. Schalte es zum Ausprobieren aus und schau {side("unten", "daneben")} auf Xiao Baoos Handy.</>,
       devices: ["Das Handy von Minh", "Xiao Baoos Handy, gerade in Hangzhou"],

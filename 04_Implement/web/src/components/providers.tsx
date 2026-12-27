@@ -4,6 +4,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@ta
 import { useEffect, useState, type ReactNode } from "react";
 import { InLanguage } from "@/i18n/in-language";
 import { followConnection, isOffline } from "@/lib/connection";
+import { followPresses } from "@/lib/focus-frame";
 import { keepAnswers, orKept } from "@/lib/kept-answers";
 import { reportProblem } from "@/lib/report-problem";
 
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   );
   useEffect(followConnection, []);
+  useEffect(followPresses, []);
   useEffect(() => keepAnswers(client), [client]);
   return (
     <InLanguage>

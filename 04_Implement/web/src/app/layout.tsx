@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SerwistProvider } from "@serwist/turbopack/react";
-import { APP_NAME } from "@/constants/app";
+import { SHORT_NAME } from "@/constants/app";
 import { DEFAULT_PALETTE } from "@/constants/palettes";
 import { Providers } from "@/components/providers";
 import { LANGUAGE_BOOT_SCRIPT } from "@/i18n/saved-language";
@@ -12,7 +12,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   // The title is in the language of whoever looks at it: see `PageTitle`.
   description: vi.app.about,
-  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: SHORT_NAME, statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 

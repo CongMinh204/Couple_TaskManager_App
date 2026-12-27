@@ -114,20 +114,26 @@ export function Hero({ children }: { children: ReactNode }) {
 
 // Phones -----------------------------------------------------------------------
 
+/** The same words as on computers. */
 function Brand({ large = false }: { large?: boolean }) {
   const t = useTexts();
+  const { title } = t.landing.hero;
   return (
     <div className="flex flex-col items-center text-center">
       <Logo width={large ? 148 : 106} label={t.landing.logo} />
-      <h1 className={`mt-1.5 leading-[1.2] font-bold tracking-[-0.035em] ${large ? "text-[46px]" : "text-[40px]"}`}>{APP_NAME}</h1>
-      <p className={`mt-0.5 leading-normal ${large ? "text-[17px]" : "text-[16px]"}`}>{t.app.slogan.join(" ")}.</p>
+      <p className={`leading-[1.2] font-bold tracking-[-0.02em] ${large ? "mt-3 text-[min(24px,6.6vw)]" : "mt-1.5 text-[20px]"}`}>{APP_NAME}</p>
+      <h1 className={`leading-[1.12] font-bold tracking-[-0.035em] ${large ? "mt-2.5 text-[min(46px,12.8vw)]" : "mt-1 text-[36px]"}`}>
+        {title[0]}
+        <br />
+        {title[1]}
+      </h1>
     </div>
   );
 }
 
 const TOP_STARS: Light[] = [[8, 40, 1], [20, 84, 0.9], [30, 22, 0.8], [72, 30, 1], [93, 92, 0.9], [6, 126, 0.8]];
 const TOP_SNOW = snowfall(0.41);
-const behindBrand = downWords(0.35, [0.2, 0.4], [0.66, 0.76]);
+const behindBrand = downWords(0.35, [0.19, 0.33], [0.7, 0.8]);
 const TOP_KNIT: Knit = [
   { motif: "hearts", color: "var(--accent-2)" },
   { motif: "dots", color: "var(--cream)", times: 2 },
@@ -136,7 +142,7 @@ const TOP_KNIT: Knit = [
 /** The night over the guide and the button. */
 export function PhoneTop() {
   return (
-    <header className="relative h-[270px] overflow-hidden">
+    <header className="relative h-[300px] overflow-hidden">
       <AtNight snow={TOP_SNOW} dim={behindBrand}>
         <NightLights stars={TOP_STARS} moon={[85, 46, 13]} />
         <SmallHome />
@@ -165,8 +171,8 @@ export function Opened({ children }: { children: ReactNode }) {
         <SmallHome />
         <Sweater unit={3.2} knit={[...plainRows(8), ...BANDS]} />
       </AtNight>
-      {/* A quarter down the whole screen, of which the part with the clock is not in the page. */}
-      <div className="night relative mx-auto flex max-w-[430px] flex-col gap-[34px] px-6 pt-[calc(25.8dvh-(44px-var(--clock))*0.74)] pb-40">
+      {/* A quarter down the whole screen, of which the part with the clock is not in the page. Higher on a short one, which would scroll. */}
+      <div className="night relative mx-auto flex max-w-[430px] flex-col gap-[34px] px-6 pt-[calc(25.8dvh-(44px-var(--clock))*0.74)] pb-40 [@media(max-height:720px)]:pt-[13dvh]">
         <Brand large />
         {children}
       </div>

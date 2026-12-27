@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { APP_NAME, SHORT_NAME } from "@/constants/app";
 import { dateParts } from "@/lib/calendar";
 import { CYCLE } from "@/lib/timer";
 import type { Language } from "./languages";
@@ -35,8 +36,6 @@ export const vi = {
 
   app: {
     about: "Ứng dụng quản lý công việc cho hai người",
-    /** In two lines. */
-    slogan: ["Việc của hai đứa,", "gọn trong một chỗ"],
   },
 
   common: {
@@ -170,23 +169,23 @@ export const vi = {
 
   reminders: {
     /** The first notification of a device, at once: so the person sees that it works. */
-    turnedOn: { title: "Đã bật thông báo", body: "Cúp pồ sẽ nhắc bạn trên máy này." },
+    turnedOn: { title: "Đã bật thông báo", body: `${APP_NAME} sẽ nhắc bạn trên máy này.` },
 
     /** In Settings: the switch of this device, and why it cannot be turned on. */
     title: "Thông báo",
     device: "Nhận trên thiết bị này",
-    words: "Việc sắp tới, thói quen, hết giờ. Báo cả khi Cúp\u00a0pồ đang đóng.",
-    iphone: { words: "iPhone chỉ nhận thông báo khi mở Cúp\u00a0pồ từ màn hình chính.", end: "Xong thì vào lại đây để bật." },
+    words: `Việc sắp tới, thói quen, hết giờ. Báo cả khi ${APP_NAME} đang đóng.`,
+    iphone: { words: `iPhone chỉ nhận thông báo khi mở ${APP_NAME} từ màn hình chính.`, end: "Xong thì vào lại đây để bật." },
     /** The words on the screen of the phone, and of the browser. */
     phone: {
-      words: "Điện thoại đang chặn thông báo của Cúp\u00a0pồ.",
+      words: `Điện thoại đang chặn thông báo của ${APP_NAME}.`,
       open: <>Mở <b>Cài đặt</b> của điện thoại</>,
-      choose: <>Chọn <b>Thông báo</b>, rồi chọn <b>Cúp&nbsp;pồ</b></>,
+      choose: <>Chọn <b>Thông báo</b>, rồi chọn <b>{SHORT_NAME}</b></>,
       allow: <>Bật <b>Cho phép thông&nbsp;báo</b></>,
       end: "Xong thì quay lại đây để bật.",
     },
     browser: {
-      words: "Trình duyệt đang chặn thông báo của Cúp\u00a0pồ.",
+      words: `Trình duyệt đang chặn thông báo của ${APP_NAME}.`,
       open: "Bấm biểu tượng ở bên trái địa chỉ trang",
       allow: <>Bật <b>Thông báo</b></>,
       end: "Xong thì quay lại đây để bật.",
@@ -800,11 +799,11 @@ export const vi = {
 
   /** The page for those who are not signed in. */
   landing: {
-    logo: "Logo Cúp pồ",
+    logo: `Logo ${APP_NAME}`,
     signIn: "Đăng nhập bằng Google",
     firstTime: "Lần đầu đăng nhập là có tài khoản luôn.",
 
-    /** What computers show first, in the words of the one who made it. */
+    /** What the page shows first, in the words of the one who made it: phones have the title alone. */
     hero: {
       title: ["Your to-dos,", "side by side"],
       letter:
@@ -817,7 +816,7 @@ export const vi = {
       dotsUpright: "ba chấm dọc",
       title: "Thêm vào màn hình chính",
       words: "Mở như một app, không phải gõ\u00a0địa\u00a0chỉ.",
-      install: "Cài đặt Cúp pồ",
+      install: `Cài đặt ${SHORT_NAME}`,
       /** The words on the screen of the phone, as its maker translates them. */
       iphone: {
         share: (dots: ReactNode) => <>Bấm {dots} rồi chọn <b>Chia&nbsp;sẻ</b></>,
@@ -851,7 +850,7 @@ export const vi = {
       title: "Thấy ngày của nhau",
       /** On phones it comes before anything else about the app. */
       wordsPhone:
-        "Cúp pồ là app quản lý công việc cho đúng hai người. Việc của Minh nằm ngay trên máy của Xiao Baoo, xem được chứ không sửa được, giờ tự đổi theo từng máy.",
+        `${APP_NAME} là nơi quản lý công việc cho đúng hai người. Việc của Minh nằm ngay trên máy của Xiao Baoo, xem được chứ không sửa được, giờ tự đổi theo từng máy.`,
       words: "Việc của Minh nằm ngay trên máy của Xiao Baoo, xem được chứ không sửa được. Hai đứa ở hai múi giờ thì giờ tự đổi theo từng máy.",
       /** Xiao Baoo's phone is under the words on phones, and beside them on computers: `side` shows one of the two. */
       try: (side: (down: string, beside: string) => ReactNode) => <>Quà bất ngờ thì bật Riêng tư. Thử tắt đi rồi nhìn {side("xuống", "sang")} máy của Xiao Baoo.</>,

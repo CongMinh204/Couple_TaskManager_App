@@ -24,7 +24,7 @@ export function exportTables({ tasks, labels, timerSessions, habits, habitLogs, 
 
 /** Makes the file on the device: one JSON, or a zip with a CSV for each table. `today` is the user's date. */
 export async function exportFile(data: ExportDataDto, format: ExportFormat, today: string): Promise<File> {
-  const name = `cup-po-export-${today}`;
+  const name = `couple-export-${today}`;
   if (format === "json") return new File([JSON.stringify(data, null, 2)], `${name}.json`, { type: "application/json" });
 
   // Large, and only needed here.
