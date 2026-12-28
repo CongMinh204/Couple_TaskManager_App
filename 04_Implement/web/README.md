@@ -131,6 +131,38 @@ A migration that adds or changes a job of `pg_cron` needs another one after it t
 
 The test pages of phase 0 are gone; their tables (`spike_*`) are still in the database.
 
+## Back to the version before
+
+For an update that breaks the official site. Tried on 28/12/2026 while the site was asked every second: the older version
+was there after 8 seconds, the newer one again as fast, and none of the 476 requests failed.
+
+1. Vercel → the project → Overview → the tile Production Deployment → **Instant Rollback** → Continue → **Confirm
+   Rollback**. The free plan only offers the version right before.
+2. From then on a push to `main` is built, but does not go online. Repair the code, push it, and when that version is
+   ready: the same tile → **Manage** → choose it → **Confirm**. After that, pushes go online by themselves again.
+
+The database stays as it is. A migration only adds, so the version before still works with it.
+
+## Taking a person out
+
+The app has no button for it. `supabase/tests/delete_account.test.sql` does the same with made-up people.
+
+1. Supabase, project `cuppo` → Authentication → Users → the person → **Delete user**. Everything of theirs goes at once.
+   The partner keeps what is the partner's, is alone then, and can pair with somebody else.
+2. On the devices of the person the app goes to the introduction as soon as it asks the server for something, and deletes
+   what it had kept. With the same Google account they can come back, and start with nothing.
+3. The nightly backups still have the data of the person for 90 days.
+
+Was it the wrong one? "Rows are missing" in the [README of the backup](../backup/README.md) brings back what was there the
+night before. But the partner does not know of them any more, while they would still see what the partner shares. So run
+this in the SQL editor right after it; then the two pair with a new code:
+
+```sql
+update public.users u set partner_id = null
+where partner_id is not null
+  and not exists (select 1 from public.users p where p.id = u.partner_id and p.partner_id = u.id);
+```
+
 ## Rules decided while building (since 20/12/2026)
 
 They filled gaps in SRS 1.5 and SDD 1.2 and are part of SRS 1.6 and SDD 1.3 now. Where a rule says that it changes the
@@ -319,3 +351,4 @@ Without a connection (UC-38): on the boards from the beginning ("HomNayOffline",
 | # | Rule | Where in code |
 |---|------|---------------|
 | A1 | The cookies of the session are for the server alone: no script of a page can read them, and they only travel encrypted. Nobody has to sign in again; a session from before gets such cookies when it is renewed, which is after an hour at the latest while the app is used. The cookies with which a sign-in starts are the browser's own. | `persistence/session-cookie.ts` |
+| A2 | A nickname is for one partner, and goes when the two are not a couple any more, also when the partner was taken out. | `private.forget_nickname()` |
