@@ -206,8 +206,10 @@ export function Flame({ streak, done, className }: { streak: number; done: boole
     if (!done || !lit) return;
     const jump = move(box.current, streak > 1 ? FLARE : LIGHT, { duration: 950, delay: 360, easing: "ease-in-out" });
     const embers = setTimeout(() => {
+      // The page may have been left before the sparks were due.
+      if (!box.current) return;
       fire.current?.flare();
-      burst(box.current, "embers", 0.8 * box.current!.clientHeight);
+      burst(box.current, "embers", 0.8 * box.current.clientHeight);
     }, 540);
     flare.current = {
       stop: () => {
