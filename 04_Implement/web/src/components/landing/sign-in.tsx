@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icons";
 import { useTexts } from "@/i18n/use-texts";
+import { isStill } from "@/lib/motion";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+
+/** On phones the button is at the lower edge of the screen, and what went wrong is under it. */
+const bringIntoView = (message: HTMLElement | null) => message?.scrollIntoView({ block: "nearest", behavior: isStill() ? "auto" : "smooth" });
 
 /**
  * Signs in with Google (UC-01). Under the button is what went wrong, else, with `note`, what happens the first time.
@@ -68,7 +72,8 @@ export function SignIn({
         <div className={night ? "day" : ""}>
           <p
             role="alert"
-            className={`flex items-center gap-2.5 text-left leading-[1.4] text-danger ${
+            ref={bringIntoView}
+            className={`flex scroll-mb-5 items-center gap-2.5 text-left leading-[1.4] text-danger ${
               night
                 ? "rounded-[10px] bg-paper px-4 py-3 text-[15px] font-semibold"
                 : "rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3.5 py-[11px] text-[14px] font-medium"

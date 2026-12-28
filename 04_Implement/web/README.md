@@ -287,7 +287,7 @@ them. What is under "while coding" was chosen then and waits for a confirmation.
 
 | # | Rule | Where in code |
 |---|------|---------------|
-| G1 | Who is not signed in gets `/login`: what the app does, with the sign-in button at the beginning and at the end. Its title is the owner's own, in English for Vietnamese too, and the same on computers and phones; the name of the app is small there. The samples in it are parts of the app itself, and it has the palette that the device had last. | `components/landing/` |
+| G1 | Who is not signed in gets `/login`: what the app does, with the sign-in button at the beginning and at the end. Its title, in English for Vietnamese too, and the letter under it are the owner's own, and the same on computers and phones; the name of the app is small there. The samples in it are parts of the app itself, and it has the palette that the device had last. | `components/landing/` |
 | G2 | On phones a frame before the button says how the app gets on the home screen. It comes first, because on an iPhone the app there has a sign-in of its own, apart from Safari. Chrome on Android lets the page ask by itself after a while: then one button takes the place of the steps. | `guide.tsx` |
 | G3 | Inside Zalo, Messenger and other apps Google lets nobody sign in. There the frame says how to open the page in the browser, or copies the address, and the button is not shown. What someone holds is read from the `user-agent`. | `guide.tsx`, `lib/visitor.ts` |
 | G4 | Opened from the home screen, the page is only the name, the title and the button. | `first-screen.tsx` |
@@ -352,3 +352,4 @@ Without a connection (UC-38): on the boards from the beginning ("HomNayOffline",
 |---|------|---------------|
 | A1 | The cookies of the session are for the server alone: no script of a page can read them, and they only travel encrypted. Nobody has to sign in again; a session from before gets such cookies when it is renewed, which is after an hour at the latest while the app is used. The cookies with which a sign-in starts are the browser's own. | `persistence/session-cookie.ts` |
 | A2 | A nickname is for one partner, and goes when the two are not a couple any more, also when the partner was taken out. | `private.forget_nickname()` |
+| A3 | The letter of the owner is on phones too, under the title. The night there is as high as its words, which need more lines in German and on a narrow phone. While coding: the button to sign in is lower now, so when that failed, the page moves until it can be read why. | `first-screen.tsx`, `sign-in.tsx` |

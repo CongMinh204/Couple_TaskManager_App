@@ -12,6 +12,20 @@ import { LanguageButton } from "./language-button";
 
 /* What the page begins with: on computers, on phones, and from the icon on the home screen. */
 
+/** The owner's own words to friends. `className` has their size and how the lines are filled. */
+function Letter({ className }: { className: string }) {
+  const { letter, enjoy } = useTexts().landing.hero;
+  return (
+    <p className={className}>
+      <span className="block">{letter}</span>
+      {enjoy}{" "}
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block size-[1em] -translate-y-px fill-[#F86718]">
+        <path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z" />
+      </svg>
+    </p>
+  );
+}
+
 // Computers --------------------------------------------------------------------
 
 const HERO_STARS: Light[] = [
@@ -80,14 +94,7 @@ export function Hero({ children }: { children: ReactNode }) {
             <br />
             {hero.title[1]}
           </h1>
-          <p className="mt-[22px] mb-[30px] max-w-[29em] text-[18px] leading-[1.55] text-pretty">
-            {hero.letter}
-            <br />
-            {hero.enjoy}{" "}
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block size-[1em] -translate-y-px fill-[#F86718]">
-              <path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z" />
-            </svg>
-          </p>
+          <Letter className="mt-[22px] mb-[30px] max-w-[29em] text-[18px] leading-[1.55] text-pretty" />
           {children}
         </div>
         <div className="relative mb-[clamp(150px,11.4cqw,196px)] ml-6 h-(--ball-d) w-[calc(var(--ball-d)*1.8)] flex-none origin-[50%_-420px] animate-[swing_3.6s_ease-in-out_infinite_alternate] text-[calc(var(--ball-d)*0.0432)] leading-[1.4]">
@@ -133,24 +140,25 @@ function Brand({ large = false }: { large?: boolean }) {
 
 const TOP_STARS: Light[] = [[8, 40, 1], [20, 84, 0.9], [30, 22, 0.8], [72, 30, 1], [93, 92, 0.9], [6, 126, 0.8]];
 const TOP_SNOW = snowfall(0.41);
-const behindBrand = downWords(0.35, [0.19, 0.33], [0.7, 0.8]);
+const behindLetter = downWords(0.35, [0.13, 0.22], [0.8, 0.87]);
 const TOP_KNIT: Knit = [
   { motif: "hearts", color: "var(--accent-2)" },
   { motif: "dots", color: "var(--cream)", times: 2 },
 ];
 
-/** The night over the guide and the button. */
+/** The night over the guide and the button. It is as high as its words, with room for the hills under them. */
 export function PhoneTop() {
   return (
-    <header className="relative h-[300px] overflow-hidden">
-      <AtNight snow={TOP_SNOW} dim={behindBrand}>
+    <header className="relative overflow-hidden">
+      <AtNight snow={TOP_SNOW} dim={behindLetter}>
         <NightLights stars={TOP_STARS} moon={[85, 46, 13]} />
         <SmallHome />
         <Sweater unit={3} knit={TOP_KNIT} />
         <Drifts seed={2.2} className="hidden h-[26px] w-[max(100%,791px)] yule:block" />
       </AtNight>
-      <div className="night relative pt-5">
+      <div className="night relative pt-5 pb-[88px]">
         <Brand />
+        <Letter className="mx-auto mt-3 max-w-[430px] px-(--side) text-center text-[15px] leading-[1.45] text-balance" />
       </div>
     </header>
   );
