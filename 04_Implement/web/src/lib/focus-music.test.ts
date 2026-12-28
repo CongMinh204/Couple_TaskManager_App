@@ -30,10 +30,10 @@ describe("songRound", () => {
   });
 
   it("begins with those of the winter at Christmas", () => {
-    expect(winter).toHaveLength(4);
+    expect(winter).toHaveLength(6);
     often(() => {
       const round = songRound(SONGS, true);
-      expect(round.slice(0, 4).sort()).toEqual([...winter].sort());
+      expect(round.slice(0, winter.length).sort()).toEqual([...winter].sort());
       expect([...round].sort()).toEqual([...ids].sort());
     });
   });

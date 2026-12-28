@@ -1,4 +1,4 @@
-NHẠC KHI TẬP TRUNG TRONG CÚP PỒ
+NHẠC KHI TẬP TRUNG TRONG COUPLE MANAGEMENT APP
 
 Các bài lấy từ Free Music Archive (https://freemusicarchive.org), đã được nén lại và chỉnh cho to nhỏ đều nhau.
 
@@ -30,7 +30,16 @@ Giấy phép CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
   https://freemusicarchive.org/music/holiznacc0/spring-at-last-lofi-tape/spring-at-last/
 - Anxiety
   https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1/anxiety/
-
+- Something In the Air
+  https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/something-in-the-air/
+- Vintage
+  https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/vintagemp3/
+- Laundry On The Wire
+  https://freemusicarchive.org/music/holiznacc0/lazy-summer-lofi-1/laundry-on-the-wiremp3/
+- Morning Coffee
+  https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/morning-coffee/
+- Everything You Ever Dreamed
+  https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/everything-you-ever-dreamed/
 
 Jahzzar
 Giấy phép CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
@@ -42,3 +51,55 @@ Bản đã nén trong app cũng theo giấy phép này.
   https://freemusicarchive.org/music/Jahzzar/Tumbling_Dishes_Like_Old-Mans_Wishes/Little_Chance/
 - Please Listen Carefully
   https://freemusicarchive.org/music/Jahzzar/Tumbling_Dishes_Like_Old-Mans_Wishes/Please_Listen_Carefully/
+
+
+The Kyoto Connection
+Giấy phép CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+Bản đã nén trong app cũng theo giấy phép này.
+
+- Hachiko (The Faithtful Dog)
+  https://freemusicarchive.org/music/The_Kyoto_Connection/Wake_Up_1957/09_Hachiko_The_Faithtful_Dog/
+
+
+Broke For Free
+Giấy phép CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+- Something Elated
+  https://freemusicarchive.org/music/Broke_For_Free/Something_EP/Broke_For_Free_-_Something_EP_-_05_Something_Elated/
+
+
+Peter Rudenko
+Giấy phép CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+- Snowing
+  https://freemusicarchive.org/music/Peter_Rudenko/15_Etudes/12_-_Peter_Rudenko_-_Snowing/
+
+
+Kevin MacLeod
+Giấy phép CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+- Erik Satie: Gymnopedie No 1
+  https://freemusicarchive.org/music/Kevin_MacLeod/Classical_Sampler/Gymnopedie_No_1/
+
+
+Purrple Cat
+Giấy phép CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Bản đã nén trong app cũng theo giấy phép này.
+
+- Trying Something New
+  https://freemusicarchive.org/music/purrple-cat/now-or-never/trying-something-new/
+- Cold & Rainy
+  https://freemusicarchive.org/music/purrple-cat/up-all-night/cold-rainy/
+- It's Going To Be A Good Day
+  https://freemusicarchive.org/music/purrple-cat/now-or-never/its-going-to-be-a-good-day/
+
+
+Purrple Cat
+Giấy phép CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+- Coffee Jelly
+  https://freemusicarchive.org/music/purrple-cat/a-good-book/coffee-jelly/
+- Strawberry Lemonade
+  https://freemusicarchive.org/music/purrple-cat/happy-place/strawberry-lemonade/
+- Ice Skating
+  https://freemusicarchive.org/music/purrple-cat/snowbound/ice-skating-1/

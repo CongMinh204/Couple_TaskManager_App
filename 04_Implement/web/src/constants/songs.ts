@@ -19,6 +19,21 @@ export const SONGS = [
   { id: "take-me-higher", title: "Take Me Higher", by: "Jahzzar · CC BY-SA 4.0", length: "2:55" },
   { id: "little-chance", title: "Little Chance", by: "Jahzzar · CC BY-SA 4.0", length: "3:57" },
   { id: "please-listen-carefully", title: "Please Listen Carefully", by: "Jahzzar · CC BY-SA 4.0", length: "2:10" },
+  { id: "hachiko", title: "Hachiko", by: "The Kyoto Connection · CC BY-SA 3.0", length: "3:05" },
+  { id: "something-elated", title: "Something Elated", by: "Broke For Free · CC BY 3.0", length: "3:55" },
+  { id: "snowing", title: "Snowing", by: "Peter Rudenko · CC BY 3.0", length: "2:22", winter: true },
+  { id: "gymnopedie-no-1", title: "Gymnopédie No. 1", by: "Kevin MacLeod · CC BY 3.0", length: "3:07" },
+  { id: "something-in-the-air", title: "Something In The Air", by: "HoliznaCC0", length: "2:12" },
+  { id: "vintage", title: "Vintage", by: "HoliznaCC0", length: "2:54" },
+  { id: "laundry-on-the-wire", title: "Laundry On The Wire", by: "HoliznaCC0", length: "3:00" },
+  { id: "morning-coffee", title: "Morning Coffee", by: "HoliznaCC0", length: "3:12" },
+  { id: "everything-you-ever-dreamed", title: "Everything You Ever Dreamed", by: "HoliznaCC0", length: "3:40" },
+  { id: "trying-something-new", title: "Trying Something New", by: "Purrple Cat · CC BY-SA 4.0", length: "2:50" },
+  { id: "cold-and-rainy", title: "Cold & Rainy", by: "Purrple Cat · CC BY-SA 4.0", length: "2:43" },
+  { id: "going-to-be-a-good-day", title: "It's Going To Be A Good Day", by: "Purrple Cat · CC BY-SA 4.0", length: "2:18" },
+  { id: "coffee-jelly", title: "Coffee Jelly", by: "Purrple Cat · CC BY 4.0", length: "2:09" },
+  { id: "strawberry-lemonade", title: "Strawberry Lemonade", by: "Purrple Cat · CC BY 4.0", length: "2:36" },
+  { id: "ice-skating", title: "Ice Skating", by: "Purrple Cat · CC BY 4.0", length: "2:27", winter: true },
 ] as const;
 
 export type Song = (typeof SONGS)[number];
