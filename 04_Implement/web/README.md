@@ -313,3 +313,9 @@ Without a connection (UC-38): on the boards from the beginning ("HomNayOffline",
 | O5 | Nothing can be changed, and nothing is saved for later (BR-36). A press on what changes something only says "Cần kết nối mạng để thay đổi."; what adds something is faded too. In the code both have `data-changes`. An open form stays as it is, and saving it says "Cần kết nối mạng để lưu." | `lib/refusal.ts`, `shell/offline.tsx` |
 | O6 | The rest goes on: the tabs, the labels over the list, the sorting, the running timer with its bell at the end, silencing the music, copying the code to pair with, and turning the reminders of this device off. | `use-tasks.ts`, `session-end.tsx` |
 | O7 | While coding: on phones a task opens as a popup instead of its page (T14). One that the device does not have says "Không tải được việc này." and not that it is gone. Missing without a connection are the search and what was never opened, as the details of a habit or a month far away. | `task-link.tsx`, `isGone()` |
+
+### Added 28/12/2026
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| A1 | The cookies of the session are for the server alone: no script of a page can read them, and they only travel encrypted. Nobody has to sign in again; a session from before gets such cookies when it is renewed, which is after an hour at the latest while the app is used. The cookies with which a sign-in starts are the browser's own. | `persistence/session-cookie.ts` |

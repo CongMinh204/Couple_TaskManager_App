@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { PLACE_HEADER } from "@/server/http/problem";
+import { SESSION_COOKIE } from "@/server/persistence/session-cookie";
 
 /** Pages reachable without a session. API routes answer 401 themselves. */
 const PUBLIC_PATHS = ["/login", "/auth/", "/api/"];
@@ -17,6 +18,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet, headers) => {

@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { assertPublicEnv } from "@/shared/config/public-env";
+import { SESSION_COOKIE } from "./session-cookie";
 
 /**
  * Supabase client bound to the caller's session cookie, so RLS applies
@@ -12,6 +13,7 @@ export async function supabaseForRequest(): Promise<SupabaseClient> {
   const { supabaseUrl, supabaseAnonKey } = assertPublicEnv();
   const cookieStore = await cookies();
   return createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {
