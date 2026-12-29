@@ -447,6 +447,8 @@ export const de: Texts = {
         habits: "Keimling",
         check: "Häkchen",
         calendar: "Kalender",
+        reading: "Lesen",
+        code: "Programmieren",
       },
       weekdays: "Wiederholen am",
       target: "Ziel pro Tag",

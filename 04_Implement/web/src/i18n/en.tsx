@@ -437,6 +437,8 @@ export const en: Texts = {
         habits: "Seedling",
         check: "Tick",
         calendar: "Calendar",
+        reading: "Reading",
+        code: "Code",
       },
       weekdays: "Repeat on",
       target: "Goal per day",

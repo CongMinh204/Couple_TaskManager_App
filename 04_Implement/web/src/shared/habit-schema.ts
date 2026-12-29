@@ -5,6 +5,7 @@ import { HHMM } from "@/shared/settings-schema";
 /** In the order of the form (SC-10). The database accepts these only. */
 export const HABIT_ICONS = [
   "droplet", "book", "moon", "sparkle", "flame", "cup", "sun", "timer", "history", "habits", "check", "calendar",
+  "reading", "code",
 ] as const;
 export type HabitIcon = (typeof HABIT_ICONS)[number];
 

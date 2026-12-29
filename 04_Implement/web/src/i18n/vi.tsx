@@ -421,6 +421,8 @@ export const vi = {
         habits: "Mầm cây",
         check: "Dấu tích",
         calendar: "Lịch",
+        reading: "Đọc sách",
+        code: "Lập trình",
       },
       weekdays: "Lặp theo thứ",
       target: "Mục tiêu mỗi ngày",
