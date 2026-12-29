@@ -8,7 +8,7 @@ const GAP = 6;
 const EDGE = 8;
 
 /** Under the field with the edges at one `side` in line, over it where there is no room, and always inside the window. */
-function place(field: HTMLElement, card: HTMLElement, side: "left" | "right", least: number | undefined, [right, down]: readonly [number, number]) {
+function place(field: HTMLElement, card: HTMLElement, side: "left" | "right" | "beside", least: number | undefined, [right, down]: readonly [number, number]) {
   const at = field.getBoundingClientRect();
   const windowWidth = document.documentElement.clientWidth;
   // Never narrower than before: a filtered list would pull its edge away from under the pointer.
@@ -20,6 +20,11 @@ function place(field: HTMLElement, card: HTMLElement, side: "left" | "right", le
   card.style.top = `${under <= lowest ? under : over >= EDGE ? over : Math.max(EDGE, lowest)}px`;
   const left = side === "left" ? at.left : at.right - width;
   card.style.left = `${Math.max(EDGE, Math.min(left, windowWidth - EDGE - width)) + right}px`;
+  // To the right of the field, level with it; where there is no room for that, the place above stays.
+  if (side === "beside" && at.right + GAP + width <= windowWidth - EDGE) {
+    card.style.top = `${at.top + (at.height - height) / 2 + down}px`;
+    card.style.left = `${at.right + GAP + right}px`;
+  }
 }
 
 /** Scrolls the list around an item (its `relative` parent), and nothing else, until the item shows. */
@@ -53,8 +58,8 @@ export function Popover({
   label?: string;
   /** Corners of the card and the space inside it. */
   look?: string;
-  /** Where its edge is in line with the one of the field. */
-  side?: "left" | "right";
+  /** Where its edge is in line with the one of the field, or `beside` it. */
+  side?: "left" | "right" | "beside";
   /** Pixels, for a field that is much wider than what the card shows. Otherwise it is at least as wide as its field. */
   minWidth?: number;
   /** Pixels to the right and down from the usual place. */

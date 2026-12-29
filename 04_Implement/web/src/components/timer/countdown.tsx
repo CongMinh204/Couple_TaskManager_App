@@ -19,6 +19,7 @@ import { localDate } from "@/lib/task-groups";
 import { countdownText, CYCLE, cyclePosition, focusDone, isFocus, startedOn, taskToContinue } from "@/lib/timer";
 import type { TaskDto } from "@/server/dtos/task";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
+import { MusicVolume } from "./music-volume";
 import { TimeRing } from "./rings";
 import { TimerCard } from "./timer-card";
 import { usualMinutes, type TimerSettings } from "./timer-format";
@@ -40,7 +41,10 @@ function NowPlaying({ title, playing }: { title: string; playing: boolean }) {
           />
         ))}
       </span>
-      <span className="max-w-40 truncate text-[13px] font-semibold min-[880px]:max-w-[190px]">{title}</span>
+      <span className="relative">
+        <span className="block max-w-40 truncate text-[13px] font-semibold min-[880px]:max-w-[190px]">{title}</span>
+        <MusicVolume />
+      </span>
     </div>
   );
 }

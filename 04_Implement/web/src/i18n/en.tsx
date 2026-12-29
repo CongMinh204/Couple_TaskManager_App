@@ -463,6 +463,7 @@ export const en: Texts = {
     stop: "Stop",
     musicOn: "Music: on",
     musicOff: "Music: off",
+    volume: "Music volume",
     task: "Focusing on",
     noTask: "No task",
 

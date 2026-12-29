@@ -473,6 +473,7 @@ export const de: Texts = {
     stop: "Stoppen",
     musicOn: "Musik: an",
     musicOff: "Musik: aus",
+    volume: "Musiklautstärke",
     task: "Aufgabe im Fokus",
     noTask: "Ohne Aufgabe",
 

@@ -11,7 +11,7 @@ import { named } from "@/i18n/named";
 import { useTexts } from "@/i18n/use-texts";
 import { playEndSound, unlockEndSound } from "@/lib/end-sound";
 import { errorText } from "@/lib/error-text";
-import { tryingSong } from "@/lib/focus-music";
+import { chosenVolume, tryingSong } from "@/lib/focus-music";
 import { END_BELLS, sessionMinutes, type EndBell } from "@/shared/settings-schema";
 import { ErrorLine } from "./popup-parts";
 import type { PopupProps } from "./settings-popup";
@@ -106,6 +106,7 @@ function useTriedSong() {
     el.onended = el.onerror = () => play(null);
     if (!id) return el.pause();
     el.src = songUrl(id);
+    el.volume = chosenVolume();
     el.play().catch(() => {}); // Another song was pressed, or it cannot be loaded: see `onerror`.
   };
   useEffect(

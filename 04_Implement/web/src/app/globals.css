@@ -587,3 +587,30 @@ html.fading * {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The volume of the music: a thin track, filled up to the round handle. --filled is set on the field. */
+.volume-slider {
+  appearance: none;
+  height: 20px;
+  background: linear-gradient(var(--ink), var(--ink)) left / var(--filled) 6px no-repeat,
+    linear-gradient(var(--popover-track), var(--popover-track)) center / 100% 6px no-repeat;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--popover);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--popover);
+  border-radius: 50%;
+  background: var(--ink);
+}

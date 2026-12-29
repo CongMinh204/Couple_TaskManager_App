@@ -61,6 +61,47 @@ function set(change: Partial<Music>) {
   listeners.forEach((l) => l());
 }
 
+const VOLUME_KEY = "cuppo-volume";
+/** Where the slider of this device stands, 0 to 1. */
+let level: number | undefined;
+
+export function readVolume(): number {
+  if (level !== undefined) return level;
+  level = 1;
+  try {
+    const kept = Number(localStorage.getItem(VOLUME_KEY) ?? 1);
+    if (kept >= 0 && kept <= 1) level = kept;
+  } catch {
+    // Storage is blocked: full volume until the slider is moved.
+  }
+  return level;
+}
+
+/** What the slider makes of a song. Squared, as in `loudness`. */
+export const chosenVolume = () => readVolume() ** 2;
+
+export function setVolume(to: number) {
+  level = Math.min(1, Math.max(0, to));
+  try {
+    localStorage.setItem(VOLUME_KEY, String(level));
+  } catch {
+    // As in `readVolume`.
+  }
+  if (audio) fade(audio);
+  listeners.forEach((l) => l());
+}
+
+/** iPhones and iPads leave the volume to their buttons: there it stays 1, whatever is set. */
+export function canSetVolume(): boolean {
+  const probe = new Audio();
+  probe.volume = 0.5;
+  return probe.volume === 0.5;
+}
+
+function fade(el: HTMLAudioElement) {
+  el.volume = chosenVolume() * loudness(el.currentTime, (end - Date.now()) / 1000);
+}
+
 let audio: HTMLAudioElement | undefined;
 let wanted = false;
 /** When the session ends, on this device's clock. */
@@ -105,7 +146,7 @@ function player(): HTMLAudioElement {
   el.addEventListener("waiting", () => set({ playing: false }));
   el.addEventListener("ended", () => wanted && play(nextSong()));
   // About four times a second, also behind other tabs. iPhones ignore it: there only the buttons set the volume.
-  el.addEventListener("timeupdate", () => (el.volume = loudness(el.currentTime, (end - Date.now()) / 1000)));
+  el.addEventListener("timeupdate", () => fade(el));
   el.addEventListener("pause", () => {
     set({ playing: false });
     // Not by this app: a call, another app with sound, the button of the headphones.

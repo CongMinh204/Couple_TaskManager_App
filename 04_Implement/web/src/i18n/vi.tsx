@@ -448,6 +448,7 @@ export const vi = {
     stop: "Dừng",
     musicOn: "Nhạc: đang bật",
     musicOff: "Nhạc: đang tắt",
+    volume: "Âm lượng nhạc",
     task: "Việc đang tập trung",
     noTask: "Không gắn việc",
 
