@@ -41,8 +41,9 @@ function NowPlaying({ title, playing }: { title: string; playing: boolean }) {
           />
         ))}
       </span>
-      <span className="relative">
-        <span className="block max-w-40 truncate text-[13px] font-semibold min-[880px]:max-w-[190px]">{title}</span>
+      {/* The speaker sits in the row, not past the end of the song, so the two stay inside the ring together. */}
+      <span className="flex max-w-full items-center gap-2">
+        <span className="block max-w-40 min-w-0 truncate text-[13px] font-semibold min-[880px]:max-w-[150px]">{title}</span>
         <MusicVolume />
       </span>
     </div>

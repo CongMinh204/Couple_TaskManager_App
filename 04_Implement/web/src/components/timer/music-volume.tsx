@@ -27,7 +27,7 @@ export function MusicVolume() {
         aria-label={t.timer.volume}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="absolute top-1/2 left-[calc(100%+8px)] hidden h-[26px] w-[30px] -translate-y-1/2 place-items-center rounded-lg bg-track text-ink min-[880px]:grid"
+        className="hidden h-[26px] w-[30px] shrink-0 place-items-center rounded-lg bg-track text-ink min-[880px]:grid"
       >
         <Icon name="volume" size={16} />
       </button>
