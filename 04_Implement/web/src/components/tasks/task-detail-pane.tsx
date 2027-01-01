@@ -9,7 +9,8 @@ import { DetailRow, DetailRows, Subtasks, TaskNotes } from "./task-details";
 import { focusLabel, timeRange } from "./task-format";
 import { StartButton } from "./task-timer";
 
-const action = "inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium";
+/** 12px at the sides: with 16 the third button falls on a second line in German once the pane has a scrollbar. */
+const action = "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium";
 
 /**
  * Task Details beside the list on wide screens (mockup "Hôm nay (web)"): the same information and

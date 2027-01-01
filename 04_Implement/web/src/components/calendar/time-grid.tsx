@@ -68,7 +68,8 @@ export function TimeGrid({
   const height = (toHour - fromHour) * HOUR_PX;
   // Seven columns on a phone leave room for the titles only.
   const narrow = phone && days.length === 7;
-  const gutter = phone ? 30 : 52;
+  // Room for the longest word beside the days: "Ganz-" in German.
+  const gutter = phone ? 40 : 52;
   const columns = { gridTemplateColumns: `${gutter}px repeat(${days.length}, minmax(0, 1fr))` };
   const toggle = (task: TaskDto) => onOpen(task.id === openId ? undefined : task.id);
   const describe = (task: TaskDto) => t.tasks.spoken(task.title, timeRange(t, task, timeZone), task.status === "done");
