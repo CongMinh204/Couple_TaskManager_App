@@ -37,7 +37,7 @@ export function NicknamePopup({ me: { partner }, settings, onClose }: PopupProps
       }
     >
       <TextField label={t.settings.nickname} data-focus maxLength={NICKNAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
-      <p className="mt-1.5 flex justify-between gap-3 text-[13px] text-ink-muted">
+      <p className="mt-2 flex justify-between gap-3 text-sm text-ink-muted">
         <span>{t.settings.popups.nicknameEmpty(partner.ownName)}</span>
         <span>
           {name.length}/{NICKNAME_MAX}
@@ -57,7 +57,7 @@ function CodeInput({ value, onChange, invalid }: { value: string; onChange: (cod
         <span
           key={i}
           aria-hidden
-          className={`grid h-[54px] flex-1 place-items-center rounded-[10px] border bg-surface text-[20px] font-bold ${
+          className={`grid h-14 flex-1 place-items-center rounded-lg border bg-surface text-lg font-medium ${
             i === Math.min(value.length, INVITE_LENGTH - 1) ? "border-ink" : "border-outline"
           }`}
         >
@@ -74,7 +74,7 @@ function CodeInput({ value, onChange, invalid }: { value: string; onChange: (cod
         maxLength={12}
         value={value}
         onChange={(e) => onChange(normalizeInviteInput(e.target.value))}
-        className="absolute inset-0 w-full cursor-text rounded-[10px] bg-transparent text-transparent caret-transparent outline-none"
+        className="absolute inset-0 w-full cursor-text rounded-lg bg-transparent text-transparent caret-transparent outline-none"
       />
     </div>
   );

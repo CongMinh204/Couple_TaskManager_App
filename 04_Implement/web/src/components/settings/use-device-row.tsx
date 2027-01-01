@@ -19,8 +19,8 @@ function troubleOf(t: Texts, state: DeviceState | undefined): { words: string; s
         words: phone.words,
         steps: [
           { words: phone.open, keys: <Key icon="phoneSettings" /> },
-          { words: phone.choose, keys: <Key icon="bell" size={20} /> },
-          { words: phone.allow, keys: <SwitchMark small checked /> },
+          { words: phone.choose, keys: <Key icon="bell" /> },
+          { words: phone.allow, keys: <SwitchMark checked /> },
         ],
         end: phone.end,
       };
@@ -28,8 +28,8 @@ function troubleOf(t: Texts, state: DeviceState | undefined): { words: string; s
       return {
         words: browser.words,
         steps: [
-          { words: browser.open, keys: <Key icon="siteSettings" size={20} /> },
-          { words: browser.allow, keys: <SwitchMark small checked /> },
+          { words: browser.open, keys: <Key icon="siteSettings" /> },
+          { words: browser.allow, keys: <SwitchMark checked /> },
         ],
         end: browser.end,
       };
@@ -50,7 +50,6 @@ export function useDeviceRow(say: (text: string) => void): SettingRow {
     words: t.settings.alsoFoundBy.reminders,
     end: (
       <Switch
-        small
         label={t.reminders.device}
         checked={changingTo ?? state === "on"}
         disabled={!state || !!trouble || changingTo !== undefined}
@@ -58,9 +57,9 @@ export function useDeviceRow(say: (text: string) => void): SettingRow {
       />
     ),
     under: trouble?.steps && (
-      <div className="rounded-[14px] border border-hairline bg-surface p-3.5">
+      <div className="rounded-xl border border-hairline bg-surface p-4">
         <Steps steps={trouble.steps} />
-        <p className="mt-3 border-t border-hairline pt-3 text-[13px] text-ink-muted">{trouble.end}</p>
+        <p className="mt-3 border-t border-hairline pt-3 text-sm text-ink-muted">{trouble.end}</p>
       </div>
     ),
   };

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffectEvent, useLayoutEffect
 import { isStill, leave, move, placeOf, type Place } from "@/lib/motion";
 
 /** Between one card that comes in and the next, in ms. */
-const STEP = 80;
+const STEP = 50;
 /** The most turns that something waits: a long list does not take longer than this. */
 const LAST = 6;
 
@@ -77,7 +77,7 @@ export function useLeave(ref: RefObject<HTMLElement | null>, to: string) {
   }, [ref]);
 }
 
-const FROM = { below: "translateY(22px)", left: "translateX(-34px)", right: "translateX(34px)" };
+const FROM = { below: "translateY(10px)", left: "translateX(-10px)", right: "translateX(10px)" };
 /** The side that the cards of a list come from. */
 export type Side = keyof typeof FROM;
 
@@ -105,9 +105,9 @@ export function useCards(list: RefObject<HTMLElement | null>, ids: string[], sid
       const [old, now] = [before.get(id), places.current.get(id)!];
       if (!old) {
         const from = { opacity: 0, transform: FROM[before.size ? "below" : side] };
-        move(card, [from, { opacity: 1, transform: "none" }], { duration: 520, delay: before.size ? 0 : STEP * Math.min(first + i, LAST) });
+        move(card, [from, { opacity: 1, transform: "none" }], { duration: 440, delay: before.size ? 0 : STEP * Math.min(first + i, LAST) });
       } else if (old.x !== now.x || old.y !== now.y) {
-        move(card, [{ transform: `translate(${old.x - now.x}px, ${old.y - now.y}px)` }, { transform: "none" }], { duration: 450 });
+        move(card, [{ transform: `translate(${old.x - now.x}px, ${old.y - now.y}px)` }, { transform: "none" }], { duration: 360 });
       }
     });
   });
@@ -141,10 +141,8 @@ export function useSlidingPill(group: RefObject<HTMLElement | null>, value: unkn
     const old = from === undefined ? undefined : (group.current!.children[from] as HTMLElement | undefined);
     const was = before ? (before.value === value ? undefined : before.place) : old && placeOf(old);
     if (!was || (was.x === now.offsetLeft && was.y === now.offsetTop)) return;
-    const frames = [
-      { transform: `translate(${was.x - now.offsetLeft}px, ${was.y - now.offsetTop}px)`, width: `${was.width}px` },
-      { transform: "none", width: `${now.offsetWidth}px` },
-    ];
-    move(now, frames, { duration: 500, curve: "spring", pseudoElement: "::before" });
+    const origin = { transformOrigin: "0 0" };
+    const start = `translate(${was.x - now.offsetLeft}px, ${was.y - now.offsetTop}px) scaleX(${was.width / now.offsetWidth})`;
+    move(now, [{ transform: start, ...origin }, { transform: "none", ...origin }], { duration: 240, pseudoElement: "::before" });
   });
 }

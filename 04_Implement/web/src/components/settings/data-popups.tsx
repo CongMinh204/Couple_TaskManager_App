@@ -44,7 +44,7 @@ export function ExportPopup({ me: { partner }, timeZone, onClose, say }: PopupPr
         </>
       }
     >
-      <div role="radiogroup" aria-label={t.settings.popups.format} className="flex flex-col gap-2.5">
+      <div role="radiogroup" aria-label={t.settings.popups.format} className="flex flex-col gap-3">
         {FORMATS.map((value) => (
           <button
             key={value}
@@ -52,12 +52,12 @@ export function ExportPopup({ me: { partner }, timeZone, onClose, say }: PopupPr
             role="radio"
             aria-checked={format === value}
             onClick={() => setFormat(value)}
-            className="group flex gap-3 rounded-[10px] border border-outline p-[13px] text-left aria-checked:border-ink aria-checked:shadow-[inset_0_0_0_1px_var(--ink)]"
+            className="group flex gap-3 rounded-lg border border-outline p-3 text-left aria-checked:border-ink aria-checked:shadow-[inset_0_0_0_1px_var(--ink)]"
           >
-            <span className="mt-0.5 size-[18px] flex-none rounded-full border-[1.5px] border-ink-muted group-aria-checked:border-[6px] group-aria-checked:border-ink" />
+            <span className="mt-px size-5 flex-none rounded-full border border-ink-muted group-aria-checked:border-[6px] group-aria-checked:border-ink" />
             <span>
-              <b className="block font-semibold">{value.toUpperCase()}</b>
-              <span className="text-[13px] text-ink-muted">{t.settings.popups.formats[value]}</span>
+              <b className="block font-medium">{value.toUpperCase()}</b>
+              <span className="text-sm text-ink-muted">{t.settings.popups.formats[value]}</span>
             </span>
           </button>
         ))}

@@ -119,7 +119,7 @@ export function SelectField({
       </button>
       {open && (
         <Popover field={field} side={side} minWidth={minWidth} onClose={() => setOpen(false)}>
-          <div className="-m-1.5 max-w-[min(520px,100vw-28px)]">
+          <div className="-m-2 max-w-[min(520px,100vw-28px)]">
             {long && (
               <input
                 ref={input}
@@ -143,7 +143,7 @@ export function SelectField({
                   e.preventDefault();
                   if (shown[active]) pick(shown[active]);
                 }}
-                className="mb-1.5 h-10 w-full rounded-lg border border-outline bg-surface px-3 outline-none placeholder:text-ink-muted focus:border-ink"
+                className="mb-1 h-10 w-full rounded-lg border border-outline bg-surface px-3 outline-none placeholder:text-ink-muted focus:border-ink"
               />
             )}
             <ul
@@ -156,7 +156,7 @@ export function SelectField({
               {shown.map((o, i) => (
                 <Fragment key={o.value}>
                   {o.group && o.group !== shown[i - 1]?.group && (
-                    <li role="presentation" className="px-2.5 pt-2.5 pb-1 text-[12px] font-semibold text-ink-muted">
+                    <li role="presentation" className="px-3 pt-3 pb-1 text-xs text-ink-muted">
                       {o.group}
                     </li>
                   )}
@@ -166,9 +166,9 @@ export function SelectField({
                     aria-selected={o.value === value}
                     onClick={() => pick(o)}
                     onPointerMove={() => i !== active && setActive(i)}
-                    className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 min-[880px]:min-h-9 ${
+                    className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 py-1 min-[880px]:min-h-9 ${
                       i === active ? "bg-track" : ""
-                    } ${o.value === value ? "font-semibold" : ""}`}
+                    } ${o.value === value ? "font-medium" : ""}`}
                   >
                     <span lang={o.lang} className="min-w-0 flex-1 break-words">
                       {o.label}
@@ -178,7 +178,7 @@ export function SelectField({
                 </Fragment>
               ))}
               {shown.length === 0 && (
-                <li role="presentation" className="px-2.5 py-3 text-ink-muted">
+                <li role="presentation" className="px-3 py-3 text-ink-muted">
                   {t.fields.noOption}
                 </li>
               )}

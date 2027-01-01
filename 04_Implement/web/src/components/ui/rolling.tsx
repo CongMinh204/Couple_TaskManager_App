@@ -34,7 +34,7 @@ function layerOver(box: HTMLElement) {
   };
 }
 
-/** The digits that differ roll: upwards when the number rises. One that is new makes room for itself. */
+/** The digits that differ roll: upwards when the number rises. */
 function roll(box: HTMLElement, from: string, to: string, delay: number): Cover {
   const { layer, lift } = layerOver(box);
   const length = Math.max(from.length, to.length);
@@ -44,18 +44,17 @@ function roll(box: HTMLElement, from: string, to: string, delay: number): Cover 
     return { place, old: span(place, "absolute right-0", was[i].trim()), next: span(place, "absolute right-0", now[i].trim()) };
   });
   // The digits of the font are not equally wide.
-  const widths = digits.map(({ old, next }) => [old, next].map((el) => el.getBoundingClientRect().width));
-  const resize = (el: Element, [before, after]: number[]) =>
-    el.animate([{ width: `${before}px` }, { width: `${after}px` }], { duration: 340, delay, fill: "both", easing: "ease-out" });
+  const widths = digits.map(({ next }) => next.getBoundingClientRect().width);
 
-  const moves = [resize(box, [0, 1].map((k) => widths.reduce((sum, width) => sum + width[k], 0)))];
+  const moves: Animation[] = [];
   const way = parseInt(to) < parseInt(from) ? -120 : 120;
   digits.forEach(({ place, old, next }, i) => {
-    moves.push(resize(place, widths[i]));
+    place.style.width = `${widths[i]}px`;
     if (was[i] === now[i]) return old.remove();
-    const away = [{ transform: "none" }, { transform: `translateY(${-way}%)` }];
-    moves.push(old.animate(away, { duration: 340, delay, fill: "both", easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" }));
-    moves.push(move(next, [{ transform: `translateY(${way}%)` }, { transform: "none" }], { duration: 640, delay, curve: "spring" })!);
+    const roll = (el: Element, frames: string[]) =>
+      moves.push(move(el, frames.map((transform) => ({ transform })), { duration: 420, delay, fill: "both" })!);
+    roll(old, ["none", `translateY(${-way}%)`]);
+    roll(next, [`translateY(${way}%)`, "none"]);
   });
 
   const cover: Cover = {

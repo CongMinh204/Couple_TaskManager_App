@@ -34,17 +34,17 @@ describe("TodayPanel", () => {
       session("focus", "09:05", 25, sdd),
       session("custom", "08:00", 30),
     ]);
-    expect(shown).toContain("|Nghỉ ngắn|10:15|5 phút|");
-    expect(shown).toContain("|Ôn tập SDD|Pomodoro · 09:50|25 phút|");
-    expect(shown).toContain("|(Không gắn việc)|Tùy chỉnh · 08:00|30 phút|");
+    expect(shown).toContain("|Nghỉ ngắn|10:15|5p|");
+    expect(shown).toContain("|Ôn tập SDD|Pomodoro · 09:50|25p|");
+    expect(shown).toContain("|(Không gắn việc)|Tùy chỉnh · 08:00|30p|");
     expect(shown).toContain("|1g 20p|tập trung hôm nay · 3 phiên · TB 27p mỗi phiên|");
-    expect(shown).toContain("|Ôn tập SDD|50 phút|63%|Cao|2 phiên|");
-    expect(shown).toContain("|Không gắn việc|30 phút|37%|1 phiên|");
+    expect(shown).toContain("|Ôn tập SDD|50p|63%|Cao|2 phiên|");
+    expect(shown).toContain("|Không gắn việc|30p|37%|1 phiên|");
   });
   it("has no average before the first focus session", () => {
-    expect(text([session("short_break", "10:15", 5)])).toContain("|0g 0p|tập trung hôm nay · 0 phiên|");
+    expect(text([session("short_break", "10:15", 5)])).toContain("|0p|tập trung hôm nay · 0 phiên|");
   });
   it("is one frame on a day without sessions", () => {
-    expect(text([])).toBe("|Hôm nay|0g 0p · 0 phiên|Chưa có phiên nào hôm nay|");
+    expect(text([])).toBe("|Hôm nay|0p · 0 phiên|Chưa có phiên nào hôm nay|");
   });
 });

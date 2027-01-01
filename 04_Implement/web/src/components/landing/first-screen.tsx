@@ -42,14 +42,14 @@ function BallDay({ name, count, todos, hat, className }: { name: string; count: 
   return (
     <div className={`absolute inset-y-0 flex flex-col justify-center text-(--on) ${className}`}>
       <div className="mb-[0.95em] flex items-center gap-[0.62em]">
-        <span aria-hidden="true" className="relative grid size-[2.35em] flex-none place-items-center rounded-full bg-(--on) font-bold text-(--ball)">
+        <span aria-hidden="true" className="relative grid size-[2.35em] flex-none place-items-center rounded-full bg-(--on) font-medium text-(--ball)">
           <span className="text-[1.05em] leading-none">{name[0]}</span>
           <svg viewBox="0 0 34 26" className="absolute -top-[46%] -left-[15%] w-[92%] -rotate-13 overflow-visible">
             <HatShape fill={hat} line="color-mix(in srgb, var(--base-ink) 34%, transparent)" />
           </svg>
         </span>
         <span className="flex flex-col">
-          <b className="text-[1.28em] leading-[1.2] tracking-[-0.01em]">{name}</b>
+          <b className="text-[1.28em] leading-[1.2]">{name}</b>
           <span className="text-[0.93em]">{t.landing.samples.tasksToday(count)}</span>
         </span>
       </div>
@@ -57,7 +57,7 @@ function BallDay({ name, count, todos, hat, className }: { name: string; count: 
         {todos.map(([title, state]) => (
           <li key={title} className="flex items-center gap-[0.62em]">
             <span className={`grid size-[1.2em] flex-none place-items-center rounded-[0.28em] text-(--ball) ${state === "done" ? "bg-(--on)" : "border-[0.11em] border-(--on)"}`}>
-              {state === "done" && <Icon name="check" strokeWidth={3.4} className="size-[0.86em]" />}
+              {state === "done" && <Icon name="check" strokeWidth={3} className="size-[0.86em]" />}
             </span>
             <span className={`whitespace-nowrap ${state === "done" ? "line-through" : ""}`}>{title}</span>
             {state === "private" && <Icon name="lock" strokeWidth={2} className="-ml-[0.25em] size-[1em] flex-none" />}
@@ -81,23 +81,23 @@ export function Hero({ children }: { children: ReactNode }) {
         <Drifts seed={2.2} className="hidden h-16 w-[max(100%,1920px)] yule:block" />
       </AtNight>
       <div className="night relative mx-auto flex min-h-[780px] max-w-[1640px] items-center px-(--side) [--ball-d:clamp(250px,26.4cqw,420px)]">
-        <div className="absolute top-[30px] left-(--side) flex items-center gap-3">
+        <div className="absolute top-8 left-(--side) flex items-center gap-3">
           <Logo width={44} />
-          <span className="text-[20px] font-bold tracking-[-0.02em]">{APP_NAME}</span>
+          <span className="text-lg font-semibold">{APP_NAME}</span>
         </div>
         {/* Its arrow ends where the page ends. */}
-        <LanguageButton side="right" className="absolute top-[27px] right-[calc(var(--side)-10px)] z-10" />
+        <LanguageButton side="right" className="absolute top-7.5 right-[calc(var(--side)-12px)] z-10" />
         {/* The knitted hill is high: there the words start under the logo and end over it. */}
-        <div className="relative min-w-0 flex-1 pb-24 knit:self-end knit:pt-[92px] knit:pb-[250px]">
-          <h1 className="text-[clamp(38px,5.6cqw_-_11px,78px)] leading-[1.12] font-bold tracking-[-0.035em]">
+        <div className="relative min-w-0 flex-1 pb-24 knit:self-end knit:pt-23 knit:pb-63">
+          <h1 className="text-[clamp(38px,5.6cqw_-_11px,72px)] leading-[1.08] font-medium tracking-[-0.03em]">
             {hero.title[0]}
             <br />
             {hero.title[1]}
           </h1>
-          <Letter className="mt-[22px] mb-[30px] max-w-[29em] text-[18px] leading-[1.55] text-pretty" />
+          <Letter className="mt-6 mb-8 max-w-[29em] text-lg leading-7 text-pretty" />
           {children}
         </div>
-        <div className="relative mb-[clamp(150px,11.4cqw,196px)] ml-6 h-(--ball-d) w-[calc(var(--ball-d)*1.8)] flex-none origin-[50%_-420px] animate-[swing_3.6s_ease-in-out_infinite_alternate] text-[calc(var(--ball-d)*0.0432)] leading-[1.4]">
+        <div className="relative mb-[clamp(152px,11.4cqw,196px)] ml-6 h-(--ball-d) w-[calc(var(--ball-d)*1.8)] flex-none origin-[50%_-420px] animate-[settle_1.8s_var(--ease)] text-[calc(var(--ball-d)*0.0432)] leading-[1.4]">
           <Pair apart={0.8} string={900} heart={0.95} />
           <BallDay
             name="Xiao Baoo"
@@ -128,8 +128,8 @@ function Brand({ large = false }: { large?: boolean }) {
   return (
     <div className="flex flex-col items-center text-center">
       <Logo width={large ? 148 : 106} label={t.landing.logo} />
-      <p className={`leading-[1.2] font-bold tracking-[-0.02em] ${large ? "mt-3 text-[min(24px,6.6vw)]" : "mt-1.5 text-[20px]"}`}>{APP_NAME}</p>
-      <h1 className={`leading-[1.12] font-bold tracking-[-0.035em] ${large ? "mt-2.5 text-[min(46px,12.8vw)]" : "mt-1 text-[36px]"}`}>
+      <p className={`font-semibold ${large ? "mt-3 text-xl" : "mt-2 text-lg"}`}>{APP_NAME}</p>
+      <h1 className={`leading-[1.08] font-medium tracking-[-0.02em] ${large ? "mt-2 text-[min(44px,12vw)]" : "mt-1 text-[min(40px,10.4vw)]"}`}>
         {title[0]}
         <br />
         {title[1]}
@@ -154,11 +154,11 @@ export function PhoneTop() {
         <NightLights stars={TOP_STARS} moon={[85, 46, 13]} />
         <SmallHome />
         <Sweater unit={3} knit={TOP_KNIT} />
-        <Drifts seed={2.2} className="hidden h-[26px] w-[max(100%,791px)] yule:block" />
+        <Drifts seed={2.2} className="hidden h-7 w-[max(100%,791px)] yule:block" />
       </AtNight>
-      <div className="night relative pt-5 pb-[88px]">
+      <div className="night relative pt-5 pb-22">
         <Brand />
-        <Letter className="mx-auto mt-3 max-w-[430px] px-(--side) text-center text-[15px] leading-[1.45] text-balance" />
+        <Letter className="mx-auto mt-3 max-w-[430px] px-(--side) text-center text-base text-balance" />
       </div>
     </header>
   );
@@ -180,7 +180,7 @@ export function Opened({ children }: { children: ReactNode }) {
         <Sweater unit={3.2} knit={[...plainRows(8), ...BANDS]} />
       </AtNight>
       {/* A quarter down the whole screen, of which the part with the clock is not in the page. Higher on a short one, which would scroll. */}
-      <div className="night relative mx-auto flex max-w-[430px] flex-col gap-[34px] px-6 pt-[calc(25.8dvh-(44px-var(--clock))*0.74)] pb-40 [@media(max-height:720px)]:pt-[13dvh]">
+      <div className="night relative mx-auto flex max-w-[430px] flex-col gap-9 px-6 pt-[calc(25.8dvh-(44px-var(--clock))*0.74)] pb-40 [@media(max-height:720px)]:pt-[13dvh]">
         <Brand large />
         {children}
       </div>

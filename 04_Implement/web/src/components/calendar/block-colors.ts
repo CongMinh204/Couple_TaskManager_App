@@ -1,6 +1,8 @@
 import type { TaskDto } from "@/server/dtos/task";
 
 const onPaper = (color: string, part: string) => `color-mix(in srgb, ${color} ${part}, var(--paper))`;
+/** As much of it as leaves the words readable in all palettes. */
+const ofLabel = (name: string): [todo: string, done: string] => [onPaper(`var(--label-${name})`, "40%"), onPaper(`var(--label-${name})`, "18%")];
 
 /** Fill of a task block by its label's colour key, to do and done (mockup "Lịch tuần": the done ones are paler). */
 const FILLS: Record<string, [todo: string, done: string]> = {
@@ -8,6 +10,12 @@ const FILLS: Record<string, [todo: string, done: string]> = {
   accent: [onPaper("var(--accent)", "var(--accent-part)"), onPaper("var(--accent)", "18%")],
   muted: [onPaper("var(--ink-muted)", "23%"), onPaper("var(--ink-muted)", "11%")],
   ink: ["var(--ink)", onPaper("var(--ink)", "21%")],
+  orange: ofLabel("orange"),
+  pink: ofLabel("pink"),
+  purple: ofLabel("purple"),
+  blue: ofLabel("blue"),
+  green: ofLabel("green"),
+  brown: ofLabel("brown"),
   none: [onPaper("var(--lift)", "55%"), onPaper("var(--lift)", "20%")],
 };
 

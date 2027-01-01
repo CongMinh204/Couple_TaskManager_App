@@ -16,8 +16,9 @@ const { sin, exp, min } = Math;
 
 // The sidebar of computers ---------------------------------------------------
 
-/** The landscape at its bottom, and the sky with the moon at its top. */
+/** The landscape is at the right end of its bottom, and its ground goes on to the left; the moon is at its top. */
 const SIDE = { width: 220, height: 420 };
+const SIDE_FROM = -20;
 const nearHill = (x: number) => 322 + 9 * sin(x / 36 + 0.7) + 3 * sin(x / 13);
 const farHill = (x: number) => 272 + 14 * sin(x / 41 + 3.4) + 5 * sin(x / 17);
 const FAR_PINES = [[14, 0.55], [38, 0.42], [96, 0.5], [118, 0.4], [204, 0.56]];
@@ -32,8 +33,8 @@ const sideWeather = (palette: Palette): Weather => ({
   crystals: 0.1,
   crystalSize: [4, 6],
   speed: 1,
-  floor: (x, _width, height) => height - SIDE.height + nearHill(x),
-  stars: palette === "knit" ? undefined : () => SIDE_STARS,
+  floor: (x, width, height) => height - SIDE.height + nearHill(x - width + SIDE.width),
+  stars: palette === "knit" ? undefined : (width) => SIDE_STARS.map(([x, y, r]) => [x + width - SIDE.width, y, r]),
 });
 /** Fainter behind the words, which go down to `y`. */
 const under = (words: number): Dim => (_x, y) => min(1, 0.42 + Math.max(0, y - words) / 60);
@@ -66,25 +67,25 @@ export function SidebarSky({ month }: { month: boolean }) {
       <div className="scene relative h-full min-h-[calc(var(--words)+164px)] knit:min-h-[calc(var(--words)+247px)]">
         <Snowfall weather={weather} level={useSnowLevel()} dim={month ? underMonth : underMenu} className="knit:opacity-80" />
         {/* In the corner, over the second line of the name. */}
-        <Moon className="-top-3 -right-1.5 size-[60px] knit:hidden" />
-        <div className="absolute -bottom-px left-0 h-[420px] w-[220px] knit:hidden">
-          <svg {...SIDE} viewBox={`0 0 ${SIDE.width} ${SIDE.height}`}>
-            <Ground hill={farHill} {...SIDE} fill="var(--far)" />
+        <Moon className="-top-3 -right-1 size-15 knit:hidden" />
+        <div className="absolute right-0 -bottom-px h-[420px] w-[220px] knit:hidden">
+          <svg {...SIDE} viewBox={`0 0 ${SIDE.width} ${SIDE.height}`} className="overflow-visible">
+            <Ground hill={farHill} from={SIDE_FROM} {...SIDE} fill="var(--far)" />
             {FAR_PINES.map(([x, size]) => (
               <Pine key={x} x={x} y={farHill(x) + 3} size={size} bare fill="color-mix(in srgb, var(--far) 80%, var(--sky))" />
             ))}
-            <Ground hill={(x) => nearHill(x) - 13 - 8 * sin(x / 52)} {...SIDE} fill="color-mix(in srgb, var(--ground) 74%, var(--sky))" />
+            <Ground hill={(x) => nearHill(x) - 13 - 8 * sin(x / 52)} from={SIDE_FROM} {...SIDE} fill="color-mix(in srgb, var(--ground) 74%, var(--sky))" />
             <Pine x={24} y={316} size={1.25} />
             <Pine x={56} y={322} size={0.86} />
             <House x={136} y={322} size={1.18} />
             <Pine x={210} y={326} size={1.1} />
-            <Ground hill={nearHill} {...SIDE} fill="var(--ground)" />
+            <Ground hill={nearHill} from={SIDE_FROM} {...SIDE} fill="var(--ground)" />
             <Couple x={99} y={336.5} size={0.95} apart={11} />
           </svg>
           <Smoke className="top-[250px] left-[173px] size-2" />
           <Heart line className="top-[284px] left-[93px] h-[11px] w-3" />
         </div>
-        <Knitting knit={SIDE_KNIT} stitches={48} unit={SIDE.width / 48} className="-bottom-1 left-0 not-knit:hidden" />
+        <Knitting knit={SIDE_KNIT} stitches={60} unit={SIDE.width / 48} className="right-0 -bottom-1 not-knit:hidden" />
       </div>
     </div>
   );
@@ -140,10 +141,14 @@ export function TitleSky({ className, lonePine = true }: { className: string; lo
       className={`scene scene-top absolute -top-(--top) -bottom-[9px] -z-10 hidden overflow-hidden max-[880px]:snowy:block max-[880px]:knit:block ${className}`}
     >
       <Snowfall weather={weather} level={useSnowLevel()} dim={behindTitle} className="knit:opacity-80" />
-      <svg {...TOP} viewBox={`0 0 ${TOP.width} ${TOP.height}`} className="absolute right-0 -bottom-px overflow-visible knit:hidden">
+      {/* On a narrow phone a little further from the title, unless something is at its right. */}
+      <svg {...TOP} viewBox={`0 0 ${TOP.width} ${TOP.height}`} className={`absolute right-0 -bottom-px overflow-visible knit:hidden ${lonePine ? "max-[374px]:-right-3" : ""}`}>
         <Ground hill={behindHouse} from={LEFTMOST} width={TOP.width} height={92} fill="color-mix(in srgb, var(--ground) 45%, var(--sky))" />
-        <Pine x={176} y={84} size={0.5} />
-        <Pine x={192} y={85} size={0.7} />
+        {/* Closer to the house on a narrow phone, where the title reaches them. */}
+        <g className="max-[374px]:translate-x-4">
+          <Pine x={176} y={84} size={0.5} />
+          <Pine x={192} y={85} size={0.7} />
+        </g>
         <House x={207} y={85} size={0.58} />
         <Pine x={249} y={84} size={0.62} />
         {lonePine && <Pine x={300} y={91} size={0.42} />}

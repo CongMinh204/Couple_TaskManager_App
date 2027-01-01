@@ -16,7 +16,7 @@ import { useSnowParties } from "@/hooks/use-palette";
 import { useViewing } from "@/hooks/use-viewing";
 import { useTexts } from "@/i18n/use-texts";
 import { isDue } from "@/lib/habits";
-import { burst, move } from "@/lib/motion";
+import { burst } from "@/lib/motion";
 import { snowParty } from "@/lib/snow-party";
 import type { HabitDto } from "@/server/dtos/habit";
 import { ChainDates } from "./day-chain";
@@ -46,7 +46,7 @@ function HabitCards({
     <ul
       ref={list}
       style={{ "--rows": habits.length } as CSSProperties}
-      className="relative flex flex-col gap-3.5 empty:hidden min-[1180px]:max-h-[calc(var(--rows)*144px-12px)] min-[1180px]:flex-1 min-[1180px]:gap-3 wide:max-h-[calc(var(--rows)*172px-12px)]"
+      className="relative flex flex-col gap-4 empty:hidden min-[1180px]:max-h-[calc(var(--rows)*144px-12px)] min-[1180px]:flex-1 min-[1180px]:gap-3 wide:max-h-[calc(var(--rows)*172px-12px)]"
     >
       {habits.map((h, i) => (
         <Turn key={h.id} value={turn(i)}>
@@ -65,7 +65,7 @@ function ArchivedCards({ cards }: { cards: ComponentProps<typeof ArchivedCard>[]
     <ul
       ref={list}
       aria-label={t.habits.archived}
-      className="relative flex flex-col gap-3.5 min-[880px]:grid min-[880px]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] min-[880px]:gap-3"
+      className="relative flex flex-col gap-4 min-[880px]:grid min-[880px]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] min-[880px]:gap-3"
     >
       {cards.map((card) => (
         <ArchivedCard key={card.habit.id} {...card} />
@@ -104,19 +104,17 @@ export function HabitListScreen() {
     // The day is done: after the flame it rains paper, or much snow.
     if (parties) snowParty();
     else for (const from of [summary.current, card.querySelector("button")]) burst(from, "paper", 130, 760);
-    const pop = [{ scale: 1 }, { scale: 1.18, offset: 0.4 }, { scale: 1 }];
-    move(summary.current, pop, { duration: 620, delay: 700, easing: "ease-out" });
   }
 
   return (
-    <main className={`flex flex-1 flex-col px-[18px] pt-(--top) min-[880px]:px-9 min-[880px]:py-7 ${empty ? "" : "pb-[78px]"}`}>
-      <div className="relative flex flex-1 flex-col gap-3.5 min-[880px]:gap-4">
+    <main className={`flex flex-1 flex-col px-4 pt-(--top) min-[880px]:px-8 min-[880px]:py-6 ${empty ? "" : "pb-20"}`}>
+      <div className="relative flex flex-1 flex-col gap-4">
         <div className="night-top relative flex items-center gap-3">
-          <TitleSky className="-inset-x-[18px]" />
+          <TitleSky className="-inset-x-4" />
           <div className="flex-1">
-            <h1 className="text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">{t.nav.habits}</h1>
+            <h1 className="text-2xl font-medium">{t.nav.habits}</h1>
             {(!list.data || due.length > 0) && (
-              <p ref={summary} className="w-fit origin-left text-[13px] text-ink-muted">
+              <p ref={summary} className="w-fit origin-left text-sm text-ink-muted">
                 {list.data ? (
                   t.habits.sumOfToday(<Rolling value={`${doneCount}/${due.length}`} />)
                 ) : (
@@ -130,7 +128,7 @@ export function HabitListScreen() {
               href="/habits/new"
               scroll={false}
               data-changes="add"
-              className="relative hidden h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
+              className="relative hidden h-9 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper min-[880px]:flex"
             >
               <SnowCap />
               <Icon name="plus" size={16} />
@@ -139,17 +137,17 @@ export function HabitListScreen() {
           )}
         </div>
         <div className={`min-[1180px]:-mb-2 min-[1180px]:items-end min-[1180px]:border-transparent ${habitRow(readOnly)}`}>
-          <div className="flex flex-col gap-3.5 empty:hidden min-[880px]:gap-3 min-[1180px]:col-span-3 min-[1180px]:mb-2 min-[1180px]:-ml-[17px] wide:-ml-[21px]">
+          <div className="flex flex-col gap-4 empty:hidden min-[880px]:gap-3 min-[1180px]:col-span-3 min-[1180px]:mb-2 min-[1180px]:-ml-4 wide:-ml-5">
             <ViewPill />
             <ViewNote days />
           </div>
           {active.some((h) => h.startDate <= today) && (
-            <ChainDates today={today} className="leading-4 not-min-[1180px]:hidden min-[1180px]:col-start-4" />
+            <ChainDates today={today} className="not-min-[1180px]:hidden min-[1180px]:col-start-4" />
           )}
         </div>
-        {list.isPending && <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>}
+        {list.isPending && <p className="late py-6 text-center text-base text-ink-muted">{t.common.loading}</p>}
         {list.isError && (
-          <p role="alert" className="text-[14px] text-danger">
+          <p role="alert" className="text-base text-danger">
             {t.habits.failed}
           </p>
         )}
@@ -161,7 +159,7 @@ export function HabitListScreen() {
                 href="/habits/new"
                 scroll={false}
                 data-changes="add"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-track px-4 text-sm font-medium text-ink"
               >
                 <Icon name="plus" size={16} />
                 {t.habits.add}
@@ -185,9 +183,9 @@ export function HabitListScreen() {
             aria-expanded={archiveOpen}
             onClick={() => setArchiveOpen(!archiveOpen)}
             // 8px more to press on each side.
-            className="relative flex items-center gap-2 self-start p-1 text-[13px] font-semibold text-ink-muted after:absolute after:-inset-2"
+            className="relative flex items-center gap-2 self-start p-1 text-sm font-medium text-ink-muted after:absolute after:-inset-2"
           >
-            <Icon name="chevron" size={14} className={`flex-none transition-transform duration-200 ${archiveOpen ? "rotate-90" : ""}`} />
+            <Icon name="chevron" size={16} className={`flex-none transition-transform duration-200 ${archiveOpen ? "rotate-90" : ""}`} />
             <span>
               {t.habits.archived} · <Rolling value={archived.length} />
             </span>
@@ -210,10 +208,11 @@ export function HabitListScreen() {
           scroll={false}
           data-changes="add"
           aria-label={t.habits.add}
-          className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper min-[880px]:hidden"
+          data-add=""
+          className="fixed right-4 bottom-[calc(var(--tab-bar)+12px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-float min-[880px]:hidden"
         >
           <SnowCap />
-          <Icon name="plus" size={26} strokeWidth={2.2} />
+          <Icon name="plus" size={24} />
         </Link>
       )}
       <DeleteHabit id={deleting} onClose={() => setDeleting(undefined)} />

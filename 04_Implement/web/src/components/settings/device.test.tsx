@@ -36,7 +36,7 @@ describe("the switch for this device", () => {
     ["browser-of-iphone", "iPhone chỉ nhận thông báo", 3, "vào lại đây"],
     ["blocked-by-phone", "Điện thoại đang chặn", 3, "quay lại đây"],
     ["blocked-by-browser", "Trình duyệt đang chặn", 2, "quay lại đây"],
-    ["impossible", "Trình duyệt này không nhận được thông báo.", 0, ""],
+    ["impossible", "Trình duyệt này không nhận được thông báo", 0, ""],
   ] as const)("cannot be changed when it is %s, and says what to do", (state, words, steps, end) => {
     const html = show(<Row />, state);
     expect(html).toContain('aria-checked="false"');

@@ -40,7 +40,7 @@ function Glow({ x, y, r, color, soft, delay = 0 }: { x: number; y: number; r: nu
   return (
     <span
       style={{ left: x - r, top: y - r, width: 2 * r, height: 2 * r, background, animationDelay: `${delay}s` }}
-      className="absolute animate-[twinkle_2.6s_ease-in-out_infinite] rounded-full [--dim:0.41]"
+      className="absolute animate-[twinkle_2.6s_ease-in-out_3] rounded-full [--dim:0.41]"
     />
   );
 }
@@ -153,7 +153,7 @@ function Sign({ at, way }: { at: string; way: 1 | -1 }) {
         <path d="M-64 -21H44L64 0L44 21H-64q-4 0-4-4v-34q0-4 4-4z" fill={PLANK} />
         <path d="M-62 -21q10-9 24-6 12-8 26-1 14-6 26 0 12-4 22 7z" fill="var(--snow)" />
       </g>
-      <text x={-6 * way} y={9} textAnchor="middle" fontSize={26} fontWeight={700} fill="#fff6e6">
+      <text x={-6 * way} y={9} textAnchor="middle" fontSize={26} fontWeight={600} fill="#fff6e6">
         ?
       </text>
     </g>

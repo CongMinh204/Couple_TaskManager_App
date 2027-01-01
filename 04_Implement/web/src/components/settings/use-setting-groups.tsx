@@ -29,8 +29,8 @@ import { leadOptions, timeZoneOptions } from "./settings-options";
 import { useDeviceRow } from "./use-device-row";
 
 const picker =
-  "flex h-9 flex-none items-center gap-2 rounded-lg bg-track pr-2.5 pl-[13px] text-[14px] font-medium whitespace-nowrap";
-const arrow = <Icon name="down" size={15} />;
+  "flex h-9 flex-none items-center gap-2 rounded-lg bg-track pr-3 pl-3 text-base font-medium whitespace-nowrap";
+const arrow = <Icon name="down" size={16} />;
 
 function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette: Palette) => void }) {
   const t = useTexts();
@@ -43,11 +43,11 @@ function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette:
           role="radio"
           aria-checked={value === key}
           onClick={() => onChange(key)}
-          className="flex flex-col items-start gap-1.5 rounded-lg border border-outline px-2.5 py-2 text-[13px] font-medium transition-shadow duration-200 aria-checked:border-ink aria-checked:font-semibold aria-checked:shadow-[inset_0_0_0_1px_var(--ink)]"
+          className="flex flex-col items-start gap-1 rounded-lg border border-outline px-3 py-2 text-sm font-medium transition-shadow duration-150 aria-checked:border-ink aria-checked:shadow-[inset_0_0_0_1px_var(--ink)]"
         >
           <span className="flex gap-0.5">
             {PALETTES[key].colors.map((c) => (
-              <i key={c} className="block size-2.5 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_22%,transparent)]" style={{ background: c }} />
+              <i key={c} className="block size-3 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_22%,transparent)]" style={{ background: c }} />
             ))}
           </span>
           {t.palettes[key]}
@@ -158,7 +158,7 @@ export function useSettingGroups(
               },
               {
                 title: t.settings.timeZoneOf(partner.displayName),
-                end: <span className="flex-none text-[14px] text-ink-muted">{utcOffsetLabel(partner.timeZone)}</span>,
+                end: <span className="flex-none text-base text-ink-muted">{utcOffsetLabel(partner.timeZone)}</span>,
               },
             ],
           },
@@ -171,7 +171,6 @@ export function useSettingGroups(
                 words: t.settings.alsoFoundBy.shareTimer,
                 end: (
                   <Switch
-                    small
                     label={t.settings.shareTimer}
                     checked={settings.shareTimer}
                     onChange={(shareTimer) => update({ shareTimer })}
@@ -202,11 +201,11 @@ export function useSettingGroups(
               {
                 title: t.settings.code,
                 detail: pairing.isError ? errorText(t, pairing.error) : inviteTime,
-                end: <b className="flex-none text-[20px] tracking-[.12em]">{invite?.code}</b>,
+                end: <b className="flex-none text-lg tracking-[.12em]">{invite?.code}</b>,
               },
             ],
             after: (
-              <div className="flex flex-wrap gap-2 pb-3.5">
+              <div className="flex flex-wrap gap-2 pb-4">
                 <Button variant="secondary" size="row" disabled={!invite} onClick={copyCode}>
                   <Icon name="copy" size={16} />
                   {t.settings.copyCode}
@@ -256,7 +255,7 @@ export function useSettingGroups(
                   title: t.settings.snow,
                   detail: t.settings.snowWords,
                   words: t.settings.alsoFoundBy.snow,
-                  end: <Switch small label={t.settings.snow} checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />,
+                  end: <Switch label={t.settings.snow} checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />,
                 },
               ]
             : []),
@@ -364,7 +363,6 @@ export function useSettingGroups(
             detail: t.settings.autoStartWords,
             end: (
               <Switch
-                small
                 label={t.settings.autoStart}
                 checked={settings.autoStartNext}
                 onChange={(autoStartNext) => update({ autoStartNext })}
@@ -382,7 +380,6 @@ export function useSettingGroups(
             words: t.settings.alsoFoundBy.music,
             end: (
               <Switch
-                small
                 label={t.settings.music}
                 checked={settings.focusMusic}
                 onChange={(on) => music.turn(on, (e) => say(errorText(t, e)))}
@@ -420,7 +417,7 @@ export function useSettingGroups(
           detail: t.tasks.count(label.taskCount),
           lead: (
             <span
-              className="size-3.5 flex-none rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_18%,transparent)]"
+              className="size-4 flex-none rounded-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_18%,transparent)]"
               style={{ background: labelColor(label.color) }}
             />
           ),
@@ -431,17 +428,17 @@ export function useSettingGroups(
               onClick={() => openPopup("labels", label.id)}
               className="-mr-2 grid size-10 flex-none place-items-center rounded-lg hover:bg-track"
             >
-              <Icon name="pencil" size={18} />
+              <Icon name="pencil" />
             </button>
           ),
         })),
         after: (
-          <div className="mt-[30px] flex flex-wrap items-center gap-3 min-[880px]:mt-[34px]">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button variant="secondary" size="row" data-changes="add" onClick={() => openPopup("labels", "new")}>
               <Icon name="plus" size={16} />
               {t.settings.addLabel}
             </Button>
-            <span className="text-[13px] text-ink-muted">{t.settings.ownLabels(partner?.displayName)}</span>
+            <span className="text-sm text-ink-muted">{t.settings.ownLabels(partner?.displayName)}</span>
           </div>
         ),
       },

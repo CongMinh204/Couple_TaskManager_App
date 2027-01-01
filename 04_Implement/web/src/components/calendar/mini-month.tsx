@@ -30,8 +30,8 @@ export function MiniMonth({
   return (
     // How far down it goes: the sidebar keeps its landscape under it.
     <section aria-label={t.calendar.smallMonth} data-weeks={Math.max(5, cells.length / 7)}>
-      <div className="flex items-center text-[13px] font-semibold">
-        <span className="flex-1 pl-1">{t.dates.month(month)}</span>
+      <div className="flex items-center pb-1 text-sm font-medium">
+        <span className="flex-1 pl-2">{t.dates.month(month)}</span>
         <button type="button" aria-label={t.dates.previousMonth} onClick={() => turn(-1)} className={arrow}>
           <Icon name="back" size={16} />
         </button>
@@ -39,7 +39,7 @@ export function MiniMonth({
           <Icon name="chevron" size={16} />
         </button>
       </div>
-      <div className="grid grid-cols-7 text-center text-[11px]">
+      <div className="grid grid-cols-7 text-center text-xs">
         {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
           <span key={h} className="py-1 text-ink-muted">
             {h}
@@ -52,8 +52,8 @@ export function MiniMonth({
             aria-label={t.dates.long(d)}
             aria-current={d === today ? "date" : undefined}
             onClick={() => onPick(d)}
-            className={`h-[26px] rounded-md text-[12px] font-medium ${
-              d === today ? "bg-ink text-paper" : days.includes(d) ? "bg-[color-mix(in_srgb,var(--ink)_22%,var(--paper))]" : ""
+            className={`h-7 rounded-md text-xs ${
+              d === today ? "bg-ink font-medium text-paper" : days.includes(d) ? "bg-[color-mix(in_srgb,var(--ink)_22%,var(--paper))] font-medium" : ""
             } ${d.slice(0, 7) === month.slice(0, 7) ? "" : "opacity-55"}`}
           >
             {Number(d.slice(8))}

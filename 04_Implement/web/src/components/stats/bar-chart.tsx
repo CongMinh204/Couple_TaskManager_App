@@ -36,25 +36,25 @@ function HoverCard({ person, bar, measure, title, toRight, near }: { person: Cou
     <span
       ref={card}
       style={{ [toRight ? "left" : "right"]: near }}
-      className="pointer-events-none absolute bottom-0 z-[2] flex w-max flex-col gap-[3px] rounded-[10px] border border-outline bg-popover px-3 pt-2 pb-[9px] text-left text-[12px] leading-[18px] whitespace-nowrap shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)] transition-opacity duration-[120ms] min-[1600px]:bottom-3.5 starting:opacity-0"
+      className="pointer-events-none absolute bottom-0 z-[2] flex w-max flex-col gap-1 rounded-lg bg-popover px-3 py-2 text-left text-xs whitespace-nowrap shadow-float transition-opacity duration-150 starting:opacity-0"
     >
       <span className="flex items-baseline justify-between gap-4">
-        <span className="max-w-[210px] truncate text-ink-muted">{title}</span>
-        <b className="text-[13px]">{bar[measure] ? say(bar[measure]) : t.stats.nothing}</b>
+        <span className="max-w-52 truncate text-ink-muted">{title}</span>
+        <b className="text-sm">{bar[measure] ? say(bar[measure]) : t.stats.nothing}</b>
       </span>
       {shares.length > 0 && (
         <>
-          <span className="grid grid-cols-[10px_1fr_auto_auto] items-center gap-x-2 gap-y-px">
+          <span className="grid grid-cols-[12px_1fr_auto_auto] items-center gap-x-2 gap-y-1">
             {shares.map((share) => (
               <span key={share.part.key} className="contents">
                 <Swatch part={share.part} />
-                <span className="max-w-[130px] truncate">{shareName(t, share)}</span>
+                <span className="max-w-32 truncate">{shareName(t, share)}</span>
                 <span className="text-right text-ink-muted">{say(share.amount)}</span>
                 <b className="text-right">{share.percent}%</b>
               </span>
             ))}
           </span>
-          <span className="mt-[3px] border-t border-hairline pt-[5px] text-ink-muted">{detailText(t, bar, measure)}</span>
+          <span className="mt-1 border-t border-hairline pt-2 text-ink-muted">{detailText(t, bar, measure)}</span>
         </>
       )}
     </span>
@@ -96,7 +96,6 @@ function Columns({
   const last = bars.length - 1;
   const [reached, setReached] = useState(last);
   const [pointed, setPointed] = useState<{ at: number; who: Person["who"] }>();
-  const many = bars.length > MANY;
   const pair = people.length > 1;
 
   useAppear(() =>
@@ -152,8 +151,8 @@ function Columns({
               if (computer && e.currentTarget.matches(":focus-visible")) setPointed({ at: i, who });
             }}
             onBlur={() => setPointed(undefined)}
-            className={`relative flex h-full min-w-0 flex-1 justify-center rounded-t-[4px] transition-opacity duration-[120ms] aria-disabled:cursor-default ${
-              pressed && !isPressed && pointed?.at !== i ? "opacity-[.38]" : ""
+            className={`relative flex h-full min-w-0 flex-1 justify-center rounded-t-sm transition-opacity duration-150 aria-disabled:cursor-default ${
+              pressed && !isPressed && pointed?.at !== i ? "opacity-40" : ""
             }`}
           >
             {own.map(({ person, bar }) => {
@@ -163,21 +162,21 @@ function Columns({
                 <span
                   key={person.who}
                   onPointerEnter={(e) => e.pointerType === "mouse" && computer && setPointed({ at: i, who: person.who })}
-                  className={`relative flex h-full flex-col items-center justify-end rounded-t-[4px] transition-colors duration-[120ms] ${pair ? "w-[46%]" : "w-full"} ${isPointed ? "bg-sidebar" : ""}`}
+                  className={`relative flex h-full flex-col items-center justify-end rounded-t-sm transition-colors duration-150 ${pair ? "w-[46%]" : "w-full"} ${isPointed ? "bg-sidebar" : ""}`}
                 >
                   {amount > 0 &&
                     (named ? (
                       <span
                         data-column
-                        className={`min-h-[3px] origin-bottom rounded-t-[3px] ${FILL[person.who]} ${pair ? "w-[83%]" : "w-[66%]"} max-w-3.5 min-[880px]:max-w-4 min-[1600px]:max-w-6`}
+                        className={`min-h-1 origin-bottom rounded-t-sm ${FILL[person.who]} ${pair ? "w-[83%]" : "w-[66%]"} max-w-3.5 min-[880px]:max-w-4 min-[1600px]:max-w-6`}
                         style={{ height: `${(100 * amount) / highest}%` }}
                       />
                     ) : (
                       <span
                         data-column
-                        className={`relative flex min-h-[3px] max-w-9 origin-bottom flex-col-reverse overflow-hidden min-[880px]:max-w-8 min-[1600px]:max-w-11 ${
+                        className={`relative flex min-h-1 max-w-9 origin-bottom flex-col-reverse overflow-hidden rounded-t-sm min-[880px]:max-w-10 min-[1600px]:max-w-12 ${
                           bars.length > 7 ? "w-[78%]" : "w-[82%]"
-                        } ${many ? "rounded-t-[3px] min-[1600px]:rounded-t-[4px]" : "rounded-t-[4px]"}`}
+                        }`}
                         style={{ height: `calc(${amount / highest} * (100% - 6px))` }}
                       >
                         <Parts shares={labelShares(person.parts, bar.labels, measure)} way="up" lit={lit} />
@@ -213,6 +212,7 @@ const NEAR = 4;
  * panel of the labels. On computers the chart fills its card.
  */
 export function BarChart({
+  leads,
   people,
   measure,
   span,
@@ -220,6 +220,8 @@ export function BarChart({
   lit,
   onPress,
 }: {
+  /** In the wide card, which has room for many pairs in smaller windows already. */
+  leads: boolean;
   people: Counted[];
   measure: Measure;
   span: StatSpan;
@@ -229,12 +231,12 @@ export function BarChart({
   onPress: (day?: string) => void;
 }) {
   const t = useTexts();
-  const large = useMediaQuery("(min-width: 1600px)");
+  const large = useMediaQuery(`(min-width: ${leads ? 1240 : 1600}px)`);
   const [{ stats }] = people;
   const { bars, unit, today } = stats;
   const many = bars.length > MANY;
   const two = people.length > 1;
-  // Many pairs need a large window. Elsewhere each person has a row, with the same scale.
+  // Many pairs need room. Without it each person has a row, with the same scale.
   const rows = two && many && !large ? people.map((person) => [person]) : [people];
   const highest = Math.max(1, ...people.flatMap((person) => person.stats.bars.map((bar) => bar[measure])));
   const at = bars.findIndex(({ from }) => from === pressed);
@@ -242,7 +244,7 @@ export function BarChart({
   const last = bars.length - 1;
 
   return (
-    <div className="flex flex-col min-[880px]:flex-1">
+    <div className="@container/chart flex flex-col min-[880px]:flex-1">
       {rows.map((row) => (
         <Columns
           key={row[0].who}
@@ -256,12 +258,12 @@ export function BarChart({
           onPress={onPress}
           className={
             rows.length > 1
-              ? "mt-1.5 h-[71px] min-[880px]:h-auto min-[880px]:min-h-[50px] min-[880px]:flex-1"
-              : `min-[880px]:h-auto min-[880px]:min-h-[110px] min-[880px]:flex-1 ${two ? "h-[150px] pt-1.5" : "h-[169px]"}`
+              ? "mt-2 h-18 min-[880px]:h-auto min-[880px]:min-h-12 min-[880px]:flex-1"
+              : `min-[880px]:h-auto min-[880px]:min-h-28 min-[880px]:flex-1 ${two ? "h-38 pt-2" : "h-42"}`
           }
         />
       ))}
-      <div aria-hidden="true" className="flex pt-[5px] text-[11px] text-ink-muted">
+      <div aria-hidden="true" className="flex pt-2 text-xs text-ink-faint">
         {labels.map(({ text, hidden }, i) => {
           const isPressed = i === at;
           const inTheWay = at >= 0 && many && !isPressed && Math.abs(i - at) <= NEAR;
@@ -270,13 +272,13 @@ export function BarChart({
               key={bars[i].from}
               className={`flex min-w-0 flex-1 whitespace-nowrap ${many && i === last ? "justify-end" : many && !i ? "justify-start" : "justify-center"} ${
                 isPressed
-                  ? "font-bold text-ink"
+                  ? "font-medium text-ink"
                   : inTheWay
                     ? "invisible"
                     : hidden === "narrow"
-                      ? "max-[1599px]:invisible"
+                      ? "@max-[475px]/chart:invisible"
                       : hidden === "narrowest"
-                        ? "min-[1240px]:max-[1599px]:invisible"
+                        ? "@max-[320px]/chart:invisible"
                         : ""
               }`}
             >

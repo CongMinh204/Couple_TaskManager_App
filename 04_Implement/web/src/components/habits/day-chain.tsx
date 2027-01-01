@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useRef, useState, type CSSProperties } from "react";
-import { useAppear } from "@/hooks/use-motion";
+import { useAppear, useChange } from "@/hooks/use-motion";
 import { useTexts } from "@/i18n/use-texts";
 import { addDays, weekdayOf } from "@/lib/calendar";
 import { CHAIN_DAYS, chainDays, chainParts, isDue, streakStart } from "@/lib/habits";
@@ -36,12 +36,12 @@ export function ChainDates({ today, most = CHAIN_DAYS, className }: { today: str
   const t = useTexts();
   const [ref, count] = useDays(most);
   return (
-    <span ref={ref} aria-hidden="true" className={`flex text-[11px] text-ink-muted ${className}`}>
+    <span ref={ref} aria-hidden="true" className={`flex text-xs text-ink-muted ${className}`}>
       {Array.from({ length: count }, (_, i) => {
         const date = addDays(today, i + 1 - count);
         const day = Number(date.slice(8));
         return (
-          <span key={date} className={`min-w-0 flex-1 text-center whitespace-nowrap ${date === today ? "font-bold text-ink" : ""}`}>
+          <span key={date} className={`min-w-0 flex-1 text-center whitespace-nowrap ${date === today ? "font-medium text-ink" : ""}`}>
             {count === WEEK ? t.dates.weekdays[weekdayOf(date)] : i === 0 || day === 1 ? t.dates.dayMonth(date) : day}
           </span>
         );
@@ -60,16 +60,27 @@ function drawIn(chain: HTMLElement, count: number, wait: number) {
     const delay = wait + 200 + (720 * from) / count;
     if (part.dataset.to) {
       // A band starts as a circle, a line as nothing.
-      const start = `calc(100% - ${part.style.left} - ${part.dataset.start})`;
-      const duration = Math.max(200, (820 * (to - from)) / count);
-      move(part, [{ right: start, opacity: 0 }, { opacity: 1, offset: 0.1 }, {}], { duration, delay, easing: "cubic-bezier(0.3, 0.5, 0.3, 1)" });
-    } else move(part, [{ scale: 0 }, { scale: 1 }], { duration: 460, delay: delay + 60, curve: "spring" });
+      const cut = (right: string) => `inset(0 ${right} 0 0 round 99px)`;
+      const start = { clipPath: cut(`calc(100% - ${part.dataset.start})`), opacity: 0 };
+      const duration = Math.max(240, (820 * (to - from)) / count);
+      move(part, [start, { opacity: 1, offset: 0.1 }, { clipPath: cut("0px") }], { duration, delay });
+    } else move(part, [{ opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1 }], { duration: 300, delay: delay + 60 });
   }
 }
 
-/** A light on the bands of the current streak, which runs along the whole chain. */
+/** The band that ends today gets a day longer or shorter: it is stretched there, which lays nothing out anew. */
+function stretch(chain: HTMLElement, count: number, isDone: boolean) {
+  const band = chain.querySelector<HTMLElement>("[data-last]");
+  if (!band) return;
+  const now = band.offsetWidth;
+  const was = now + ((isDone ? -1 : 1) * chain.clientWidth) / count;
+  const frames = [`scaleX(${was / now})`, "none"].map((transform) => ({ transform, transformOrigin: "0 0" }));
+  if (was > 0) move(band, frames, { duration: 440, delay: 140 });
+}
+
+/** A light on the bands of the current streak, which runs along the whole chain once. */
 const GLEAM =
-  "after:absolute after:inset-y-0 after:left-(--back) after:w-[100cqw] after:[transform:translateX(calc(-50%-70px))] after:animate-[gleam_4.6s_cubic-bezier(0.45,0,0.45,1)_var(--beat)_infinite] after:bg-[linear-gradient(100deg,transparent_calc(50%-60px),color-mix(in_srgb,var(--gleam)_60%,transparent)_50%,transparent_calc(50%+60px))]";
+  "after:absolute after:inset-y-0 after:left-(--back) after:w-[100cqw] after:[transform:translateX(calc(-50%-70px))] after:animate-[gleam_1.8s_var(--ease)_1s] after:bg-[linear-gradient(100deg,transparent_calc(50%-60px),color-mix(in_srgb,var(--gleam)_60%,transparent)_50%,transparent_calc(50%+60px))]";
 
 export type ChainHabit = Pick<
   HabitDto,
@@ -85,7 +96,6 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
   const t = useTexts();
   const chain = useRef<HTMLElement>(null);
   const [measure, count] = useDays(most);
-  const [beat] = useState(() => `${(-4.6 * Math.random()).toFixed(2)}s`);
   const ref = useCallback(
     (el: HTMLElement | null) => {
       chain.current = el;
@@ -104,6 +114,7 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
   // The parts are those of a day that is done. Until then they end at the last done day, and that of today is hidden.
   const { bands, lines } = chainParts(isDone ? days : chainDays(habit, new Set(done).add(today), today, count), since);
   const lastDone = days.findLastIndex((d) => d.state === "done");
+  useChange(isDone, () => stretch(chain.current!, count, isDone));
   const at = (day: number, unit = "%") => `${(100 * day) / count}${unit}`;
 
   return (
@@ -111,9 +122,6 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
       ref={ref}
       role="img"
       aria-label={t.habits.doneOfDays(days.filter((d) => d.state === "done").length, count)}
-      // The server had another one.
-      suppressHydrationWarning
-      style={{ "--beat": beat } as CSSProperties}
       className={`relative flex min-w-0 @container ${className}`}
     >
       {/* With more or fewer days in the chain these are other parts: they do not slide. */}
@@ -125,7 +133,7 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
             data-to={to}
             data-start="0px"
             style={{ left: at(from), right: at(count - (isDone ? to : Math.max(from, Math.min(to, lastDone + 0.5)))) }}
-            className={`absolute top-1/2 h-1.5 -translate-y-1/2 border-y transition-[right] delay-[140ms] duration-[400ms] ease-(--ease) ${look(current)}`}
+            className={`absolute top-1/2 h-1.5 -translate-y-1/2 border-y ${look(current)}`}
           />
         ))}
         {bands.map(({ from, to, current, cutBefore, cutAfter }) => {
@@ -139,6 +147,7 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
               data-from={alone ? undefined : from}
               data-to={to}
               data-start="var(--band)"
+              data-last={to === count && !alone ? "" : undefined}
               style={
                 {
                   left: cutBefore ? at(from) : `calc(${at(start)} - var(--band) / 2)`,
@@ -146,7 +155,7 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
                   "--back": `calc(${cutBefore ? 0 : 0.5} * var(--band) - ${at(start, "cqw")})`,
                 } as CSSProperties
               }
-              className={`absolute inset-y-0 overflow-hidden border transition-[right,scale] delay-[140ms] duration-[620ms] ease-(--spring) ${look(current)} ${
+              className={`absolute inset-y-0 overflow-hidden border transition-[scale] delay-150 duration-300 ease-(--ease) ${look(current)} ${
                 cutBefore ? "border-l-0" : "rounded-l-full"
               } ${cutAfter ? "border-r-0" : "rounded-r-full"} ${alone ? "scale-0" : ""} ${current ? GLEAM : ""}`}
             />
@@ -159,13 +168,13 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
           <span key={date} className="relative grid h-(--band) min-w-0 flex-1 place-items-center">
             {/* Only where there is room before it. */}
             {date === startDate && count > WEEK && i >= 4 && (
-              <span className="absolute right-[calc(100%+8px)] text-[11px] whitespace-nowrap text-ink-muted">{t.habits.startedOn(t.dates.dayMonth(startDate))}</span>
+              <span className="absolute right-[calc(100%+8px)] text-xs whitespace-nowrap text-ink-muted">{t.habits.startedOn(t.dates.dayMonth(startDate))}</span>
             )}
-            {state === "miss" && <span data-from={i + 0.4} className="size-[7px] rounded-full bg-outline" />}
+            {state === "miss" && <span data-from={i + 0.4} className="size-2 rounded-full bg-outline" />}
             {now && isDue(habit, today) && (
               <span
                 data-from={isDone ? undefined : i + 0.2}
-                className={`absolute top-0 left-[max(0px,calc(50%-var(--band)/2))] size-(--band) animate-[turn_9s_linear_infinite] rounded-full border-2 border-dashed border-ink transition-opacity delay-200 duration-200 ${
+                className={`absolute top-0 left-[max(0px,calc(50%-var(--band)/2))] size-(--band) rounded-full border-2 border-dashed border-ink transition-opacity delay-200 duration-200 ${
                   isDone ? "opacity-0" : ""
                 }`}
               />
@@ -175,7 +184,6 @@ export function DayChain({ habit, today, most = CHAIN_DAYS, className }: { habit
                 <Tick
                   done={isDone || !now}
                   after={460}
-                  strokeWidth={3}
                   className={`size-[calc(var(--band)*0.62)] ${date >= since ? HABIT_ON[color] : "text-ink"}`}
                 />
               </span>

@@ -4,7 +4,7 @@ import { FILL, type Person } from "./stats-format";
 export function PersonName({ person: { who, name }, className }: { person: Person; className: string }) {
   return (
     <span className={`flex min-w-0 items-center ${className}`}>
-      <span className={`size-[9px] flex-none rounded-full ${FILL[who]}`} />
+      <span className={`size-2 flex-none rounded-full ${FILL[who]}`} />
       <span className="truncate">{name}</span>
     </span>
   );

@@ -11,7 +11,7 @@ export function ConfirmDialog({
   open,
   onClose,
   place = "m-auto w-[calc(100%-36px)] max-w-[400px]",
-  content = "gap-3 px-[18px] pt-[22px] pb-4 text-center",
+  content = "gap-3 px-4 pt-6 pb-4 text-center",
   children,
 }: {
   open: boolean;
@@ -28,7 +28,7 @@ export function ConfirmDialog({
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      arrive(dialog, "grow");
+      arrive(dialog, "window");
     }
     if (!open && dialog.open) dialog.close();
   }, [open]);
@@ -37,7 +37,7 @@ export function ConfirmDialog({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`${place} rounded-2xl bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)] backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)]`}
+      className={`${place} rounded-2xl bg-paper p-0 text-ink shadow-window backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)]`}
     >
       <EdgeStrip over="window" />
       <div role="alertdialog" className={`flex flex-col ${content}`}>
@@ -72,7 +72,7 @@ export function useScrollLock() {
  */
 export function FormDialog({
   title,
-  place = "min-[880px]:mt-[70px] min-[880px]:mb-8",
+  place = "min-[880px]:mt-18 min-[880px]:mb-8",
   width = "min-[880px]:w-[560px]",
   saving = false,
   onClose,
@@ -112,18 +112,18 @@ export function FormDialog({
           e.preventDefault();
           if (!saving) onSave?.();
         }}
-        className={`${place} ${width} flex flex-col pt-(--clock) pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:max-w-[calc(100%-32px)] min-[880px]:gap-3.5 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-[26px] min-[880px]:pt-2.5 min-[880px]:pb-[26px] min-[880px]:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)]`}
+        className={`${place} ${width} flex flex-col pt-(--clock) pb-[calc(24px+env(safe-area-inset-bottom))] min-[880px]:mx-auto min-[880px]:max-w-[calc(100%-32px)] min-[880px]:gap-4 min-[880px]:rounded-2xl min-[880px]:bg-paper min-[880px]:px-6 min-[880px]:pt-3 min-[880px]:pb-6 min-[880px]:shadow-window`}
       >
-        <div className="flex items-center px-2.5 pb-1.5 min-[880px]:-mx-3.5 min-[880px]:p-0">
+        <div className="flex items-center px-3 pb-1 min-[880px]:-mx-4 min-[880px]:p-0">
           <button type="button" aria-label={t.common.close} onClick={() => ref.current?.close()} className="grid size-10 place-items-center">
             <Icon name="close" />
           </button>
-          <h2 className="flex-1 text-center text-[17px] font-bold">{title}</h2>
+          <h2 className="flex-1 text-center text-lg font-medium">{title}</h2>
           <button type="submit" aria-label={t.common.save} disabled={!onSave || saving} className="grid size-10 place-items-center disabled:opacity-50">
             <Icon name="check" />
           </button>
         </div>
-        <div className="flex flex-col gap-3.5 px-[18px] pt-1 min-[880px]:p-0">{children}</div>
+        <div className="flex flex-col gap-4 px-4 pt-1 min-[880px]:p-0">{children}</div>
       </form>
     </dialog>
   );

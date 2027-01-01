@@ -1,7 +1,7 @@
 import { SantaHat } from "@/components/noel/ornaments";
 
 /** Sizes at which the initial is not 15px. */
-const LETTER: Record<number, number> = { 22: 11, 32: 13, 52: 20, 112: 46 };
+const LETTER: Record<number, number> = { 20: 12, 32: 13, 36: 15, 48: 18, 64: 22, 112: 44 };
 
 /**
  * The picture of a person, or the first letter of their own name in a circle, also when they have a nickname. The
@@ -23,7 +23,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`relative grid flex-none place-items-center rounded-full font-bold ${
+      className={`relative grid flex-none place-items-center rounded-full font-medium ${
         partner ? "bg-accent-2 text-on-accent-2" : "bg-ink text-on-ink"
       }`}
       style={{ width: size, height: size, fontSize: LETTER[size] ?? 15 }}

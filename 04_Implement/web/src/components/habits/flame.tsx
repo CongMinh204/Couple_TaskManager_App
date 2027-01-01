@@ -149,20 +149,8 @@ function kindle(fire: Fire) {
   requestAnimationFrame(loop);
 }
 
-const FLARE = [
-  { transform: "none" },
-  { transform: "scale(0.88, 0.78)", offset: 0.18 },
-  { transform: "scale(1.18, 1.36)", offset: 0.46 },
-  { transform: "scale(0.97, 0.95)", offset: 0.74 },
-  { transform: "none" },
-];
-const LIGHT = [
-  { transform: "none" },
-  { transform: "scale(0.4, 0.25)", offset: 0.12 },
-  { transform: "scale(1.2, 1.42)", offset: 0.5 },
-  { transform: "scale(0.96, 0.94)", offset: 0.76 },
-  { transform: "none" },
-];
+/** It swells once and is itself again. */
+const FLARE = [{ transform: "none" }, { transform: "scale(1.08, 1.2)", offset: 0.4 }, { transform: "none" }];
 
 /**
  * The mark of a streak. It always burns: gently on the first day, and stronger with every day up to a month. Sparks
@@ -198,13 +186,13 @@ export function Flame({ streak, done, className }: { streak: number; done: boole
     };
   }, []);
 
-  useAppear((wait) => move(box.current, [{ transform: "scale(0.2)" }, { transform: "none" }], { duration: 760, delay: wait + 200, curve: "spring" }));
+  useAppear((wait) => move(box.current, [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { duration: 440, delay: wait + 200 }));
 
   // It flares up when the day is done, after the bar has reached today and with the number that rises.
   useChange(done, () => {
     flare.current?.stop();
     if (!done || !lit) return;
-    const jump = move(box.current, streak > 1 ? FLARE : LIGHT, { duration: 950, delay: 360, easing: "ease-in-out" });
+    const jump = move(box.current, FLARE, { duration: 800, delay: 360 });
     const embers = setTimeout(() => {
       // The page may have been left before the sparks were due.
       if (!box.current) return;

@@ -57,17 +57,17 @@ function useCalendarPlace() {
   return { ...place, go };
 }
 
-const title = "text-[30px] font-bold tracking-[-0.02em]";
-const todayButton = "inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold whitespace-nowrap";
+const title = "text-2xl font-medium";
+const todayButton = "inline-flex h-9 items-center gap-2 rounded-lg bg-track px-4 text-sm font-medium whitespace-nowrap";
 
 /** Shown until the account is known: it decides the time zone, and the device the layout. */
 export function CalendarLoading() {
   const t = useTexts();
   return (
-    <main className="px-[18px] pt-(--top) min-[880px]:px-9 min-[880px]:pt-7">
+    <main className="px-4 pt-(--top) min-[880px]:px-8 min-[880px]:pt-6">
       <div className="night-top relative">
-        <TitleSky className="-inset-x-[18px]" />
-        <h1 className={`${title} leading-[44px] min-[880px]:leading-[1.15]`}>{t.nav.calendar}</h1>
+        <TitleSky className="-inset-x-4" />
+        <h1 className={`${title} max-[879px]:leading-[44px]`}>{t.nav.calendar}</h1>
       </div>
     </main>
   );
@@ -115,9 +115,9 @@ export function CalendarScreen() {
   // A step to other days, or to the other person, brings them in from where they are. A kind of view rises.
   useChange(`${viewing.viewing} ${view} ${days[0]}`, (was) => {
     const [who, kind, start] = was.split(" ");
-    const x = who !== viewing.viewing ? (viewing.readOnly ? 34 : -34) : kind !== view ? 0 : days[0] > start ? 34 : -34;
-    const frames = [{ opacity: 0, transform: x ? `translateX(${x}px)` : "translateY(22px)" }, { opacity: 1, transform: "none" }];
-    move(screen.current?.querySelector("[data-days]"), frames, { duration: 420 });
+    const x = who !== viewing.viewing ? (viewing.readOnly ? 10 : -10) : kind !== view ? 0 : days[0] > start ? 10 : -10;
+    const frames = [{ opacity: 0, transform: x ? `translateX(${x}px)` : "translateY(10px)" }, { opacity: 1, transform: "none" }];
+    move(screen.current?.querySelector("[data-days]"), frames, { duration: 360 });
   });
   if (!session) return <CalendarLoading />;
 
@@ -138,7 +138,7 @@ export function CalendarScreen() {
   const goToday = () => go({ date: null });
 
   const failed = calendar.isError && (
-    <p role="alert" className="text-center text-[14px] text-danger">
+    <p role="alert" className="text-center text-base text-danger">
       {t.calendar.failed}
     </p>
   );
@@ -197,19 +197,19 @@ export function CalendarScreen() {
   if (view === "month" && phone) {
     const arrow = "-m-3 p-3";
     return (
-      <main ref={screen} className="flex flex-col gap-3.5 px-[18px] pt-(--top) pb-8">
+      <main ref={screen} className="flex flex-col gap-4 px-4 pt-(--top) pb-8">
         <div className="night-top relative">
-          <TitleSky className="-inset-x-[18px]" />
+          <TitleSky className="-inset-x-4" />
           <h1 className={title}>{t.nav.calendar}</h1>
         </div>
         <ViewSwitch />
-        <div className="flex items-center justify-between">
-          <PillSwitch label={t.calendar.look} value={view} from={before} options={views} onChange={(v) => go({ view: v })} item="px-2.5 py-[5px]" />
-          <div className="flex items-center gap-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-y-2">
+          <PillSwitch label={t.calendar.look} value={view} from={before} options={views} onChange={(v) => go({ view: v })} />
+          <div className="flex items-center gap-1">
             <button type="button" aria-label={t.calendar.previous.month} onClick={() => step(-1)} className={arrow}>
               <Icon name="back" />
             </button>
-            <b aria-live="polite" className="relative px-1 text-[15px] whitespace-nowrap">{t.dates.shortMonth(day)}</b>
+            <b aria-live="polite" className="relative px-1 text-base whitespace-nowrap">{t.dates.shortMonth(day)}</b>
             <button type="button" aria-label={t.calendar.next.month} onClick={() => step(1)} className={arrow}>
               <Icon name="chevron" />
             </button>
@@ -217,18 +217,18 @@ export function CalendarScreen() {
         </div>
         {month}
         {failed}
-        <div className="border-t border-hairline pt-2.5">{dayPanel}</div>
+        <div className="border-t border-hairline pt-3">{dayPanel}</div>
       </main>
     );
   }
 
   if (view === "month" && !wide) {
-    const card = "flex min-w-0 flex-[1_1_380px] flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-4";
+    const card = "flex min-w-0 flex-[1_1_380px] flex-col gap-3 rounded-xl border border-hairline bg-surface p-4";
     return (
-      <main ref={screen} className="flex w-full max-w-[1112px] flex-col gap-4 px-9 pt-7 pb-12">
-        <h1 className={`${title} leading-[1.15]`}>{t.nav.calendar}</h1>
+      <main ref={screen} className="flex w-full max-w-[1112px] flex-col gap-4 px-8 pt-6 pb-12">
+        <h1 className={title}>{t.nav.calendar}</h1>
         <ViewSwitch />
-        <div className="flex flex-wrap items-start gap-5">
+        <div className="flex flex-wrap items-start gap-4">
           <section aria-label={t.calendar.views.month} className={card}>
             <div className="flex items-center justify-between">
               <PillSwitch label={t.calendar.look} value={view} from={before} options={views.slice(0, 2)} onChange={(v) => go({ view: v })} />
@@ -237,11 +237,11 @@ export function CalendarScreen() {
                 {t.common.today}
               </button>
             </div>
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-1">
               <button type="button" aria-label={t.calendar.previous.month} onClick={() => step(-1)}>
                 <Icon name="back" />
               </button>
-              <b aria-live="polite" className="flex-1 text-center text-[16px]">{t.dates.month(day)}</b>
+              <b aria-live="polite" className="flex-1 text-center text-base">{t.dates.month(day)}</b>
               <button type="button" aria-label={t.calendar.next.month} onClick={() => step(1)}>
                 <Icon name="chevron" />
               </button>
@@ -258,21 +258,21 @@ export function CalendarScreen() {
   if (!phone) {
     const arrow = "grid size-9 place-items-center rounded-lg";
     return (
-      <main ref={screen} className={`flex min-w-0 flex-col gap-3.5 px-6 pt-6 ${view === "week" ? "pb-8" : "h-(--screen) min-h-[620px] pb-6"}`}>
+      <main ref={screen} className={`flex min-w-0 flex-col gap-4 px-8 pt-6 ${view === "week" ? "pb-8" : "h-(--screen) min-h-[620px] pb-6"}`}>
         {view === "week" && (
           <SidebarExtra>
             <MiniMonth days={days} today={today} weekStart={weekStart} onPick={(date) => go({ date })} />
           </SidebarExtra>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className={`${title} flex-1 leading-[1.15]`}>{t.nav.calendar}</h1>
+          <h1 className={`${title} flex-1`}>{t.nav.calendar}</h1>
           <ViewPill compact />
           {!readOnly && (
             <Link
               href={`/tasks/new?date=${day}`}
               scroll={false}
               data-changes="add"
-              className="relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper"
+              className="relative inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper"
             >
               <SnowCap />
               <Icon name="plus" size={16} />
@@ -291,10 +291,10 @@ export function CalendarScreen() {
           <button type="button" aria-label={t.calendar.next[view]} onClick={() => step(1)} className={arrow}>
             <Icon name="chevron" />
           </button>
-          <b aria-live="polite" className="flex-1 text-[18px] whitespace-nowrap">
+          <b aria-live="polite" className="flex-1 text-lg whitespace-nowrap">
             {view === "week" ? t.dates.range(from, to) : t.dates.month(day)}
           </b>
-          <PillSwitch label={t.calendar.look} value={view} from={before} options={views.slice(0, 2)} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <PillSwitch label={t.calendar.look} value={view} from={before} options={views.slice(0, 2)} onChange={(v) => go({ view: v })} />
         </div>
         {failed}
         {view === "week" ? (
@@ -302,9 +302,9 @@ export function CalendarScreen() {
             <div className="min-w-[760px] pt-1">{grid(summary)}</div>
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 gap-5">
+          <div className="flex min-h-0 flex-1 gap-4">
             {month}
-            <div className="w-[clamp(360px,27vw,480px)] flex-none rounded-[10px] border border-hairline bg-surface p-4">{dayPanel}</div>
+            <div className="w-[clamp(360px,27vw,480px)] flex-none rounded-xl border border-hairline bg-surface p-4">{dayPanel}</div>
           </div>
         )}
         {del.dialog}
@@ -316,16 +316,16 @@ export function CalendarScreen() {
   return (
     // The hours scroll inside the screen, between the header and the tab bar.
     <main ref={screen} className="flex h-[calc(var(--screen)-var(--tab-bar))] flex-col">
-      <div className="flex flex-col gap-2.5 px-3.5 pt-(--top) pb-2">
+      <div className="flex flex-col gap-3 px-4 pt-(--top) pb-2">
         <div className="night-top relative flex items-center">
-          <TitleSky className="-inset-x-3.5" />
-          <h1 className={`${title} flex-1 leading-[1.15]`}>{t.nav.calendar}</h1>
+          <TitleSky className="-inset-x-4" />
+          <h1 className={`${title} flex-1`}>{t.nav.calendar}</h1>
           <AccountMenu className="grid size-11 flex-none place-items-center" />
         </div>
         <ViewPill compact />
         <ViewNote />
         <div className="flex items-center justify-between">
-          <PillSwitch label={t.calendar.look} value={view} from={before} options={views} onChange={(v) => go({ view: v })} item="px-[13px] py-1.5" raised />
+          <PillSwitch label={t.calendar.look} value={view} from={before} options={views} onChange={(v) => go({ view: v })} />
           <button type="button" onClick={goToday} className={todayButton}>
             {t.common.today}
           </button>
@@ -334,19 +334,19 @@ export function CalendarScreen() {
           <button type="button" aria-label={t.calendar.previous[view]} onClick={() => step(-1)} className={arrow}>
             <Icon name="back" />
           </button>
-          <b aria-live="polite" className="flex-1 text-center text-[16px]">{t.dates.range(from, to)}</b>
+          <b aria-live="polite" className="flex-1 text-center text-base">{t.dates.range(from, to)}</b>
           <button type="button" aria-label={t.calendar.next[view]} onClick={() => step(1)} className={arrow}>
             <Icon name="chevron" />
           </button>
         </div>
       </div>
       {failed}
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1 pb-4 pl-1.5">{grid()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1 pb-4 pl-2">{grid()}</div>
 
       {summary ? (
         <section
           aria-label={t.tasks.details}
-          className="rise fixed inset-x-0 bottom-0 z-20 rounded-t-[20px] bg-popover px-[18px] pt-[22px] pb-[max(30px,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_-10px_color-mix(in_srgb,var(--shade)_45%,transparent)]"
+          className="rise fixed inset-x-0 bottom-0 z-20 rounded-t-2xl bg-popover px-4 pt-6 pb-[max(32px,env(safe-area-inset-bottom))] shadow-window"
         >
           {summary}
         </section>
@@ -357,10 +357,11 @@ export function CalendarScreen() {
             scroll={false}
             data-changes="add"
             aria-label={t.tasks.add}
-            className="fixed right-[18px] bottom-[calc(var(--tab-bar)+10px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)]"
+            data-add=""
+            className="fixed right-4 bottom-[calc(var(--tab-bar)+12px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-float"
           >
             <SnowCap />
-            <Icon name="plus" size={26} />
+            <Icon name="plus" size={24} />
           </Link>
         )
       )}

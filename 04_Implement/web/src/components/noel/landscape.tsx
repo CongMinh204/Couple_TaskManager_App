@@ -24,7 +24,7 @@ export function NightLights({ stars, moon }: { stars: Light[]; moon?: Light }) {
         <span
           key={i}
           style={{ left: fromLeft(left), top, width: 2 * r, height: 2 * r, animationDelay: `${-0.6 * i}s` }}
-          className="absolute animate-[twinkle_3.4s_ease-in-out_infinite] rounded-full bg-snow"
+          className="absolute animate-[twinkle_3.4s_ease-in-out_3] rounded-full bg-snow"
         />
       ))}
       {moon && <Moon style={{ left: fromLeft(moon[0]), top: moon[1] - 2 * moon[2], width: 4 * moon[2] }} className="-translate-x-1/2" />}

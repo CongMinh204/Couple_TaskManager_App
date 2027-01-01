@@ -8,7 +8,7 @@ import { blockColors, blockRing } from "./block-colors";
 
 /** Heights in a day: its number, and one task with the gap over it. */
 const NUMBER_PX = 36;
-const TASK_PX = 20;
+const TASK_PX = 22;
 
 /**
  * The month on wide windows. Whole weeks fill the height, each day lists its tasks in the colours of the
@@ -46,9 +46,9 @@ export function WideMonth({
     <section
       aria-label={t.calendar.views.month}
       data-days
-      className="rise flex min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-hairline bg-surface"
+      className="rise flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-hairline bg-surface"
     >
-      <div className="grid grid-cols-7 py-2 text-center text-[12px] font-semibold text-ink-muted">
+      <div className="grid grid-cols-7 py-2 text-center text-xs text-ink-muted">
         {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
           <span key={h}>{h}</span>
         ))}
@@ -70,12 +70,12 @@ export function WideMonth({
               }`}
             >
               <span
-                className={`grid size-[30px] flex-none place-items-center self-center rounded-full text-[14px] ${
+                className={`grid size-8 flex-none place-items-center self-center rounded-full text-sm ${
                   d === day
-                    ? "bg-ink font-bold text-paper"
+                    ? "bg-ink font-medium text-paper"
                     : d === today
-                      ? "font-bold shadow-[inset_0_0_0_1.5px_var(--ink)]"
-                      : "font-medium"
+                      ? "font-medium shadow-[inset_0_0_0_1px_var(--ink)]"
+                      : "font-normal"
                 }`}
               >
                 {Number(d.slice(8))}
@@ -83,14 +83,14 @@ export function WideMonth({
               {shown.map((task) => (
                 <span
                   key={task.id}
-                  className={`fade-in flex-none truncate rounded-[5px] px-1.5 text-[12px] leading-[18px] font-semibold ${task.status === "done" ? "line-through" : ""}`}
+                  className={`fade-in flex-none truncate rounded-sm px-1 text-xs leading-5 font-medium ${task.status === "done" ? "line-through" : ""}`}
                   style={{ ...blockColors(task), boxShadow: blockRing(task, false) }}
                 >
                   {task.title}
                 </span>
               ))}
               {tasks.length > shown.length && (
-                <span className="fade-in flex-none px-1.5 text-[12px] leading-[18px] font-semibold text-ink-muted">
+                <span className="fade-in flex-none px-1 text-xs leading-5 text-ink-muted">
                   {t.calendar.more(tasks.length - shown.length)}
                 </span>
               )}

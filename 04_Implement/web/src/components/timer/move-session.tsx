@@ -68,35 +68,35 @@ export function MoveSession({
           if (!picked) onPick(task);
           onClose();
         }}
-        className="flex min-h-[46px] w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left hover:bg-track aria-selected:bg-highlight aria-selected:font-semibold"
+        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-track aria-selected:bg-highlight aria-selected:font-medium"
       >
         <span className="min-w-0 flex-1 wrap-break-word">{task?.title ?? t.timer.noTask}</span>
         {task && <PriorityChip priority={task.priority} />}
-        {picked && <Icon name="check" size={18} strokeWidth={2.2} />}
+        {picked && <Icon name="check" />}
       </button>
     );
   };
   const group = (name: string, tasks: HistoryTaskDto[]) =>
     tasks.length > 0 && (
       <div role="group" aria-label={name}>
-        <div className="px-3 pt-2 pb-0.5 text-[12px] font-semibold text-ink-muted">{name}</div>
+        <div className="px-3 pt-3 pb-1 text-xs text-ink-muted">{name}</div>
         {tasks.map(option)}
       </div>
     );
 
   return (
     <Floating labelledBy={title} onClose={onClose} className={`${POPUP_PLACE} overflow-y-auto`}>
-      <div className="px-2.5 pt-5 pb-[max(26px,env(safe-area-inset-bottom))] min-[880px]:pb-5">
+      <div className="px-3 pt-5 pb-[max(24px,env(safe-area-inset-bottom))] min-[880px]:pb-5">
         <div className="px-3 pb-2">
-          <h3 id={title} className="text-[17px] font-bold">
+          <h3 id={title} className="text-lg font-medium">
             {session.task ? t.history.changeTaskTitle : t.history.addTaskTitle}
           </h3>
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-sm text-ink-muted">
             {t.timer.types[session.type]} · {clock(session.startedAt, timeZone)} – {clock(session.endsAt, timeZone)} · {t.time.minutes(session.minutes)}
           </p>
         </div>
         {loading ? (
-          <p className="px-3 py-2 text-[14px] text-ink-muted">{t.common.loading}</p>
+          <p className="px-3 py-2 text-base text-ink-muted">{t.common.loading}</p>
         ) : (
           <div role="listbox" aria-labelledby={title}>
             {option(null)}

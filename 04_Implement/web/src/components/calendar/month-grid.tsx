@@ -22,7 +22,7 @@ export function MonthGrid({
   return (
     <div data-days className="rise grid grid-cols-7" role="group" aria-label={t.dates.month(day)}>
       {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
-        <div key={h} className="pt-0.5 pb-1.5 text-center text-[12px] font-semibold text-ink-muted">
+        <div key={h} className="pb-2 text-center text-xs text-ink-muted">
           {h}
         </div>
       ))}
@@ -37,21 +37,21 @@ export function MonthGrid({
             aria-pressed={cell === day}
             aria-current={cell === today ? "date" : undefined}
             aria-label={t.calendar.dayWith(t.dates.long(cell), count)}
-            className="relative grid h-[42px] place-items-center min-[880px]:h-[52px]"
+            className="relative grid h-11 place-items-center min-[880px]:h-[clamp(52px,calc((100dvh-320px)/6),84px)]"
           >
             <span
-              className={`grid size-[34px] place-items-center rounded-full text-[14px] min-[880px]:size-[38px] ${
+              className={`grid size-9 place-items-center rounded-full ${
                 cell === day
-                  ? "bg-ink font-bold text-paper"
+                  ? "bg-ink font-medium text-paper"
                   : cell === today
-                    ? "font-bold shadow-[inset_0_0_0_1.5px_var(--ink)]"
-                    : "font-medium"
+                    ? "font-medium shadow-[inset_0_0_0_1px_var(--ink)]"
+                    : "font-normal"
               }`}
             >
               {Number(cell.slice(8))}
             </span>
             {count > 0 && (
-              <span aria-hidden="true" className="fade-in absolute bottom-px left-1/2 -ml-0.5 size-1 rounded-full bg-ink-muted min-[880px]:bottom-0.5" />
+              <span aria-hidden="true" className="fade-in absolute top-[calc(50%+18px)] left-1/2 size-1 -translate-x-1/2 rounded-full bg-ink-muted" />
             )}
           </button>
         );

@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icons";
 import { addLap, elapsedAt, startStopwatch, stopStopwatch, useStopwatch, type StopwatchState } from "@/hooks/use-stopwatch";
 import { useTexts } from "@/i18n/use-texts";
 import { lapExtremes, stopwatchText } from "@/lib/timer";
-import { TimerCard } from "./timer-card";
+import { columns, TimerCard } from "./timer-card";
 
 function Elapsed({ watch }: { watch: StopwatchState }) {
   const [now, setNow] = useState(() => Date.now());
@@ -22,7 +22,7 @@ function Elapsed({ watch }: { watch: StopwatchState }) {
   }, [running]);
   const [time, hundredths] = stopwatchText(elapsedAt(watch, now));
   return (
-    <div role="timer" className="pt-7 pb-2 text-center text-[56px] leading-none font-semibold tracking-[-0.03em] wide:py-14 wide:text-[96px]">
+    <div role="timer" className="py-8 text-center text-4xl font-medium min-[880px]:py-16 wide:text-5xl">
       <Digits>{time}</Digits>
       <span className="text-[.5em] text-ink-muted">
         <Digits>{hundredths}</Digits>
@@ -31,19 +31,23 @@ function Elapsed({ watch }: { watch: StopwatchState }) {
   );
 }
 
-const button = "flex h-[50px] min-w-[128px] items-center justify-center gap-2 rounded-[14px] font-semibold";
+const button = "flex h-11 min-w-32 items-center justify-center gap-2 rounded-lg font-medium";
 
-/** UC-23, SC-07 "Bấm giờ", with the laps under it, or beside it on wide windows. */
+/** UC-23, SC-07 "Bấm giờ", with the laps under it, or beside it on computers. */
 export function Stopwatch({ modePill }: { modePill: ReactNode }) {
   const t = useTexts();
   const watch = useStopwatch();
   const { fastest, slowest } = lapExtremes(watch.laps);
   const laps = watch.laps.length;
   return (
-    <div className="flex flex-col gap-3.5 wide:flex-1 wide:flex-row wide:gap-5">
-      <TimerCard label={t.timer.modes.stopwatch} modePill={<div className="self-center">{modePill}</div>}>
+    <div className={columns}>
+      <TimerCard
+        label={t.timer.modes.stopwatch}
+        modePill={<div className="self-center min-[880px]:self-start wide:self-center">{modePill}</div>}
+        className="min-[880px]:flex-[1_1_420px]"
+      >
         <Elapsed watch={watch} />
-        <div className="flex justify-center gap-2.5">
+        <div className="flex justify-center gap-3">
           {watch.startedAt === null ? (
             <button type="button" onClick={startStopwatch} className={`${button} bg-ink text-paper`}>
               <Icon name="play" size={16} />
@@ -66,18 +70,18 @@ export function Stopwatch({ modePill }: { modePill: ReactNode }) {
 
       <section
         aria-label={t.timer.laps}
-        className={`rise min-w-0 [--turn:1] wide:flex wide:flex-[2_1_0] wide:flex-col wide:gap-1 wide:rounded-[10px] wide:border wide:border-hairline wide:bg-surface wide:p-4 ${laps ? "" : "hidden"}`}
+        className={`rise min-w-0 [--turn:1] min-[880px]:flex min-[880px]:min-h-80 min-[880px]:flex-[1_1_340px] min-[880px]:flex-col min-[880px]:gap-1 min-[880px]:rounded-xl min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4 wide:flex-[2_1_0] ${laps ? "" : "hidden"}`}
       >
-        <div className="hidden items-center justify-between wide:flex">
-          <b className="text-[15px]">{t.timer.laps}</b>
-          <span className="text-[13px] text-ink-muted">{t.timer.lapCount(laps)}</span>
+        <div className="hidden items-center justify-between min-[880px]:flex">
+          <b className="text-base">{t.timer.laps}</b>
+          <span className="text-sm text-ink-muted">{t.timer.lapCount(laps)}</span>
         </div>
         {laps > 0 ? (
-          <div className="wide:relative wide:-mr-2 wide:min-h-60 wide:flex-1">
-            <ul className="border-b border-hairline [scrollbar-width:thin] wide:absolute wide:inset-0 wide:overflow-y-auto wide:border-b-0 wide:pr-2">
+          <div className="min-[880px]:relative min-[880px]:-mr-2 min-[880px]:min-h-60 min-[880px]:flex-1">
+            <ul className="border-b border-hairline [scrollbar-width:thin] min-[880px]:absolute min-[880px]:inset-0 min-[880px]:overflow-y-auto min-[880px]:border-b-0 min-[880px]:pr-2">
               {watch.laps
                 .map((lap, i) => (
-                  <li key={i} className="fade-in flex justify-between border-t border-hairline px-1 py-3 text-[14px]">
+                  <li key={i} className="fade-in flex justify-between border-t border-hairline py-3 text-base">
                     <span>
                       {t.timer.lapNumber(i + 1)} {i === slowest && <b className="text-danger">· {t.timer.slowest}</b>}
                       {i === fastest && <b>· {t.timer.fastest}</b>}

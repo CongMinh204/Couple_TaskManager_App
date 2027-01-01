@@ -123,8 +123,8 @@ export const en: Texts = {
       const [h, m] = [Math.floor(n / 60), n % 60];
       return h ? `${h} h${m ? ` ${m} min` : ""}` : minutes(n);
     },
-    /** "1h 5m" */
-    short: (n) => `${Math.floor(n / 60)}h ${n % 60}m`,
+    /** "1h 5m", "2h", "50m" */
+    short: (n) => [n >= 60 && `${Math.floor(n / 60)}h`, (n < 60 || n % 60 > 0) && `${n % 60}m`].filter(Boolean).join(" "),
     shortMinutes: (n) => `${n}m`,
     shortHours: (h) => `${h}h`,
     hour: "Hour",
@@ -134,9 +134,9 @@ export const en: Texts = {
 
   messages: {
     MSG01: "Couldn’t sign you in. Please try again.",
-    MSG02: { task: "Please give the task a name.", habit: "Please give the habit a name.", label: "Please give the label a name." },
-    MSG03: "The end has to be after the start.",
-    MSG04: "You need to be online to save.",
+    MSG02: { task: "Please give the task a name", habit: "Please give the habit a name", label: "Please give the label a name" },
+    MSG03: "The end has to be after the start",
+    MSG04: "You need to be online to save",
     MSG05: (time, day) => `You’re offline${time ? `. Last updated ${day ? `on ${day} ` : ""}at ${time}` : ""}`,
     MSG06: { question: "Delete repeating task", once: "Only this one", series: "The whole series" },
     MSG07: { deleted: "Deleted", undo: "Undo" },
@@ -157,34 +157,34 @@ export const en: Texts = {
     },
     MSG09: "Focus time is over",
     MSG10: "Your break is over",
-    MSG11: "Time’s up! Start a short or a long break?",
-    MSG12: "Nothing found.",
-    MSG13: { question: "Delete this habit for good?", warning: "This can’t be undone." },
+    MSG11: "Time’s up. Start a short or a long break?",
+    MSG12: "Nothing found",
+    MSG13: { question: "Delete this habit for good?", warning: "This can’t be undone" },
     MSG14: (n) => `Delete ${counted("completed task")(n)}? This can’t be undone.`,
     MSG15: (label) => `Delete the label ${label}?`,
     MSG16: "Couldn’t turn on notifications. On an iPhone, add the app to your home screen, then try again.",
-    MSG17: (file) => `The file ${file} is ready.`,
-    MSG18: "You can only look at your partner’s data.",
-    MSG19: "A session lasts from 1 to 180 minutes.",
+    MSG17: (file) => `The file ${file} is ready`,
+    MSG18: "You can only look at your partner’s data",
+    MSG19: "A session lasts from 1 to 180 minutes",
     MSG20: "No tasks yet",
-    MSG21: "You need to be online to change this.",
-    MSG22: "Invite code copied.",
-    MSG23: (name) => `You and ${name} are now a pair.`,
-    MSG24: "This code is wrong or has expired.",
-    MSG25: "One of you is already paired with someone else.",
+    MSG21: "You need to be online to change this",
+    MSG22: "Invite code copied",
+    MSG23: (name) => `You and ${name} are now a pair`,
+    MSG24: "This code is wrong or has expired",
+    MSG25: "One of you is already paired with someone else",
     MSG26: "Too many wrong codes. Try again in 15 minutes.",
     MSG27: (name) => `Unpair from ${name}? You’ll no longer see each other’s data.`,
   },
 
   reminders: {
-    turnedOn: { title: "Notifications are on", body: `${APP_NAME} will remind you on this device.` },
+    turnedOn: { title: "Notifications are on", body: `${APP_NAME} will remind you on this device` },
 
     title: "Notifications",
     device: "Get them on this device",
     words: `Upcoming tasks, habits, and when time is up. Even while ${APP_NAME} is closed.`,
-    iphone: { words: `An iPhone only gets notifications when ${APP_NAME} is opened from the home screen.`, end: "Then come back here to turn them on." },
+    iphone: { words: `An iPhone only gets notifications when ${APP_NAME} is opened from the home screen`, end: "Then come back here to turn them on" },
     phone: {
-      words: `Your phone is blocking notifications from ${APP_NAME}.`,
+      words: `Your phone is blocking notifications from ${APP_NAME}`,
       open: (
         <>
           Open the <b>Settings</b> of your phone
@@ -200,19 +200,19 @@ export const en: Texts = {
           Turn on <b>Allow Notifications</b>
         </>
       ),
-      end: "Then come back here to turn them on.",
+      end: "Then come back here to turn them on",
     },
     browser: {
-      words: `Your browser is blocking notifications from ${APP_NAME}.`,
+      words: `Your browser is blocking notifications from ${APP_NAME}`,
       open: "Press the icon to the left of the page’s address",
       allow: (
         <>
           Turn on <b>Notifications</b>
         </>
       ),
-      end: "Then come back here to turn them on.",
+      end: "Then come back here to turn them on",
     },
-    impossible: "This browser can’t show notifications.",
+    impossible: "This browser can’t show notifications",
 
     off: "Notifications are off on this device",
     turnOn: "Turn on",
@@ -229,7 +229,7 @@ export const en: Texts = {
   fields: {
     color: "Colour",
     findIn: (label) => `Search in ${label}`,
-    find: "Search…",
+    find: "Search",
     noOption: "Nothing found",
   },
 
@@ -244,7 +244,7 @@ export const en: Texts = {
     dayOf: (name) => `${of(name)} day`,
     whatNow: (name) => `What ${name} is doing`,
     noSession: (name) => `No timer from ${name} right now`,
-    sessionFailed: "Couldn’t load the running session.",
+    sessionFailed: "Couldn’t load the running session",
     sessionsDone: (n, time) => `${sessions(n)} done · ${time}`,
     firstSession: "First session today",
     noFocusToday: "No focus sessions yet today",
@@ -262,7 +262,7 @@ export const en: Texts = {
     views: { month: "Month", week: "Week", days: "3 days" },
     previous: { month: "Previous month", week: "Previous week", days: "Previous 3 days" },
     next: { month: "Next month", week: "Next week", days: "Next 3 days" },
-    failed: "Couldn’t load the calendar.",
+    failed: "Couldn’t load the calendar",
     smallMonth: "Small calendar of the month",
     byHour: "Hour by hour",
     allDay: "All day",
@@ -276,9 +276,9 @@ export const en: Texts = {
     add: "Add task",
     edit: "Edit task",
     details: "Task details",
-    failed: "Couldn’t load the tasks.",
-    gone: "This task no longer exists.",
-    notLoaded: "This task could not be loaded.",
+    failed: "Couldn’t load the tasks",
+    gone: "This task no longer exists",
+    notLoaded: "This task could not be loaded",
     toToday: "Back to Today",
     count: tasks,
     taskWord: word("task"),
@@ -351,8 +351,8 @@ export const en: Texts = {
       times: "How many times",
       timeWord: word("time"),
       editRepeating: "Edit repeating task",
-      endTooEarly: (day) => `The last day can’t be before ${day}.`,
-      wrongValue: "This isn’t a valid value.",
+      endTooEarly: (day) => `The last day can’t be before ${day}`,
+      wrongValue: "This isn’t a valid value",
       wrongValues: "Something here isn’t valid. Please check it again.",
       subtask: (n, isDone) => `Subtask ${n}${isDone ? ", done" : ""}`,
       subtaskName: "Subtask name",
@@ -363,13 +363,12 @@ export const en: Texts = {
     search: {
       title: "Search",
       field: "Search tasks",
-      hint: "Search tasks, notes, labels…",
       filter: "Filter",
       open: "Not done",
       results: "Results",
       count: counted("result"),
       searching: "Searching…",
-      failed: "The search didn’t work, try again later.",
+      failed: "The search didn’t work, try again later",
       how: "Accents don’t matter: “cafe” finds “Café”, too. Titles, notes, labels and subtasks are searched.",
       recent: "Recent searches",
       forget: (words) => `Remove “${words}” from the recent searches`,
@@ -380,8 +379,8 @@ export const en: Texts = {
     add: "Add habit",
     edit: "Edit habit",
     details: "Habit details",
-    failed: "Couldn’t load the habits.",
-    gone: "This habit no longer exists.",
+    failed: "Couldn’t load the habits",
+    gone: "This habit no longer exists",
     none: "No habits yet",
     moreOptions: "More options",
     archive: "Archive",
@@ -419,7 +418,7 @@ export const en: Texts = {
     fourWeeks: "Last 4 weeks",
     weeks: ["3 weeks ago", "2 weeks ago", "Last week", "This week"],
     month: "Calendar of the habit",
-    fillIn: "Tap a day in the past to fill it in.",
+    fillIn: "Tap a day in the past to fill it in",
 
     form: {
       name: "Habit name *",
@@ -479,7 +478,7 @@ export const en: Texts = {
     leftOf: (state, left) => `${state}, ${left} left`,
     leftOfLink: (state, left) => `${state}, ${left} left. Go to Timer`,
 
-    over: "Time’s up!",
+    over: "Time’s up",
     later: "Later",
     next: {
       short_break: { said: "You’ve finished a focus session. Start a short break?", action: "Start short break" },
@@ -511,7 +510,7 @@ export const en: Texts = {
 
   history: {
     title: "Focus history",
-    failed: "Couldn’t load the history.",
+    failed: "Couldn’t load the history",
     by: "Show by",
     periods: { day: "Day", week: "Week", month: "Month" },
     current: { day: "Today", week: "This week", month: "This month" },
@@ -537,7 +536,7 @@ export const en: Texts = {
   },
 
   stats: {
-    failed: "Couldn’t load the stats.",
+    failed: "Couldn’t load the stats",
     compare: "Both",
     compareWith: "side by side",
     compareBoth: "Compare the two of you",
@@ -586,9 +585,9 @@ export const en: Texts = {
     late: (n) => `${days(n)} late`,
     doneAt: (time) => <>done at {time}</>,
     inProgress: "In progress",
-    listFailed: "Couldn’t load the list.",
-    noTasksLeft: "No tasks left.",
-    noSessionsLeft: "No sessions left.",
+    listFailed: "Couldn’t load the list",
+    noTasksLeft: "No tasks left",
+    noSessionsLeft: "No sessions left",
 
     streaks: "Streaks",
     streaksOf: (name) => `Streaks: ${name}`,
@@ -744,9 +743,9 @@ export const en: Texts = {
       deleteDoneButton: (n) => `Delete ${tasks(n)}`,
 
       labelName: "Label name",
-      labelTaken: "You already have a label with this name.",
+      labelTaken: "You already have a label with this name",
       deleteLabel: "Delete label",
-      deleteLabelWords: "The tasks with this label will no longer have one.",
+      deleteLabelWords: "The tasks with this label will no longer have one",
 
       nicknameOf: (name) => `Nickname for ${name}`,
       nicknameWords: (name) => `Only you see it, instead of ${name} all over the app`,
@@ -785,7 +784,7 @@ export const en: Texts = {
   problem: {
     screen: { title: ["Sorry,", "this screen broke"], more: ["The fault has been reported, so it can be fixed.", "Everything you saved is still there."] },
     data: { title: ["Couldn’t get the data"], more: ["Our server is having trouble. It isn’t your device.", "Nothing you saved is lost."] },
-    address: { title: ["There is no such page"], more: ["The address may be mistyped, or the page has moved."] },
+    address: { title: ["There is no such page"], more: ["The address may be mistyped, or the page has moved"] },
     retry: "Try again",
     toStart: "To the start page",
   },
@@ -793,7 +792,7 @@ export const en: Texts = {
   landing: {
     logo: `${APP_NAME} logo`,
     signIn: "Sign in with Google",
-    firstTime: "Signing in for the first time creates your account.",
+    firstTime: "Signing in for the first time creates your account",
 
     hero: {
       title: ["Your to-dos,", "side by side"],
@@ -806,7 +805,7 @@ export const en: Texts = {
       dots: "three dots side by side",
       dotsUpright: "three dots one above the other",
       title: "Add it to your home screen",
-      words: "Opens like an app, no address to\u00a0type.",
+      words: "Opens like an app, no address to\u00a0type",
       install: `Install ${SHORT_NAME}`,
       iphone: {
         share: (dots) => (
@@ -844,7 +843,7 @@ export const en: Texts = {
       },
       outside: {
         title: (browser) => `Open it in ${browser} to sign in`,
-        words: "Google doesn’t allow signing in inside apps like Zalo or Messenger.",
+        words: "Google doesn’t allow signing in inside apps like Zalo or Messenger",
         menu: (dots, dotsUpright) => (
           <>
             Tap {dots} or {dotsUpright} in the corner
@@ -858,7 +857,7 @@ export const en: Texts = {
         openOr: (browser) => `Or: Open in ${browser}`,
         copyHint: (browser) => `Can’t find it? Copy the address and paste it into ${browser}.`,
         copy: "Copy",
-        copied: "Address copied.",
+        copied: "Address copied",
         copyFailed: (address) => <>Couldn’t copy it. Press and hold the address to copy it: {address}</>,
       },
     },
@@ -874,7 +873,7 @@ export const en: Texts = {
     focus: {
       title: "Know when to text",
       words: "Xiao Baoo starts a timer to write a report, and your phone shows the clock and what Xiao Baoo is working on. Text once it’s over.",
-      music: "There is music without words while you focus, and a soft bell when the time is up.",
+      music: "There is music without words while you focus, and a soft bell when the time is up",
     },
     streaks: {
       title: "Keep the fire going",
@@ -883,16 +882,16 @@ export const en: Texts = {
     },
     week: {
       title: "Who did more this week?",
-      words: "Turn on “Both” to see what you each finished every day, side by side.",
+      words: "Turn on “Both” to see what you each finished every day, side by side",
     },
     end: {
       title: "Two people, one code",
       you: "You",
       partner: "Your partner",
       steps: [
-        { title: "Sign in with Google", words: "The first time creates your account." },
-        { title: "Send the code to your partner", words: "It has 6 characters and works for 24 hours." },
-        { title: "Your partner enters it", words: "You are a pair, and see each other’s day." },
+        { title: "Sign in with Google", words: "The first time creates your account" },
+        { title: "Send the code to your partner", words: "It has 6 characters and works for 24 hours" },
+        { title: "Your partner enters it", words: "You are a pair, and see each other’s day" },
       ],
     },
 

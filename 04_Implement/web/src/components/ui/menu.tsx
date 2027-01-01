@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
-import { move as play } from "@/lib/motion";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Popover } from "./popover";
 
 /** The commands of a ⋯ button: `menuitem` elements that the arrow keys move between. */
@@ -9,7 +8,7 @@ export function Menu({
   field,
   label,
   width = "w-[184px]",
-  look = "rounded-xl p-1.5",
+  look = "rounded-xl p-1",
   move,
   onClose,
   children,
@@ -25,13 +24,6 @@ export function Menu({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.focus(), []);
-  // The rows follow the card, one after the other.
-  useLayoutEffect(() => {
-    [...(ref.current?.children ?? [])].forEach((row, i) => {
-      play(row, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: i * 18 });
-      play(row, [{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 260, delay: i * 18 });
-    });
-  }, []);
 
   return (
     <Popover field={field} look={look} move={move} onClose={onClose}>

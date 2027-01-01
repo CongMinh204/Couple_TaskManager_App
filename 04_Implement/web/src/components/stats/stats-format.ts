@@ -108,7 +108,7 @@ export function barName(t: Texts, bar: DayRange, unit: BarUnit, today: string, l
 
 export interface AxisLabel {
   text: string;
-  /** Windows without the room for it: all but the large ones, or those where the two charts are the narrowest. */
+  /** Charts without the room for it: all but the wide ones (475px), or only the narrowest (320px). */
   hidden?: "narrow" | "narrowest";
 }
 
@@ -116,7 +116,7 @@ export interface AxisLabel {
 const EVERY = 5;
 /** Bars of a day that all have their number. */
 const NUMBERED = 14;
-/** Pixels for one date, and those a chart has beside the labels: in usual windows, and in large ones. */
+/** Pixels for one date, and those of a narrow chart and of a wide one. */
 const DATE = 35;
 const [NARROW, LARGE] = [250, 475];
 

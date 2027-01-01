@@ -90,7 +90,7 @@ function LabelForm({ label, onClose }: { label?: LabelDto; onClose: () => void }
           setError(undefined);
         }}
       />
-      <div className="mt-3.5">
+      <div className="mt-4">
         <ColorPicker value={color} onChange={setColor} />
       </div>
       <ErrorLine>{error}</ErrorLine>

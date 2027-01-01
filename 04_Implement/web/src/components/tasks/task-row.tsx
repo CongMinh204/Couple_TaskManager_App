@@ -64,7 +64,7 @@ export function TaskRow({
       onDelete={readOnly ? undefined : onDelete}
       onKeyDown={onKeyDown}
       className="first:border-t-0"
-      content={`items-start gap-2.5 py-2.5 ${selected ? "rounded-md bg-highlight px-2" : "px-1 data-open:bg-paper"}`}
+      content={`items-start gap-3 py-3 ${selected ? "rounded-md bg-highlight px-2" : "px-1 data-open:bg-paper"}`}
     >
       {!readOnly && (
         <span className="mt-px">
@@ -79,10 +79,10 @@ export function TaskRow({
         id={task.id}
         onClick={onOpen}
         aria-current={selected || undefined}
-        className="flex min-w-0 flex-1 gap-2.5 rounded outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="flex min-w-0 flex-1 gap-3 rounded outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
-        <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
-          <span className={`leading-[1.35] font-medium ${done ? "text-ink-muted line-through" : ""} ${corner ? (timer.running ? "pr-30" : "pr-20") : ""}`}>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className={` font-medium ${done ? "text-ink-muted line-through" : ""} ${corner ? (timer.running ? "pr-30" : "pr-20") : ""}`}>
             {keyword
               ? highlight(task.title, keyword).map((p, i) =>
                   p.match ? (
@@ -96,27 +96,27 @@ export function TaskRow({
               : task.title}
             {task.isPrivate && (
               <span className="ml-1 inline-flex align-[-2px] text-ink-muted" role="img" aria-label={t.tasks.private}>
-                <Icon name="lock" size={14} />
+                <Icon name="lock" size={16} />
               </span>
             )}
           </span>
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
             <PriorityChip priority={task.priority} />
             {task.dueDate !== today && (
-              <span className={overdue ? "font-semibold text-danger" : ""}>{t.tasks.due(t.dates.short(task.dueDate))}</span>
+              <span className={overdue ? "font-medium text-danger" : ""}>{t.tasks.due(t.dates.short(task.dueDate))}</span>
             )}
-            <span className="inline-flex items-center gap-[3px]">
+            <span className="inline-flex items-center gap-1">
               {task.seriesId && (
                 <span role="img" aria-label={t.tasks.repeat}>
-                  <Icon name="repeat" size={13} />
+                  <Icon name="repeat" size={16} />
                 </span>
               )}
               {timeRange(t, task, viewerTimeZone)}
             </span>
             {task.label && <LabelTag label={task.label} />}
             {task.subtasks.length > 0 && (
-              <span className="inline-flex items-center gap-[3px]">
-                <Icon name="checklist" size={13} />
+              <span className="inline-flex items-center gap-1">
+                <Icon name="checklist" size={16} />
                 {subDone}/{task.subtasks.length}
               </span>
             )}
@@ -126,7 +126,7 @@ export function TaskRow({
         {timer.running && !corner && <TimeLeftPill running={timer.running} />}
       </TaskLink>
       {/* The one that is always there stays at the edge. A press on the time goes to the link behind it. */}
-      <span className={corner ? "pointer-events-none absolute top-2.5 right-1 flex flex-row-reverse *:pointer-events-auto" : "contents"}>
+      <span className={corner ? "pointer-events-none absolute top-2 right-1 flex flex-row-reverse *:pointer-events-auto" : "contents"}>
         {corner && timer.running && (
           <span className="pointer-events-none!">
             <TimeLeftPill running={timer.running} />
@@ -136,9 +136,9 @@ export function TaskRow({
           <Link
             href={`/timer?task=${task.id}`}
             aria-label={t.tasks.timerFor(task.title)}
-            className={`-my-1.5 grid size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track ${timer.isPending ? "invisible" : ""}`}
+            className={`-my-2 grid size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track ${timer.isPending ? "invisible" : ""}`}
           >
-            <Icon name="clock" size={18} />
+            <Icon name="clock" />
           </Link>
         )}
         {!readOnly && (
@@ -147,9 +147,9 @@ export function TaskRow({
             onClick={onDelete}
             data-changes=""
             aria-label={t.tasks.deleteOf(task.title)}
-            className="-my-1.5 hidden size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track hover:text-danger min-[880px]:group-focus-within:grid min-[880px]:group-hover:grid"
+            className="-my-2 hidden size-9 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track hover:text-danger min-[880px]:group-focus-within:grid min-[880px]:group-hover:grid"
           >
-            <Icon name="trash" size={18} />
+            <Icon name="trash" />
           </button>
         )}
       </span>

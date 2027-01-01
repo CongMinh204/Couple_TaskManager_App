@@ -12,7 +12,7 @@ import { Parts, Swatch, swatchStyle } from "./label-look";
 import { PersonName } from "./person-name";
 import { barName, measureTexts, shareName, wholeText } from "./stats-format";
 
-const heading = "text-[12px] font-semibold whitespace-nowrap text-ink-muted";
+const heading = "text-xs whitespace-nowrap text-ink-muted";
 
 /** Up to so many labels have a bar of their own on computers. */
 const MOST_BARS = 5;
@@ -49,9 +49,9 @@ function Row({ share, onOpen, onLight, className, children }: Omit<RowProps, "me
   );
 }
 
-const Go = ({ share, size, className }: { share: LabelShare; size: number; className: string }) => (
+const Go = ({ share, className }: { share: LabelShare; className: string }) => (
   <span className={`flex-none text-ink-muted ${className}`}>
-    {share.part.key !== PRIVATE && <Icon name="chevron" size={size} strokeWidth={2} />}
+    {share.part.key !== PRIVATE && <Icon name="chevron" size={16} />}
   </span>
 );
 
@@ -62,23 +62,23 @@ function BarRow({ share, measure, ...row }: RowProps) {
     <Row
       share={share}
       {...row}
-      className="grid min-h-10 w-full grid-cols-[97px_minmax(0,1fr)_auto_34px_10px] items-center gap-2 text-[13px] min-[880px]:flex min-[880px]:min-h-0 min-[880px]:flex-col min-[880px]:items-stretch min-[880px]:gap-0.5 min-[880px]:py-[3px] min-[880px]:leading-[18px] min-[1600px]:gap-1 min-[1600px]:py-[5px]"
+      className="grid min-h-10 w-full grid-cols-[96px_minmax(0,1fr)_auto_36px_16px] items-center gap-2 text-sm min-[880px]:min-h-8 @min-[560px]:flex @min-[560px]:min-h-0 @min-[560px]:flex-col @min-[560px]:items-stretch @min-[560px]:gap-1 @min-[560px]:py-1"
     >
-      <span className="contents min-[880px]:flex min-[880px]:items-center min-[880px]:gap-[5px]">
+      <span className="contents @min-[560px]:flex @min-[560px]:items-center @min-[560px]:gap-2">
         <span title={shareName(t, share)} className="truncate">
           {shareName(t, share)}
         </span>
-        <b className="order-3 text-right min-[880px]:order-none min-[880px]:ml-auto">{share.percent}%</b>
-        <Go share={share} size={14} className="order-4 -mr-1 w-3.5 min-[880px]:order-none" />
+        <b className="order-3 text-right @min-[560px]:order-none @min-[560px]:ml-auto">{share.percent}%</b>
+        <Go share={share} className="order-4 -mr-1.5 w-4 @min-[560px]:order-none" />
       </span>
-      <span className="contents min-[880px]:flex min-[880px]:items-center min-[880px]:gap-2 min-[880px]:leading-[14px]">
-        <span aria-hidden="true" className="order-1 h-3 min-w-0 flex-1 rounded-[4px] bg-track min-[880px]:h-2.5 min-[1600px]:h-3">
+      <span className="contents @min-[560px]:flex @min-[560px]:items-center @min-[560px]:gap-2">
+        <span aria-hidden="true" className="order-1 h-3 min-w-0 flex-1 rounded-sm bg-track">
           <span
-            className="block h-full min-w-3 rounded-[4px] transition-[width] duration-300 ease-[var(--ease)] min-[880px]:min-w-2.5 min-[1600px]:min-w-3"
+            className="block h-full min-w-3 rounded-sm"
             style={{ width: `${share.percent}%`, ...swatchStyle(share.part) }}
           />
         </span>
-        <span className="order-2 min-w-[46px] flex-none text-right text-[12px] whitespace-nowrap text-ink-muted min-[880px]:min-w-0 min-[1600px]:min-w-[46px]">
+        <span className="order-2 min-w-12 flex-none text-right text-xs whitespace-nowrap text-ink-muted">
           {measureTexts(t, measure).say(share.amount)}
         </span>
       </span>
@@ -90,21 +90,21 @@ function BarRow({ share, measure, ...row }: RowProps) {
 function ShortRow({ share, measure, className, ...row }: RowProps & { className: string }) {
   const t = useTexts();
   return (
-    <Row share={share} {...row} className={`flex w-full items-center gap-[5px] text-[13px] leading-[17px] min-[1600px]:gap-1.5 ${className}`}>
+    <Row share={share} {...row} className={`flex w-full items-center gap-1.5 text-sm ${className}`}>
       <Swatch part={share.part} />
       <span title={shareName(t, share)} className="min-w-0 flex-1 truncate">
         {shareName(t, share)}
       </span>
-      <span className="hidden flex-none text-[12px] text-ink-muted min-[1600px]:inline">{measureTexts(t, measure).say(share.amount)}</span>
-      <b className="min-[1600px]:min-w-8 min-[1600px]:text-right">{share.percent}%</b>
-      <Go share={share} size={12} className="-mr-1 -ml-0.5 w-3 min-[1600px]:w-3.5" />
+      <span className="hidden flex-none text-xs text-ink-muted @min-[760px]:inline">{measureTexts(t, measure).say(share.amount)}</span>
+      <b className="text-right @min-[760px]:min-w-8">{share.percent}%</b>
+      <Go share={share} className="-mr-1.5 -ml-1 w-4" />
     </Row>
   );
 }
 
 /** All labels as one line, in the colours of the columns. */
 const Joined = ({ shares }: { shares: LabelShare[] }) => (
-  <span aria-hidden="true" className="relative flex h-2.5 overflow-hidden rounded-[4px] bg-track min-[1600px]:h-3">
+  <span aria-hidden="true" className="relative flex h-3 overflow-hidden rounded-sm bg-track">
     {shares.length > 0 && <Parts shares={shares} way="right" />}
   </span>
 );
@@ -114,15 +114,15 @@ function PressedHeading({ children, more, onBack }: { children: string; more?: R
   const t = useTexts();
   return (
     <div className="flex items-start gap-2">
-      <span className="flex min-w-0 flex-1 flex-col leading-[18px]">
-        <h2 className="text-[14px] font-bold whitespace-nowrap">{children}</h2>
-        {more && <span className="text-[12px] whitespace-nowrap text-ink-muted">{more}</span>}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <h2 className="text-base font-medium whitespace-nowrap">{children}</h2>
+        {more && <span className="text-xs whitespace-nowrap text-ink-muted">{more}</span>}
       </span>
       <button
         type="button"
         aria-label={t.stats.unpress}
         onClick={onBack}
-        className="-my-[5px] -mr-1.5 grid size-7 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track"
+        className="-my-1 -mr-1 grid size-7 flex-none place-items-center rounded-lg text-ink-muted hover:bg-track"
       >
         <Icon name="close" size={16} />
       </button>
@@ -130,22 +130,22 @@ function PressedHeading({ children, more, onBack }: { children: string; more?: R
   );
 }
 
-/** Large windows have room for one more number under the labels. */
+/** Beside the chart there is room for one more number under the labels. */
 function Foot({ title, children, value }: { title: string; children: string; value: string }) {
   return (
-    <div className="mt-auto hidden flex-col gap-[3px] border-t border-hairline pt-3 min-[1600px]:[@media(min-height:860px)]:flex">
+    <div className="mt-auto hidden flex-col gap-1 border-t border-hairline pt-3 @min-[560px]:flex">
       <span className={heading}>{title}</span>
-      <span className="flex items-baseline justify-between gap-2 text-[13px] whitespace-nowrap text-ink-muted">
+      <span className="flex items-baseline justify-between gap-2 text-sm whitespace-nowrap text-ink-muted">
         {children}
-        <b className="text-[15px] text-ink">{value}</b>
+        <b className="text-base text-ink">{value}</b>
       </span>
     </div>
   );
 }
 
 /**
- * SC-12 field 7: what the tasks or the time went to, in the whole span or in the pressed column. Under the chart on
- * phones, beside it on computers. A label opens its tasks.
+ * SC-12 field 7: what the tasks or the time went to, in the whole span or in the pressed column. Under the chart in
+ * a narrow card, beside it in a wide one. A label opens its tasks.
  */
 export function LabelPanel({
   people,
@@ -176,26 +176,26 @@ export function LabelPanel({
   const all = (
     <div className="flex items-baseline justify-between gap-2">
       <h2 className={heading}>{t.stats.byLabel}</h2>
-      <span className="text-[12px] whitespace-nowrap text-ink-muted">{wholeText(t, span)}</span>
+      <span className="text-xs whitespace-nowrap text-ink-muted">{wholeText(t, span)}</span>
     </div>
   );
   const place =
-    "flex flex-col border-t border-hairline pt-2.5 min-[880px]:w-[220px] min-[880px]:flex-none min-[880px]:border-t-0 min-[880px]:border-l min-[880px]:pt-0 min-[880px]:pl-3.5 min-[1600px]:w-[252px] min-[1600px]:pl-[22px]";
+    "flex flex-col gap-2 border-t border-hairline pt-3 @min-[560px]:w-48 @min-[560px]:flex-none @min-[560px]:border-t-0 @min-[560px]:border-l @min-[560px]:pt-0 @min-[560px]:pl-4 @min-[760px]:w-64 @min-[760px]:pl-6";
 
   if (people.length > 1) {
     return (
-      <div className={`${place} gap-2 min-[880px]:gap-1 min-[1240px]:w-[168px] min-[1600px]:gap-2.5`}>
+      <div className={place}>
         {name ? <PressedHeading onBack={onBack}>{name}</PressedHeading> : all}
-        <div className="flex gap-4 min-[880px]:flex-col min-[880px]:gap-1.5 min-[1600px]:gap-3.5">
+        <div className="flex flex-col gap-4 @min-[354px]:flex-row @min-[354px]:gap-3 @min-[560px]:flex-col @min-[560px]:gap-4">
           {people.map((person) => {
             const amount = (barOf(person) ?? person.stats)[measure];
             const shares = sharesOf(person);
             return (
-              <div key={person.who} className="flex min-w-0 flex-[1_1_0] flex-col min-[880px]:flex-none">
-                <div className="flex flex-col gap-[5px] pb-1 min-[880px]:gap-1 min-[880px]:pb-0.5 min-[1600px]:gap-[5px] min-[1600px]:pb-[3px]">
-                  <span className="flex items-center gap-1.5 text-[13px] leading-[17px]">
-                    <PersonName person={person} className="gap-1.5 font-semibold" />
-                    <span className="ml-auto text-[12px] whitespace-nowrap text-ink-muted">{amount ? say(amount) : t.stats.nothing}</span>
+              <div key={person.who} className="flex min-w-0 flex-col @min-[354px]:flex-[1_1_0] @min-[560px]:flex-none">
+                <div className="flex flex-col gap-1 pb-1">
+                  <span className="flex items-center gap-2 text-sm">
+                    <PersonName person={person} className="gap-2 font-medium" />
+                    <span className="ml-auto text-xs whitespace-nowrap text-ink-muted">{amount ? say(amount) : t.stats.nothing}</span>
                   </span>
                   <Joined shares={shares} />
                 </div>
@@ -206,7 +206,7 @@ export function LabelPanel({
                     measure={measure}
                     onOpen={(opened) => onOpen(person, opened)}
                     onLight={onLight}
-                    className="min-h-9 min-[880px]:h-[17px] min-[880px]:min-h-0 min-[1600px]:h-6"
+                    className="min-h-9 min-[880px]:min-h-6"
                   />
                 ))}
               </div>
@@ -224,15 +224,15 @@ export function LabelPanel({
   // The latest of equal days.
   const best = stats.bars.reduce((a, b) => (b[measure] >= a[measure] ? b : a));
   return (
-    <div className={`${place} gap-1 min-[880px]:gap-1.5 min-[1600px]:gap-2 ${short ? "min-[1240px]:w-[168px]" : "min-[1240px]:w-[158px]"}`}>
+    <div className={place}>
       {bar ? (
         <PressedHeading
           onBack={onBack}
           more={
             <>
               {say(bar[measure])}
-              {/* Large windows say this under the labels. */}
-              <span className="min-[1600px]:[@media(min-height:860px)]:hidden">
+              {/* Beside the chart this is said under the labels. */}
+              <span className="@min-[560px]:hidden">
                 {" · "}
                 {measure === "completed" ? t.stats.onTimeCount(bar.onTime) : t.timer.sessions(bar.sessions)}
               </span>
@@ -245,16 +245,16 @@ export function LabelPanel({
         all
       )}
       {short ? (
-        <div className="flex flex-col gap-0.5 min-[1600px]:gap-1">
+        <div className="flex flex-col gap-1">
           <Joined shares={shares} />
-          <div className="pt-[3px]">
+          <div className="pt-1">
             {shares.map((share) => (
-              <ShortRow key={share.part.key} share={share} {...row} className="h-[22px] min-[1600px]:h-[27px]" />
+              <ShortRow key={share.part.key} share={share} {...row} className="h-6" />
             ))}
           </div>
         </div>
       ) : (
-        <div className="flex flex-col min-[880px]:gap-0.5 min-[1600px]:gap-1">
+        <div className="flex flex-col">
           {shares.map((share) => (
             <BarRow key={share.part.key} share={share} {...row} />
           ))}

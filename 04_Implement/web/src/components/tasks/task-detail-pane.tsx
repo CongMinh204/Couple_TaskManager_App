@@ -9,7 +9,7 @@ import { DetailRow, DetailRows, Subtasks, TaskNotes } from "./task-details";
 import { focusLabel, timeRange } from "./task-format";
 import { StartButton } from "./task-timer";
 
-const action = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold";
+const action = "inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium";
 
 /**
  * Task Details beside the list on wide screens (mockup "Hôm nay (web)"): the same information and
@@ -32,20 +32,20 @@ export function TaskDetailPane({
   return (
     <aside
       aria-label={t.tasks.details}
-      className="sticky top-(--banner) flex h-(--screen) w-[360px] flex-none flex-col gap-3.5 overflow-y-auto border-l border-hairline bg-surface px-6 pt-7 pb-10 *:fade-in wide:w-[clamp(360px,27vw,480px)]"
+      className="sticky top-(--banner) flex h-(--screen) w-[360px] flex-none flex-col gap-4 overflow-y-auto border-l border-hairline bg-surface px-6 pt-6 pb-10 *:fade-in wide:w-[clamp(360px,27vw,480px)]"
     >
-      <div className="text-[13px] text-ink-muted">{t.tasks.details}</div>
+      <div className="text-sm text-ink-muted">{t.tasks.details}</div>
       <div className="flex items-start gap-3">
-        <span className="mt-1.5">
+        <span className="mt-1">
           <CheckBox checked={done} label={done ? t.tasks.uncheck : t.tasks.check} onChange={onToggle} />
         </span>
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1">
           <h2
-            className={`text-2xl leading-[1.2] font-bold tracking-[-0.02em] break-words ${done ? "text-ink-muted line-through" : ""}`}
+            className={`text-xl font-medium break-words ${done ? "text-ink-muted line-through" : ""}`}
           >
             {task.title}
           </h2>
-          <div className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+          <div className="flex items-center gap-2 text-sm text-ink-muted">
             <Icon name="calendar" size={16} />
             {t.dates.long(task.dueDate)} · {timeRange(t, task, viewerTimeZone)}
           </div>

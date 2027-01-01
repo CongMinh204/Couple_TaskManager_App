@@ -56,17 +56,17 @@ const toRequest = ({ target, unit, reminder, ...f }: FormState) => ({
   reminderTime: reminder || null,
 });
 
-const caption = "text-[13px] font-semibold text-ink-muted";
-const errorCls = "text-[13px] font-medium text-danger";
-const fieldCls = "min-w-0 rounded-lg border border-outline bg-surface px-3 py-2.5 text-left outline-none focus:border-ink";
+const caption = "text-sm text-ink-muted";
+const errorCls = "text-sm font-medium text-danger";
+const fieldCls = "h-11 min-w-0 rounded-lg border border-outline bg-surface px-3 text-left outline-none focus:border-ink";
 const focusRing = "has-focus-visible:outline-2 has-focus-visible:outline-ink";
 /** A choice that is filled with ink while it is picked. */
-const choice = `relative grid cursor-pointer place-items-center rounded-[10px] border border-outline bg-surface has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-offset-2 ${focusRing}`;
+const choice = `relative grid cursor-pointer place-items-center rounded-lg border border-outline bg-surface has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-offset-2 ${focusRing}`;
 
 function Section({ title, role, className, children }: { title: string; role: string; className: string; children: ReactNode }) {
   return (
     <div role={role} aria-label={title}>
-      <div className={`mb-1.5 ${caption}`}>{title}</div>
+      <div className={`mb-2 ${caption}`}>{title}</div>
       <div className={className}>{children}</div>
     </div>
   );
@@ -75,7 +75,7 @@ function Section({ title, role, className, children }: { title: string; role: st
 /** A caption over its field. A picker is no `label`: presses in its card would reach the field. */
 function Field({ caption: text, as: Tag = "label", children }: { caption: string; as?: "label" | "div"; children: ReactNode }) {
   return (
-    <Tag className="flex min-w-0 flex-col gap-1.5">
+    <Tag className="flex min-w-0 flex-col gap-1">
       <span className={caption}>{text}</span>
       {children}
     </Tag>
@@ -120,7 +120,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
         </p>
       )}
 
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-3">
         <HabitPicture icon={f.icon} color={f.color} className="size-14" />
         <div className="min-w-0 flex-1">
           <label className="flex flex-col gap-1">
@@ -133,7 +133,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
               onChange={(e) => set("name", e.target.value)}
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? "name-error" : undefined}
-              className="min-w-0 border-b border-outline bg-transparent py-1 text-[20px] font-semibold outline-none focus:border-ink aria-invalid:border-danger"
+              className="min-w-0 border-b border-outline bg-transparent py-1 text-lg font-medium outline-none focus:border-ink aria-invalid:border-danger"
             />
           </label>
           {errors.name && (
@@ -144,7 +144,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
         </div>
       </div>
 
-      <Section title={t.habits.form.icon} role="radiogroup" className="grid grid-cols-6 gap-2">
+      <Section title={t.habits.form.icon} role="radiogroup" className="grid grid-cols-7 gap-2">
         {HABIT_ICONS.map((icon) => (
           <label key={icon} className={`aspect-square ${choice}`}>
             <input
@@ -162,12 +162,12 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
 
       <ColorPicker value={f.color} onChange={(color) => set("color", color)} />
 
-      <Section title={t.habits.form.weekdays} role="group" className="grid grid-cols-7 gap-1.5">
+      <Section title={t.habits.form.weekdays} role="group" className="grid grid-cols-7 gap-2">
         {weekdayHeaders(weekStart, t.dates.weekdays).map((label, i) => {
           const day = ((weekStart - 1 + i) % 7) + 1;
           const others = f.weekdays.filter((d) => d !== day);
           return (
-            <label key={day} className={`h-10 text-[13px] font-semibold ${choice}`}>
+            <label key={day} className={`h-10 text-sm font-medium ${choice}`}>
               <input
                 type="checkbox"
                 checked={others.length < f.weekdays.length}
@@ -181,7 +181,7 @@ function HabitForm({ habit, today, onClose }: { habit?: HabitDto; today: string;
         })}
       </Section>
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field caption={t.habits.form.target}>
           <input
             inputMode="numeric"

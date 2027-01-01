@@ -27,13 +27,13 @@ function DatePicker({
     <>
       <div className="flex items-center">
         <button type="button" aria-label={t.dates.previousMonth} onClick={() => goBy(-1)} className={arrow}>
-          <Icon name="back" size={18} />
+          <Icon name="back" />
         </button>
         <b aria-live="polite" className="flex-1 text-center">
           {t.dates.month(cursor)}
         </b>
         <button type="button" aria-label={t.dates.nextMonth} onClick={() => goBy(1)} className={arrow}>
-          <Icon name="chevron" size={18} />
+          <Icon name="chevron" />
         </button>
       </div>
       <div
@@ -44,7 +44,7 @@ function DatePicker({
         className="grid grid-cols-[repeat(7,40px)] text-center min-[880px]:grid-cols-[repeat(7,36px)]"
       >
         {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
-          <span key={h} className="py-1.5 text-[12px] font-semibold text-ink-muted">
+          <span key={h} className="py-2 text-xs text-ink-muted">
             {h}
           </span>
         ))}
@@ -58,10 +58,10 @@ function DatePicker({
             aria-pressed={d === value}
             aria-current={d === today ? "date" : undefined}
             onClick={() => onPick(d)}
-            className={`h-10 rounded-full min-[880px]:h-9 ${
+            className={`h-10 rounded-lg min-[880px]:h-9 ${
               d === value
-                ? "bg-ink font-bold text-paper"
-                : `hover:bg-track ${d === today ? "font-bold shadow-[inset_0_0_0_1.5px_var(--ink)]" : "font-medium"}`
+                ? "bg-ink font-medium text-paper"
+                : `hover:bg-track ${d === today ? "font-medium shadow-[inset_0_0_0_1px_var(--ink)]" : "font-normal"}`
             } ${d.slice(0, 7) === cursor.slice(0, 7) ? "" : "opacity-55"}`}
           >
             {Number(d.slice(8))}
@@ -71,7 +71,7 @@ function DatePicker({
       <button
         type="button"
         onClick={() => onPick(today)}
-        className="mt-2 h-10 w-full rounded-lg bg-track text-[13px] font-semibold min-[880px]:h-9"
+        className="mt-2 h-10 w-full rounded-lg bg-track text-sm font-medium min-[880px]:h-9"
       >
         {t.common.today}
       </button>

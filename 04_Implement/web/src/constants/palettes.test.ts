@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blockColors } from "@/components/calendar/block-colors";
 import type { TaskDto } from "@/server/dtos/task";
+import { LABEL_COLORS } from "@/shared/label-schema";
 import { DEFAULT_PALETTE, isChristmas, PALETTES, SHOWN_PALETTES, shownPalette, type Palette } from "./palettes";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -72,14 +73,23 @@ describe.each(SHOWN_PALETTES)("palette %s, which can be chosen", (palette) => {
     ["ink", "highlight"],
     ["ink-muted", "highlight"],
     ["ink-muted", "track"],
+    ["ink-faint", "paper"],
+    ["ink-faint", "surface"],
   ])("%s can be read on %s", (words, ground) => {
     expect(contrast(color(words), color(ground))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(["accent", "accent-2", "ink", "muted", null])("has readable tasks of label %s in the calendar", (label) => {
+  it.each([...LABEL_COLORS, null])("has readable tasks of label %s in the calendar", (label) => {
     for (const status of ["todo", "done"]) {
       const block = blockColors({ status, label: label && { color: label } } as TaskDto);
       expect(contrast(color(block.color), color(block.background))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("gives each label its own colour in the calendar", () => {
+    for (const status of ["todo", "done"]) {
+      const fills = LABEL_COLORS.map((label) => hex(color(blockColors({ status, label: { color: label } } as TaskDto).background)));
+      expect(new Set(fills).size).toBe(LABEL_COLORS.length);
     }
   });
 

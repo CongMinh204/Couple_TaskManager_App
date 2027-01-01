@@ -28,38 +28,38 @@ function RunningSession({ running, focusSeconds, timeZone }: { running: TaskSess
   const left = useTimeLeft(running);
   const paused = !!session.pausedAt;
   return (
-    <section aria-label={t.timer.running} className="flex flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-3.5">
+    <section aria-label={t.timer.running} className="flex flex-col gap-3 rounded-xl border border-hairline bg-surface p-4">
       <div className="flex items-center gap-3">
-        <span className={`grid size-10 flex-none place-items-center rounded-[10px] ${paused ? "bg-track" : "bg-highlight"}`}>
+        <span className={`grid size-10 flex-none place-items-center rounded-lg ${paused ? "bg-track" : "bg-highlight"}`}>
           <Icon name={paused ? "pause" : "timer"} />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block font-semibold">{paused ? t.timer.paused : t.timer.focusing}</b>
-          <span className="text-[13px] text-ink-muted">
+          <b className="block font-medium">{paused ? t.timer.paused : t.timer.focusing}</b>
+          <span className="text-sm text-ink-muted">
             {t.timer.types[session.type]}
             {!paused && ` · ${t.timer.doneAt(clock(session.endsAt, timeZone))}`}
           </span>
         </span>
-        <b role="timer" className={`text-[28px] leading-none font-semibold tracking-[-0.03em] ${paused ? "text-ink-muted" : ""}`}>
+        <b role="timer" className={`text-2xl leading-none font-medium ${paused ? "text-ink-muted" : ""}`}>
           <Digits>{countdownText(left)}</Digits>
         </b>
       </div>
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-track">
+      <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-track">
         <div
           className={`h-full rounded-full bg-ink ${paused ? "opacity-50" : ""}`}
           style={{ width: `${(100 * left) / (session.minutes * 60_000)}%` }}
         />
       </div>
-      <div className="flex justify-between gap-3 text-[13px]">
+      <div className="flex justify-between gap-3 text-sm">
         <span className="text-ink-muted">{t.tasks.focusedOnThis}</span>
-        <b className="font-semibold">{focusLabel(t, focusSeconds)}</b>
+        <b className="font-medium">{focusLabel(t, focusSeconds)}</b>
       </div>
     </section>
   );
 }
 
 const action =
-  "inline-flex h-11 flex-none items-center justify-center gap-[7px] rounded-lg px-3.5 text-[14px] font-semibold whitespace-nowrap";
+  "inline-flex h-11 flex-none items-center justify-center gap-2 rounded-lg px-4 text-base font-medium whitespace-nowrap";
 
 function OpenTask({ id }: { id: string }) {
   const t = useTexts();
@@ -79,10 +79,10 @@ function OpenTask({ id }: { id: string }) {
   return (
     <>
       <Floating labelledBy={title} onClose={closeTask} className={`${POPUP_PLACE} overflow-y-auto`}>
-        <div className="flex flex-col gap-3.5 px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:pb-5">
+        <div className="flex flex-col gap-4 px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:pb-5">
           <div className="flex items-start gap-3">
             {task && (
-              <span className="mt-1.5">
+              <span className="mt-1">
                 <CheckBox
                   checked={done}
                   disabled={readOnly}
@@ -96,20 +96,20 @@ function OpenTask({ id }: { id: string }) {
                 <>
                   <h3
                     id={title}
-                    className={`text-[22px] leading-[1.3] font-bold tracking-[-0.02em] wrap-break-word ${done ? "text-ink-muted line-through" : ""}`}
+                    className={`text-xl font-medium wrap-break-word ${done ? "text-ink-muted line-through" : ""}`}
                   >
                     {task.title}
                   </h3>
-                  <p className="mt-[3px] flex items-center gap-1.5 text-[13px] text-ink-muted">
+                  <p className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
                     <Icon name="calendar" size={16} />
                     {t.dates.long(taskDay(task, timeZone))} · {timeRange(t, task, timeZone)}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] text-ink-muted">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
                     <PriorityChip priority={task.priority} />
                     {task.label && <LabelTag label={task.label} />}
                     {task.leadMinutes !== null && (
                       <span className="inline-flex items-center gap-1">
-                        <Icon name="bell" size={14} />
+                        <Icon name="bell" size={16} />
                         {task.isAllDay
                           ? reminderLabel(t, task, readOnly ? undefined : ownHour)
                           : task.leadMinutes
@@ -120,12 +120,12 @@ function OpenTask({ id }: { id: string }) {
                   </div>
                 </>
               ) : (
-                <p id={title} className="text-[14px] text-ink-muted">
+                <p id={title} className="text-base text-ink-muted">
                   {data || isGone(error) ? t.tasks.gone : error ? t.tasks.notLoaded : t.common.loading}
                 </p>
               )}
             </div>
-            <CloseButton className="-mt-1.5 -mr-2.5" />
+            <CloseButton className="-mt-1 -mr-2" />
           </div>
           {task && (
             <>
@@ -134,10 +134,10 @@ function OpenTask({ id }: { id: string }) {
               ) : (
                 <FocusedTime task={task} />
               )}
-              <TaskNotes task={task} dense />
+              <TaskNotes task={task} />
               <Subtasks task={task} readOnly={readOnly} dense />
               {setDone.isError && (
-                <p role="alert" className="text-[13px] text-danger">
+                <p role="alert" className="text-sm text-danger">
                   {t.messages.MSG21}
                 </p>
               )}

@@ -8,9 +8,9 @@ const VARIANTS = {
   red: "bg-danger text-on-danger",
 } as const;
 
-const SMALL = "flex-none gap-[7px] px-3.5 text-[14px] whitespace-nowrap";
+const SMALL = "flex-none gap-2 px-4 whitespace-nowrap";
 const SIZES = {
-  full: "h-[46px] w-full gap-2",
+  full: "h-11 w-full gap-2 px-4",
   /** In a row of Settings. */
   row: `h-9 ${SMALL}`,
   popup: `h-11 ${SMALL}`,
@@ -22,12 +22,11 @@ export function Button({
   className = "",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES }) {
-  // The line goes around the usual height.
-  const outline = variant !== "danger" ? "" : size === "full" ? "border-[1.5px]" : "box-content border";
+  const outline = variant === "danger" ? "border" : "";
   return (
     <button
       type="button"
-      className={`flex items-center justify-center rounded-lg font-semibold transition-transform duration-[120ms] ease-[var(--ease)] active:scale-[0.98] disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${outline} ${className}`}
+      className={`flex items-center justify-center rounded-lg font-medium transition-[scale,opacity] duration-150 ease-(--ease) active:scale-[0.98] disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${outline} ${className}`}
       {...props}
     />
   );

@@ -6,7 +6,7 @@ import { LabelTag, PriorityChip } from "@/components/tasks/task-bits";
 import { clock } from "@/components/tasks/task-format";
 import { TaskLink } from "@/components/tasks/task-link";
 import { PRIORITY_FILL } from "@/components/timer/focus-bars";
-import { minutesText } from "@/components/timer/history-format";
+
 import { Icon } from "@/components/ui/icons";
 import { CloseButton, Floating, LIST_PLACE } from "@/components/ui/popup";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -22,22 +22,22 @@ import { barName, measureTexts, shareName, spanText } from "./stats-format";
 /** Of a long list only the rows that show are drawn. */
 const item = "border-t border-hairline [content-visibility:auto] first:border-t-0";
 const link = "-mx-2 rounded-lg px-2 hover:bg-surface";
-const more = "flex flex-wrap items-center gap-y-1 text-[12px] text-ink-muted";
+const more = "flex flex-wrap items-center gap-y-1 text-xs text-ink-muted";
 
 /** A completed task. The clock is that of the owner. `labelled`: the tasks of several labels are together. */
 function DoneRow({ task, timeZone, labelled }: { task: LabelTaskDto; timeZone: string; labelled: boolean }) {
   const t = useTexts();
   return (
     <li className={`${item} [contain-intrinsic-size:auto_68px]`}>
-      <TaskLink id={task.id} popup className={`flex items-center gap-3 py-[11px] ${link}`}>
-        <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
-          <span className="leading-[1.35] font-medium wrap-break-word">{task.title}</span>
+      <TaskLink id={task.id} popup className={`flex items-center gap-3 py-3 ${link}`}>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="font-medium wrap-break-word">{task.title}</span>
           <span className={`${more} gap-x-3`}>
             <PriorityChip priority={task.priority} />
-            {task.daysLate ? <b className="font-semibold text-danger">{t.stats.late(task.daysLate)}</b> : t.stats.onTime}
+            {task.daysLate ? <b className="font-medium text-danger">{t.stats.late(task.daysLate)}</b> : t.stats.onTime}
             {task.focusMinutes > 0 && (
               <span className="inline-flex items-center gap-1">
-                <Icon name="timer" size={13} />
+                <Icon name="timer" size={16} />
                 <span className="sr-only">{t.tasks.focused}</span>
                 {measureTexts(t, "focusMinutes").say(task.focusMinutes)}
               </span>
@@ -45,10 +45,10 @@ function DoneRow({ task, timeZone, labelled }: { task: LabelTaskDto; timeZone: s
             {labelled && task.label && <LabelTag label={task.label} />}
           </span>
         </span>
-        <span className="text-[13px] whitespace-nowrap text-ink-muted">
-          {t.stats.doneAt(<b className="font-semibold text-ink">{clock(task.completedAt, timeZone)}</b>)}
+        <span className="text-sm whitespace-nowrap text-ink-muted">
+          {t.stats.doneAt(<b className="font-medium text-ink">{clock(task.completedAt, timeZone)}</b>)}
         </span>
-        <Icon name="chevron" size={14} strokeWidth={2} className="flex-none text-ink-muted" />
+        <Icon name="chevron" size={16} className="flex-none text-ink-muted" />
       </TaskLink>
     </li>
   );
@@ -64,10 +64,10 @@ function DoneDays({ tasks, today, ...row }: { tasks: LabelTaskDto[]; today: stri
     days[days.length - 1].tasks.push(task);
   }
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-4">
       {days.map(({ day, tasks }) => (
         <section key={day}>
-          <h4 className="sticky top-0 z-[1] flex justify-between border-b border-hairline bg-paper pb-1.5 text-[13px] font-semibold text-ink-muted">
+          <h4 className="sticky top-0 z-[1] flex justify-between border-b border-hairline bg-paper pb-2 text-sm text-ink-muted">
             <span>{barName(t, { from: day, to: day }, "day", today, true)}</span>
             <span>{t.tasks.count(tasks.length)}</span>
           </h4>
@@ -88,29 +88,29 @@ function FocusRow({ share, percent, longest, labelled }: { share: LabelFocusDto;
   const { task, minutes, sessions, days } = share;
   const content = (
     <>
-      <span className="flex items-baseline gap-2.5">
-        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{task?.title ?? t.timer.noTask}</span>
-        <b className="text-[14px] whitespace-nowrap">{minutesText(t, minutes)}</b>
+      <span className="flex items-baseline gap-3">
+        <span className={`min-w-0 flex-1 font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{task?.title ?? t.timer.noTask}</span>
+        <b className="text-base whitespace-nowrap">{t.time.short(minutes)}</b>
       </span>
-      <span className="flex items-center gap-2.5">
-        <span aria-hidden="true" className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
+      <span className="flex items-center gap-3">
+        <span aria-hidden="true" className="h-3 flex-1 rounded-sm bg-sidebar">
           <span
-            className={`block h-full min-w-1 rounded-[4px] border ${PRIORITY_FILL[task?.priority ?? "none"]}`}
+            className={`block h-full min-w-1 rounded-sm border ${PRIORITY_FILL[task?.priority ?? "none"]}`}
             style={{ width: `${(100 * minutes) / longest}%` }}
           />
         </span>
-        <b className="w-[34px] text-right text-[13px]">{percent}%</b>
+        <b className="w-9 text-right text-sm">{percent}%</b>
       </span>
-      <span className={`${more} gap-x-2.5`}>
+      <span className={`${more} gap-x-3`}>
         {task && <PriorityChip priority={task.priority} />}
         <span>{t.timer.sessions(sessions)}</span>
         {task && <span>{task.seriesId && days > 1 ? t.history.together(days) : task.isDone ? t.tasks.done : t.stats.inProgress}</span>}
         {labelled && task?.label && <LabelTag label={task.label} />}
-        {task && <Icon name="chevron" size={14} strokeWidth={2} className="ml-auto" />}
+        {task && <Icon name="chevron" size={16} className="ml-auto" />}
       </span>
     </>
   );
-  const row = "flex flex-col gap-[7px] py-3";
+  const row = "flex flex-col gap-2 py-3";
   return (
     <li className={`${item} [contain-intrinsic-size:auto_98px]`}>
       {task ? (
@@ -182,14 +182,14 @@ export function LabelPopup({
 
   return (
     <Floating labelledBy={id} className={`${LIST_PLACE} overflow-hidden`} onClose={onClose}>
-      <div className="flex flex-col gap-3.5 px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:pb-5">
-        <div className="flex items-start gap-2.5">
+      <div className="flex flex-col gap-4 px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:pb-5">
+        <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h3 id={id} className="flex items-center gap-[9px] text-[22px] leading-[1.3] font-bold tracking-[-0.02em]">
-              <Swatch part={part} className="size-4 rounded-[5px]" />
+            <h3 id={id} className="flex items-center gap-2 text-xl font-medium">
+              <Swatch part={part} className="size-4 rounded-sm" />
               <span className="min-w-0 wrap-break-word">{shareName(t, { part, labels, amount, percent })}</span>
             </h3>
-            <p className="mt-[3px] text-[13px] text-ink-muted">{words.join(" · ")}</p>
+            <p className="mt-1 text-sm text-ink-muted">{words.join(" · ")}</p>
           </div>
           <CloseButton className="-mt-2 -mr-3 size-11" />
         </div>
@@ -200,11 +200,11 @@ export function LabelPopup({
           }`}
         >
           {isPending || isError ? (
-            <p role={isError ? "alert" : undefined} className={`py-3 text-[14px] ${isError ? "text-danger" : "text-ink-muted"}`}>
+            <p role={isError ? "alert" : undefined} className={`py-3 text-base ${isError ? "text-danger" : "text-ink-muted"}`}>
               {isError ? t.stats.listFailed : t.common.loading}
             </p>
           ) : !tasks.length && !shares.length ? (
-            <p className="py-3 text-[14px] text-ink-muted">{isTasks ? t.stats.noTasksLeft : t.stats.noSessionsLeft}</p>
+            <p className="py-3 text-base text-ink-muted">{isTasks ? t.stats.noTasksLeft : t.stats.noSessionsLeft}</p>
           ) : byDay ? (
             <DoneDays tasks={tasks} today={stats.today} timeZone={timeZone} labelled={labelled} />
           ) : (

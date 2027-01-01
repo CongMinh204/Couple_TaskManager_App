@@ -20,8 +20,8 @@ import { PartnerNow, SampleHabit, SampleWeek, SESSION, TwoDevices } from "./samp
 
 const phone = "min-[880px]:hidden";
 const computer = "max-[880px]:hidden";
-const h2 = "text-[31px] leading-[1.16] font-bold tracking-[-0.03em] text-balance min-[880px]:text-[clamp(38px,3.5cqw,54px)] min-[880px]:leading-[1.14]";
-const p = "text-[16px] leading-[1.55] text-pretty min-[880px]:text-[18px]";
+const h2 = "text-2xl font-medium text-balance min-[880px]:text-[clamp(40px,3.5cqw,56px)] min-[880px]:leading-[1.12] min-[880px]:tracking-[-0.02em]";
+const p = "text-base leading-6 text-pretty min-[880px]:text-lg min-[880px]:leading-7";
 /** On phones a column in the middle, on computers as wide as the page goes. */
 const wrap = "relative mx-auto max-w-[430px] px-(--side) min-[880px]:max-w-[1640px]";
 
@@ -59,7 +59,7 @@ function CirclesDown({ first, second, r, height, fills, className }: { first: nu
     { cx: second, cy: height - r, r },
   ];
   return (
-    <svg width={390} height={height} aria-hidden="true" className={`absolute left-1/2 -ml-[195px] overflow-visible ${phone} ${className}`}>
+    <svg width={390} height={height} aria-hidden="true" className={`absolute left-1/2 -ml-49 overflow-visible ${phone} ${className}`}>
       <clipPath id={lens}>
         <circle {...top} />
       </clipPath>
@@ -74,11 +74,11 @@ export function TwoDays() {
   const t = useTexts();
   const [isPrivate, setPrivate] = useState(true);
   return (
-    <section className="relative overflow-hidden pt-[52px] pb-[84px] min-[880px]:pt-6 min-[880px]:pb-32">
+    <section className="relative overflow-hidden pt-13 pb-21 min-[880px]:pt-6 min-[880px]:pb-32">
       <DaySnow words />
-      <div className={`${wrap} grid items-center gap-10 min-[1001px]:grid-cols-[minmax(270px,0.74fr)_minmax(0,2fr)] min-[1001px]:gap-[clamp(76px,7cqw,130px)]`}>
+      <div className={`${wrap} grid grid-cols-1 items-center gap-10 min-[1001px]:grid-cols-[minmax(272px,0.74fr)_minmax(0,2fr)] min-[1001px]:gap-[clamp(72px,7cqw,128px)]`}>
         {/* Narrow computer windows have no room for them beside the two. */}
-        <div className="flex flex-col gap-3 min-[880px]:gap-5 min-[880px]:max-[1001px]:grid min-[880px]:max-[1001px]:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)] min-[880px]:max-[1001px]:gap-x-12 min-[880px]:max-[1001px]:gap-y-3.5">
+        <div className="flex flex-col gap-3 min-[880px]:gap-5 min-[880px]:max-[1001px]:grid min-[880px]:max-[1001px]:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)] min-[880px]:max-[1001px]:gap-x-12 min-[880px]:max-[1001px]:gap-y-4">
           <h2 className={`${h2} min-[880px]:max-[1001px]:row-span-2`}>{t.landing.days.title}</h2>
           <p className={`${p} ${phone}`}>
             {t.landing.days.wordsPhone}
@@ -95,7 +95,7 @@ export function TwoDays() {
             ))}
           </p>
         </div>
-        <div className="relative [--gap:36px] max-[880px]:min-h-[590px] min-[880px]:py-[34px]">
+        <div className="relative [--gap:36px] max-[880px]:min-h-148 min-[880px]:py-9">
           <div aria-hidden="true" className={`absolute top-1/2 left-1/2 aspect-[186/100] w-[calc((100%+var(--gap))*1.08)] -translate-1/2 -scale-x-100 ${computer}`}>
             <Pair apart={0.86} bare />
           </div>
@@ -126,15 +126,15 @@ const BARS = [8, 14, 18, 11, 16, 9, 13];
 /** The timer as in a session. Its words grow with it. */
 function Timer() {
   const t = useTexts();
-  const small = "text-[clamp(12px,4.6cqw,22px)] leading-[1.45] text-ink-muted";
+  const small = "text-[clamp(12px,4.6cqw,22px)] leading-normal text-ink-muted";
   return (
-    <div className="@container relative grid aspect-square w-[300px] place-items-center min-[880px]:w-[clamp(400px,38cqw,600px)]">
+    <div className="@container relative grid aspect-square w-[min(300px,100cqw-40px)] place-items-center min-[880px]:w-[clamp(400px,38cqw,600px)]">
       {/* With a little more snow on the ground than a real one has by then. */}
       <Globe gone={0.44} level={1} className="inset-[5.4%]" />
       <TimeRing gone={1 - SESSION.part} />
       <div className="relative text-center">
         <div className={small}>{t.timer.types.focus}</div>
-        <div className="text-[20cqw] leading-none font-semibold tracking-[-0.03em]">{SESSION.left}</div>
+        <div className="text-[20cqw] leading-none font-medium tracking-[-0.03em]">{SESSION.left}</div>
         <div className={small}>{t.timer.position(2, 4)}</div>
         <div className="mt-[2.6cqw] flex flex-col items-center gap-0.5">
           <span aria-hidden="true" className="flex h-[6.6cqw] items-center gap-[1.1cqw]">
@@ -146,7 +146,7 @@ function Timer() {
               />
             ))}
           </span>
-          <span className="text-[clamp(12px,4.6cqw,20px)] font-semibold">First Snow</span>
+          <span className="text-[clamp(12px,4.6cqw,20px)] font-medium">First Snow</span>
         </div>
       </div>
     </div>
@@ -157,26 +157,26 @@ export function Focus() {
   const t = useTexts();
   const device = useIsPhone() ? "phone" : "computer";
   return (
-    <section className="relative overflow-hidden bg-(--sky) pt-[66px] pb-[84px] min-[880px]:pt-[118px] min-[880px]:pb-[158px]">
+    <section className="relative overflow-hidden bg-(--sky) pt-17 pb-21 min-[880px]:pt-30 min-[880px]:pb-40">
       <div aria-hidden="true" className="absolute inset-0 text-snow">
         <div className={computer}>
           <NightLights stars={FOCUS_STARS} />
         </div>
         <Snowfall weather={FOCUS_SNOW[device]} level={1} dim={besideGlobe[device]} />
-        <Sweater unit={3} knit={HEM} className={`-bottom-[5px] ${phone}`} />
-        <Sweater knit={HEM} className={`-bottom-[5px] ${computer}`} />
+        <Sweater unit={3} knit={HEM} className={`-bottom-1 ${phone}`} />
+        <Sweater knit={HEM} className={`-bottom-1 ${computer}`} />
         <Drifts seed={0.4} className={`h-10 w-[max(100%,700px)] knit:hidden ${phone}`} />
-        <Drifts seed={1} className={`h-[70px] w-[max(100%,1920px)] knit:hidden ${computer}`} />
+        <Drifts seed={1} className={`h-18 w-[max(100%,1920px)] knit:hidden ${computer}`} />
         <Drips look={0} />
       </div>
-      <div className={`night ${wrap} grid items-center gap-8 min-[880px]:grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)] min-[880px]:gap-[clamp(48px,6cqw,110px)]`}>
+      <div className={`night ${wrap} grid grid-cols-1 items-center gap-8 min-[880px]:grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)] min-[880px]:gap-[clamp(48px,6cqw,112px)]`}>
         <div className="grid place-items-center">
           <Timer />
         </div>
-        <div className="flex max-w-[520px] flex-col gap-3.5 min-[880px]:gap-5">
+        <div className="flex max-w-130 flex-col gap-4 min-[880px]:gap-5">
           <h2 className={h2}>{t.landing.focus.title}</h2>
           <p className={p}>{t.landing.focus.words}</p>
-          <div className="day my-1 flex flex-col gap-2.5 rounded-[18px] bg-paper p-3 min-[880px]:my-1.5 min-[880px]:gap-3 min-[880px]:p-3.5">
+          <div className="day my-1 flex flex-col gap-3 rounded-2xl bg-paper p-3 min-[880px]:my-2 min-[880px]:p-4">
             <PartnerNow />
           </div>
           <p className={p}>{t.landing.focus.music}</p>
@@ -189,20 +189,20 @@ export function Focus() {
 // Streaks and statistics ----------------------------------------------------------------
 
 const FLAMES = [
-  { days: 3, size: "h-[50px] min-[880px]:h-[58px]" },
-  { days: 12, size: "h-[58px] min-[880px]:h-[68px]" },
-  { days: 40, size: "h-[68px] min-[880px]:h-20" },
+  { days: 3, size: "h-12 min-[1200px]:h-14" },
+  { days: 12, size: "h-14 min-[1200px]:h-17" },
+  { days: 40, size: "h-17 min-[1200px]:h-20" },
 ];
 
 /** Words on one of the circles, with what they are about. */
 function OnCircle({ title, words, className, children, picture }: { title: string; words: string; className: string; children: ReactNode; picture?: ReactNode }) {
   return (
     <div
-      className={`absolute flex w-[min(318px,100cqw-32px)] -translate-y-1/2 flex-col gap-2.5 min-[880px]:inset-y-0 min-[880px]:w-[30.5%] min-[880px]:translate-y-0 min-[880px]:justify-center min-[880px]:gap-3.5 ${className}`}
+      className={`absolute flex w-[min(318px,100cqw-32px)] -translate-y-1/2 flex-col gap-3 min-[880px]:inset-y-0 min-[880px]:w-[30.5%] min-[880px]:translate-y-0 min-[880px]:justify-center min-[880px]:gap-4 ${className}`}
     >
       {picture}
-      <h2 className="text-[31px] leading-[1.16] font-bold tracking-[-0.03em] text-balance min-[880px]:text-[clamp(32px,2.9cqw,46px)] min-[880px]:leading-[1.14]">{title}</h2>
-      <p className="mb-1.5 text-[16px] leading-[1.55] text-pretty min-[880px]:mb-2 min-[880px]:text-[17px] min-[880px]:leading-normal">{words}</p>
+      <h2 className="text-2xl font-medium text-balance min-[880px]:text-[clamp(32px,2.9cqw,44px)] min-[880px]:leading-[1.16]">{title}</h2>
+      <p className={`mb-2 ${p}`}>{words}</p>
       <div className="text-ink">{children}</div>
     </div>
   );
@@ -212,7 +212,7 @@ function OnCircle({ title, words, className, children, picture }: { title: strin
 export function Both() {
   const t = useTexts();
   return (
-    <section className="relative overflow-hidden max-[880px]:h-[1090px] min-[880px]:pt-10 min-[880px]:pb-[150px]">
+    <section className="relative overflow-hidden max-[880px]:h-272 min-[880px]:pt-10 min-[880px]:pb-38">
       <div className={computer}>
         <DaySnow />
       </div>
@@ -229,10 +229,10 @@ export function Both() {
             <div
               role="img"
               aria-label={t.landing.streaks.flames}
-              className="mb-1.5 flex items-end gap-[26px] text-[14px] font-semibold [--spark:var(--ink)] min-[880px]:mb-2 min-[880px]:gap-[clamp(26px,2.6cqw,44px)] min-[880px]:text-[15px] snowy:[--spark:var(--accent)]"
+              className="mb-2 flex items-end gap-7 text-base font-medium [--spark:var(--ink)] min-[880px]:gap-[clamp(28px,2.6cqw,44px)] snowy:[--spark:var(--accent)]"
             >
               {FLAMES.map(({ days, size }) => (
-                <span key={days} className="flex flex-col items-center gap-[7px] min-[880px]:gap-2">
+                <span key={days} className="flex flex-col items-center gap-2">
                   <Flame streak={days} done className={size} />
                   {t.dates.days(days)}
                 </span>
@@ -266,7 +266,7 @@ const DROP = 58;
 
 /** On a wire, one beside the other. Each is as high as a ball: 150 px. */
 const hanging = ({ landing: { end } }: Texts): ReactNode[] => [
-  <span key="you" className="relative grid size-[150px] place-items-center text-[21px] font-bold text-on-accent">
+  <span key="you" className="relative grid size-38 place-items-center text-xl font-medium text-on-accent">
     <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible">
       <Ball fill="var(--accent)" string={DROP / 1.5} />
     </svg>
@@ -274,22 +274,22 @@ const hanging = ({ landing: { end } }: Texts): ReactNode[] => [
   </span>,
   // A board on two strings.
   <span key="code" className="relative block">
-    <svg width={230} height={96} fill="var(--accent-2)" className="absolute bottom-[calc(100%-6px)] left-1/2 -ml-[115px] overflow-visible">
+    <svg width={230} height={96} fill="var(--accent-2)" className="absolute bottom-[calc(100%-6px)] left-1/2 -ml-29 overflow-visible">
       <path d="M8 96V-4M222 96V-4" stroke="var(--accent-2)" strokeWidth={1.5} />
       <path d="M4 83h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zm214 0h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" stroke="var(--sky)" />
     </svg>
-    <span className="flex gap-[7px] rounded-2xl bg-(--cream) px-4 py-3.5 text-[21px] leading-none font-bold text-(--sky)">
+    <span className="flex gap-2 rounded-2xl bg-(--cream) px-4 py-4 text-xl leading-none font-medium text-(--sky)">
       {[...CODE].map((letter) => (
         <span
           key={letter}
-          className="grid h-[49px] w-[42px] place-items-center rounded-[9px] border border-[color-mix(in_srgb,var(--sky)_24%,transparent)] bg-[color-mix(in_srgb,var(--sky)_3%,var(--cream))]"
+          className="grid h-12 w-10 place-items-center rounded-lg border border-[color-mix(in_srgb,var(--sky)_24%,transparent)] bg-[color-mix(in_srgb,var(--sky)_3%,var(--cream))]"
         >
           {letter}
         </span>
       ))}
     </span>
   </span>,
-  <span key="pair" className="relative block h-[150px] w-[258px] text-center text-[18px] leading-[1.2] font-bold">
+  <span key="pair" className="relative block h-38 w-[258px] text-center text-lg leading-tight font-medium">
     <Pair apart={0.72} heart={1.5} string={(DROP + 2) / 1.5} />
     <span className="absolute inset-y-0 left-[5%] grid w-[33%] place-items-center text-on-accent-2">{end.partner}</span>
     <span className="absolute inset-y-0 right-[5%] grid w-[33%] place-items-center text-on-accent">{end.you}</span>
@@ -298,21 +298,21 @@ const hanging = ({ landing: { end } }: Texts): ReactNode[] => [
 
 /** The same on one string, one under the other: 108 px wide. */
 const onString = ({ landing: { end } }: Texts): ReactNode[] => [
-  <SmallBall key="you" fill="var(--accent)" className="text-[18px] text-on-accent">
+  <SmallBall key="you" fill="var(--accent)" className="text-lg text-on-accent">
     {end.you}
   </SmallBall>,
-  <SmallBall key="code" fill="var(--cream)" className="text-[21px] text-(--sky)">
+  <SmallBall key="code" fill="var(--cream)" className="text-xl text-(--sky)">
     {CODE.slice(0, 3)}
     <br />
     {CODE.slice(3)}
   </SmallBall>,
-  <span key="pair" className="relative -mx-2.5 block h-[76px] w-32">
+  <span key="pair" className="relative -mx-2 block h-19 w-32">
     <Pair apart={0.684} heart={2} />
   </span>,
 ];
 function SmallBall({ fill, className, children }: { fill: string; className: string; children: ReactNode }) {
   return (
-    <span className={`relative grid size-[108px] place-items-center text-center leading-[1.2] font-bold ${className}`}>
+    <span className={`relative grid size-27 place-items-center text-center leading-tight font-medium ${className}`}>
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible">
         <Ball fill={fill} />
       </svg>
@@ -326,7 +326,7 @@ export function End({ children }: { children: ReactNode }) {
   const t = useTexts();
   const device = useIsPhone() ? "phone" : "computer";
   return (
-    <section className="relative min-h-[900px] overflow-hidden min-[880px]:min-h-[1010px]">
+    <section className="relative min-h-225 overflow-hidden min-[880px]:min-h-253">
       <AtNight snow={END_SNOW[device]} dim={behindSteps[device]}>
         <div className={phone}>
           <SmallHome />
@@ -339,31 +339,31 @@ export function End({ children }: { children: ReactNode }) {
         </div>
         <Drips look={1} />
       </AtNight>
-      <div className="night relative mx-auto max-w-[430px] px-(--side) pt-[70px] min-[880px]:max-w-none min-[880px]:px-0 min-[880px]:pt-28">
-        <h2 className="text-[36px] leading-[1.16] font-bold tracking-[-0.03em] text-balance min-[880px]:text-center min-[880px]:text-[clamp(42px,4.2cqw,64px)] min-[880px]:leading-[1.14]">
+      <div className="night relative mx-auto max-w-[430px] px-(--side) pt-18 min-[880px]:max-w-none min-[880px]:px-0 min-[880px]:pt-28">
+        <h2 className="text-[min(44px,10.4cqw)] leading-[1.12] font-medium tracking-[-0.02em] text-balance min-[880px]:text-center min-[880px]:text-[clamp(44px,4.2cqw,64px)]">
           {t.landing.end.title}
         </h2>
-        <ol className="relative mt-1.5 flex flex-col gap-12 pt-10 max-[880px]:h-[488px] max-[880px]:pl-5 min-[880px]:mt-11 min-[880px]:mb-[52px] min-[880px]:flex-row min-[880px]:gap-0 min-[880px]:pt-0">
-          <svg aria-hidden="true" viewBox="-40 0 80 382" width={80} height={382} fill="none" stroke="var(--accent-2)" strokeWidth={1.5} strokeLinejoin="round" className={`absolute top-0 left-[34px] ${phone}`}>
+        <ol className="relative mt-2 flex flex-col gap-12 pt-10 max-[880px]:h-122 max-[880px]:pl-5 min-[880px]:mt-12 min-[880px]:mb-13 min-[880px]:flex-row min-[880px]:gap-0 min-[880px]:pt-0">
+          <svg aria-hidden="true" viewBox="-40 0 80 382" width={80} height={382} fill="none" stroke="var(--accent-2)" strokeWidth={1.5} strokeLinejoin="round" className={`absolute top-0 left-8.5 ${phone}`}>
             <path d="M0 0V338M-26 366L0 338L26 366" />
           </svg>
           {t.landing.end.steps.map(({ title, words }, i) => (
             <li
               key={i}
-              className="relative flex h-[108px] flex-none items-center gap-[22px] min-[880px]:h-auto min-[880px]:min-w-0 min-[880px]:flex-1 min-[880px]:flex-col min-[880px]:gap-6 min-[880px]:px-[clamp(12px,1.6cqw,28px)] min-[880px]:pt-20 min-[880px]:text-center"
+              className="relative flex h-27 flex-none items-center gap-6 min-[880px]:h-auto min-[880px]:min-w-0 min-[880px]:flex-1 min-[880px]:flex-col min-[880px]:px-[clamp(12px,1.6cqw,28px)] min-[880px]:pt-20 min-[880px]:text-center"
             >
               <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" className={`absolute top-0 left-0 h-10 w-full overflow-visible ${computer}`}>
                 <path d="M0 2Q50 42 100 2" fill="none" stroke="color-mix(in srgb, var(--cream) 45%, var(--sky))" strokeWidth={2} vectorEffect="non-scaling-stroke" />
               </svg>
-              <span aria-hidden="true" className={`grid h-[150px] origin-top place-items-center max-[1001px]:scale-[0.84] ${computer}`}>
+              <span aria-hidden="true" className={`grid h-38 origin-top place-items-center max-[1001px]:scale-[0.84] ${computer}`}>
                 {hanging(t)[i]}
               </span>
               <span aria-hidden="true" className={`flex-none ${phone}`}>
                 {onString(t)[i]}
               </span>
-              <span className="-mr-2 flex flex-col gap-[3px] min-[880px]:mr-0 min-[880px]:gap-1">
-                <b className="text-[17px] leading-[1.3] tracking-[-0.02em] text-balance min-[880px]:text-[21px] min-[880px]:tracking-[-0.01em]">{title}</b>
-                <span className="text-[15px] leading-[1.45] text-balance min-[880px]:text-[17px] min-[880px]:leading-normal">{words}</span>
+              <span className="flex flex-col gap-1">
+                <b className="text-lg text-balance min-[880px]:text-xl">{title}</b>
+                <span className="text-base text-balance min-[880px]:text-lg">{words}</span>
               </span>
             </li>
           ))}

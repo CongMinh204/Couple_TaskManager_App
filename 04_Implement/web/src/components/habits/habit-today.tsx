@@ -10,7 +10,7 @@ import type { HabitDto } from "@/server/dtos/habit";
 import { HabitRing } from "./habit-ring";
 import { Tick } from "./tick";
 
-const appear = "animate-[appear_300ms_ease-out]";
+const appear = "animate-[appear_240ms_var(--ease)]";
 
 /** What is said about today: SC-09 field 2. */
 export function TodayWords({ habit, today }: { habit: HabitDto; today: string }) {
@@ -29,7 +29,7 @@ export function TodayWords({ habit, today }: { habit: HabitDto; today: string })
       ) : (
         t.habits.todaySoFar
       )}{" "}
-      <span className={isDoneToday ? "" : "font-bold text-ink"}>
+      <span className={isDoneToday ? "" : "font-medium text-ink"}>
         <Rolling value={`${todayCount}/${dailyTarget}`} />
       </span>{" "}
       {unit}
@@ -38,19 +38,19 @@ export function TodayWords({ habit, today }: { habit: HabitDto; today: string })
 }
 
 const button =
-  "relative grid flex-none place-items-center rounded-xl transition-[scale] duration-500 ease-(--spring) active:scale-[0.86] active:duration-[80ms] disabled:pointer-events-none disabled:opacity-[.42]";
-const outline = <span className="absolute inset-0 rounded-xl border-[1.5px] border-outline" />;
+  "relative grid flex-none place-items-center rounded-lg transition-[scale] duration-150 ease-(--ease) active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
+const outline = <span className="absolute inset-0 rounded-lg border border-outline" />;
 
 /** "+1" rises from the button that was pressed. */
 function countOne({ currentTarget }: MouseEvent) {
   const sign = document.createElement("span");
   sign.ariaHidden = "true";
   sign.textContent = "+1";
-  sign.className = "pointer-events-none absolute top-0.5 left-1/2 z-10 text-[13px] font-bold";
+  sign.className = "pointer-events-none absolute top-0.5 left-1/2 z-10 text-sm font-medium";
   const rise = move(
     currentTarget.appendChild(sign),
-    [{ transform: "translate(-50%, 0)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translate(-50%, -32px)", opacity: 0 }],
-    { duration: 760, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+    [{ transform: "translate(-50%, 0)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translate(-50%, -16px)", opacity: 0 }],
+    { duration: 600 },
   );
   if (rise) rise.onfinish = () => sign.remove();
   else sign.remove();
@@ -103,11 +103,11 @@ export function CheckButton({
       />
       {/* The colour spreads from the middle. */}
       <span
-        className={`absolute inset-0 rounded-xl bg-ink transition-[clip-path] duration-[380ms] ease-(--ease) ${
+        className={`absolute inset-0 rounded-lg bg-ink transition-[clip-path] duration-300 ease-(--ease) ${
           isDoneToday ? "[clip-path:circle(75%)]" : "[clip-path:circle(0%)]"
         }`}
       />
-      <Tick done={isDoneToday} after={160} strokeWidth={2.2} className="absolute text-paper" />
+      <Tick done={isDoneToday} after={160} className="absolute text-paper" />
     </button>
   );
 }
@@ -133,19 +133,19 @@ export function TodayRow({ habit, today, onCheck }: { habit: HabitDto; today: st
     </button>
   );
   return (
-    <div className="flex items-center gap-3 border-t border-hairline pt-2.5">
-      <HabitRing habit={habit} today={today} className="size-[52px] min-[880px]:size-14" />
-      <p aria-live="polite" className="flex min-w-0 flex-1 flex-col gap-px text-[13px] font-semibold text-ink-muted">
+    <div className="flex items-center gap-3 border-t border-hairline pt-3">
+      <HabitRing habit={habit} today={today} className="size-13 min-[880px]:size-14" />
+      <p aria-live="polite" className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm text-ink-muted">
         {counting && (todayCount > 0 || isDue(habit, today)) ? (
           <>
             <span className="wrap-break-word">
               {t.habits.today}{" "}
-              <b className="ml-1.5 text-[15px] text-ink">
+              <b className="ml-1 text-base text-ink">
                 <Rolling value={`${todayCount}/${dailyTarget}`} />
               </b>{" "}
               {unit}
             </span>
-            {isDoneToday && <b className={`text-[12px] text-ink ${appear}`}>{t.habits.done}</b>}
+            {isDoneToday && <b className={`text-xs text-ink ${appear}`}>{t.habits.done}</b>}
           </>
         ) : (
           <span>

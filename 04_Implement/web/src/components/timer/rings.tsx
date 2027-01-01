@@ -22,7 +22,7 @@ export function SmallRing({ part, paused = false, children }: { part: number; pa
         <circle {...circle} className="stroke-track" />
         <circle {...circle} strokeLinecap="round" strokeDasharray={1} strokeDashoffset={1 - part} className="stroke-ink" />
       </svg>
-      <span role="timer" className="relative text-[18px] font-semibold tracking-[-0.02em]">
+      <span role="timer" className="relative text-lg font-medium">
         {children}
       </span>
     </span>

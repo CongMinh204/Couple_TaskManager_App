@@ -72,7 +72,7 @@ export function LengthsPopup({ settings, onClose }: PopupProps) {
           </button>
         );
         return (
-          <div key={name} className="flex items-center gap-2.5 border-t border-hairline py-[9px]">
+          <div key={name} className="flex items-center gap-3 border-t border-hairline py-2">
             <span className="flex-1 font-medium">{label}</span>
             {button("minus", t.settings.popups.less)}
             <input
@@ -83,10 +83,10 @@ export function LengthsPopup({ settings, onClose }: PopupProps) {
               value={text[name]}
               {...wholeValue}
               onChange={(e) => set(name, e.target.value.replace(/\D/g, ""))}
-              className="h-10 w-[52px] rounded-lg border border-outline bg-paper text-center font-semibold outline-none focus:border-ink"
+              className="h-10 w-[52px] rounded-lg border border-outline bg-paper text-center font-medium outline-none focus:border-ink"
             />
             {button("plus", t.settings.popups.more)}
-            <span className="w-8 text-[13px] text-ink-muted">{t.time.minuteWord(Number(text[name]))}</span>
+            <span className="w-8 text-sm text-ink-muted">{t.time.minuteWord(Number(text[name]))}</span>
           </div>
         );
       })}
@@ -141,7 +141,7 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
             href="/music/credits.txt"
             target="_blank"
             rel="noreferrer"
-            className="mr-auto text-[13px] text-ink-muted underline"
+            className="mr-auto text-sm text-ink-muted underline"
           >
             {t.settings.popups.songSources}
           </a>
@@ -156,14 +156,14 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
           const on = !skippedSongs.includes(id);
           const playing = tried === id;
           return (
-            <li key={id} className="flex items-center gap-3 border-t border-hairline px-1 py-[7px]">
+            <li key={id} className="flex items-center gap-3 border-t border-hairline px-1 py-2">
               <button
                 type="button"
                 aria-label={playing ? t.settings.popups.stopSong(title) : t.settings.popups.trySong(title)}
                 onClick={() => play(playing ? null : id)}
-                className={`grid size-[34px] flex-none place-items-center rounded-[10px] ${playing ? "bg-highlight" : "bg-track"}`}
+                className={`grid size-9 flex-none place-items-center rounded-lg ${playing ? "bg-highlight" : "bg-track"}`}
               >
-                <Icon name={playing ? "pause" : "play"} size={15} />
+                <Icon name={playing ? "pause" : "play"} size={16} />
               </button>
               <button
                 type="button"
@@ -175,13 +175,13 @@ export function SongsPopup({ settings: { skippedSongs }, onClose, say }: PopupPr
                 className="group flex min-w-0 flex-1 items-center gap-3 text-left"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block leading-[1.3] font-medium">{title}</span>
-                  <span className="text-[12px] text-ink-muted">
+                  <span className="block font-medium">{title}</span>
+                  <span className="text-xs text-ink-muted">
                     {by} · {length}
                   </span>
                 </span>
-                <span className="grid size-6 flex-none place-items-center rounded-[7px] border-[1.5px] border-ink-muted text-paper group-disabled:opacity-50 group-aria-checked:border-ink group-aria-checked:bg-ink">
-                  {on && <Icon name="check" size={15} strokeWidth={2.4} />}
+                <span className="grid size-6 flex-none place-items-center rounded-md border border-ink-muted text-paper group-disabled:opacity-50 group-aria-checked:border-ink group-aria-checked:bg-ink">
+                  {on && <Icon name="check" size={16} />}
                 </span>
               </button>
             </li>
@@ -212,23 +212,23 @@ export function BellPopup({ settings: { endBell }, onClose, say }: PopupProps) {
         {named(END_BELLS, t.settings.bells).map(({ value, label }) => {
           const picked = value === endBell;
           return (
-            <div key={value} className={`-mx-2 flex min-h-[50px] items-center gap-3 rounded-lg px-2 ${picked ? "bg-highlight font-semibold" : ""}`}>
+            <div key={value} className={`-mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 ${picked ? "bg-highlight font-medium" : ""}`}>
               <button
                 type="button"
                 role="radio"
                 aria-checked={picked}
                 onClick={() => pick(value)}
-                className="flex min-h-[50px] flex-1 items-center gap-3 text-left"
+                className="flex min-h-12 flex-1 items-center gap-3 text-left"
               >
                 <span className="flex-1">{label}</span>
-                {picked && <Icon name="check" size={18} strokeWidth={2.2} />}
+                {picked && <Icon name="check" />}
               </button>
               {value !== "off" && (
                 <button
                   type="button"
                   aria-label={t.settings.popups.tryBell(label)}
                   onClick={() => void unlockEndSound().then(() => playEndSound(value))}
-                  className="grid size-10 flex-none place-items-center rounded-[10px] bg-track"
+                  className="grid size-10 flex-none place-items-center rounded-lg bg-track"
                 >
                   <Icon name="play" size={16} />
                 </button>

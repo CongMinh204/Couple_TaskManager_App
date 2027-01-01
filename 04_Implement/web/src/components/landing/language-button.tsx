@@ -15,10 +15,10 @@ export function LanguageButton({ side, className }: { side: "left" | "right"; cl
         value={t.language}
         onChange={applyLanguage}
         side={side}
-        className="flex h-9 items-center gap-[7px] rounded-[9px] px-2.5 text-[14px] font-medium whitespace-nowrap transition-colors duration-200 hover:bg-hairline aria-expanded:bg-hairline"
-        after={<Icon name="down" size={15} className="-ml-[3px]" />}
+        className="flex h-9 items-center gap-2 rounded-lg px-3 text-base font-medium whitespace-nowrap transition-colors duration-150 hover:bg-hairline aria-expanded:bg-hairline"
+        after={<Icon name="down" size={16} className="-ml-1" />}
       >
-        <Icon name="globe" size={18} />
+        <Icon name="globe" />
         <span className="max-[350px]:hidden">{LANGUAGES[t.language].name}</span>
       </LanguageField>
     </div>

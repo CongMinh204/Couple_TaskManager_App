@@ -66,14 +66,14 @@ export function SwipeRow({
           aria-hidden={dx === 0}
           onClick={onDelete}
           data-changes=""
-          className={`absolute inset-y-0 right-0 w-[88px] bg-danger font-semibold text-paper ${dx === 0 ? "invisible" : ""}`}
+          className={`absolute inset-y-0 right-0 w-[88px] bg-danger font-medium text-paper ${dx === 0 ? "invisible" : ""}`}
         >
           {t.common.delete}
         </button>
       )}
       <div
         data-open={dx !== 0 || undefined}
-        className={`relative flex transition-transform duration-200 ease-[var(--ease)] [touch-action:pan-y] ${content}`}
+        className={`relative flex transition-transform duration-200 ease-(--ease) [touch-action:pan-y] ${content}`}
         style={{ transform: dx ? `translateX(${dx}px)` : undefined, transitionDuration: dragging ? "0ms" : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

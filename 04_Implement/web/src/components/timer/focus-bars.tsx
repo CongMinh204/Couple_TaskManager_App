@@ -13,7 +13,7 @@ import { byDay, minutesOf, type FocusShare } from "@/lib/focus-history";
 import { localDate } from "@/lib/task-groups";
 import type { HistoryPeriod, HistorySessionDto, TimerSessionDto } from "@/server/dtos/timer";
 import type { Priority } from "@/server/dtos/task";
-import { minutesText, periodTitle, shareTitle } from "./history-format";
+import { periodTitle, shareTitle } from "./history-format";
 
 const PERIODS: HistoryPeriod[] = ["day", "week", "month"];
 /** Tasks that show at once; the others are behind "Xem thêm". */
@@ -57,9 +57,9 @@ export function PeriodStepper({ history }: { history: ShownHistory }) {
   return (
     <div className="-mx-2 flex min-h-10 items-center">
       {step(t.history.earlier, "back", earlier)}
-      <div aria-live="polite" className="flex-1 text-center leading-[1.3] font-bold">
+      <div aria-live="polite" className="flex-1 text-center font-medium">
         {range && periodTitle(t, place.period, range)}
-        {recent && <span className="block text-[12px] font-medium text-ink-muted">{recent}</span>}
+        {recent && <span className="block text-xs font-normal text-ink-muted">{recent}</span>}
       </div>
       {step(t.history.later, "chevron", later)}
     </div>
@@ -90,38 +90,39 @@ export function Bar({
 }) {
   const t = useTexts();
   const { task, minutes, percent, sessions } = share;
-  const row = "flex w-full flex-col gap-[7px] border-t border-hairline py-3";
+  const row = "flex flex-col gap-2 py-3";
   const content = (
     <>
-      <span className="flex w-full items-baseline gap-2.5">
-        <span className={`min-w-0 flex-1 leading-[1.35] font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{shareTitle(t, share)}</span>
-        <b className="text-[14px] whitespace-nowrap">{minutesText(t, minutes)}</b>
+      <span className="flex w-full items-baseline gap-3">
+        <span className={`min-w-0 flex-1 font-medium wrap-break-word ${task ? "" : "text-ink-muted"}`}>{shareTitle(t, share)}</span>
+        <b className="text-base whitespace-nowrap">{t.time.short(minutes)}</b>
       </span>
-      <span className="flex w-full items-center gap-2.5">
-        <span className="h-3.5 flex-1 rounded-[4px] bg-sidebar">
+      <span className="flex w-full items-center gap-3">
+        <span className="h-3 flex-1 rounded-sm bg-sidebar">
           <span
-            className={`block h-full rounded-[4px] border ${PRIORITY_FILL[task?.priority ?? "none"]}`}
+            className={`block h-full rounded-sm border ${PRIORITY_FILL[task?.priority ?? "none"]}`}
             style={{ width: `${(100 * minutes) / longest}%` }}
           />
         </span>
-        <b className="w-[34px] text-right text-[13px]">{percent}%</b>
+        <b className="w-9 text-right text-sm">{percent}%</b>
       </span>
-      <span className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-ink-muted">
+      <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
         {task && <PriorityChip priority={task.priority} />}
         <span>{t.timer.sessions(sessions.length)}</span>
         {task?.seriesId && days > 1 && <span>{t.history.together(days)}</span>}
-        {onOpen && <Icon name="chevron" size={14} className="ml-auto" />}
+        {onOpen && <Icon name="chevron" size={16} className="ml-auto" />}
       </span>
     </>
   );
-  if (!onOpen) return <li className={row}>{content}</li>;
+  if (!onOpen) return <li className={`border-t border-hairline ${row}`}>{content}</li>;
   return (
-    <li>
+    // The line has the width of the words, and what lights up under the pointer goes past them.
+    <li className="border-t border-hairline">
       <button
         type="button"
         onClick={onOpen}
         aria-current={picked || undefined}
-        className={`${row} px-2 text-left hover:bg-surface aria-[current=true]:rounded-lg aria-[current=true]:bg-highlight`}
+        className={`${row} -mx-2 w-[calc(100%+16px)] rounded-lg px-2 text-left hover:bg-track/50 aria-[current=true]:bg-highlight`}
       >
         {content}
       </button>
@@ -134,9 +135,9 @@ export function TotalTime({ minutes, count, ofToday = false }: { minutes: number
   const t = useTexts();
   const words = [ofToday ? t.timer.focusTimeToday : t.timer.focusTime, t.timer.sessions(count), count > 0 && t.timer.average(Math.round(minutes / count))];
   return (
-    <div className="flex flex-wrap items-baseline gap-2.5">
-      <b className="text-[26px] leading-[1.1] tracking-[-0.02em]">{t.time.short(minutes)}</b>
-      <span className="text-[13px] text-ink-muted">{words.filter(Boolean).join(" · ")}</span>
+    <div className="flex flex-wrap items-baseline gap-3">
+      <b className="text-2xl">{t.time.short(minutes)}</b>
+      <span className="text-sm text-ink-muted">{words.filter(Boolean).join(" · ")}</span>
     </div>
   );
 }
@@ -148,23 +149,23 @@ export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: 
   const shown = historyAddress({ ...place, row: undefined });
   const [all, setAll] = useState<string>();
 
-  if (isPending) return <p className="late text-[14px] text-ink-muted">{t.common.loading}</p>;
+  if (isPending) return <p className="late py-6 text-center text-base text-ink-muted">{t.common.loading}</p>;
   if (isError) {
     return (
-      <p role="alert" className="text-[14px] text-danger">
+      <p role="alert" className="text-base text-danger">
         {t.history.failed}
       </p>
     );
   }
   if (!sessions.length) {
     return (
-      <EmptyState icon="timer" className="py-[90px]">
+      <EmptyState icon="timer" className="py-20">
         {isCurrent ? t.history.noneYet(place.period) : t.history.none}
         {hasAny && (
           <button
             type="button"
             onClick={() => go({ period: place.period })}
-            className="inline-flex h-9 items-center rounded-lg bg-track px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink"
+            className="inline-flex h-9 items-center rounded-lg bg-track px-4 text-sm font-medium whitespace-nowrap text-ink"
           >
             {t.history.toLatest(place.period)}
           </button>
@@ -190,18 +191,18 @@ export function FocusBars({ history, onOpen }: { history: ShownHistory; onOpen: 
   return (
     <>
       <TotalTime minutes={minutesOf(sessions)} count={sessions.length} />
-      <ul className="-mx-2 border-b border-hairline">
+      <ul className="border-b border-hairline">
         {(rest.length ? tasks.slice(0, FIRST) : tasks).map(bar)}
         {rest.length > 0 && (
-          <li>
+          <li className="border-t border-hairline">
             <button
               type="button"
               onClick={() => setAll(shown)}
-              className="flex h-12 w-full items-center gap-2 border-t border-hairline px-2 text-left text-[13px] font-semibold text-ink-muted hover:bg-surface"
+              className="-mx-2 flex h-11 w-[calc(100%+16px)] items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-ink-muted hover:bg-track/50"
             >
-              <Icon name="down" size={14} />
+              <Icon name="down" size={16} />
               <span className="flex-1">{t.history.moreTasks(rest.length)}</span>
-              {minutesText(t, minutesOf(rest))}
+              {t.time.short(minutesOf(rest))}
             </button>
           </li>
         )}

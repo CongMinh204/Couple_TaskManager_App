@@ -23,8 +23,8 @@ import type { DeleteScope, Priority, RepeatType, TaskDto } from "@/server/dtos/t
 import { ApiClientError } from "@/services/api-client";
 import { createTaskSchema, TASK_LIMITS, type CreateTaskRequest } from "@/shared/task-schema";
 import { SubtaskFields, type SubtaskRow } from "./subtask-fields";
-import { PriorityBars } from "./task-bits";
-import { allDayLead, clock, labelStroke } from "./task-format";
+import { LabelDot, PriorityBars } from "./task-bits";
+import { allDayLead, clock } from "./task-format";
 
 interface FormState {
   title: string;
@@ -129,17 +129,17 @@ export function endOn(f: FormState, repeatEnd: FormState["repeatEnd"]): FormStat
 const REPEATS = ["", "daily", "weekly", "monthly"] as const;
 const REPEAT_ENDS = ["never", "date", "count"] as const;
 
-const caption = "text-[13px] font-semibold text-ink-muted";
-const errorCls = "text-[13px] font-medium text-danger";
+const caption = "text-sm text-ink-muted";
+const errorCls = "text-sm font-medium text-danger";
 /** A value in an outlined box; pressing it opens the picker. */
-const pill = "rounded-md border bg-surface px-2.5 py-[5px] text-[14px] max-[374px]:px-2";
-const box = "rounded-[10px] border border-hairline bg-surface";
+const pill = "h-9 rounded-md border bg-surface px-3 text-base max-[374px]:px-2";
+const box = "rounded-xl border border-hairline bg-surface";
 
 /** A line of a box, or `alone` a box of one line. */
 function Row({ icon, label, alone = false, children }: { icon: IconName; label: ReactNode; alone?: boolean; children: ReactNode }) {
   return (
-    <div className={`flex items-center gap-3 px-3 py-2.5 ${alone ? box : "border-t border-hairline"}`}>
-      <span className="grid text-ink-muted">
+    <div className={`flex min-h-13 items-center gap-3 px-3 py-2 ${alone ? box : "border-t border-hairline first:border-t-0"}`}>
+      <span className="grid flex-none text-ink-muted">
         <Icon name={icon} />
       </span>
       <span className="flex-1">{label}</span>
@@ -151,7 +151,7 @@ function Row({ icon, label, alone = false, children }: { icon: IconName; label: 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <div className={`mb-1.5 ${caption}`}>{title}</div>
+      <div className={`mb-2 ${caption}`}>{title}</div>
       {children}
     </div>
   );
@@ -236,7 +236,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           onChange={(e) => set("title", e.target.value)}
           aria-invalid={!!errors.title}
           aria-describedby={errors.title ? "title-error" : undefined}
-          className="border-b border-outline bg-transparent py-1 text-[20px] font-semibold outline-none focus:border-ink aria-invalid:border-danger"
+          className="border-b border-outline bg-transparent py-1 text-lg font-medium outline-none focus:border-ink aria-invalid:border-danger"
         />
       </label>
       {errors.title && <p id="title-error" role="alert" className={`pt-1 ${errorCls}`}>{errors.title}</p>}
@@ -251,7 +251,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
         placeholder={t.tasks.form.addNotes}
         onChange={(e) => set("notes", e.target.value)}
         // On computers it is as high as the other column leaves room for.
-        className="box-content h-14 resize-none placeholder:text-ink-muted rounded-lg border border-outline bg-surface px-3 py-2.5 outline-none focus:border-ink min-[880px]:h-auto min-[880px]:min-h-12 min-[880px]:flex-1"
+        className="box-content h-14 resize-none rounded-lg border border-outline bg-surface px-3 py-3 placeholder:text-ink-faint outline-none focus:border-ink min-[880px]:h-auto min-[880px]:min-h-12 min-[880px]:flex-1"
       />
     </label>
   );
@@ -284,7 +284,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
         </Row>
       )}
       {(errors.endTime ?? errors.startTime) && (
-        <p role="alert" className={`px-3 pb-2.5 text-right ${errorCls}`}>{errors.endTime ?? errors.startTime}</p>
+        <p role="alert" className={`px-3 pb-3 text-right ${errorCls}`}>{errors.endTime ?? errors.startTime}</p>
       )}
       <Row icon="bell" label={t.tasks.lead}>
         <SelectField
@@ -307,7 +307,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
         options={REPEATS.map((r) => ({ value: r, label: t.tasks.repeats[r || "none"] }))}
       />
       {f.repeat && (
-        <div className="mt-2.5">
+        <div className="mt-2">
           <Row alone icon="repeat" label={<span className="whitespace-nowrap">{t.tasks.form.repeatEnds}</span>}>
             <span className="flex flex-wrap justify-end gap-2">
               <SelectField
@@ -328,7 +328,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
                 />
               )}
               {f.repeatEnd === "count" && (
-                <label className={`${pill} cursor-text border-outline focus-within:border-ink`}>
+                <label className={`${pill} inline-flex cursor-text items-center gap-1 border-outline focus-within:border-ink`}>
                   <input
                     aria-label={t.tasks.form.times}
                     inputMode="numeric"
@@ -339,7 +339,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
                     onBlur={() => set("count", String(Number(f.count) || 1))}
                     style={{ width: `${Math.max(f.count.length, 1)}ch` }}
                     className="bg-transparent text-right outline-none"
-                  />{" "}
+                  />
                   {t.tasks.form.timeWord(Number(f.count))}
                 </label>
               )}
@@ -347,7 +347,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           </Row>
         </div>
       )}
-      {errors.recurrence && <p role="alert" className={`pt-1.5 ${errorCls}`}>{errors.recurrence}</p>}
+      {errors.recurrence && <p role="alert" className={`pt-1 ${errorCls}`}>{errors.recurrence}</p>}
     </Section>
   );
   const priority = (
@@ -375,9 +375,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
           ...(labels.data ?? []).map((l) => ({
             value: l.id,
             label: l.name,
-            icon: (selected: boolean) => (
-              <Icon name="tag" size={13} strokeWidth={2.2} stroke={selected ? "currentColor" : labelStroke(l.color)} />
-            ),
+            icon: (selected: boolean) => <LabelDot color={selected ? undefined : l.color} />,
           })),
         ]}
       />
@@ -390,14 +388,14 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       label={
         <>
           {t.tasks.private}
-          <span className="block text-[12px] text-ink-muted">{t.tasks.privateHint}</span>
+          <span className="block text-xs text-ink-muted">{t.tasks.privateHint}</span>
         </>
       }
     >
       <Switch label={t.tasks.private} checked={f.isPrivate} onChange={(v) => set("isPrivate", v)} />
     </Row>
   );
-  const column = "flex min-w-0 flex-col gap-3.5";
+  const column = "flex min-w-0 flex-col gap-4";
 
   return (
     <FormDialog
@@ -409,7 +407,7 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
     >
       {errors.form && <p role="alert" className={`text-center ${errorCls}`}>{errors.form}</p>}
       {wide ? (
-        <div className="grid grid-cols-2 gap-7">
+        <div className="grid grid-cols-2 gap-8">
           <div className={column}>
             {name}
             {notes}
@@ -437,12 +435,12 @@ export function TaskForm({ initial, task, onClose }: { initial: FormState; task?
       )}
 
       <ConfirmDialog open={askScope} onClose={() => setAskScope(false)}>
-        <h3 className="text-[17px] font-bold">{t.tasks.form.editRepeating}</h3>
+        <h3 className="text-lg font-medium">{t.tasks.form.editRepeating}</h3>
         <Button variant="secondary" onClick={() => (setAskScope(false), save("this"))}>
           {t.messages.MSG06.once}
         </Button>
         <Button onClick={() => (setAskScope(false), save("series"))}>{t.messages.MSG06.series}</Button>
-        <button type="button" className="h-10 text-sm font-semibold text-ink-muted" onClick={() => setAskScope(false)}>
+        <button type="button" className="h-10 text-base font-medium text-ink-muted" onClick={() => setAskScope(false)}>
           {t.common.cancel}
         </button>
       </ConfirmDialog>

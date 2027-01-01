@@ -55,7 +55,7 @@ describe("texts", () => {
     expect(stopwatchText(0)).toEqual(["00:00", ".00"]);
   });
   it("writes hours and minutes", () => {
-    expect([vi.time.short(50), vi.time.short(135)]).toEqual(["0g 50p", "2g 15p"]);
+    expect([0, 50, 120, 135].map(vi.time.short)).toEqual(["0p", "50p", "2g", "2g 15p"]);
   });
 });
 

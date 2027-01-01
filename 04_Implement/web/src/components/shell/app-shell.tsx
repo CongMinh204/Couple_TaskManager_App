@@ -48,15 +48,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <DeviceSync />
         <PartnerCacheGuard />
         {/* On phones the days over the calendar are in the colour of the page: the night ends above them. */}
-        <PageSky on={snowfall} title={onTab && !isCovered} className={`min-[880px]:left-[220px] ${isActive("/calendar") ? "[--dusk:186px]" : ""}`} />
+        <PageSky on={snowfall} title={onTab && !isCovered} className={`min-[880px]:left-60 ${isActive("/calendar") ? "[--dusk:186px]" : ""}`} />
         {/* Over the screen beside it, for the menu that is wider than this. */}
-        <aside className="night sticky top-(--banner) z-20 hidden h-(--screen) w-[220px] flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-2.5 py-4 noel:border-0 min-[880px]:flex [--words:264px] has-[[data-weeks='5']]:[--words:470px] has-[[data-weeks='6']]:[--words:496px]">
+        <aside className="night sticky top-(--banner) z-20 hidden h-(--screen) w-60 flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-3 py-4 noel:border-0 min-[880px]:flex [--words:276px] has-[[data-weeks='5']]:[--words:498px] has-[[data-weeks='6']]:[--words:526px]">
           <SidebarSky month={isActive("/calendar") || isActive("/tasks")} />
-          <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-4 text-[17px] leading-[1.15] font-bold">
+          <div className="flex items-center gap-3 px-3 pb-6 text-lg font-semibold">
             <Logo width={32} />
             {/* In one line it has no room. */}
             <span>
-              {SHORT_NAME} <span className="block text-[13px] leading-[1.3] font-semibold">{REST_OF_NAME}</span>
+              {SHORT_NAME} <span className="block text-sm font-normal">{REST_OF_NAME}</span>
             </span>
           </div>
           {NAV_ITEMS.map((item) => (
@@ -64,19 +64,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[14px] font-medium text-ink-muted transition-colors duration-200 hover:bg-track aria-[current=page]:bg-track aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className="flex h-9 flex-none items-center gap-3 rounded-lg px-3 font-medium text-ink-muted transition-colors duration-150 ease-(--ease) hover:bg-track aria-[current=page]:bg-track aria-[current=page]:text-ink"
             >
-              <Icon name={item.icon} size={18} />
+              <Icon name={item.icon} />
               {t.nav[item.name]}
             </Link>
           ))}
-          <div ref={setSlot} className="mt-5 px-1.5 empty:hidden" />
+          <div ref={setSlot} className="mt-6 px-1 empty:hidden" />
           {me && (
-            <AccountMenu sidebar className="day mt-auto flex items-center gap-2.5 rounded-lg bg-track p-2.5 text-left text-[13px]">
+            <AccountMenu sidebar className="day mt-auto flex items-center gap-2 rounded-lg bg-track py-2 pr-1 pl-2 text-left text-sm">
               <Avatar name={me.displayName} src={me.avatarUrl} size={32} />
               <span className="min-w-0">
                 <span className="block truncate">{me.displayName}</span>
-                <span className="block truncate text-[11px] text-ink-muted">
+                <span className="block truncate text-xs text-ink-muted">
                   {me.timeZone} · {utcOffsetLabel(me.timeZone)}
                 </span>
               </span>
@@ -95,16 +95,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav
           aria-label={t.nav.tabs}
           hidden={!onTab}
-          className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-hairline bg-surface px-1.5 pt-1.5 pb-[max(22px,env(safe-area-inset-bottom))] min-[880px]:hidden"
+          className="fixed inset-x-0 bottom-0 z-10 grid h-(--tab-bar) grid-cols-5 border-t border-hairline bg-surface px-2 pt-2 min-[880px]:hidden"
         >
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="group flex flex-col items-center gap-[3px] py-1.5 text-[11px] font-medium text-ink-muted aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className="group flex h-13 flex-col items-center gap-1 text-xs font-medium text-ink-muted aria-[current=page]:text-ink"
             >
-              <span className="grid h-[30px] w-[52px] place-items-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-highlight">
+              <span className="grid h-8 w-12 place-items-center rounded-lg transition-colors duration-150 ease-(--ease) group-aria-[current=page]:bg-highlight">
                 <Icon name={item.icon} />
               </span>
               {t.nav[item.name]}

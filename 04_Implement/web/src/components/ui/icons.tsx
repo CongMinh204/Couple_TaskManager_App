@@ -5,7 +5,7 @@ export const FLAME =
 /** The light part of the flame of a streak. */
 export const FLAME_CORE = "M12.4 19.2c-1.9 0-3.1-1.2-3.1-2.8 0-1.7 1.5-2.5 2.2-4.1 1 1.4 4 2.3 4 4.4 0 1.5-1.3 2.5-3.1 2.5z";
 
-/** Line icons from the mockup (24×24, stroke 1.8). */
+/** Line icons, drawn on 24×24. */
 const PATHS = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.3l2.4 2.4 4.6-5" /></>,
   calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
@@ -76,7 +76,8 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 20, ...props }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
+/** 18 px beside words that are read or pressed, 16 px beside small ones, 24 px alone on a tile. The line has 1.5 px at every size. */
+export function Icon({ name, size = 18, ...props }: { name: IconName; size?: 16 | 18 | 24 } & SVGProps<SVGSVGElement>) {
   return (
     <svg
       width={size}
@@ -84,7 +85,7 @@ export function Icon({ name, size = 20, ...props }: { name: IconName; size?: num
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={36 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

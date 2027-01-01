@@ -31,15 +31,15 @@ export function useDeleteTask(onDeleted?: () => void) {
 
   const dialog = (
     <ConfirmDialog open={asking !== null} onClose={() => setAsking(null)}>
-      <h3 className="text-[17px] font-bold">{t.messages.MSG06.question}</h3>
-      <p className="text-sm text-ink-muted">{asking?.title}</p>
+      <h3 className="text-lg font-medium">{t.messages.MSG06.question}</h3>
+      <p className="text-base text-ink-muted">{asking?.title}</p>
       <Button variant="secondary" onClick={() => choose("this")}>
         {t.messages.MSG06.once}
       </Button>
       <Button className="!bg-danger !text-paper" onClick={() => choose("series")}>
         {t.messages.MSG06.series}
       </Button>
-      <button type="button" className="h-10 text-sm font-semibold text-ink-muted" onClick={() => setAsking(null)}>
+      <button type="button" className="h-10 text-base font-medium text-ink-muted" onClick={() => setAsking(null)}>
         {t.common.cancel}
       </button>
     </ConfirmDialog>

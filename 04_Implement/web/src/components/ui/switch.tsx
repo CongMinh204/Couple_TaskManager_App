@@ -2,26 +2,23 @@
 
 interface Look {
   checked: boolean;
-  small?: boolean;
   /** The one of the account menu. */
   mini?: boolean;
 }
 
-/** The switch alone, ink when on: 46×28 in the forms, `small` in Settings, `mini` in the account menu (mockup). For a row that is one as a whole. */
-export function SwitchMark({ checked, small = false, mini = false }: Look) {
-  const quiet = small || mini;
-  const track = checked ? "bg-ink" : quiet ? "bg-track shadow-[inset_0_0_0_1px_var(--ink-muted)]" : "bg-outline";
-  // While the button around it is held, the knob is a little longer, towards the side it goes to.
-  const [box, dot, on] = mini
-    ? ["h-6 w-10", "h-[18px] w-[18px] in-[button:active]:w-[22px]", "translate-x-4 in-[button:active]:translate-x-3"]
-    : small
-      ? ["h-[26px] w-11", "h-5 w-5 in-[button:active]:w-6", "translate-x-[18px] in-[button:active]:translate-x-[14px]"]
-      : ["h-7 w-[46px]", "h-[22px] w-[22px] in-[button:active]:w-[26px]", "translate-x-[18px] in-[button:active]:translate-x-[14px]"];
-  const knob = checked ? `${on} bg-paper` : quiet ? "bg-ink-muted" : "bg-white";
+/** The switch alone, ink when on. For a row that is one as a whole. */
+export function SwitchMark({ checked, mini = false }: Look) {
+  const [box, dot, on] = mini ? ["h-6 w-10", "size-4", "translate-x-4"] : ["h-7 w-12", "size-5", "translate-x-5"];
   return (
-    <span className={`relative block flex-none rounded-full transition-colors duration-200 ${box} ${track}`}>
+    <span
+      className={`relative block flex-none rounded-full transition-colors duration-150 ease-(--ease) ${box} ${
+        checked ? "bg-ink" : "bg-track shadow-[inset_0_0_0_1px_var(--ink-muted)]"
+      }`}
+    >
       <span
-        className={`absolute top-[3px] left-[3px] rounded-full transition-[translate,width] duration-200 ease-[var(--spring)] ${dot} ${knob}`}
+        className={`absolute top-1 left-1 rounded-full transition-[translate,background-color] duration-150 ease-(--ease) ${dot} ${
+          checked ? `${on} bg-paper` : "bg-ink-muted"
+        }`}
       />
     </span>
   );

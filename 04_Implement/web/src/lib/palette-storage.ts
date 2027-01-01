@@ -22,7 +22,7 @@ function show(palette: Palette) {
   if (document.startViewTransition) return void document.startViewTransition(change);
   root.classList.add("fading");
   change();
-  setTimeout(() => root.classList.remove("fading"), 420);
+  setTimeout(() => root.classList.remove("fading"), 340);
 }
 
 /** Applies a palette to <html> and remembers it on this device (no flash on next load). */

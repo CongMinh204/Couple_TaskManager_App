@@ -54,16 +54,16 @@ export function SignIn({
   }
 
   return (
-    <div className={`flex flex-col gap-3.5 ${className}`}>
+    <div className={`flex flex-col gap-4 ${className}`}>
       <button
         type="button"
         onClick={signIn}
         disabled={pending}
-        className={`flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] pr-6 pl-5 text-[15px] font-semibold whitespace-nowrap transition-transform duration-[120ms] ease-(--ease) active:scale-[0.98] disabled:opacity-60 min-[880px]:w-[300px] ${
+        className={`flex h-12 w-full items-center justify-center gap-3 rounded-lg px-5 text-base font-medium whitespace-nowrap transition-transform duration-150 ease-(--ease) active:scale-[0.98] disabled:opacity-60 min-[880px]:w-75 ${
           night ? "bg-ink text-paper" : "border border-outline bg-surface"
         }`}
       >
-        <span aria-hidden="true" className={`grid size-[26px] flex-none place-items-center rounded-full text-sm leading-none font-extrabold ${night ? "bg-paper text-ink" : "bg-ink text-paper"}`}>
+        <span aria-hidden="true" className={`grid size-7 flex-none place-items-center rounded-full text-base leading-none font-medium ${night ? "bg-paper text-ink" : "bg-ink text-paper"}`}>
           G
         </span>
         {t.landing.signIn}
@@ -73,13 +73,9 @@ export function SignIn({
           <p
             role="alert"
             ref={bringIntoView}
-            className={`flex scroll-mb-5 items-center gap-2.5 text-left leading-[1.4] text-danger ${
-              night
-                ? "rounded-[10px] bg-paper px-4 py-3 text-[15px] font-semibold"
-                : "rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3.5 py-[11px] text-[14px] font-medium"
-            }`}
+            className={`flex scroll-mb-5 items-center gap-3 rounded-lg px-4 py-3 text-left text-base font-medium text-danger ${night ? "bg-paper" : "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"}`}
           >
-            <Icon name="close" size={night ? 18 : 17} strokeWidth={2} />
+            <Icon name="close" />
             {t.messages.MSG01}
           </p>
         </div>

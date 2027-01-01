@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
-import { labelStroke, timeRange } from "@/components/tasks/task-format";
+import { timeRange } from "@/components/tasks/task-format";
 import { TaskLink } from "@/components/tasks/task-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { useTexts } from "@/i18n/use-texts";
 import { dayBlocks, hourRange } from "@/lib/calendar";
 import type { TaskDto } from "@/server/dtos/task";
+import { blockColors, blockRing } from "./block-colors";
 
 const HOUR_PX = 44;
 
@@ -21,7 +22,7 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
     <div className="relative" role="group" aria-label={t.calendar.byHour}>
       {Array.from({ length: toHour - fromHour }, (_, i) => fromHour + i).map((h) => (
         <div key={h} className="grid h-11 grid-cols-[44px_1fr]">
-          <span className="-translate-y-[7px] text-[11px] text-ink-muted">{String(h).padStart(2, "0")}:00</span>
+          <span className="h-4 -translate-y-2 text-xs text-ink-faint">{String(h).padStart(2, "0")}:00</span>
           <div className="border-t border-hairline" />
         </div>
       ))}
@@ -30,17 +31,18 @@ function HourStrip({ tasks, date, timeZone }: { tasks: TaskDto[]; date: string; 
           key={task.id}
           data-block
           id={task.id}
-          className="fade-in absolute overflow-hidden rounded-lg border border-l-[3px] border-hairline bg-surface px-2.5 py-[5px] text-[12px]"
+          className="fade-in absolute overflow-hidden rounded-md px-3 py-1 text-xs"
           style={{
-            top: ((startMin - fromHour * 60) * HOUR_PX) / 60,
-            height: Math.max(28, ((endMin - startMin) * HOUR_PX) / 60 - 3),
-            left: `calc(50px + (100% - 54px) * ${lane / lanes})`,
-            width: `calc((100% - 54px) / ${lanes} - ${lane < lanes - 1 ? 2 : 0}px)`,
-            borderLeftColor: task.label ? labelStroke(task.label.color) : "var(--ink)",
+            ...blockColors(task),
+            boxShadow: blockRing(task, false),
+            top: ((startMin - fromHour * 60) * HOUR_PX) / 60 + 2,
+            height: Math.max(28, ((endMin - startMin) * HOUR_PX) / 60 - 4),
+            left: `calc(48px + (100% - 48px) * ${lane / lanes})`,
+            width: `calc((100% - 48px) / ${lanes} - ${lane < lanes - 1 ? 4 : 0}px)`,
           }}
         >
-          <b className={`block truncate text-[13px] ${task.status === "done" ? "text-ink-muted line-through" : ""}`}>{task.title}</b>
-          <span className="text-ink-muted">{timeRange(t, task, timeZone)}</span>
+          <b className={`block truncate text-sm ${task.status === "done" ? "line-through" : ""}`}>{task.title}</b>
+          <span>{timeRange(t, task, timeZone)}</span>
         </TaskLink>
       ))}
     </div>
@@ -81,11 +83,11 @@ export function DayPanel({
   return (
     <section
       aria-label={t.calendar.pickedDay}
-      className={`rise flex flex-col gap-2.5 [--turn:1] min-[880px]:gap-3 ${fill ? "h-full" : ""}`}
+      className={`rise flex flex-col gap-3 [--turn:1] ${fill ? "h-full" : ""}`}
     >
       <div className="flex items-baseline justify-between">
-        <h2 className="text-[16px] font-bold min-[880px]:text-[17px]">{t.dates.long(date)}</h2>
-        <span className={`text-[13px] text-ink-muted ${loading ? "late" : ""}`}>{loading ? t.common.loading : t.tasks.count(tasks.length)}</span>
+        <h2 className="text-base font-medium min-[880px]:text-lg">{t.dates.long(date)}</h2>
+        <span className={`text-sm text-ink-muted ${loading ? "late" : ""}`}>{loading ? t.common.loading : t.tasks.count(tasks.length)}</span>
       </div>
 
       <div ref={scroller} className={fill ? "-mt-2 -mr-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-2 pr-3 [scrollbar-width:thin]" : "contents"}>
@@ -97,7 +99,7 @@ export function DayPanel({
                 href={`/tasks/new?date=${date}`}
                 scroll={false}
                 data-changes="add"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-track px-4 text-sm font-medium text-ink"
               >
                 <Icon name="plus" size={16} />
                 {t.calendar.addToDay}
@@ -108,15 +110,14 @@ export function DayPanel({
 
         {allDay.length > 0 && (
           <div>
-            <div className="mb-1.5 hidden text-[13px] font-semibold text-ink-muted min-[880px]:block">{t.tasks.allDay}</div>
-            <ul className="flex flex-wrap gap-1.5 min-[880px]:-my-[3px]">
+            <div className="mb-2 hidden text-sm text-ink-muted min-[880px]:block">{t.tasks.allDay}</div>
+            <ul className="flex flex-wrap gap-1 pb-2">
               {allDay.map((task) => (
                 <li key={task.id} className="fade-in min-w-0">
                   <TaskLink
                     id={task.id}
-                    className={`block truncate rounded-lg bg-highlight px-2.5 py-1.5 text-[13px] font-medium min-[880px]:leading-4 ${
-                      task.status === "done" ? "text-ink-muted line-through" : ""
-                    }`}
+                    className={`block truncate rounded-md px-3 py-1 text-sm font-medium ${task.status === "done" ? "line-through" : ""}`}
+                    style={{ ...blockColors(task), boxShadow: blockRing(task, false) }}
                   >
                     {task.title}
                   </TaskLink>

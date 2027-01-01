@@ -20,18 +20,15 @@ import { Stopwatch } from "./stopwatch";
 const MODES = ["countdown", "stopwatch"] as const;
 type Mode = (typeof MODES)[number];
 
-/**
- * `width` is the board's: the stopwatch is narrower than the countdown with its list. Windows wider than the
- * boards are filled instead.
- */
-function Frame({ width = "max-w-[1040px]", history = true, children }: { width?: string; history?: boolean; children?: ReactNode }) {
+/** As wide as the boards. Windows wider than those are filled instead. */
+function Frame({ history = true, children }: { history?: boolean; children?: ReactNode }) {
   const t = useTexts();
   return (
-    <main className="px-[18px] pt-(--top) pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12 wide:flex wide:min-h-(--screen) wide:pb-7">
-      <div className={`flex flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none wide:flex-1 ${width}`}>
+    <main className="px-4 pt-(--top) pb-8 min-[880px]:px-8 min-[880px]:pt-6 min-[880px]:pb-12 wide:flex wide:min-h-(--screen) wide:pb-6">
+      <div className="flex max-w-[1040px] flex-col gap-4 wide:max-w-none wide:flex-1">
         <div className="night-top relative flex items-center min-[880px]:gap-3">
-          <TitleSky className="-inset-x-[18px]" />
-          <h1 className="flex-1 text-[30px] font-bold tracking-[-0.02em] min-[880px]:leading-[1.15]">{t.nav.timer}</h1>
+          <TitleSky className="-inset-x-4" />
+          <h1 className="flex-1 text-2xl font-medium">{t.nav.timer}</h1>
           {history && (
             <>
               <Link href="/timer/history" aria-label={t.history.title} className="grid size-10 place-items-center min-[880px]:hidden">
@@ -39,7 +36,7 @@ function Frame({ width = "max-w-[1040px]", history = true, children }: { width?:
               </Link>
               <Link
                 href="/timer/history"
-                className="hidden h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold min-[880px]:inline-flex"
+                className="hidden h-9 items-center gap-2 rounded-lg bg-track px-4 text-sm font-medium min-[880px]:inline-flex"
               >
                 <Icon name="history" size={16} />
                 {t.history.title}
@@ -98,17 +95,14 @@ export function TimerScreen() {
         setBefore(mode);
         setPicked(next);
       }}
-      item={mode === "countdown" ? "px-3.5 py-[5px] min-[880px]:px-3" : undefined}
     />
   );
 
   if (mode === "stopwatch") {
     return (
-      <Frame width="max-w-[640px]">
-        <div className="flex flex-col gap-3.5 wide:flex-1 wide:gap-4">
-          <ViewSwitch />
-          <Stopwatch modePill={modePill} />
-        </div>
+      <Frame>
+        <ViewSwitch />
+        <Stopwatch modePill={modePill} />
       </Frame>
     );
   }
@@ -129,7 +123,7 @@ export function TimerScreen() {
           {/* The stopwatch needs no network. */}
           <div className="self-center min-[880px]:self-start">{modePill}</div>
           {timer.isError && (
-            <p role="alert" className="text-[14px] text-danger">
+            <p role="alert" className="text-base text-danger">
               {t.timer.failed}
             </p>
           )}

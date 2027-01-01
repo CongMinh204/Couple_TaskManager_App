@@ -16,9 +16,10 @@ import type { TaskDto } from "@/server/dtos/task";
 import { useDeleteTask } from "./delete-task";
 import { PartnerDay } from "./partner-day";
 import { usePendingDeletes } from "./pending-deletes";
-import { labelStroke } from "./task-format";
+import { LabelDot } from "./task-bits";
 import { TaskDetailPane } from "./task-detail-pane";
 import { TaskRow } from "./task-row";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { PillSwitch } from "@/components/ui/pill-switch";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -39,7 +40,7 @@ function TaskRows({ ids, first, side, className, children }: { ids: string[]; fi
 }
 
 const chip =
-  "inline-flex h-[33px] flex-none items-center gap-[5px] rounded-full border border-outline px-3 text-[13px] font-medium transition-colors duration-150 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
+  "inline-flex h-9 flex-none items-center gap-2 rounded-lg border border-outline px-3 text-sm font-medium transition-colors min-[880px]:h-8 duration-150 ease-(--ease) aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
 
 /** From this width there is a panel beside the list: the selected task, or the day of the partner (mockup "Hôm nay (web)"). */
 const WIDE = "(min-width: 1180px)";
@@ -114,10 +115,10 @@ export function TaskListScreen() {
   const progress = (
     <>
       <Lights done={doneToday} total={todays.length} className="hidden noel:block" />
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
+      <div className="h-1 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
         <div
-          className="h-full animate-[fill-in_700ms_var(--ease)_backwards] rounded-full bg-ink transition-[width] duration-300"
-          style={{ width: `${todays.length ? (doneToday / todays.length) * 100 : 0}%` }}
+          className="h-full origin-left animate-[fill-in_440ms_var(--ease)_backwards] rounded-full bg-ink transition-transform duration-300 ease-(--ease)"
+          style={{ transform: `scaleX(${todays.length ? doneToday / todays.length : 0})` }}
         />
       </div>
     </>
@@ -125,10 +126,10 @@ export function TaskListScreen() {
   const search = (
     <Link
       href={`/tasks/search${ownerId ? `?owner=${ownerId}` : ""}`}
-      className={`flex min-w-0 items-center gap-2.5 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink-muted ${roomy ? "h-10 flex-1" : "h-11"}`}
+      className={`flex min-w-0 items-center gap-3 rounded-lg border border-hairline bg-surface px-3 text-base text-ink-muted ${roomy ? "h-10 flex-1" : "h-11"}`}
     >
-      <Icon name="search" size={18} />
-      <span className="truncate">{t.tasks.search.hint}</span>
+      <Icon name="search" />
+      <span className="truncate">{t.tasks.search.field}</span>
     </Link>
   );
   const add = !readOnly && (
@@ -136,7 +137,7 @@ export function TaskListScreen() {
       href="/tasks/new"
       scroll={false}
       data-changes="add"
-      className="relative hidden h-9 flex-none items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-semibold text-paper min-[880px]:flex"
+      className="relative hidden h-9 flex-none items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper min-[880px]:flex"
     >
       <SnowCap />
       <Icon name="plus" size={16} />
@@ -149,9 +150,9 @@ export function TaskListScreen() {
 
   return (
     <div className="flex w-full">
-      <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-[18px] [--top:max(var(--clock)+4px,var(--least-top))] pt-(--top) pb-28 min-[880px]:gap-4 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
+      <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 [--top:max(var(--clock)+4px,var(--least-top))] pt-(--top) pb-28 min-[880px]:px-8 min-[880px]:pt-6 min-[880px]:pb-12">
         <div
-          className={`flex w-full flex-col gap-3.5 min-[880px]:gap-4 ${open || theirs || roomy ? "" : "min-[880px]:max-w-[900px]"}`}
+          className={`flex w-full flex-col gap-4 ${open || theirs || roomy ? "" : "min-[880px]:max-w-[900px]"}`}
         >
           {roomy ? (
             <>
@@ -181,9 +182,9 @@ export function TaskListScreen() {
               {search}
               {data && (
                 <section aria-label={t.tasks.progress} className="flex items-center gap-3">
-                  <div className="text-[22px] leading-[1.45] font-bold">
+                  <div className="text-xl font-medium">
                     {doneToday}
-                    <span className="text-sm font-medium text-ink-muted">
+                    <span className="text-sm font-normal text-ink-muted">
                       /{todays.length} {t.tasks.taskWord(todays.length)}
                       {!readOnly && <span className="hidden min-[880px]:inline"> {t.tasks.afterTaskWord}</span>}
                     </span>
@@ -194,7 +195,7 @@ export function TaskListScreen() {
             </>
           )}
 
-          <div className={`flex justify-between gap-2.5 ${roomy ? "items-start" : "flex-wrap items-center"}`}>
+          <div className={`flex justify-between gap-3 ${roomy ? "items-start" : "flex-wrap items-center"}`}>
             {labels.data && labels.data.length > 0 && (
               <div
                 className="fade-in flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] min-[880px]:flex-wrap"
@@ -217,44 +218,50 @@ export function TaskListScreen() {
                     aria-pressed={labelId === l.id}
                     onClick={() => setLabelId(l.id)}
                   >
-                    <Icon
-                      name="tag"
-                      size={13}
-                      stroke={labelStroke(l.color)}
-                      strokeWidth={2.2}
-                    />
+                    <LabelDot color={labelId === l.id ? undefined : l.color} />
                     {l.name}
                   </button>
                 ))}
               </div>
             )}
             <div
-              className={`flex flex-none items-center gap-2 text-[13px] text-ink-muted ${roomy ? "ml-auto" : ""}`}
+              className={`flex flex-none items-center gap-2 text-sm text-ink-muted ${roomy ? "ml-auto" : ""}`}
               role="group"
               aria-label={t.tasks.sort}
             >
               <span>{t.tasks.sort}</span>
-              <PillSwitch label={t.tasks.order} value={sort} options={named(SORTS, t.tasks.sorts)} onChange={setSort} item="px-2.5 py-1" />
+              <PillSwitch label={t.tasks.order} value={sort} options={named(SORTS, t.tasks.sorts)} onChange={setSort} small />
             </div>
           </div>
 
           {groups.isPending && (
-            <p className="late py-6 text-center text-sm text-ink-muted">{t.common.loading}</p>
+            <p className="late py-6 text-center text-base text-ink-muted">{t.common.loading}</p>
           )}
           {groups.isError && (
-            <p role="alert" className="py-6 text-center text-sm text-danger">
+            <p role="alert" className="py-6 text-center text-base text-danger">
               {t.tasks.failed}
             </p>
           )}
           {empty && (
-            <p className="rise py-10 text-center text-sm text-ink-muted">
+            <EmptyState icon="today" className="rise py-20">
               {t.messages.MSG20}
-            </p>
+              {!readOnly && (
+                <Link
+                  href="/tasks/new"
+                  scroll={false}
+                  data-changes="add"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-track px-4 text-sm font-medium text-ink"
+                >
+                  <Icon name="plus" size={16} />
+                  {t.tasks.add}
+                </Link>
+              )}
+            </EmptyState>
           )}
 
           {data && (
             // The other person's tasks are another list: it comes in anew, from their side.
-            <div key={viewing} className={columns.length > 1 ? "grid grid-cols-2 items-start gap-x-7" : "contents"}>
+            <div key={viewing} className={columns.length > 1 ? "grid grid-cols-2 items-start gap-x-8" : "contents"}>
               {columns.map((groups, column) => (
                 <div key={column} className={columns.length > 1 ? "flex min-w-0 flex-col gap-4" : "contents"}>
                   {groups.map(([group, list], at) => {
@@ -264,12 +271,12 @@ export function TaskListScreen() {
                     return (
                       <section key={group} aria-label={title} className={`transition-opacity duration-200 ${waiting ? "opacity-60 delay-150" : ""}`}>
                         {roomy && group === "today" ? (
-                          <div className="rise flex min-h-9 items-center gap-1.5 px-1 pb-1.5" style={turnStyle(turn)}>
-                            <h2 className="text-[15px] font-bold">{title}</h2>
+                          <div className="rise flex min-h-9 items-center gap-2 px-1 pb-1" style={turnStyle(turn)}>
+                            <h2 className="text-base font-medium">{title}</h2>
                             {todays.length > 0 && (
                               <>
-                                <span className="mr-2 text-[13px] font-medium whitespace-nowrap text-ink-muted">
-                                  <b className="text-[17px] font-bold text-ink">{doneToday}</b>/{todays.length} {t.tasks.taskWord(todays.length)}
+                                <span className="mr-2 text-sm font-normal whitespace-nowrap text-ink-muted">
+                                  <b className="text-lg font-medium text-ink">{doneToday}</b>/{todays.length} {t.tasks.taskWord(todays.length)}
                                 </span>
                                 {progress}
                               </>
@@ -277,15 +284,15 @@ export function TaskListScreen() {
                           </div>
                         ) : (
                           <h2
-                            className={`rise flex items-center gap-1.5 px-1 pb-1.5 text-[13px] font-semibold ${group === "overdue" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
+                            className={`rise flex items-center gap-2 px-1 pb-2 text-sm ${group === "overdue" ? "text-danger" : "text-ink-muted"} ${roomy ? "min-h-9" : ""}`}
                             style={turnStyle(turn)}
                           >
-                            {group === "overdue" && <Icon name="flag" size={14} />}
-                            {title} <span className="font-medium">· {list.length}</span>
+                            {group === "overdue" && <Icon name="flag" size={16} />}
+                            {title} <span className="font-normal">· {list.length}</span>
                           </h2>
                         )}
                         {roomy && !list.length && (
-                          <p className="rise border-t border-hairline px-1 py-2.5 text-sm text-ink-muted" style={turnStyle(turn + 1)}>
+                          <p className="rise border-t border-hairline px-1 py-3 text-base text-ink-muted" style={turnStyle(turn + 1)}>
                             {labelId ? t.tasks.noneWithLabel : t.tasks.noneToday}
                           </p>
                         )}
@@ -323,7 +330,7 @@ export function TaskListScreen() {
             </div>
           )}
           {setDone.isError && (
-            <p role="alert" className="text-center text-sm text-danger">
+            <p role="alert" className="text-center text-base text-danger">
               {t.messages.MSG21}
             </p>
           )}
@@ -334,10 +341,11 @@ export function TaskListScreen() {
               scroll={false}
               data-changes="add"
               aria-label={t.tasks.add}
-              className="fixed right-[18px] bottom-[calc(var(--tab-bar)+6px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--shade)_60%,transparent)] min-[880px]:hidden"
+              data-add=""
+              className="fixed right-4 bottom-[calc(var(--tab-bar)+12px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-float min-[880px]:hidden"
             >
               <SnowCap />
-              <Icon name="plus" size={26} strokeWidth={2.2} />
+              <Icon name="plus" size={24} />
             </Link>
           )}
           {del.dialog}

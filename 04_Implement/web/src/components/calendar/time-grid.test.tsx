@@ -56,7 +56,7 @@ describe("TimeGrid", () => {
     expect(html).toContain('aria-label="Đi chợ, Cả ngày"');
     expect(html).toContain('aria-label="Ôn tập SDD, 09:00–11:00"');
     expect(html).toContain(">09:00–11:00<");
-    expect(html).toContain("top:133px;height:85px"); // three hours below 06:00, two hours high
+    expect(html).toContain("top:134px;height:84px"); // three hours below 06:00, two hours high, 2 px away from every line
   });
   it("shows only the titles in a phone's week, and the hours in its 3 days", () => {
     expect(grid(week, { phone: true })).not.toContain(">09:00–11:00<");

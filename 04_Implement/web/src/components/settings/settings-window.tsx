@@ -85,7 +85,7 @@ function Mark({ at }: { at: string }) {
       const to = `translateY(${row.offsetTop}px)`;
       mark.style.height = `${row.offsetHeight}px`;
       mark.style.transform = to;
-      if (from && from !== to) move(mark, [{ transform: from }, { transform: to }], { duration: 260, curve: "spring" });
+      if (from && from !== to) move(mark, [{ transform: from }, { transform: to }], { duration: 200 });
     };
     place();
     // The first time, the window is not on the screen yet: nothing has a size until it is.
@@ -93,7 +93,7 @@ function Mark({ at }: { at: string }) {
     size.observe(row);
     return () => size.disconnect();
   }, [at]);
-  return <span ref={ref} aria-hidden className="pointer-events-none absolute inset-x-3.5 top-0 rounded-[9px] bg-track" />;
+  return <span ref={ref} aria-hidden className="pointer-events-none absolute inset-x-4 top-0 rounded-lg bg-track" />;
 }
 
 function OpenSettings({
@@ -125,11 +125,11 @@ function OpenSettings({
         {wide && (
           <nav
             aria-label={t.settings.list}
-            className="relative flex w-[248px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-hairline px-3.5 py-4 text-[14px]"
+            className="relative flex w-62 flex-none flex-col gap-0.5 overflow-y-auto border-r border-hairline px-4 py-4 text-base"
           >
             <Mark at={looking ? "" : (shown ?? "")} />
-            <label className="relative mb-3 flex h-[38px] flex-none items-center gap-2.5 rounded-[9px] bg-track px-[11px] text-ink-muted focus-within:shadow-[inset_0_0_0_1px_var(--ink)]">
-              <Icon name="search" size={17} />
+            <label className="relative mb-3 flex h-9 flex-none items-center gap-3 rounded-lg bg-track px-3 text-ink-muted focus-within:shadow-[inset_0_0_0_1px_var(--ink)]">
+              <Icon name="search" />
               <input
                 aria-label={t.settings.find}
                 placeholder={t.settings.find}
@@ -141,7 +141,7 @@ function OpenSettings({
             </label>
             {SETTINGS_SECTIONS.map((s) => (
               <Fragment key={s}>
-                {line(s, "mx-2.5 my-[9px]")}
+                {line(s, "mx-2 my-2")}
                 <button
                   type="button"
                   aria-current={s === shown && !looking ? "page" : undefined}
@@ -149,9 +149,9 @@ function OpenSettings({
                     setFind("");
                     changeSection(s);
                   }}
-                  className="relative flex h-[38px] flex-none items-center gap-3 rounded-[9px] px-[11px] font-medium hover:bg-surface aria-[current=page]:font-semibold aria-[current=page]:hover:bg-transparent"
+                  className="relative flex h-9 flex-none items-center gap-3 rounded-lg px-3 font-medium hover:bg-surface aria-[current=page]:hover:bg-transparent"
                 >
-                  <Icon name={ICONS[s]} size={18} />
+                  <Icon name={ICONS[s]} />
                   {t.settings.sections[s]}
                 </button>
               </Fragment>
@@ -162,20 +162,20 @@ function OpenSettings({
           // Another section starts at its top.
           key={looking ? "search" : (shown ?? "")}
           level={shown && !looking ? 1 : 0}
-          className="flex min-w-0 flex-1 flex-col gap-[30px] overflow-y-auto overscroll-contain bg-paper px-[18px] pt-[18px] pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:gap-[34px] min-[880px]:px-7 min-[880px]:py-6"
+          className="flex min-w-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain bg-paper px-4 pt-4 pb-[max(32px,env(safe-area-inset-bottom))] min-[880px]:px-8 min-[880px]:py-6"
         >
           {rows && <SettingGroups groups={rows} />}
-          {looking && !rows?.length && <p className="text-[14px] text-ink-muted">{t.messages.MSG12}</p>}
+          {looking && !rows?.length && <p className="text-base text-ink-muted">{t.messages.MSG12}</p>}
           {!shown && (
             <nav aria-label={t.settings.list}>
               {SETTINGS_SECTIONS.map((s) => (
                 <Fragment key={s}>
                   {line(s, "my-2")}
-                  <button type="button" onClick={() => openSection(s)} className="flex min-h-[58px] w-full items-center gap-3.5 text-left">
+                  <button type="button" onClick={() => openSection(s)} className="flex min-h-14 w-full items-center gap-3 text-left">
                     <Icon name={ICONS[s]} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{t.settings.sections[s]}</span>
-                      <span className="text-[13px] text-ink-muted wrap-break-word">{hints[s]}</span>
+                      <span className="text-sm text-ink-muted wrap-break-word">{hints[s]}</span>
                     </span>
                     <Icon name="chevron" size={16} />
                   </button>
@@ -234,27 +234,26 @@ export function SettingsWindow() {
   return (
     <Floating
       labelledBy={id}
-      big
       onClose={closeSettings}
       onBack={() => {
         if (inSection) closeSection();
         return !!inSection;
       }}
       // On phones a little of the page is left over it: a press there closes it.
-      className="inset-x-0 top-[max(var(--clock)-4px,12px)] bottom-0 h-auto max-h-none w-full overflow-hidden rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:h-[720px] min-[880px]:max-h-[calc(100dvh-48px)] min-[880px]:w-[1040px] min-[880px]:max-w-[calc(100vw-48px)] min-[880px]:rounded-[18px]"
+      className="inset-x-0 top-[max(var(--clock)-4px,12px)] bottom-0 h-auto max-h-none w-full overflow-hidden rounded-t-2xl min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:h-[720px] min-[880px]:max-h-[calc(100dvh-48px)] min-[880px]:w-[1040px] min-[880px]:max-w-[calc(100vw-48px)] min-[880px]:rounded-2xl"
     >
       <div className="flex h-full flex-col">
         <div
           // Pulled down, the sheet of the phone closes.
           {...pull}
-          className="flex h-14 flex-none touch-none items-center gap-0.5 border-b border-hairline px-2 min-[880px]:touch-auto min-[880px]:pr-2.5 min-[880px]:pl-[22px]"
+          className="flex h-14 flex-none touch-none items-center gap-0.5 border-b border-hairline px-2 min-[880px]:touch-auto min-[880px]:pr-3 min-[880px]:pl-6"
         >
           {inSection && (
             <button type="button" aria-label={t.common.back} onClick={closeSection} className="grid size-10 flex-none place-items-center rounded-lg hover:bg-track">
               <Icon name="back" />
             </button>
           )}
-          <h2 id={id} className={`flex-1 text-[17px] font-bold min-[880px]:text-[18px] ${inSection || wide ? "" : "pl-3"}`}>
+          <h2 id={id} className={`flex-1 text-lg font-medium ${inSection || wide ? "" : "pl-3"}`}>
             {inSection ? t.settings.sections[section] : t.settings.title}
           </h2>
           <CloseButton label={t.settings.close} />
@@ -262,7 +261,7 @@ export function SettingsWindow() {
         {me.data && settings.data ? (
           <OpenSettings me={me.data} data={settings.data} section={section} popup={popup} />
         ) : (
-          <p role={settings.isError ? "alert" : undefined} className="p-[22px] text-[14px] text-ink-muted">
+          <p role={settings.isError ? "alert" : undefined} className="p-6 text-base text-ink-muted">
             {settings.isError || me.isError ? t.settings.failed : t.common.loading}
           </p>
         )}

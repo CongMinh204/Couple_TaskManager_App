@@ -25,12 +25,12 @@ export interface SettingGroup {
 function Row({ row: { title, detail, lead, end, under, offline } }: { row: SettingRow }) {
   const isCaption = under && !end;
   return (
-    <div data-changes={offline ? undefined : ""} className={`border-t border-hairline first:border-t-0 ${under ? "flex flex-col gap-2.5 pt-[13px] pb-[15px]" : "py-[13px]"}`}>
-      <div className={`flex items-center gap-3.5 ${isCaption ? "" : "min-h-10"}`}>
+    <div data-changes={offline ? undefined : ""} className={`border-t border-hairline first:border-t-0 ${under ? "flex flex-col gap-3 pt-3 pb-4" : "py-3"}`}>
+      <div className={`flex items-center gap-3 ${isCaption ? "" : "min-h-10"}`}>
         {lead}
         <span className="min-w-0 flex-1">
           <span className="block font-medium wrap-break-word">{title}</span>
-          {detail && <span className={`block text-[13px] text-ink-muted ${isCaption ? "" : "mt-0.5 leading-[1.4]"}`}>{detail}</span>}
+          {detail && <span className={`block text-sm text-ink-muted ${isCaption ? "" : "mt-0.5"}`}>{detail}</span>}
         </span>
         {end}
       </div>
@@ -43,7 +43,7 @@ export function SettingGroups({ groups }: { groups: SettingGroup[] }) {
   // The titles are no keys: with another language they are others.
   return groups.map(({ title, rows, after }, i) => (
     <section key={i}>
-      <h3 className="mb-1 text-[16px] font-bold">{title}</h3>
+      <h3 className="mb-2 text-sm text-ink-muted">{title}</h3>
       <div>
         {rows.map((row, i) => (
           <Row key={i} row={row} />

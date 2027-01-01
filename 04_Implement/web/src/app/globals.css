@@ -34,6 +34,8 @@
   --weave: none;
   /* How much of the accent is in a task of the calendar: its words can be read. */
   --accent-part: 50%;
+  /* What is chosen, and today in the calendar, are tinted with this. */
+  --warm: var(--accent-2);
   /* The colours that bring a card closer and make its words stand out, and that of shadows. */
   --lift: white;
   --deep: black;
@@ -145,6 +147,8 @@
   --fire-line: var(--accent-2);
   --spark: var(--ink);
   --accent-part: 45%;
+  /* Red on the dark green would be a muddy brown. */
+  --warm: color-mix(in srgb, var(--ink) 70%, var(--paper));
   --lift: color-mix(in srgb, var(--ink) 22%, var(--paper));
   --deep: white;
   --shade: black;
@@ -203,17 +207,19 @@
 .night,
 .night-top,
 .day {
-  /* Derived shades, matched to the Olive mockup (#895F30, #EDE5D1, #E1D5BE). */
+  /* The ramp: three roles of text on the paper, and steps of the ink under and around it. */
   --ink-muted: color-mix(in srgb, var(--ink) 80%, var(--paper));
+  /* Only on the paper and on a surface: hints, axes, what nobody has to read. */
+  --ink-faint: color-mix(in srgb, var(--ink) 70%, var(--paper));
   --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
   --track: color-mix(in srgb, var(--ink) 10%, var(--paper));
-  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
-  /* Outlines of chips (rgba .24), sidebar (#E8DEC8), selected row (#E4E1AC), Vừa chip (#F3C09A). */
-  --outline: color-mix(in srgb, var(--ink) 24%, transparent);
+  --hairline: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* Around what can be pressed or written in. */
+  --outline: color-mix(in srgb, var(--ink) 18%, transparent);
   --sidebar: color-mix(in srgb, var(--ink) 7%, var(--paper));
-  --highlight: color-mix(in srgb, var(--accent-2) 20%, var(--paper));
+  --highlight: color-mix(in srgb, var(--warm) 20%, var(--paper));
   --accent-soft: color-mix(in srgb, var(--accent) 32%, var(--paper));
-  /* Cards that float over the calendar (#F8F2E2). */
+  /* Cards that float over the page. */
   --popover: color-mix(in srgb, var(--lift) 35%, var(--paper));
   /* The track on such a card: in the dark the other one hardly differs from it. */
   --popover-track: color-mix(in srgb, var(--ink) 12%, var(--popover));
@@ -222,7 +228,9 @@
 
 :root {
   /* Height of the phone tab bar; what floats above it starts here. */
-  --tab-bar: calc(68px + max(22px, env(safe-area-inset-bottom)));
+  --tab-bar: calc(64px + max(20px, env(safe-area-inset-bottom)));
+  /* A message over the bottom: above the round button that adds something, when there is one. */
+  --notice: 12px;
   /* How high the line is that tells of no connection (components/shell/offline), and how much of the window is under it. */
   --banner: 0px;
   --screen: calc(100dvh - var(--banner));
@@ -234,21 +242,63 @@
   --least-top: calc(12px + var(--under));
   --top: max(var(--clock), var(--least-top));
 
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Goes a little too far and comes back. */
-  --spring: linear(
-    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.078 30.1%,
-    1.049 32.5%, 1.004 37.3%, 0.986 40.2%, 0.985 43.4%, 0.995 48.8%, 1.002 54.3%, 1.002 62.4%, 1
-  );
+  /* The one curve of everything that moves: it sets off at once and settles. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root:has([data-add]) {
+  --notice: 80px;
 }
 
 @theme inline {
   /* Windows wider than the computer boards (1280): the screens go on filling them. */
   --breakpoint-wide: 1360px;
 
+  /* Corners, 4 px apart: what lies 4 px inside another one takes the step below. Tags, controls, cards, windows. */
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+
+  /* The sizes of the words, each with the height of its line: to label, to add, to read, to name, to head, to title. */
+  --text-xs: 12px;
+  --text-xs--line-height: calc(16 / 12);
+  --text-xs--letter-spacing: 0em;
+  --text-sm: 13px;
+  --text-sm--line-height: calc(20 / 13);
+  --text-sm--letter-spacing: 0em;
+  --text-base: 15px;
+  --text-base--line-height: calc(22 / 15);
+  --text-base--letter-spacing: 0em;
+  --text-lg: 18px;
+  --text-lg--line-height: calc(26 / 18);
+  --text-lg--letter-spacing: 0em;
+  --text-xl: 22px;
+  --text-xl--line-height: calc(28 / 22);
+  --text-xl--letter-spacing: 0em;
+  --text-2xl: 30px;
+  --text-2xl--line-height: calc(36 / 30);
+  --text-2xl--letter-spacing: 0em;
+  /* For numbers and the introduction. */
+  --text-3xl: 44px;
+  --text-3xl--line-height: calc(48 / 44);
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl: 64px;
+  --text-4xl--line-height: 1;
+  --text-4xl--letter-spacing: -0.03em;
+  --text-5xl: 96px;
+  --text-5xl--line-height: 1;
+  --text-5xl--letter-spacing: -0.03em;
+
+  /* Soft and without a colour: what is picked in a switch, what floats over a screen, and a window over it. */
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-float: 0 0 0 1px var(--hairline), 0 8px 24px rgb(0 0 0 / 0.1);
+  --shadow-window: 0 16px 48px rgb(0 0 0 / 0.18);
+
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
   --color-surface: var(--surface);
   --color-track: var(--track);
   --color-hairline: var(--hairline);
@@ -371,7 +421,7 @@ html {
     }
   }
   /* Typing in a field with letters under 16 px would enlarge the whole page, and leave it so. The titles are larger. */
-  input:not(.text-\[20px\]),
+  input:not(.text-lg),
   textarea {
     font-size: 16px;
   }
@@ -391,6 +441,11 @@ dialog {
 
 /* The browser's own parts follow the palette too. */
 @layer base {
+  /* Two weights: 400 to read, 500 for what has a name, a number or a press. Only the name of the app has 600. */
+  b,
+  strong {
+    font-weight: 500;
+  }
   html {
     scrollbar-color: color-mix(in srgb, var(--ink) 35%, var(--paper)) transparent;
   }
@@ -412,7 +467,7 @@ dialog {
     height: 18px;
     cursor: pointer;
     background: var(--ink-muted);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
   }
 }
 
@@ -422,7 +477,7 @@ body {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-size: 15px;
-  line-height: 1.45;
+  line-height: calc(22 / 15);
 }
 
 /* The song that plays, in the ring of the timer. */
@@ -440,7 +495,7 @@ body {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(10px);
   }
 }
 @keyframes appear {
@@ -451,21 +506,21 @@ body {
 
 /* The same way in on every screen: its blocks come one after the other. --turn: the place of one (use-motion). */
 @utility rise {
-  animation: rise 520ms var(--ease) backwards;
-  animation-delay: calc(var(--turn, 0) * 80ms);
+  animation: rise 440ms var(--ease) backwards;
+  animation-delay: calc(var(--turn, 0) * 50ms);
 }
 /* What comes with data that was not there yet. */
 @utility fade-in {
-  animation: appear 260ms ease-out backwards;
+  animation: appear 240ms var(--ease) backwards;
 }
 /* Words that are only worth showing when the wait is long: "Đang tải…". */
 @utility late {
-  animation: appear 200ms ease-out 300ms backwards;
+  animation: appear 200ms var(--ease) 300ms backwards;
 }
-/* A bar and the line of the timer are drawn from nothing. */
+/* A bar, which has its origin at the left, and the line of the timer are drawn from nothing. */
 @keyframes fill-in {
   from {
-    width: 0;
+    transform: scaleX(0);
   }
 }
 @keyframes draw-in {
@@ -474,24 +529,17 @@ body {
   }
 }
 
-/* The light that runs along a streak towards today, and the ring of a day that is still open. */
+/* The light that runs along a streak to today, once. */
 @keyframes gleam {
-  0%,
-  40% {
+  from {
     transform: translateX(calc(-50% - 70px));
   }
-  82%,
-  100% {
+  to {
     transform: translateX(calc(50% + 70px));
   }
 }
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
 
-/* A light bulb, the smoke of the house and a heart. */
+/* A star, the smoke of the house and a heart. They move a few times after the screen has opened, and then rest. */
 @keyframes twinkle {
   50% {
     opacity: var(--dim, 0.25);
@@ -519,34 +567,26 @@ body {
   }
 }
 
-/* What hangs on long strings, in a light wind. */
-@keyframes swing {
+/* What hangs on long strings comes to rest. */
+@keyframes settle {
   from {
-    transform: rotate(-0.8deg);
-  }
-  to {
-    transform: rotate(0.8deg);
+    transform: rotate(-1.2deg);
   }
 }
 
-/* The done days of a week. As a number it can grow, and the bar and what stands on it with it. */
-@property --days {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-@keyframes grow {
+/* A column comes up from under its line. */
+@keyframes from-below {
   from {
-    --days: 0;
+    transform: translateY(100%);
   }
 }
 
 /* The shade of a window comes with it, and goes while it leaves (lib/motion). */
 dialog::backdrop {
-  transition: opacity 0.26s ease-out;
+  transition: opacity 0.24s var(--ease);
 }
 dialog[open]::backdrop {
-  animation: appear 0.26s ease-out;
+  animation: appear 0.24s var(--ease);
 }
 dialog[data-leaving]::backdrop {
   opacity: 0;
@@ -563,17 +603,17 @@ html[data-words] body {
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.4s;
+  animation-duration: 0.3s;
 }
 html.fading,
 html.fading * {
   transition:
-    background-color 0.35s ease,
-    color 0.35s ease,
-    border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    fill 0.35s ease,
-    stroke 0.35s ease !important;
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    fill 0.3s var(--ease),
+    stroke 0.3s var(--ease) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -592,8 +632,8 @@ html.fading * {
 .volume-slider {
   appearance: none;
   height: 20px;
-  background: linear-gradient(var(--ink), var(--ink)) left / var(--filled) 6px no-repeat,
-    linear-gradient(var(--popover-track), var(--popover-track)) center / 100% 6px no-repeat;
+  background: linear-gradient(var(--ink), var(--ink)) left / var(--filled) 4px no-repeat,
+    linear-gradient(var(--popover-track), var(--popover-track)) center / 100% 4px no-repeat;
   border-radius: 999px;
   cursor: pointer;
 }

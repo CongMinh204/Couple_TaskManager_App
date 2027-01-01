@@ -95,30 +95,30 @@ export function SessionEnd() {
     <ConfirmDialog
       open={!!next && !session}
       onClose={() => setNext(undefined)}
-      place="mx-auto mt-[calc(50dvh-122px)] mb-auto w-[calc(100%-50px)] max-w-[380px] min-[880px]:mt-[calc(50dvh-190px)]"
-      content="gap-3.5 px-5 pt-[22px] pb-4"
+      place="mx-auto mt-[calc(50dvh-122px)] mb-auto w-[calc(100%-48px)] max-w-95 min-[880px]:mt-[calc(50dvh-190px)]"
+      content="gap-3 px-6 pt-6 pb-4"
     >
       {next && text && settings && (
         <>
-          <h3 className="text-[17px] font-bold">{t.timer.over}</h3>
-          <p className="text-[14px] text-ink-muted">{text.said}</p>
+          <h3 className="text-lg font-medium">{t.timer.over}</h3>
+          <p className="text-base text-ink-muted">{text.said}</p>
           <div className="flex flex-col gap-2">
             <button
               type="button"
               onClick={() => startByTap(next)}
               data-changes=""
               disabled={startNext.isPending}
-              className="flex h-[46px] items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-paper disabled:opacity-50"
+              className="flex h-11 items-center justify-center gap-2 rounded-lg bg-ink font-medium text-paper disabled:opacity-50"
             >
               <Icon name={next === "focus" ? "timer" : "cup"} size={16} />
               {text.action} · {t.time.minutes(usualMinutes(settings)[next])}
             </button>
-            <button type="button" onClick={() => setNext(undefined)} className="h-[46px] rounded-lg font-semibold">
+            <button type="button" onClick={() => setNext(undefined)} className="h-11 rounded-lg font-medium">
               {t.timer.later}
             </button>
           </div>
           {startNext.isError && (
-            <p role="alert" className="text-center text-[13px] text-danger">
+            <p role="alert" className="text-center text-sm text-danger">
               {t.messages.MSG04}
             </p>
           )}

@@ -31,7 +31,7 @@ export function swatchStyle(part: LabelPart): CSSProperties {
   return { background: lookOf(part).background, boxShadow: `inset 0 0 0 1px ${line}` };
 }
 
-export function Swatch({ part, className = "size-2.5 rounded-[3px]" }: { part: LabelPart; className?: string }) {
+export function Swatch({ part, className = "size-3 rounded-sm" }: { part: LabelPart; className?: string }) {
   return <span aria-hidden="true" className={`flex-none ${className}`} style={swatchStyle(part)} />;
 }
 
@@ -49,7 +49,7 @@ export function Parts({ shares, way, lit }: { shares: LabelShare[]; way: "up" | 
         return (
           <span
             key={part.key}
-            className={`min-h-0 min-w-0 transition-opacity duration-[120ms] ${lit && lit !== part.key ? "opacity-[.22]" : ""}`}
+            className={`min-h-0 min-w-0 transition-opacity duration-150 ${lit && lit !== part.key ? "opacity-20" : ""}`}
             style={{
               flex: `${amount} 1 0`,
               background: looks[i].background,

@@ -40,29 +40,29 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
   const part = left / (session.minutes * 60_000);
   const { task } = session;
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border border-hairline bg-surface p-3.5 wide:h-full wide:p-6">
-      <div className="flex items-center gap-2 text-[14px]">
+    <div className="flex flex-col gap-3 rounded-xl border border-hairline bg-surface p-4 wide:h-full wide:p-6">
+      <div className="flex items-center gap-2 text-base">
         <span className={`size-2 flex-none rounded-full ${paused ? "bg-ink-muted" : "bg-accent"}`} />
-        <b className="min-w-0 font-semibold wrap-break-word">
+        <b className="min-w-0 font-medium wrap-break-word">
           {name} {paused ? t.timer.isPaused : t.timer.isFocusing}
         </b>
       </div>
-      <div className="@container relative grid size-[190px] place-items-center self-center min-[880px]:size-[260px] wide:my-auto wide:size-[clamp(240px,var(--screen)-440px,440px)]">
+      <div className="@container relative grid size-48 place-items-center self-center min-[880px]:size-[260px] wide:my-auto wide:size-[clamp(240px,var(--screen)-440px,440px)]">
         <SnowGlobe gone={1 - part} className="inset-[6.8%] min-[880px]:inset-[5%]" />
-        <Arc size={190} part={part} className={`min-[880px]:hidden ${paused ? "opacity-50" : ""}`} />
+        <Arc size={192} part={part} className={`min-[880px]:hidden ${paused ? "opacity-50" : ""}`} />
         <Arc size={260} part={part} className={`hidden min-[880px]:block ${paused ? "opacity-50" : ""}`} />
         <div className="night relative text-center">
-          <div className="text-[13px] text-ink-muted">{t.timer.types[session.type]}</div>
-          <div role="timer" className="text-[47px] leading-[1.05] font-semibold tracking-[-0.03em] min-[880px]:text-[25cqw]">
+          <div className="text-sm text-ink-muted">{t.timer.types[session.type]}</div>
+          <div role="timer" className="text-[24cqw] leading-none font-medium tracking-[-0.03em]">
             <Digits>{countdownText(left)}</Digits>
           </div>
-          <div className="text-[13px] text-ink-muted">{paused ? t.timer.pausedShort : t.timer.doneAt(clock(session.endsAt, timeZone))}</div>
+          <div className="text-sm text-ink-muted">{paused ? t.timer.pausedShort : t.timer.doneAt(clock(session.endsAt, timeZone))}</div>
         </div>
       </div>
       <div className="flex items-center gap-3 border-t border-hairline pt-3">
         <Icon name={session.isPrivate ? "lock" : "today"} className="flex-none text-ink-muted" />
         <span className="min-w-0 flex-1 wrap-break-word">
-          <span className="block text-[12px] text-ink-muted">{t.timer.task}</span>
+          <span className="block text-xs text-ink-muted">{t.timer.task}</span>
           {session.isPrivate ? t.couple.privateTask : (task?.title ?? t.timer.noTask)}
         </span>
         {task && <PriorityChip priority={task.priority} />}
@@ -82,19 +82,19 @@ export function PartnerTimer() {
   if (!partner) return null;
   return (
     <div
-      className={`flex flex-col gap-3.5 min-[880px]:gap-4 ${
+      className={`flex flex-col gap-4 ${
         session ? "min-[880px]:flex-row min-[880px]:items-start min-[880px]:gap-6 wide:flex-1 wide:items-stretch" : ""
       }`}
     >
       <section aria-label={t.timer.sessionOf(partner.displayName)} className={`rise min-w-0 empty:hidden ${session ? "min-[880px]:flex-[1_1_340px]" : ""}`}>
         {session && <LiveSession session={session} left={left} name={partner.displayName} timeZone={history.timeZone} />}
         {!session && isError && (
-          <p role="alert" className="text-[14px] text-danger">
+          <p role="alert" className="text-base text-danger">
             {t.couple.sessionFailed}
           </p>
         )}
         {isKnown && !session && !isError && (
-          <div className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3.5 text-ink-muted">
+          <div className="flex items-center gap-3 rounded-xl border border-hairline bg-surface p-4 text-ink-muted">
             <Icon name="timer" />
             <span className="min-w-0 wrap-break-word">{t.couple.noSession(partner.displayName)}</span>
           </div>
@@ -102,10 +102,10 @@ export function PartnerTimer() {
       </section>
       <section
         aria-labelledby="partner-history"
-        className={`rise flex min-w-0 flex-col gap-3.5 [--turn:1] ${session ? "min-[880px]:flex-[1.25_1_420px]" : ""}`}
+        className={`rise flex min-w-0 flex-col gap-4 [--turn:1] ${session ? "min-[880px]:flex-[1.25_1_420px]" : ""}`}
       >
-        <div className="flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:items-center min-[880px]:justify-between">
-          <h2 id="partner-history" className="mt-1 text-[15px] font-bold">
+        <div className="flex flex-col gap-4 min-[880px]:flex-row min-[880px]:items-center min-[880px]:justify-between">
+          <h2 id="partner-history" className="text-base font-medium">
             {t.history.title}
           </h2>
           <PeriodPills history={history} />

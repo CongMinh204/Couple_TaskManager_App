@@ -128,21 +128,21 @@ export function Couple({ x, y, size, apart, facing = false }: Place & { apart: n
 /* What moves is no part of the drawings: a large one would be painted again for each step. Both have the place and the
    size of their classes or their style. */
 
-/** Two puffs that rise from the chimney of a house. */
+/** A few puffs that rise from the chimney of a house. */
 export function Smoke({ className = "", style }: { className?: string; style?: CSSProperties }) {
-  const puff = `absolute animate-[smoke_5s_linear_infinite] rounded-full bg-(--cream) opacity-0 ${className}`;
+  const puff = `absolute animate-[smoke_5s_linear_3] rounded-full bg-(--cream) opacity-0 ${className}`;
   return (
     <>
       <span style={style} className={puff} />
-      <span style={style} className={`${puff} [animation-delay:-2.5s]`} />
+      <span style={style} className={`${puff} [animation-delay:2.5s]`} />
     </>
   );
 }
 
-/** A heart that beats. `line`: with snow around it, on the night. */
+/** A heart that beats a few times. `line`: with snow around it, on the night. */
 export function Heart({ line = false, className = "", style }: { line?: boolean; className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="-9 -2 18 16.5" style={style} className={`absolute animate-[beat_1.8s_ease-in-out_infinite] ${className}`}>
+    <svg viewBox="-9 -2 18 16.5" style={style} className={`absolute animate-[beat_1.8s_ease-in-out_4] ${className}`}>
       <path
         d="M0 3.5C-1-1-7.5-1.5-7.5 3.5c0 4 5 7 7.5 9.5 2.5-2.5 7.5-5.5 7.5-9.5C7.5-1.5 1-1 0 3.5z"
         stroke={line ? "var(--snow)" : "none"}

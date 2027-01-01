@@ -12,7 +12,7 @@ export function Toast({ onDone, children }: { onDone: () => void; children: Reac
   return (
     <div
       role="status"
-      className="fixed bottom-[calc(var(--tab-bar)+10px)] left-1/2 z-20 -translate-x-1/2 w-max max-w-[calc(100%-36px)] rounded-lg bg-ink px-3.5 py-2.5 text-[13px] font-medium text-on-ink min-[880px]:right-7 min-[880px]:bottom-7 min-[880px]:left-auto min-[880px]:translate-x-0 min-[880px]:px-4 min-[880px]:py-[11px]"
+      className="fixed bottom-[calc(var(--tab-bar)+var(--notice))] left-1/2 z-20 -translate-x-1/2 w-max max-w-[calc(100%-32px)] rounded-lg bg-ink px-4 py-3 text-sm font-medium text-on-ink min-[880px]:right-8 min-[880px]:bottom-8 min-[880px]:left-auto min-[880px]:translate-x-0"
     >
       {children}
     </div>

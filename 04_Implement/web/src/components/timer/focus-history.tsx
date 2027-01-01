@@ -47,13 +47,13 @@ export function FocusHistoryScreen() {
   }, [gone, list]);
 
   return (
-    <main className="px-[18px] pt-[calc(var(--clock)+var(--under))] pb-8 min-[880px]:px-9 min-[880px]:pt-7 min-[880px]:pb-12">
-      <div className="flex max-w-[1040px] flex-col gap-3.5 min-[880px]:gap-4 wide:max-w-none">
+    <main className="px-4 pt-[calc(var(--clock)+var(--under))] pb-8 min-[880px]:px-8 min-[880px]:pt-6 min-[880px]:pb-12">
+      <div className="flex max-w-[1040px] flex-col gap-4 wide:max-w-none">
         <div className={`${header} ${open ? "hidden min-[880px]:flex" : ""}`}>
           <Link href={readOnly ? `/timer${list}` : "/timer"} aria-label={t.common.back} className={back}>
             <Icon name="back" />
           </Link>
-          <h1 className="flex-1 text-[17px] font-bold">{t.history.title}</h1>
+          <h1 className="flex-1 text-lg font-medium">{t.history.title}</h1>
         </div>
         {open && (
           <div className={`${header} min-[880px]:hidden`}>
@@ -66,22 +66,22 @@ export function FocusHistoryScreen() {
                 <Icon name="back" />
               </button>
             )}
-            <h1 className="min-w-0 flex-1 text-[17px] font-bold wrap-break-word">{shareTitle(t, open)}</h1>
+            <h1 className="min-w-0 flex-1 text-lg font-medium wrap-break-word">{shareTitle(t, open)}</h1>
           </div>
         )}
         {readOnly && <ViewNote />}
 
-        <div className={`flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:items-center min-[880px]:gap-5 ${open ? "max-[880px]:hidden" : ""}`}>
+        <div className={`flex flex-col gap-4 min-[880px]:flex-row min-[880px]:items-center ${open ? "max-[880px]:hidden" : ""}`}>
           <PeriodPills history={history} />
-          <div className="min-[880px]:w-[300px]">
+          <div className="min-[880px]:w-75">
             <PeriodStepper history={history} />
           </div>
         </div>
 
-        <div className="rise flex items-start gap-7">
+        <div className="rise flex items-start gap-6">
           <section
             aria-label={t.timer.byTask}
-            className={`flex min-w-0 flex-1 flex-col gap-3.5 ${open ? "max-[880px]:hidden min-[880px]:flex-[1.35_1_420px]" : "min-[880px]:gap-4"}`}
+            className={`flex min-w-0 flex-1 flex-col gap-4 ${open ? "max-[880px]:hidden min-[880px]:flex-[1.35_1_420px]" : ""}`}
           >
             <FocusBars history={history} onOpen={openRow} />
           </section>
@@ -89,17 +89,17 @@ export function FocusHistoryScreen() {
             <section
               key={`${open.key} ${list}`}
               aria-label={shareTitle(t, open)}
-              className="flex min-w-0 flex-1 flex-col gap-3.5 min-[880px]:sticky min-[880px]:top-[calc(var(--banner)+28px)] min-[880px]:max-h-[calc(var(--screen)-56px)] min-[880px]:flex-[1_1_374px] min-[880px]:gap-3 min-[880px]:overflow-y-auto min-[880px]:rounded-[10px] min-[880px]:[scrollbar-width:thin] min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4"
+              className="flex min-w-0 flex-1 flex-col gap-4 min-[880px]:sticky min-[880px]:top-[calc(var(--banner)+24px)] min-[880px]:max-h-[calc(var(--screen)-48px)] min-[880px]:flex-[1_1_374px] min-[880px]:gap-3 min-[880px]:overflow-y-auto min-[880px]:rounded-xl min-[880px]:[scrollbar-width:thin] min-[880px]:border min-[880px]:border-hairline min-[880px]:bg-surface min-[880px]:p-4"
             >
               <div className="hidden items-start min-[880px]:flex">
-                <h2 className="min-w-0 flex-1 text-[16px] font-bold wrap-break-word">{shareTitle(t, open)}</h2>
+                <h2 className="min-w-0 flex-1 text-base font-medium wrap-break-word">{shareTitle(t, open)}</h2>
                 <button
                   type="button"
                   onClick={() => closeLayer(ROW, list)}
                   aria-label={t.common.close}
-                  className="-mt-1 -mr-1.5 grid size-8 flex-none place-items-center rounded-lg hover:bg-track"
+                  className="-mt-1 -mr-1 grid size-8 flex-none place-items-center rounded-lg hover:bg-track"
                 >
-                  <Icon name="close" size={18} />
+                  <Icon name="close" />
                 </button>
               </div>
               <FocusTask share={open} history={history} onMove={setMoving} />

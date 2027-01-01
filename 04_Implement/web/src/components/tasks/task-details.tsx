@@ -9,16 +9,16 @@ import type { TaskDto } from "@/server/dtos/task";
 import { CheckBox, LabelTag, PriorityChip } from "./task-bits";
 import { focusLabel, reminderLabel, repeatLabel } from "./task-format";
 
-const heading = "text-[13px] font-semibold text-ink-muted";
+const heading = "text-sm text-ink-muted";
 
 export function DetailRow({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 border-t border-hairline px-1 py-[11px]">
-      <span className="text-ink-muted">
+    <div className="flex items-center gap-3 border-t border-hairline py-3">
+      <span className="grid w-5 flex-none place-items-center text-ink-muted">
         <Icon name={icon} />
       </span>
       <span className="flex-1">{label}</span>
-      <span className="text-right text-sm text-ink-muted">{children}</span>
+      <span className="text-right text-base text-ink-muted">{children}</span>
     </div>
   );
 }
@@ -51,14 +51,14 @@ export function DetailRows({ task, readOnly = false, children }: { task: TaskDto
   );
 }
 
-/** SC-04 field 4; `dense` as in the popup. */
-export function TaskNotes({ task, dense = false }: { task: TaskDto; dense?: boolean }) {
+/** SC-04 field 4. */
+export function TaskNotes({ task }: { task: TaskDto }) {
   const t = useTexts();
   if (!task.notes) return null;
   return (
     <section>
       <h3 className={heading}>{t.tasks.notes}</h3>
-      <p className={`${dense ? "mt-1" : "mt-1.5"} wrap-break-word whitespace-pre-wrap`}>{task.notes}</p>
+      <p className="mt-1 wrap-break-word whitespace-pre-wrap">{task.notes}</p>
     </section>
   );
 }
@@ -75,7 +75,7 @@ export function Subtasks({ task, readOnly = false, dense = false }: { task: Task
       </h3>
       <ul>
         {task.subtasks.map((s) => (
-          <li key={s.id} className={`flex items-center gap-3 px-0.5 ${dense ? "py-1.5" : "py-2"}`}>
+          <li key={s.id} className={`flex items-center gap-3 ${dense ? "py-1" : "py-2"}`}>
             <CheckBox
               checked={s.isDone}
               disabled={readOnly}
@@ -87,7 +87,7 @@ export function Subtasks({ task, readOnly = false, dense = false }: { task: Task
         ))}
       </ul>
       {toggle.isError && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-sm text-danger">
           {t.messages.MSG21}
         </p>
       )}
@@ -99,13 +99,13 @@ export function Subtasks({ task, readOnly = false, dense = false }: { task: Task
 export function FocusedTime({ task }: { task: TaskDto }) {
   const t = useTexts();
   return (
-    <section className="flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3">
-      <span className="grid size-10 flex-none place-items-center rounded-[10px] bg-highlight">
+    <section className="flex items-center gap-3 rounded-xl border border-hairline bg-surface p-3">
+      <span className="grid size-10 flex-none place-items-center rounded-lg bg-highlight">
         <Icon name="timer" />
       </span>
       <div>
-        <div className="text-[13px] text-ink-muted">{t.tasks.timeFocused}</div>
-        <b className="text-[17px]">{focusLabel(t, task.focusSeconds)}</b>
+        <div className="text-sm text-ink-muted">{t.tasks.timeFocused}</div>
+        <b className="text-lg font-medium">{focusLabel(t, task.focusSeconds)}</b>
       </div>
     </section>
   );

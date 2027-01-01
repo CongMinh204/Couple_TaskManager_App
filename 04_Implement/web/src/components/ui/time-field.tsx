@@ -33,7 +33,7 @@ function Column({
   }, [value, numbers]);
   return (
     <div className="flex-1">
-      <div className="py-1.5 text-center text-[12px] font-semibold text-ink-muted">{label}</div>
+      <div className="py-2 text-center text-xs text-ink-muted">{label}</div>
       <div className="relative">
         <div aria-hidden className="absolute inset-x-0 top-[88px] h-11 rounded-lg bg-ink" />
         <div
@@ -61,7 +61,7 @@ function Column({
                   behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
                 })
               }
-              className={`block h-11 w-full snap-center ${n === value ? "font-bold text-paper" : "font-medium"}`}
+              className={`block h-11 w-full snap-center ${n === value ? "font-medium text-paper" : "font-normal"}`}
             >
               {String(n).padStart(2, "0")}
             </button>
@@ -128,7 +128,7 @@ function TimePicker({
             show(shiftClock(value, e.key === "ArrowUp" ? 5 : -5));
           }
         }}
-        className="h-10 w-full rounded-lg border border-outline bg-surface text-center text-[16px] font-semibold outline-none focus:border-ink"
+        className="h-10 w-full rounded-lg border border-outline bg-surface text-center text-base font-medium outline-none focus:border-ink"
       />
       <div className="flex gap-2 pt-1">
         <Column label={t.time.hour} numbers={HOURS} value={hour} onPick={(h) => show(clockTime(h, minute))} />
@@ -184,7 +184,7 @@ export function TimeField({
               <button
                 type="button"
                 onClick={() => pick("")}
-                className="mt-2 h-10 w-full rounded-lg bg-track text-[13px] font-semibold min-[880px]:h-9"
+                className="mt-2 h-10 w-full rounded-lg bg-track text-sm font-medium min-[880px]:h-9"
               >
                 {none}
               </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { clock, timeRange } from "@/components/tasks/task-format";
 import { useClock } from "@/hooks/use-clock";
 import { useTexts } from "@/i18n/use-texts";
@@ -10,7 +10,10 @@ import type { TaskDto } from "@/server/dtos/task";
 import { blockColors, blockRing } from "./block-colors";
 
 const HOUR_PX = 44;
-const TODAY_TINT = "color-mix(in srgb, var(--accent-2) 12%, transparent)";
+/** The height of a line of words in a task, and the space over and under them. */
+const LINE_PX = 16;
+const PAD_PX = 4;
+const TODAY_TINT = "color-mix(in srgb, var(--warm) 12%, transparent)";
 
 /** Red line at the current time, across today's column. */
 function NowLine({ top, reveal }: { top: number; reveal: boolean }) {
@@ -79,7 +82,7 @@ export function TimeGrid({
     <div data-days className="rise">
       <div className={phone ? "sticky top-0 z-[3] bg-paper" : ""}>
         <div className="grid" style={columns}>
-          <div className="self-end pb-1.5 text-[11px] text-ink-muted">
+          <div className="self-end pb-2 text-xs text-ink-faint">
             {!phone && utcOffsetLabel(timeZone, new Date(`${days[0]}T12:00:00Z`))}
           </div>
           {days.map((d) => (
@@ -89,14 +92,14 @@ export function TimeGrid({
               aria-label={t.dates.long(d)}
               aria-current={d === today ? "date" : undefined}
               onClick={() => onPickDay(d)}
-              className="flex flex-col items-center gap-0.5 pb-1.5"
+              className="flex flex-col items-center gap-1 pb-2"
             >
-              <span className={`font-semibold ${phone ? "text-[11px]" : "text-[12px]"} ${d === today ? "" : "text-ink-muted"}`}>
+              <span className={`text-xs ${d === today ? "font-medium" : "text-ink-muted"}`}>
                 {t.dates.weekdays[weekdayOf(d)]}
               </span>
               <span
-                className={`grid place-items-center rounded-full ${phone ? "size-[30px] text-[15px]" : "size-10 text-[22px]"} ${
-                  d === today ? "bg-ink font-bold text-paper" : "font-medium"
+                className={`grid place-items-center rounded-full ${phone ? "size-8 text-base" : "size-10 text-xl"} ${
+                  d === today ? "bg-ink font-medium text-paper" : "font-normal"
                 }`}
               >
                 {Number(d.slice(8))}
@@ -105,12 +108,12 @@ export function TimeGrid({
           ))}
         </div>
 
-        <div className="grid border-t border-b border-t-hairline border-b-[color-mix(in_srgb,var(--ink)_30%,transparent)]" style={columns}>
-          <div className={`pt-1.5 leading-[1.2] text-ink-muted ${phone ? "text-[10px]" : "text-[11px]"}`}>{t.calendar.allDay}</div>
+        <div className="grid border-t border-b border-t-hairline border-b-outline" style={columns}>
+          <div className="pt-2 text-xs text-ink-faint">{t.calendar.allDay}</div>
           {days.map((d) => (
             <div
               key={d}
-              className={`box-content flex flex-col gap-0.5 border-l border-hairline px-0.5 py-[3px] ${phone ? "min-h-[26px]" : "min-h-8"}`}
+              className={`box-content flex flex-col gap-0.5 border-l border-hairline p-0.5 ${phone ? "min-h-7" : "min-h-8"}`}
               style={{ background: d === today ? TODAY_TINT : undefined }}
             >
               {(tasksByDay[d] ?? [])
@@ -122,9 +125,9 @@ export function TimeGrid({
                     aria-label={describe(task)}
                     aria-pressed={task.id === openId}
                     onClick={() => toggle(task)}
-                    className={`fade-in overflow-hidden rounded-[5px] text-left leading-[1.3] font-semibold whitespace-nowrap ${
-                      narrow ? "px-[3px] py-0.5 text-[10.5px]" : phone ? "px-[3px] py-0.5 text-[12.5px]" : "px-[7px] py-[3px] text-[12px] text-ellipsis"
-                    } ${task.status === "done" ? "line-through" : ""}`}
+                    className={`fade-in overflow-hidden rounded-md text-left text-xs font-medium whitespace-nowrap ${
+                      phone ? "px-1 py-0.5" : "px-2 py-1"
+                    } ${narrow ? "" : "text-ellipsis"} ${task.status === "done" ? "line-through" : ""}`}
                     style={{ ...blockColors(task), boxShadow: blockRing(task, task.id === openId) }}
                   >
                     {task.title}
@@ -140,7 +143,7 @@ export function TimeGrid({
           {Array.from({ length: toHour - fromHour - 1 }, (_, i) => fromHour + i + 1).map((h) => (
             <span
               key={h}
-              className={`absolute -translate-y-1/2 text-[11px] text-ink-muted ${phone ? "left-0" : "right-2"}`}
+              className={`absolute -translate-y-1/2 text-xs text-ink-faint ${phone ? "left-0" : "right-2"}`}
               style={{ top: y(h * 60) }}
             >
               {String(h).padStart(2, "0")}
@@ -161,6 +164,9 @@ export function TimeGrid({
             {blocks[i].map(({ task, startMin, endMin, lane, lanes }) => {
               const start = clock(task.startAt!, timeZone);
               const short = endMin - startMin < 60;
+              const high = Math.max(((endMin - startMin) * HOUR_PX) / 60 - 4, 20);
+              // Whole lines only: the last one would be cut through.
+              const lines = Math.max(1, Math.floor((high - 2 * PAD_PX) / LINE_PX));
               return (
                 <button
                   key={task.id}
@@ -168,29 +174,30 @@ export function TimeGrid({
                   aria-label={describe(task)}
                   aria-pressed={task.id === openId}
                   onClick={() => toggle(task)}
-                  className={`fade-in absolute flex flex-col justify-start overflow-hidden rounded-md text-left leading-tight ${
-                    phone ? "px-[3px]" : "px-[7px]"
-                  } ${narrow ? "text-[11px]" : phone ? "text-[13px]" : "text-[12.5px]"} ${task.id === openId ? "z-[1]" : ""}`}
+                  className={`fade-in absolute flex flex-col overflow-hidden rounded-md text-left ${short ? "justify-center" : "justify-start"} ${
+                    phone ? "px-1" : "px-2"
+                  } ${phone && !narrow ? "text-sm leading-4" : "text-xs"} ${task.id === openId ? "z-[1]" : ""}`}
                   style={{
                     ...blockColors(task),
                     boxShadow: blockRing(task, task.id === openId),
-                    top: y(startMin) + 1,
-                    height: Math.max(((endMin - startMin) * HOUR_PX) / 60 - 3, narrow ? 18 : 20),
-                    left: `calc(${(lane * 100) / lanes}% + 1px)`,
-                    width: `calc(${100 / lanes}% - ${narrow ? 2 : 5}px)`,
-                    paddingBlock: short ? (endMin - startMin < 42 ? 1 : 5) : 4,
+                    top: y(startMin) + 2,
+                    height: high,
+                    left: `calc(${(lane * 100) / lanes}% + 2px)`,
+                    width: `calc(${100 / lanes}% - 4px)`,
+                    paddingBlock: short ? 0 : PAD_PX,
                   }}
                 >
-                  <span
-                    className={`flex-none font-semibold ${short ? "overflow-hidden text-ellipsis whitespace-nowrap" : ""} ${
-                      task.status === "done" ? "line-through" : ""
-                    }`}
-                  >
-                    {short && !narrow ? `${task.title}, ${start}` : task.title}
+                  <span className="flex flex-col overflow-hidden" style={{ maxHeight: lines * LINE_PX }}>
+                    <span
+                      className={`flex-none font-medium ${short ? "truncate" : "line-clamp-(--lines)"} ${task.status === "done" ? "line-through" : ""}`}
+                      style={{ "--lines": lines } as CSSProperties}
+                    >
+                      {short && !narrow ? `${task.title}, ${start}` : task.title}
+                    </span>
+                    {!short && !narrow && (
+                      <span className="text-xs whitespace-nowrap">{lanes > 1 ? start : timeRange(t, task, timeZone)}</span>
+                    )}
                   </span>
-                  {!short && !narrow && (
-                    <span className="text-[12px] whitespace-nowrap">{lanes > 1 ? start : timeRange(t, task, timeZone)}</span>
-                  )}
                 </button>
               );
             })}
@@ -206,9 +213,9 @@ export function TimeGrid({
             aria-label={t.tasks.details}
             // As high as the task it belongs to, but never past the end of the grid.
             ref={(el) => {
-              if (el) el.style.top = `${Math.max(4, Math.min(openTop - 9, height - el.offsetHeight - 4))}px`;
+              if (el) el.style.top = `${Math.max(4, Math.min(openTop - 8, height - el.offsetHeight - 4))}px`;
             }}
-            className="fade-in absolute z-[3] w-[330px] rounded-xl bg-popover p-4 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent),0_16px_36px_-12px_color-mix(in_srgb,var(--shade)_50%,transparent)]"
+            className="fade-in absolute z-[3] w-80 rounded-xl bg-popover p-4 shadow-float"
             style={onRight ? { left: side } : { right: side }}
           >
             {detail}

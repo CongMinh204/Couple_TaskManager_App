@@ -7,9 +7,6 @@ export function periodTitle({ dates }: Texts, period: HistoryPeriod, { from, to 
   return period === "day" ? dates.long(from) : period === "week" ? dates.range(from, to) : dates.month(from);
 }
 
-/** "25 phút", "1g 40p". */
-export const minutesText = ({ time }: Texts, minutes: number): string => (minutes < 60 ? time.minutes(minutes) : time.short(minutes));
-
 export function shareTitle(t: Texts, { key, task }: { key: string; task: { title: string } | null }): string {
   return task?.title ?? { [PRIVATE]: t.couple.privateTask, [NO_TASK]: t.timer.noTask }[key] ?? "";
 }

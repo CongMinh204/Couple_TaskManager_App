@@ -129,8 +129,8 @@ export const de: Texts = {
       const [h, m] = [Math.floor(n / 60), n % 60];
       return h ? `${h} Std.${m ? ` ${m} Min.` : ""}` : minutes(n);
     },
-    /** "1h 5m" */
-    short: (n) => `${Math.floor(n / 60)}h ${n % 60}m`,
+    /** "1h 5m", "2h", "50m" */
+    short: (n) => [n >= 60 && `${Math.floor(n / 60)}h`, (n < 60 || n % 60 > 0) && `${n % 60}m`].filter(Boolean).join(" "),
     shortMinutes: (n) => `${n}m`,
     shortHours: (h) => `${h}h`,
     hour: "Stunde",
@@ -140,9 +140,9 @@ export const de: Texts = {
 
   messages: {
     MSG01: "Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.",
-    MSG02: { task: "Gib der Aufgabe bitte einen Namen.", habit: "Gib der Routine bitte einen Namen.", label: "Gib dem Label bitte einen Namen." },
-    MSG03: "Das Ende muss nach dem Beginn liegen.",
-    MSG04: "Zum Speichern brauchst du Internet.",
+    MSG02: { task: "Gib der Aufgabe bitte einen Namen", habit: "Gib der Routine bitte einen Namen", label: "Gib dem Label bitte einen Namen" },
+    MSG03: "Das Ende muss nach dem Beginn liegen",
+    MSG04: "Zum Speichern brauchst du Internet",
     MSG05: (time, day) => `Du bist offline${time ? `. Stand ${day ? `vom ${day},` : "von"} ${time} Uhr` : ""}`,
     MSG06: { question: "Wiederkehrende Aufgabe löschen", once: "Nur diese", series: "Die ganze Serie" },
     MSG07: { deleted: "Gelöscht", undo: "Rückgängig" },
@@ -163,37 +163,37 @@ export const de: Texts = {
     },
     MSG09: "Die Fokuszeit ist um",
     MSG10: "Die Pause ist um",
-    MSG11: "Die Zeit ist um! Kurze oder lange Pause starten?",
-    MSG12: "Nichts gefunden.",
-    MSG13: { question: "Diese Routine endgültig löschen?", warning: "Das lässt sich nicht rückgängig machen." },
+    MSG11: "Die Zeit ist um. Kurze oder lange Pause starten?",
+    MSG12: "Nichts gefunden",
+    MSG13: { question: "Diese Routine endgültig löschen?", warning: "Das lässt sich nicht rückgängig machen" },
     MSG14: (n) => `${doneTasks(n)} löschen? Das lässt sich nicht rückgängig machen.`,
     MSG15: (label) => `Label ${label} löschen?`,
     MSG16: "Die Mitteilungen ließen sich nicht einschalten. Lege die App auf dem iPhone auf den Home-Bildschirm und versuch es noch einmal.",
-    MSG17: (file) => `Die Datei ${file} ist fertig.`,
-    MSG18: "Die Daten deines Lieblingsmenschen kannst du nur ansehen.",
-    MSG19: "Eine Phase dauert 1 bis 180 Minuten.",
+    MSG17: (file) => `Die Datei ${file} ist fertig`,
+    MSG18: "Die Daten deines Lieblingsmenschen kannst du nur ansehen",
+    MSG19: "Eine Phase dauert 1 bis 180 Minuten",
     MSG20: "Noch keine Aufgaben",
-    MSG21: "Zum Ändern brauchst du Internet.",
-    MSG22: "Einladungscode kopiert.",
-    MSG23: (name) => `Du und ${name} seid jetzt verbunden.`,
-    MSG24: "Der Code ist falsch oder abgelaufen.",
-    MSG25: "Eines der beiden Konten ist schon mit jemand anderem verbunden.",
+    MSG21: "Zum Ändern brauchst du Internet",
+    MSG22: "Einladungscode kopiert",
+    MSG23: (name) => `Du und ${name} seid jetzt verbunden`,
+    MSG24: "Der Code ist falsch oder abgelaufen",
+    MSG25: "Eines der beiden Konten ist schon mit jemand anderem verbunden",
     MSG26: "Zu viele falsche Codes. Versuch es in 15 Minuten noch einmal.",
     MSG27: (name) => `Verbindung mit ${name} beenden? Ihr seht eure Daten dann nicht mehr gegenseitig.`,
   },
 
   reminders: {
-    turnedOn: { title: "Mitteilungen sind an", body: `Die ${APP_NAME} erinnert dich auf diesem Gerät.` },
+    turnedOn: { title: "Mitteilungen sind an", body: `Die ${APP_NAME} erinnert dich auf diesem Gerät` },
 
     title: "Mitteilungen",
     device: "Auf diesem Gerät erhalten",
     words: `Anstehende Aufgaben, Routinen und wenn die Zeit um ist. Auch wenn die ${APP_NAME} geschlossen ist.`,
     iphone: {
-      words: `Ein iPhone zeigt Mitteilungen nur, wenn die ${APP_NAME} vom Home-Bildschirm geöffnet wird.`,
-      end: "Komm danach hierher zurück und schalte sie ein.",
+      words: `Ein iPhone zeigt Mitteilungen nur, wenn die ${APP_NAME} vom Home-Bildschirm geöffnet wird`,
+      end: "Komm danach hierher zurück und schalte sie ein",
     },
     phone: {
-      words: `Dein Handy blockiert die Mitteilungen der ${APP_NAME}.`,
+      words: `Dein Handy blockiert die Mitteilungen der ${APP_NAME}`,
       open: (
         <>
           Öffne die <b>Einstellungen</b> deines Handys
@@ -209,19 +209,19 @@ export const de: Texts = {
           Schalte <b>Mitteilungen erlauben</b> ein
         </>
       ),
-      end: "Komm danach hierher zurück und schalte sie ein.",
+      end: "Komm danach hierher zurück und schalte sie ein",
     },
     browser: {
-      words: `Dein Browser blockiert die Mitteilungen der ${APP_NAME}.`,
+      words: `Dein Browser blockiert die Mitteilungen der ${APP_NAME}`,
       open: "Drücke auf das Symbol links neben der Adresse der Seite",
       allow: (
         <>
           Schalte <b>Benachrichtigungen</b> ein
         </>
       ),
-      end: "Komm danach hierher zurück und schalte sie ein.",
+      end: "Komm danach hierher zurück und schalte sie ein",
     },
-    impossible: "Dieser Browser kann keine Mitteilungen zeigen.",
+    impossible: "Dieser Browser kann keine Mitteilungen zeigen",
 
     off: "Auf diesem Gerät sind Mitteilungen aus",
     turnOn: "Einschalten",
@@ -238,7 +238,7 @@ export const de: Texts = {
   fields: {
     color: "Farbe",
     findIn: (label) => `In ${label} suchen`,
-    find: "Suchen…",
+    find: "Suchen",
     noOption: "Nichts gefunden",
   },
 
@@ -254,7 +254,7 @@ export const de: Texts = {
     dayOf: (name) => `${of(name)} Tag`,
     whatNow: (name) => `Was ${name} gerade macht`,
     noSession: (name) => `Kein Timer von ${name} zu sehen`,
-    sessionFailed: "Die laufende Phase ließ sich nicht laden.",
+    sessionFailed: "Die laufende Phase ließ sich nicht laden",
     sessionsDone: (n, time) => `${sessions(n)} geschafft · ${time}`,
     firstSession: "Die erste Phase heute",
     noFocusToday: "Heute noch keine Fokusphase",
@@ -272,7 +272,7 @@ export const de: Texts = {
     views: { month: "Monat", week: "Woche", days: "3 Tage" },
     previous: { month: "Voriger Monat", week: "Vorige Woche", days: "Vorige 3 Tage" },
     next: { month: "Nächster Monat", week: "Nächste Woche", days: "Nächste 3 Tage" },
-    failed: "Der Kalender ließ sich nicht laden.",
+    failed: "Der Kalender ließ sich nicht laden",
     smallMonth: "Kleiner Monatskalender",
     byHour: "Stunde für Stunde",
     allDay: "Ganz\u00adtägig",
@@ -286,9 +286,9 @@ export const de: Texts = {
     add: "Neue Aufgabe",
     edit: "Aufgabe ändern",
     details: "Aufgabe im Detail",
-    failed: "Die Aufgaben ließen sich nicht laden.",
-    gone: "Diese Aufgabe gibt es nicht mehr.",
-    notLoaded: "Diese Aufgabe konnte nicht geladen werden.",
+    failed: "Die Aufgaben ließen sich nicht laden",
+    gone: "Diese Aufgabe gibt es nicht mehr",
+    notLoaded: "Diese Aufgabe konnte nicht geladen werden",
     toToday: "Zurück zu Heute",
     count: tasks,
     taskWord: word("Aufgabe", "Aufgaben"),
@@ -361,8 +361,8 @@ export const de: Texts = {
       times: "Wie oft",
       timeWord: () => "Mal",
       editRepeating: "Wiederkehrende Aufgabe ändern",
-      endTooEarly: (day) => `Der letzte Tag darf nicht vor dem ${day} liegen.`,
-      wrongValue: "Dieser Wert passt nicht.",
+      endTooEarly: (day) => `Der letzte Tag darf nicht vor dem ${day} liegen`,
+      wrongValue: "Dieser Wert passt nicht",
       wrongValues: "Hier passt etwas nicht. Bitte sieh noch einmal nach.",
       subtask: (n, isDone) => `Teilaufgabe ${n}${isDone ? ", erledigt" : ""}`,
       subtaskName: "Name der Teilaufgabe",
@@ -373,13 +373,12 @@ export const de: Texts = {
     search: {
       title: "Suche",
       field: "Aufgaben suchen",
-      hint: "Aufgabe, Notiz, Label…",
       filter: "Filter",
       open: "Offen",
       results: "Treffer",
       count: (n) => `${n} Treffer`,
       searching: "Sucht…",
-      failed: "Die Suche hat nicht geklappt, versuch es später noch einmal.",
+      failed: "Die Suche hat nicht geklappt, versuch es später noch einmal",
       how: "Akzente sind egal: „cafe“ findet auch „Café“. Gesucht wird in Titeln, Notizen, Labels und Teilaufgaben.",
       recent: "Zuletzt gesucht",
       forget: (words) => `„${words}“ aus den letzten Suchen entfernen`,
@@ -390,8 +389,8 @@ export const de: Texts = {
     add: "Neue Routine",
     edit: "Routine ändern",
     details: "Routine im Detail",
-    failed: "Die Routinen ließen sich nicht laden.",
-    gone: "Diese Routine gibt es nicht mehr.",
+    failed: "Die Routinen ließen sich nicht laden",
+    gone: "Diese Routine gibt es nicht mehr",
     none: "Noch keine Routinen",
     moreOptions: "Weitere Optionen",
     archive: "Archivieren",
@@ -429,7 +428,7 @@ export const de: Texts = {
     fourWeeks: "Letzte 4 Wochen",
     weeks: ["Vor 3 Wochen", "Vor 2 Wochen", "Letzte Woche", "Diese Woche"],
     month: "Kalender der Routine",
-    fillIn: "Tippe auf einen vergangenen Tag, um ihn nachzutragen.",
+    fillIn: "Tippe auf einen vergangenen Tag, um ihn nachzutragen",
 
     form: {
       name: "Name der Routine *",
@@ -489,7 +488,7 @@ export const de: Texts = {
     leftOf: (state, left) => `${state}, noch ${left}`,
     leftOfLink: (state, left) => `${state}, noch ${left}. Zum Timer`,
 
-    over: "Zeit ist um!",
+    over: "Die Zeit ist um",
     later: "Später",
     next: {
       short_break: { said: "Du hast eine Fokusphase geschafft. Kurze Pause starten?", action: "Kurze Pause starten" },
@@ -521,7 +520,7 @@ export const de: Texts = {
 
   history: {
     title: "Fokusverlauf",
-    failed: "Der Verlauf ließ sich nicht laden.",
+    failed: "Der Verlauf ließ sich nicht laden",
     by: "Anzeigen nach",
     periods: UNITS,
     current: { day: "Heute", week: "Diese Woche", month: "Dieser Monat" },
@@ -547,7 +546,7 @@ export const de: Texts = {
   },
 
   stats: {
-    failed: "Die Statistik ließ sich nicht laden.",
+    failed: "Die Statistik ließ sich nicht laden",
     compare: "Beide",
     compareWith: "vergleichen",
     compareBoth: "Euch beide vergleichen",
@@ -596,9 +595,9 @@ export const de: Texts = {
     late: (n) => `${days(n)} zu spät`,
     doneAt: (time) => <>erledigt um {time}</>,
     inProgress: "In Arbeit",
-    listFailed: "Die Liste ließ sich nicht laden.",
-    noTasksLeft: "Keine Aufgaben mehr.",
-    noSessionsLeft: "Keine Phasen mehr.",
+    listFailed: "Die Liste ließ sich nicht laden",
+    noTasksLeft: "Keine Aufgaben mehr",
+    noSessionsLeft: "Keine Phasen mehr",
 
     streaks: "Streaks",
     streaksOf: (name) => `Streaks: ${name}`,
@@ -754,9 +753,9 @@ export const de: Texts = {
       deleteDoneButton: (n) => `${tasks(n)} löschen`,
 
       labelName: "Name des Labels",
-      labelTaken: "Du hast schon ein Label mit diesem Namen.",
+      labelTaken: "Du hast schon ein Label mit diesem Namen",
       deleteLabel: "Label löschen",
-      deleteLabelWords: "Aufgaben mit diesem Label haben danach keins mehr.",
+      deleteLabelWords: "Aufgaben mit diesem Label haben danach keins mehr",
 
       nicknameOf: (name) => `Spitzname für ${name}`,
       nicknameWords: (name) => `Nur du siehst ihn, in der ganzen App statt ${name}`,
@@ -795,7 +794,7 @@ export const de: Texts = {
   problem: {
     screen: { title: ["Entschuldige,", "hier klemmt etwas"], more: ["Der Fehler ist gemeldet, damit er behoben wird.", "Alles Gespeicherte ist noch da."] },
     data: { title: ["Die Daten kommen nicht an"], more: ["Unser Server hat gerade Probleme, es liegt nicht an deinem Gerät.", "Gespeichertes geht nicht verloren."] },
-    address: { title: ["Diese Seite gibt es nicht"], more: ["Vielleicht ist die Adresse vertippt, oder die Seite ist umgezogen."] },
+    address: { title: ["Diese Seite gibt es nicht"], more: ["Vielleicht ist die Adresse vertippt, oder die Seite ist umgezogen"] },
     retry: "Noch einmal",
     toStart: "Zur Startseite",
   },
@@ -803,7 +802,7 @@ export const de: Texts = {
   landing: {
     logo: `Logo der ${APP_NAME}`,
     signIn: "Mit Google anmelden",
-    firstTime: "Beim ersten Anmelden wird dein Konto angelegt.",
+    firstTime: "Beim ersten Anmelden wird dein Konto angelegt",
 
     hero: {
       title: ["Eure To-dos,", "Seite an Seite"],
@@ -816,7 +815,7 @@ export const de: Texts = {
       dots: "drei Punkte nebeneinander",
       dotsUpright: "drei Punkte übereinander",
       title: "Auf den Home-Bildschirm",
-      words: "Öffnet sich dann wie eine\u00a0App.",
+      words: "Öffnet sich dann wie eine\u00a0App",
       install: `${SHORT_NAME} installieren`,
       iphone: {
         share: (dots) => (
@@ -854,7 +853,7 @@ export const de: Texts = {
       },
       outside: {
         title: (browser) => `Zum Anmelden in ${browser} öffnen`,
-        words: "Google erlaubt das Anmelden in Apps wie Zalo oder Messenger nicht.",
+        words: "Google erlaubt das Anmelden in Apps wie Zalo oder Messenger nicht",
         menu: (dots, dotsUpright) => (
           <>
             Tippe in der Ecke auf {dots} oder {dotsUpright}
@@ -868,7 +867,7 @@ export const de: Texts = {
         openOr: (browser) => `Oder: In ${browser} öffnen`,
         copyHint: (browser) => `Nicht zu finden? Kopiere die Adresse und füge sie in ${browser} ein.`,
         copy: "Kopieren",
-        copied: "Adresse kopiert.",
+        copied: "Adresse kopiert",
         copyFailed: (address) => <>Das Kopieren hat nicht geklappt. Halte die Adresse gedrückt, um sie zu kopieren: {address}</>,
       },
     },
@@ -884,7 +883,7 @@ export const de: Texts = {
     focus: {
       title: "Wissen, wann du schreiben kannst",
       words: "Xiao Baoo startet einen Timer für den Bericht, und dein Handy zeigt die laufende Uhr und woran Xiao Baoo sitzt. Schreib, wenn die Zeit um ist.",
-      music: "Dazu läuft Musik ohne Gesang, und am Ende klingt ein leiser Gong.",
+      music: "Dazu läuft Musik ohne Gesang, und am Ende klingt ein leiser Gong",
     },
     streaks: {
       title: "Das Feuer am Brennen halten",
@@ -893,16 +892,16 @@ export const de: Texts = {
     },
     week: {
       title: "Wer war fleißiger?",
-      words: "Schaltet „Beide“ ein und seht nebeneinander, was ihr jeden Tag geschafft habt.",
+      words: "Schaltet „Beide“ ein und seht nebeneinander, was ihr jeden Tag geschafft habt",
     },
     end: {
       title: "Zwei Menschen, ein Code",
       you: "Du",
       partner: "Dein Schatz",
       steps: [
-        { title: "Mit Google anmelden", words: "Beim ersten Mal wird dein Konto angelegt." },
-        { title: "Code verschicken", words: "Er hat 6 Zeichen und gilt 24 Stunden." },
-        { title: "Dein Lieblingsmensch gibt ihn ein", words: "Ab dann seht ihr gegenseitig euren Tag." },
+        { title: "Mit Google anmelden", words: "Beim ersten Mal wird dein Konto angelegt" },
+        { title: "Code verschicken", words: "Er hat 6 Zeichen und gilt 24 Stunden" },
+        { title: "Dein Lieblingsmensch gibt ihn ein", words: "Ab dann seht ihr gegenseitig euren Tag" },
       ],
     },
 

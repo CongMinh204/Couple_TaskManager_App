@@ -11,16 +11,15 @@ import { EdgeStrip } from "./top-edge";
 
 /** At the bottom on phones, in the middle on computers, where it needs a width. */
 const PLACE =
-  "inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-44px)] w-full rounded-t-[20px] min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:max-h-[calc(100dvh-64px)] min-[880px]:rounded-2xl";
+  "inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-44px)] w-full rounded-t-2xl min-[880px]:inset-0 min-[880px]:m-auto min-[880px]:max-h-[calc(100dvh-64px)] min-[880px]:rounded-2xl";
 export const POPUP_PLACE = `${PLACE} min-[880px]:w-[460px]`;
 /** The same for a list. */
 export const LIST_PLACE = `${PLACE} min-[880px]:w-[480px]`;
 
-/** Opens a window: a sheet on phones; on computers out of the control that was pressed, or as the window it is. */
+/** Opens a window: a sheet on phones, a window on computers. */
 function openModal(dialog: HTMLDialogElement) {
   dialog.showModal();
-  const wide = matchMedia("(min-width: 880px)").matches;
-  arrive(dialog, !wide ? "sheet" : dialog.dataset.big !== undefined ? "window" : "grow");
+  arrive(dialog, matchMedia("(min-width: 880px)").matches ? "window" : "sheet");
 }
 
 /**
@@ -32,14 +31,11 @@ export function Floating({
   className,
   onBack,
   onClose,
-  big = false,
   children,
 }: {
   labelledBy: string;
   /** Place, size and shape. */
   className: string;
-  /** A large window, which does not grow out of a button. */
-  big?: boolean;
   /** Returns true when the window stays. */
   onBack?: () => boolean;
   onClose: () => void;
@@ -66,7 +62,6 @@ export function Floating({
       ref={ref}
       tabIndex={-1}
       aria-labelledby={labelledBy}
-      data-big={big ? "" : undefined}
       // A window opened from this one also reports its closing and its presses here.
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
@@ -80,7 +75,7 @@ export function Floating({
       onClose={(e) => e.target === e.currentTarget && onClose()}
       onPointerDown={(e: PointerEvent) => (pressedBeside.current = e.target === e.currentTarget)}
       onClick={(e) => e.target === e.currentTarget && pressedBeside.current && shut(e.currentTarget)}
-      className={`fixed m-0 max-w-none overscroll-contain bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--shade)_55%,transparent)] outline-none backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)] ${className}`}
+      className={`fixed m-0 max-w-none overscroll-contain bg-paper p-0 text-ink shadow-window outline-none backdrop:bg-[color-mix(in_srgb,var(--shade)_38%,transparent)] ${className}`}
     >
       <EdgeStrip over="window" />
       {children}
@@ -135,16 +130,16 @@ export function Popup({
           e.preventDefault();
           onSave?.();
         }}
-        className={`flex flex-col gap-3.5 px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:pb-5 ${tall ? "h-full" : ""}`}
+        className={`flex flex-col gap-4 px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))] min-[880px]:pb-5 ${tall ? "h-full" : ""}`}
       >
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h3 id={id} className="text-[18px] font-bold wrap-break-word">
+            <h3 id={id} className="text-lg font-medium wrap-break-word">
               {title}
             </h3>
-            {description && <p className="mt-[3px] text-[13px] leading-[1.45] text-ink-muted">{description}</p>}
+            {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
           </div>
-          <CloseButton className="-mt-2 -mr-2.5" />
+          <CloseButton className="-mt-2 -mr-2" />
         </div>
         {tall ? (
           // The scrollbar goes into the space at the right, not into the list.
@@ -154,7 +149,7 @@ export function Popup({
         ) : (
           children && <div>{children}</div>
         )}
-        <div className={`flex flex-wrap items-center justify-end gap-2.5 ${tall ? "border-t border-hairline pt-3.5" : ""}`}>{footer}</div>
+        <div className={`flex flex-wrap items-center justify-end gap-3 ${tall ? "-mt-4 border-t border-hairline pt-4" : ""}`}>{footer}</div>
       </form>
     </Floating>
   );

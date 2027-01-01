@@ -21,7 +21,7 @@ import type { TaskDto } from "@/server/dtos/task";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
 import { MusicVolume } from "./music-volume";
 import { TimeRing } from "./rings";
-import { TimerCard } from "./timer-card";
+import { columns, TimerCard } from "./timer-card";
 import { usualMinutes, type TimerSettings } from "./timer-format";
 import { TodayPanel } from "./today-panel";
 
@@ -31,18 +31,18 @@ const BARS = [8, 14, 18, 11, 16, 9, 13];
 /** The song of the session. Its bars lie still while it cannot be heard. */
 function NowPlaying({ title, playing }: { title: string; playing: boolean }) {
   return (
-    <div className={`mt-[7px] flex flex-col items-center gap-0.5 min-[880px]:mt-2.5 ${playing ? "" : "text-ink-muted"}`}>
-      <span aria-hidden="true" className="flex h-[18px] items-center gap-[3px]">
+    <div className={`mt-2 flex flex-col items-center gap-1 ${playing ? "" : "text-ink-muted"}`}>
+      <span aria-hidden="true" className="flex h-5 items-center gap-1">
         {BARS.map((height, i) => (
           <i
             key={i}
-            className={`block w-[3px] rounded-[2px] bg-current ${playing ? "animate-[equalizer_1.1s_ease-in-out_infinite] motion-reduce:animate-none" : ""}`}
+            className={`block w-[3px] rounded-xs bg-current ${playing ? "animate-[equalizer_1.1s_ease-in-out_infinite] motion-reduce:animate-none" : ""}`}
             style={playing ? { height, animationDuration: `${1.1 + 0.17 * (i % 4)}s`, animationDelay: `${-0.23 * i}s` } : { height: 4 }}
           />
         ))}
       </span>
       <span className="relative">
-        <span className="block max-w-40 truncate text-[13px] font-semibold min-[880px]:max-w-[190px]">{title}</span>
+        <span className="block max-w-40 truncate text-sm font-medium min-[880px]:max-w-48">{title}</span>
         <MusicVolume />
       </span>
     </div>
@@ -76,11 +76,11 @@ function Ring({
       <SnowGlobe gone={gone} className="inset-[5.4%]" />
       <TimeRing gone={gone} />
       <div className="night relative text-center">
-        <div className="text-[13px] text-ink-muted">{t.timer.types[type]}</div>
-        <div role="timer" className="text-[56px] leading-none font-semibold tracking-[-0.03em] min-[880px]:text-[20cqw]">
+        <div className="text-sm text-ink-muted">{t.timer.types[type]}</div>
+        <div role="timer" className="text-[20cqw] leading-none font-medium tracking-[-0.03em]">
           <Digits>{countdownText(left)}</Digits>
         </div>
-        <div className="text-[13px] text-ink-muted">
+        <div className="text-sm text-ink-muted">
           {t.timer.position(position, CYCLE)}
         </div>
         {children}
@@ -97,7 +97,7 @@ function TaskCard({ title }: { title: string }) {
         <Icon name="today" />
       </span>
       <span className="min-w-0 flex-1 break-words">
-        <span className="block text-[12px] text-ink-muted">{t.timer.task}</span>
+        <span className="block text-xs text-ink-muted">{t.timer.task}</span>
         {title}
       </span>
       <Icon name="chevron" size={16} />
@@ -113,9 +113,9 @@ const taskRef = ({ id, title, priority, seriesId, status }: TaskDto): TaskRefDto
   isDone: status === "done",
 });
 
-const card = "flex items-center gap-3 rounded-[10px] border border-hairline bg-surface p-3 wide:w-full wide:max-w-[520px]";
+const card = "flex items-center gap-3 rounded-xl border border-hairline bg-surface p-3 wide:w-full wide:max-w-130";
 const button =
-  "flex h-[50px] min-w-24 flex-[0_1_128px] items-center justify-center gap-2 rounded-[14px] font-semibold disabled:opacity-50 min-[880px]:h-12 min-[880px]:rounded-xl";
+  "flex h-11 min-w-24 flex-[0_1_128px] items-center justify-center gap-2 rounded-lg font-medium disabled:opacity-50";
 
 /** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers. */
 export function Countdown({
@@ -183,23 +183,23 @@ export function Countdown({
   };
 
   return (
-    <div className="flex flex-col gap-3.5 min-[880px]:flex-row min-[880px]:flex-wrap min-[880px]:items-start min-[880px]:gap-6 wide:flex-1 wide:flex-nowrap wide:items-stretch wide:gap-5">
+    <div className={columns}>
       <TimerCard
         label={t.timer.modes.countdown}
         modePill={<div className="self-center min-[880px]:self-start wide:self-center">{modePill}</div>}
         className="min-[880px]:flex-[1_1_420px]"
       >
-        <div className="flex flex-col gap-3.5 wide:flex-row wide:flex-wrap wide:justify-center">
+        <div className="flex flex-col gap-4 wide:flex-row wide:flex-wrap wide:justify-center">
           <ChipGroup
             label={t.timer.type}
             value={type}
             options={TYPES.map((kind) => ({ value: kind, label: kind === "custom" ? t.timer.types[kind] : `${t.timer.types[kind]} ${usual[kind]}` }))}
             onChange={setChoice}
             disabled={!!session}
-            className="justify-center min-[880px]:justify-start"
+            className="max-[879px]:grid max-[879px]:grid-cols-2 max-[879px]:*:justify-center"
           />
           {!session && choice === "custom" && (
-            <div className="flex flex-col items-center gap-1 text-[13px] min-[880px]:items-start">
+            <div className="flex flex-col items-center gap-1 text-sm min-[880px]:items-start">
               <label className="flex items-center gap-2">
                 {t.timer.length}
                 <input
@@ -208,7 +208,7 @@ export function Countdown({
                   {...wholeValue}
                   onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
                   aria-invalid={invalid}
-                  className="w-14 rounded-md border border-outline bg-surface px-2 py-1 text-right text-[14px] outline-none focus:border-ink aria-[invalid=true]:border-danger"
+                  className="h-9 w-14 rounded-lg border border-outline bg-surface px-3 text-right text-base min-[880px]:h-8 outline-none focus:border-ink aria-[invalid=true]:border-danger"
                 />
               </label>
               {invalid && <p className="text-danger">{t.messages.MSG19}</p>}
@@ -218,7 +218,7 @@ export function Countdown({
         <Ring session={session} type={type} minutes={minutes} skew={skew} position={cyclePosition(type, focusDone(today))}>
           {music.on && music.song && <NowPlaying title={music.song.title} playing={music.playing} />}
         </Ring>
-        <div className="flex w-full justify-center gap-2.5">
+        <div className="flex w-full justify-center gap-3">
           {session ? (
             <>
               <button
@@ -228,7 +228,7 @@ export function Countdown({
                 disabled={command.isPending}
                 className={`${button} bg-track`}
               >
-                <Icon name={session.pausedAt ? "play" : "timer"} size={16} />
+                <Icon name={session.pausedAt ? "play" : "pause"} size={16} />
                 {session.pausedAt ? t.timer.resume : t.timer.pause}
               </button>
               <button type="button" onClick={() => change("stop")} data-changes="" disabled={command.isPending} className={`${button} bg-track`}>
@@ -242,7 +242,7 @@ export function Countdown({
                   onClick={() => music.turn(!music.on)}
                   // Silence needs no connection, nor does the music that was only silenced here.
                   data-changes={music.on || settings.focusMusic ? undefined : ""}
-                  className={`grid size-[50px] flex-none place-items-center rounded-[14px] min-[880px]:size-12 min-[880px]:rounded-xl ${
+                  className={`grid size-11 flex-none place-items-center rounded-lg ${
                     music.on ? "bg-highlight" : "bg-track text-ink-muted"
                   }`}
                 >
@@ -264,7 +264,7 @@ export function Countdown({
           )}
         </div>
         {command.isError && (
-          <p role="alert" className="text-center text-[13px] text-danger">
+          <p role="alert" className="text-center text-sm text-danger">
             {t.messages.MSG04}
           </p>
         )}

@@ -36,14 +36,14 @@ const Lines = ({ lines }: { lines: string[] }) =>
 const SIDE = "min-[880px]:ml-[clamp(24px,4vw,64px)] min-[880px]:w-[min(47%,620px)]";
 const PLACES: Record<Problem | "inApp", string> = {
   inApp:
-    "pt-[104px] pb-[386px] min-[880px]:ml-[clamp(40px,5vw,84px)] min-[880px]:w-[min(46%,500px)] min-[880px]:pt-[150px] min-[880px]:pb-[370px] min-[1120px]:pb-[230px]",
-  screen: `pt-[132px] pb-[370px] min-[880px]:pt-[190px] min-[880px]:pb-[260px] ${SIDE}`,
-  data: `pt-[132px] pb-[370px] min-[880px]:pt-[190px] min-[880px]:pb-[260px] ${SIDE}`,
+    "pt-[104px] pb-97 min-[880px]:ml-[clamp(40px,5vw,80px)] min-[880px]:w-[min(46%,500px)] min-[880px]:pt-38 min-[880px]:pb-93 min-[1120px]:pb-58",
+  screen: `pt-[132px] pb-93 min-[880px]:pt-48 min-[880px]:pb-[260px] ${SIDE}`,
+  data: `pt-[132px] pb-93 min-[880px]:pt-48 min-[880px]:pb-[260px] ${SIDE}`,
   address: `pt-[132px] pb-[408px] min-[880px]:pt-[180px] min-[880px]:pb-[300px] ${SIDE}`,
 };
 
 const BUTTON =
-  "flex h-[50px] items-center justify-center rounded-[14px] border px-6 text-[15px] font-semibold whitespace-nowrap transition-transform duration-[120ms] ease-(--ease) active:scale-[0.98] disabled:opacity-60 max-[880px]:flex-1";
+  "flex h-12 items-center justify-center rounded-lg border px-6 text-base font-medium whitespace-nowrap transition-transform duration-150 ease-(--ease) active:scale-[0.98] disabled:opacity-60 max-[880px]:flex-1";
 const FIRST = "border-transparent bg-ink text-paper";
 const SECOND = "border-[color-mix(in_srgb,var(--ink)_30%,transparent)]";
 
@@ -67,7 +67,7 @@ export function ProblemPage({
   const t = useTexts();
   const { title, more } = t.problem[problem];
   return (
-    <main className={inApp ? "fixed inset-0 top-(--banner) overflow-y-auto min-[880px]:left-[220px]" : "relative flex-1"}>
+    <main className={inApp ? "fixed inset-0 top-(--banner) overflow-y-auto min-[880px]:left-60" : "relative flex-1"}>
       <PageTitle of={problem === "address" ? "noSuchPage" : undefined} />
       {inApp ? <EdgeStrip over="night" /> : <TopEdge night />}
       <div className={`relative overflow-hidden ${inApp ? "min-h-full" : "min-h-dvh"}`}>
@@ -76,21 +76,21 @@ export function ProblemPage({
         </Suspense>
         <div className="night relative">
           {!inApp && (
-            <div className="absolute top-[22px] left-5 flex items-center gap-2.5 min-[880px]:top-[30px] min-[880px]:left-[clamp(24px,4vw,64px)] min-[880px]:gap-3 max-[880px]:*:first:h-[25px] max-[880px]:*:first:w-9">
+            <div className="absolute top-6 left-5 flex items-center gap-3 min-[880px]:top-8 min-[880px]:left-[clamp(24px,4vw,64px)] max-[880px]:*:first:h-6 max-[880px]:*:first:w-9">
               <Logo width={44} />
-              <span className="text-[18px] font-bold tracking-[-0.02em] min-[880px]:text-[20px]">{APP_NAME}</span>
+              <span className="text-lg font-semibold">{APP_NAME}</span>
             </div>
           )}
           <div className={`max-[880px]:px-5 ${PLACES[inApp ? "inApp" : problem]}`}>
             <div role="alert">
-              <h1 className="text-[32px] leading-[1.16] font-bold tracking-[-0.03em] text-balance min-[880px]:text-[clamp(42px,3.7vw,56px)] min-[880px]:leading-[1.14]">
+              <h1 className="text-2xl font-medium text-balance min-[880px]:text-[clamp(40px,3.7vw,56px)] min-[880px]:leading-[1.12] min-[880px]:tracking-[-0.02em]">
                 <Lines lines={title} />
               </h1>
-              <p className="mt-2.5 mb-5 text-[16px] leading-[1.55] text-pretty min-[880px]:mt-4 min-[880px]:mb-7 min-[880px]:text-[18px]">
+              <p className="mt-2 mb-6 text-base leading-6 text-pretty min-[880px]:mt-4 min-[880px]:mb-8 min-[880px]:text-lg min-[880px]:leading-7">
                 <Lines lines={more} />
               </p>
             </div>
-            <div className="flex max-w-[400px] gap-2.5">
+            <div className="flex max-w-[400px] gap-3">
               {again && (
                 <button type="button" onClick={again} disabled={waiting} className={`${BUTTON} ${FIRST}`}>
                   {t.problem.retry}

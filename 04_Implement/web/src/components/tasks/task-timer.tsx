@@ -56,9 +56,9 @@ export function TimeLeftPill({ running }: { running: TaskSession }) {
     <span
       role="timer"
       aria-label={t.timer.leftOf(told(t, running), left)}
-      className="-mt-1 inline-flex h-7 flex-none items-center gap-[5px] self-start rounded-full bg-ink pr-2.5 pl-2 text-[13px] font-semibold text-paper"
+      className="-mt-1 inline-flex h-7 flex-none items-center gap-1 self-start rounded-md bg-ink px-2 text-sm font-medium text-paper"
     >
-      <Icon name="timer" size={15} />
+      <Icon name="timer" size={16} />
       <Digits>{left}</Digits>
     </span>
   );

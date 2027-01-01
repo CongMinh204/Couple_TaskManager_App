@@ -50,12 +50,12 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
 
   const line = "flex h-11 items-center border-t border-hairline first:border-t-0";
   return (
-    <ul ref={list} aria-label={t.tasks.subtasks} className="overflow-hidden rounded-[10px] border border-hairline bg-surface">
+    <ul ref={list} aria-label={t.tasks.subtasks} className="overflow-hidden rounded-xl border border-hairline bg-surface">
       {rows.map((row, i) => (
         <li key={row.key} className={`${line} has-[input:focus]:bg-track`}>
           <label className="flex h-full min-w-0 flex-1 cursor-text items-center gap-3 pl-3">
             <span aria-hidden="true" className="grid size-5 flex-none place-items-center text-ink-muted">
-              {row.isDone ? <Icon name="check" size={16} strokeWidth={2.2} /> : <span className="size-[5px] rounded-full bg-current" />}
+              {row.isDone ? <Icon name="check" size={16} /> : <span className="size-1 rounded-full bg-current" />}
             </span>
             <input
               aria-label={t.tasks.form.subtask(i + 1, row.isDone)}
@@ -67,7 +67,7 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
               maxLength={TASK_LIMITS.subtask}
               onChange={(e) => onChange(rows.map((r) => (r.key === row.key ? { ...r, title: e.target.value } : r)))}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-ink-muted ${row.isDone ? "text-ink-muted line-through" : ""}`}
+              className={`min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-ink-faint ${row.isDone ? "text-ink-muted line-through" : ""}`}
             />
           </label>
           <button
@@ -85,7 +85,7 @@ export function SubtaskFields({ rows, onChange }: { rows: SubtaskRow[]; onChange
           type="button"
           disabled={isFull}
           onClick={() => write(rows.at(-1)?.title.trim() === "" ? rows.length - 1 : rows.length)}
-          className="flex h-full w-full items-center gap-3 px-3 font-semibold text-ink-muted focus-visible:-outline-offset-2 disabled:opacity-50"
+          className="flex h-full w-full items-center gap-3 px-3 font-medium text-ink-muted focus-visible:-outline-offset-2 disabled:opacity-50"
         >
           <Icon name="plus" />
           {t.tasks.form.addSubtask}

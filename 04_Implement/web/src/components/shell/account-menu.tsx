@@ -41,12 +41,12 @@ function Item({
       role="menuitem"
       onClick={onClick}
       data-changes={changes ? "" : undefined}
-      className="flex min-h-[42px] w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985]"
+      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium transition-colors duration-150 ease-(--ease) hover:bg-track"
     >
-      <Icon name={icon} size={19} />
+      <Icon name={icon} />
       <span className="min-w-0 flex-1 wrap-break-word">{label}</span>
-      {note && <span className="text-[13px] font-normal text-ink-muted">{note}</span>}
-      {opens && <Icon name="chevron" size={16} className="-ml-1.5 text-ink-muted" />}
+      {note && <span className="text-sm font-normal text-ink-muted">{note}</span>}
+      {opens && <Icon name="chevron" size={16} className="-ml-1 text-ink-muted" />}
     </button>
   );
 }
@@ -60,16 +60,16 @@ function Toggle({ icon, label, checked, onChange }: { icon: IconName; label: str
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       data-changes=""
-      className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] leading-[1.3] font-medium transition-[scale] hover:bg-track active:scale-[0.985]"
+      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium transition-colors duration-150 ease-(--ease) hover:bg-track"
     >
-      <Icon name={icon} size={19} />
+      <Icon name={icon} />
       <span className="min-w-0 flex-1">{label}</span>
       <SwitchMark mini checked={checked} />
     </button>
   );
 }
 
-const Line = () => <hr className="mx-3 my-1.5 border-hairline" />;
+const Line = () => <hr className="mx-3 my-1 border-hairline" />;
 
 /**
  * The menu behind the user's picture (boards "Bấm ảnh đại diện"): the photo, the palettes, the language, the switches
@@ -97,7 +97,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
         aria-expanded={open}
         disabled={signOut.isPending}
         onClick={() => setOpen(!open)}
-        className={`${className} transition-[scale] duration-150 active:scale-[0.95]`}
+        className={`${className} transition-[scale] duration-150 ease-(--ease) active:scale-[0.97]`}
       >
         {children ?? <Avatar name={me?.displayName ?? ""} src={me?.avatarUrl} size={36} />}
       </button>
@@ -106,33 +106,32 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
           field={button}
           label={t.account.title}
           look="rounded-2xl p-2 max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain"
-          width="w-[312px] max-w-[calc(100vw-32px)]"
-          move={sidebar ? [3, 0] : [3, -6]}
+          width="w-77 max-w-[calc(100vw-32px)]"
           onClose={() => setOpen(false)}
         >
-          <div className="flex items-center gap-3.5 px-2.5 pt-3.5 pb-3">
+          <div className="flex items-center gap-3 px-3 pt-4 pb-3">
             <button
               type="button"
               role="menuitem"
               aria-label={t.account.changePhoto}
               onClick={() => openSettings("account", "photo")}
               data-changes=""
-              className="relative mt-1 flex-none rounded-full transition-[scale] active:scale-[0.92]"
+              className="relative flex-none rounded-full transition-[scale] duration-150 ease-(--ease) active:scale-[0.97]"
             >
-              <Avatar name={me.displayName} src={me.avatarUrl} size={52} />
-              <span className="absolute -right-1 -bottom-[3px] grid size-6 place-items-center rounded-full bg-popover shadow-[0_0_0_1px_var(--outline)]">
-                <Icon name="camera" size={13} strokeWidth={2} />
+              <Avatar name={me.displayName} src={me.avatarUrl} size={48} />
+              <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-popover shadow-[0_0_0_1px_var(--outline)]">
+                <Icon name="camera" size={16} />
               </span>
             </button>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[17px] leading-[1.3] font-bold">{me.displayName}</span>
-              <span className="truncate text-[12.5px] text-ink-muted">{me.email}</span>
+              <span className="truncate text-lg font-medium">{me.displayName}</span>
+              <span className="truncate text-xs text-ink-muted">{me.email}</span>
             </span>
           </div>
           <div className="flex min-h-11 items-center gap-3 px-3">
-            <Icon name="palette" size={19} />
-            <span className="flex-1 text-[14px] font-medium">{t.settings.palette}</span>
-            <span role="group" aria-label={t.settings.palette} data-changes="" className="flex gap-3 pr-1">
+            <Icon name="palette" />
+            <span className="flex-1 font-medium">{t.settings.palette}</span>
+            <span role="group" aria-label={t.settings.palette} data-changes="" className="flex gap-4 pr-1">
               {SHOWN_PALETTES.map((key) => (
                 <button
                   key={key}
@@ -143,7 +142,7 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
                   onClick={() => update({ palette: key })}
                   style={{ background: `linear-gradient(135deg, ${PALETTES[key].colors[0]} 50%, ${PALETTES[key].colors[1]} 50%)` }}
                   // The dot is small: a press a little beside it counts too.
-                  className="relative size-[26px] rounded-full shadow-[inset_0_0_0_1px_var(--outline)] transition-[scale,box-shadow] duration-200 ease-[var(--spring)] after:absolute after:-inset-1.5 active:scale-[0.86] aria-checked:shadow-[0_0_0_2px_var(--popover),0_0_0_4px_var(--ink)]"
+                  className="relative size-6 rounded-full shadow-[inset_0_0_0_1px_var(--outline)] transition-[box-shadow] duration-150 ease-(--ease) after:absolute after:-inset-2 aria-checked:shadow-[0_0_0_2px_var(--popover),0_0_0_4px_var(--ink)]"
                 />
               ))}
             </span>
@@ -153,12 +152,12 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
               inMenu
               value={t.language}
               onChange={(language) => update({ language })}
-              className="flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14px] font-medium transition-[scale] hover:bg-track active:scale-[0.985] aria-expanded:bg-track"
-              after={<Icon name="down" size={16} className="-ml-1.5 text-ink-muted" />}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium transition-colors duration-150 ease-(--ease) hover:bg-track aria-expanded:bg-track"
+              after={<Icon name="down" size={16} className="-ml-1 text-ink-muted" />}
             >
-              <Icon name="globe" size={19} />
+              <Icon name="globe" />
               <span className="min-w-0 flex-1">{t.settings.language}</span>
-              <span className="text-[13px] font-normal text-ink-muted">{LANGUAGES[t.language].name}</span>
+              <span className="text-sm font-normal text-ink-muted">{LANGUAGES[t.language].name}</span>
             </LanguageField>
           </div>
           <Line />

@@ -76,8 +76,8 @@ export function OfflineLine() {
     // Over the sidebar, and under what opens over a screen.
     <div ref={line} role="status" className="sticky top-0 z-25 flex flex-none flex-col gap-0">
       <Fold open={offline}>
-        <p className="flex items-center justify-center gap-2 bg-ink px-3.5 pt-[max(8px,env(safe-area-inset-top,0px))] pb-2 text-[13px] font-medium text-on-ink">
-          <Icon name="offline" size={15} />
+        <p className="flex items-center justify-center gap-2 bg-ink px-4 pt-[max(8px,env(safe-area-inset-top,0px))] pb-2 text-sm font-medium text-on-ink">
+          <Icon name="offline" size={16} />
           {said ?? t.messages.MSG05()}
         </p>
       </Fold>

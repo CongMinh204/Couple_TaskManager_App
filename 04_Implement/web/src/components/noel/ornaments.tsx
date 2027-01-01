@@ -65,15 +65,6 @@ export function Lights({ done, total, className = "" }: { done: number; total: n
               </svg>
               {count > 0 && (
                 <span className="absolute top-[calc(5px+var(--sag))] left-1/2 h-4 w-3 -translate-x-1/2">
-                  <span
-                    style={{
-                      background: `radial-gradient(closest-side, color-mix(in srgb, ${color} 75%, transparent), transparent)`,
-                      animationDelay: `${-0.45 * i}s`,
-                    }}
-                    className={`absolute -top-[7px] -left-[9px] size-[30px] transition-opacity duration-400 ${
-                      on ? "animate-[twinkle_2.6s_ease-in-out_infinite] opacity-85" : "opacity-0"
-                    }`}
-                  />
                   <svg width={12} height={16} viewBox="-6 0 12 16" className="absolute inset-0">
                     <path
                       d="M0 2.5C4.6 5 5.3 11 0 15-5.3 11-4.6 5 0 2.5z"

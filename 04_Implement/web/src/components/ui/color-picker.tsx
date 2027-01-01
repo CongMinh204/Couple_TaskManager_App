@@ -14,12 +14,12 @@ export function ColorPicker({ value, onChange }: { value: LabelColor; onChange: 
   const names = colorNames(t, useSettings().data?.settings.palette ?? DEFAULT_PALETTE);
   const name = useId();
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-baseline justify-between text-[13px] font-semibold">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between text-sm font-medium">
         <span className="text-ink-muted">{t.fields.color}</span>
         <span>{names[value]}</span>
       </div>
-      <div role="radiogroup" aria-label={t.fields.color} className="grid grid-cols-5 gap-y-3.5">
+      <div role="radiogroup" aria-label={t.fields.color} className="grid grid-cols-5 gap-y-4">
         {LABEL_COLORS.map((color) => (
           <label key={color} className="relative grid cursor-pointer place-items-center">
             <input
@@ -33,7 +33,7 @@ export function ColorPicker({ value, onChange }: { value: LabelColor; onChange: 
             <span
               aria-hidden="true"
               style={{ background: labelColor(color) }}
-              className="size-9 rounded-full transition-[scale,box-shadow] duration-200 ease-[var(--spring)] peer-active:scale-[0.84] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_14%,transparent)] peer-checked:shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[6px] peer-focus-visible:outline-ink"
+              className="size-9 rounded-full transition-[box-shadow] duration-150 ease-(--ease) shadow-[inset_0_0_0_1px_var(--outline)] peer-checked:shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[6px] peer-focus-visible:outline-ink"
             />
           </label>
         ))}

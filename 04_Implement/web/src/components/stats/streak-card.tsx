@@ -19,23 +19,23 @@ import type { Person } from "./stats-format";
 const SHOWN = 5;
 
 const CARD = {
-  one: "rounded-[10px] border border-hairline bg-surface p-3 min-[880px]:px-4 min-[880px]:py-3.5 min-[1600px]:px-5 min-[1600px]:py-4",
+  one: "rounded-xl border border-hairline bg-surface p-3 min-[880px]:p-4 min-[1600px]:px-5",
   // A card of its own while the two do not fit beside each other.
-  half: "max-[1239px]:rounded-[10px] max-[1239px]:border max-[1239px]:border-hairline max-[1239px]:bg-surface max-[1239px]:p-3 min-[880px]:max-[1239px]:px-4 min-[880px]:max-[1239px]:py-3.5 min-[1240px]:first:pr-4 min-[1240px]:last:border-l min-[1240px]:last:border-hairline min-[1240px]:last:pl-4 min-[1600px]:first:pr-6 min-[1600px]:last:pl-6",
+  half: "max-[1239px]:rounded-xl max-[1239px]:border max-[1239px]:border-hairline max-[1239px]:bg-surface max-[1239px]:p-3 min-[880px]:max-[1239px]:p-4 min-[1240px]:first:pr-4 min-[1240px]:last:border-l min-[1240px]:last:border-hairline min-[1240px]:last:pl-4 min-[1600px]:first:pr-6 min-[1600px]:last:pl-6",
 };
 
 /** A line of the card: what it is about, and its days, which are as many as there is room for. */
-const line = "grid items-center gap-[9px] min-[880px]:gap-3";
+const line = "grid items-center gap-2 min-[880px]:gap-3";
 const COLUMNS = {
-  one: "grid-cols-[minmax(0,158px)_minmax(147px,1fr)] min-[600px]:grid-cols-[240px_minmax(0,1fr)] min-[880px]:grid-cols-[366px_minmax(0,1fr)] min-[1600px]:grid-cols-[394px_minmax(0,1fr)]",
-  half: "grid-cols-[minmax(0,158px)_minmax(147px,1fr)] min-[600px]:grid-cols-[240px_minmax(0,1fr)] min-[880px]:grid-cols-[366px_minmax(0,1fr)] min-[1240px]:grid-cols-[minmax(0,266px)_minmax(161px,1fr)] min-[1600px]:grid-cols-[274px_minmax(0,1fr)]",
+  one: "grid-cols-[minmax(0,160px)_minmax(148px,1fr)] min-[600px]:grid-cols-[240px_minmax(0,1fr)] min-[880px]:grid-cols-[368px_minmax(0,1fr)] min-[1600px]:grid-cols-[396px_minmax(0,1fr)]",
+  half: "grid-cols-[minmax(0,160px)_minmax(148px,1fr)] min-[600px]:grid-cols-[240px_minmax(0,1fr)] min-[880px]:grid-cols-[368px_minmax(0,1fr)] min-[1240px]:grid-cols-[minmax(0,264px)_minmax(160px,1fr)] min-[1600px]:grid-cols-[272px_minmax(0,1fr)]",
 };
 
 /** Fewer habits have higher rows on computers; five leave the charts more room in a window that is not large. */
-const ROW = [, "min-[880px]:h-16", "min-[880px]:h-16", "min-[880px]:h-[58px]", "min-[880px]:h-[50px]"];
+const ROW = [, "min-[880px]:h-16", "min-[880px]:h-16", "min-[880px]:h-14", "min-[880px]:h-12"];
 const FULL = {
-  one: "min-[880px]:h-[42px] min-[1600px]:h-11",
-  half: "min-[880px]:h-[42px] min-[1240px]:h-[38px] min-[1600px]:h-11",
+  one: "",
+  half: "min-[1240px]:max-[1599px]:h-9",
 };
 
 function HabitRow({ habit, today, of, half, onOpen }: { habit: HabitDto; today: string; of: number; half: boolean; onOpen: () => void }) {
@@ -47,29 +47,29 @@ function HabitRow({ habit, today, of, half, onOpen }: { habit: HabitDto; today: 
     <li>
       <Link href={`/habits/${habit.id}`} onClick={onOpen} className={`h-11 ${line} ${columns} ${high}`}>
         <span
-          className={`grid grid-cols-[38px_minmax(0,1fr)] items-center gap-x-[9px] min-[880px]:gap-x-3 ${
-            large ? "min-[880px]:grid-cols-[48px_minmax(0,1fr)_70px]" : "min-[880px]:grid-cols-[40px_minmax(0,1fr)_70px]"
+          className={`grid grid-cols-[36px_minmax(0,1fr)] items-center gap-x-2 min-[880px]:gap-x-3 ${
+            large ? "min-[880px]:grid-cols-[48px_minmax(0,1fr)_72px]" : "min-[880px]:grid-cols-[40px_minmax(0,1fr)_72px]"
           }`}
         >
           <HabitRing
             habit={habit}
             today={today}
-            className={`row-span-2 size-[38px] min-[880px]:row-span-1 ${
+            className={`row-span-2 size-9 min-[880px]:row-span-1 ${
               large ? "min-[880px]:size-12" : `min-[880px]:size-10 ${half && of > 4 ? "min-[1240px]:max-[1599px]:size-9" : ""}`
             }`}
           />
-          <span className="truncate text-[13px] font-semibold min-[880px]:text-[14px]">{habit.name}</span>
-          <span className="col-start-2 flex items-center gap-1 text-[12px] whitespace-nowrap min-[880px]:col-start-3 min-[880px]:gap-1.5">
-            <Flame streak={habit.currentStreak} done={habit.isDoneToday} className="h-[17px] min-[880px]:h-6" />
+          <span className="truncate text-sm font-medium min-[880px]:text-base">{habit.name}</span>
+          <span className="col-start-2 flex items-center gap-1 text-xs whitespace-nowrap min-[880px]:col-start-3 min-[880px]:gap-2">
+            <Flame streak={habit.currentStreak} done={habit.isDoneToday} className="h-4 min-[880px]:h-6" />
             <span>
-              <b className="text-[15px] min-[880px]:text-[20px] min-[880px]:leading-none">
+              <b className="text-base min-[880px]:text-lg min-[880px]:leading-none">
                 <Rolling value={habit.currentStreak} delay={streakDelay(habit)} counts />
               </b>
               <span className="min-[880px]:sr-only"> {t.dates.dayWord(habit.currentStreak)}</span>
             </span>
           </span>
         </span>
-        <DayChain habit={habit} today={today} className={`[--band:20px] ${large ? "min-[880px]:[--band:26px]" : "min-[880px]:[--band:22px]"}`} />
+        <DayChain habit={habit} today={today} className={`[--band:20px] ${large ? "min-[880px]:[--band:28px]" : "min-[880px]:[--band:24px]"}`} />
       </Link>
     </li>
   );
@@ -89,7 +89,7 @@ function HabitRows({ habits, today, half, onOpen }: { habits: HabitDto[]; today:
   const shown = habits.slice(0, SHOWN);
   useCards(list, shown.map((h) => h.id), "below", turn(0) < Infinity);
   return (
-    <ul ref={ref} className="relative flex flex-col gap-1 empty:hidden min-[880px]:gap-0.5">
+    <ul ref={ref} className="relative flex flex-col gap-1 empty:hidden">
       {shown.map((h, i) => (
         <Turn key={h.id} value={turn(i)}>
           <HabitRow habit={h} today={today} of={habits.length} half={half} onOpen={onOpen} />
@@ -125,49 +125,49 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
     >
       <div className={`${line} items-end ${columns}`}>
         {half ? (
-          <PersonName person={person} className="gap-1.5 text-[13px] font-semibold" />
+          <PersonName person={person} className="gap-2 text-sm font-medium" />
         ) : (
-          <h2 className="text-[13px] font-semibold text-ink-muted">{t.stats.streaks}</h2>
+          <h2 className="text-sm text-ink-muted">{t.stats.streaks}</h2>
         )}
-        <ChainDates today={stats.today} className="leading-[14px]" />
+        <ChainDates today={stats.today} className="" />
       </div>
       <div ref={seen} className={`${line} ${columns}`}>
         <Turn value={turn(0)}>
-          <span className="flex min-w-0 items-center gap-2 min-[880px]:gap-[11px]">
-            <Flame streak={stats.dayStreak} done={days.isDoneToday} className="h-9 min-[880px]:h-11 min-[1600px]:h-[52px]" />
+          <span className="flex min-w-0 items-center gap-2 min-[880px]:gap-3">
+            <Flame streak={stats.dayStreak} done={days.isDoneToday} className="h-9 min-[880px]:h-11 min-[1600px]:h-13" />
             <span className="flex min-w-0 flex-col whitespace-nowrap">
-              <span className="flex items-baseline gap-[5px]">
-                <b className="text-[28px] leading-none tracking-[-0.02em] min-[880px]:text-[34px] min-[1600px]:text-[40px]">
+              <span className="flex items-baseline gap-2">
+                <b className="text-2xl leading-none">
                   <Rolling value={stats.dayStreak} delay={streakDelay(days)} counts />
                 </b>
-                <span className="text-[13px] font-semibold">
+                <span className="text-sm font-medium">
                   {t.dates.dayWord(stats.dayStreak)}
                   <span className="hidden min-[880px]:inline"> {t.stats.inARow}</span>
                 </span>
               </span>
-              <span className="text-[12px] text-ink-muted">{t.stats.withTasksDone}</span>
+              <span className="text-xs text-ink-muted">{t.stats.withTasksDone}</span>
             </span>
           </span>
           <DayChain habit={days} today={stats.today} className="[--band:24px] min-[880px]:[--band:28px]" />
         </Turn>
       </div>
-      <div className="flex flex-col gap-1 border-t border-hairline pt-1.5 min-[880px]:gap-0.5 min-[880px]:pt-2">
+      <div className="flex flex-col gap-1 border-t border-hairline pt-2">
         {/* The room of a full list, so that the charts do not jump. */}
-        {list.isPending && <div className={`h-[236px] min-[880px]:h-[218px] min-[1600px]:h-[228px] ${half ? "min-[1240px]:max-[1599px]:h-[198px]" : ""}`} />}
+        {list.isPending && <div className={`h-59 ${half ? "min-[1240px]:max-[1599px]:h-49" : ""}`} />}
         {list.isError && (
-          <p role="alert" className="py-3 text-[14px] text-danger">
+          <p role="alert" className="py-3 text-base text-danger">
             {t.habits.failed}
           </p>
         )}
         {habits?.length === 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 py-3 text-ink-muted">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 py-3 text-ink-muted">
             {t.habits.none}
             {who === "me" && (
               <Link
                 href="/habits/new"
                 onClick={open}
                 data-changes="add"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-track px-3.5 text-[13px] font-semibold text-ink"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-track px-4 text-sm font-medium text-ink"
               >
                 <Icon name="plus" size={16} />
                 {t.habits.add}
@@ -180,10 +180,10 @@ function Streaks({ person, ownerId, half }: { person: Person; ownerId?: string; 
           <Link
             href="/habits"
             onClick={open}
-            className="flex items-center gap-1.5 self-start pt-1.5 pb-0.5 text-[13px] font-semibold text-ink-muted"
+            className="flex items-center gap-1 self-start pt-2 text-sm text-ink-muted"
           >
             {t.stats.allHabits(habits.length)}
-            <Icon name="chevron" size={14} />
+            <Icon name="chevron" size={16} />
           </Link>
         )}
       </div>
@@ -198,7 +198,7 @@ export function StreakCard({ people, partnerId }: { people: Person[]; partnerId?
   ));
   if (people.length === 1) return streaks;
   return (
-    <div className="flex flex-col gap-3.5 min-[880px]:gap-4 min-[1240px]:grid min-[1240px]:grid-cols-2 min-[1240px]:gap-0 min-[1240px]:rounded-[10px] min-[1240px]:border min-[1240px]:border-hairline min-[1240px]:bg-surface min-[1240px]:px-4 min-[1240px]:py-3.5 min-[1600px]:px-5 min-[1600px]:py-4">
+    <div className="flex flex-col gap-4 min-[1240px]:grid min-[1240px]:grid-cols-2 min-[1240px]:gap-0 min-[1240px]:rounded-xl min-[1240px]:border min-[1240px]:border-hairline min-[1240px]:bg-surface min-[1240px]:p-4 min-[1600px]:px-5">
       {streaks}
     </div>
   );

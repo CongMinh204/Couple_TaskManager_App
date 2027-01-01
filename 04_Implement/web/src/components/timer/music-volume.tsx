@@ -27,7 +27,7 @@ export function MusicVolume() {
         aria-label={t.timer.volume}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="absolute top-1/2 left-[calc(100%+8px)] hidden h-[26px] w-[30px] -translate-y-1/2 place-items-center rounded-lg bg-track text-ink min-[880px]:grid"
+        className="absolute top-1/2 left-[calc(100%+8px)] hidden size-7 -translate-y-1/2 place-items-center rounded-lg bg-track text-ink min-[880px]:grid"
       >
         <Icon name="volume" size={16} />
       </button>
@@ -39,11 +39,11 @@ export function MusicVolume() {
             label={t.timer.volume}
             side="beside"
             move={[2, 0]}
-            look="flex h-[52px] w-[250px] items-center gap-2.5 rounded-[14px] px-3.5"
+            look="flex h-12 w-64 items-center gap-3 rounded-xl px-4"
             onClose={() => setOpen(false)}
           >
             <span className="text-ink-muted">
-              <Icon name="volumeLow" size={18} />
+              <Icon name="volumeLow" />
             </span>
             <input
               type="range"
@@ -57,7 +57,7 @@ export function MusicVolume() {
               style={{ "--filled": `${percent}%` } as React.CSSProperties}
             />
             <span className="text-ink-muted">
-              <Icon name="volume" size={18} />
+              <Icon name="volume" />
             </span>
           </Popover>,
           document.body,

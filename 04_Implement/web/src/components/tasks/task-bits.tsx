@@ -1,4 +1,3 @@
-import { Icon } from "@/components/ui/icons";
 import { useTexts } from "@/i18n/use-texts";
 import type { LabelDto, Priority } from "@/server/dtos/task";
 import { labelStroke } from "./task-format";
@@ -29,7 +28,7 @@ export function PriorityChip({ priority }: { priority: Priority }) {
   const t = useTexts();
   return (
     <span
-      className={`inline-flex h-5 items-center gap-1 rounded px-[7px] pl-[5px] text-xs font-semibold ${
+      className={`inline-flex h-5 items-center gap-1 rounded-md px-2 text-xs font-medium ${
         priority === "high"
           ? "bg-ink text-paper"
           : priority === "medium"
@@ -43,31 +42,36 @@ export function PriorityChip({ priority }: { priority: Priority }) {
   );
 }
 
+/** What a label looks like next to words: a dot in its colour, or in that of the words on a picked chip. */
+export function LabelDot({ color }: { color?: string }) {
+  return <span aria-hidden="true" style={{ background: color ? labelStroke(color) : "currentColor" }} className="size-2 flex-none rounded-full" />;
+}
+
 export function LabelTag({ label }: { label: LabelDto }) {
   return (
-    <span className="inline-flex items-center gap-[3px]">
-      <Icon name="tag" size={13} stroke={labelStroke(label.color)} strokeWidth={2.2} />
+    <span className="inline-flex items-center gap-2">
+      <LabelDot color={label.color} />
       {label.name}
     </span>
   );
 }
 
-/** The square alone, 18 px and ink when ticked (mockup). */
+/** The square alone, ink when ticked (mockup). */
 export function CheckMark({ checked }: { checked: boolean }) {
   return (
     <span
-      className={`grid size-[18px] flex-none place-items-center rounded transition-colors duration-150 ${
-        checked ? "bg-ink" : "border-[1.5px] border-ink-muted"
+      className={`grid size-5 flex-none place-items-center rounded-md transition-colors duration-150 ease-(--ease) ${
+        checked ? "bg-ink" : "border border-ink-muted"
       }`}
     >
       {/* Drawn when it is ticked. */}
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={checked ? "" : "opacity-0"}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--paper)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={checked ? "" : "opacity-0"}>
         <path
           d="M5 12.5l4.5 4.5L19 7.5"
           pathLength={1}
           strokeDasharray={1}
           strokeDashoffset={checked ? 0 : 1}
-          className="transition-[stroke-dashoffset] duration-300 ease-[var(--ease)]"
+          className="transition-[stroke-dashoffset] duration-200 ease-(--ease)"
         />
       </svg>
     </span>
@@ -99,7 +103,7 @@ export function CheckBox({
         e.stopPropagation();
         onChange?.(!checked);
       }}
-      className="-m-[13px] grid size-11 flex-none place-items-center disabled:cursor-default"
+      className="-m-3 grid size-11 flex-none place-items-center disabled:cursor-default"
     >
       <CheckMark checked={checked} />
     </button>

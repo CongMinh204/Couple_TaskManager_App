@@ -83,12 +83,12 @@ export function RangePicker({
   const turn = (by: 1 | -1) => goBy(by * (12 * cellMonths || 1));
 
   const arrow = "grid h-9 w-10 place-items-center rounded-lg hover:bg-popover-track disabled:opacity-30 disabled:hover:bg-transparent";
-  const ring = "font-bold shadow-[inset_0_0_0_1.5px_var(--ink)]";
-  const darker = "transition-[filter] duration-[120ms] enabled:hover:brightness-94";
+  const ring = "font-medium shadow-[inset_0_0_0_1px_var(--ink)]";
+  const darker = "transition-[filter] duration-150 enabled:hover:brightness-94";
 
   return (
     <>
-      <div className="flex gap-2.5">
+      <div className="flex gap-3">
         {ENDS.map((end) => (
           <button
             key={end}
@@ -99,22 +99,22 @@ export function RangePicker({
               setCursor(range[end]);
               setPane("days");
             }}
-            className="m-px flex min-w-0 flex-[1_1_0] flex-col rounded-[10px] border border-outline bg-paper px-3 py-[7px] text-left aria-pressed:m-0 aria-pressed:border-2 aria-pressed:border-ink"
+            className="m-px flex min-w-0 flex-[1_1_0] flex-col rounded-lg border border-outline bg-paper px-3 py-2 text-left aria-pressed:m-0 aria-pressed:border-2 aria-pressed:border-ink"
           >
-            <span className="text-[12px] leading-4 text-ink-muted">{t.stats.range[end]}</span>
-            <b className="text-[15px] leading-5 font-semibold">{t.dates.numeric(range[end])}</b>
+            <span className="text-xs text-ink-muted">{t.stats.range[end]}</span>
+            <b className="text-base font-medium">{t.dates.numeric(range[end])}</b>
           </button>
         ))}
       </div>
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         <div className="flex h-10 items-center min-[880px]:h-9">
           <button type="button" aria-label={t.stats.range.previous[pane]} onClick={() => turn(-1)} className={arrow}>
-            <Icon name="back" size={18} />
+            <Icon name="back" />
           </button>
           <span aria-live="polite" className="sr-only">
             {title}
           </span>
-          <div className="flex flex-1 justify-center gap-2 text-[15px] min-[880px]:gap-1.5 min-[880px]:text-[14px]">
+          <div className="flex flex-1 justify-center gap-2 text-base">
             {SWITCHES.map(({ shows, width }) => {
               const [text, label] = shows === "months" ? [monthName, t.stats.range.chooseMonth(monthName)] : [year, t.stats.range.chooseYear(year)];
               return (
@@ -124,22 +124,22 @@ export function RangePicker({
                   aria-label={label}
                   aria-expanded={pane === shows}
                   onClick={() => setPane(pane === shows ? "days" : shows)}
-                  className={`group flex h-9 items-center justify-between gap-1 rounded-lg bg-popover-track pr-2 pl-3 font-bold whitespace-nowrap aria-expanded:shadow-[inset_0_0_0_1.5px_var(--ink)] min-[880px]:h-8 min-[880px]:pr-[7px] min-[880px]:pl-2.5 ${darker} ${width}`}
+                  className={`group flex h-9 items-center justify-between gap-1 rounded-lg bg-popover-track pr-2 pl-3 font-medium whitespace-nowrap aria-expanded:shadow-[inset_0_0_0_1px_var(--ink)] min-[880px]:h-8 ${darker} ${width}`}
                 >
                   {text}
-                  <Icon name="down" size={14} className="flex-none transition-transform duration-200 group-aria-expanded:rotate-180" />
+                  <Icon name="down" size={16} className="flex-none transition-transform duration-200 group-aria-expanded:rotate-180" />
                 </button>
               );
             })}
           </div>
           <button type="button" aria-label={t.stats.range.next[pane]} disabled={isLast} onClick={() => turn(1)} className={arrow}>
-            <Icon name="chevron" size={18} />
+            <Icon name="chevron" />
           </button>
         </div>
         {pane === "days" ? (
-          <div ref={gridRef} role="group" aria-label={title} onKeyDown={onKeyDown} className="grid animate-[appear_180ms_ease-out] grid-cols-7 text-center text-[14px]">
+          <div ref={gridRef} role="group" aria-label={title} onKeyDown={onKeyDown} className="grid animate-[appear_180ms_var(--ease)] grid-cols-7 text-center text-base">
             {weekdayHeaders(weekStart, t.dates.weekdays).map((h) => (
-              <span key={h} className="text-[12px] leading-[28px] font-semibold text-ink-muted">
+              <span key={h} className="text-xs leading-7 text-ink-muted">
                 {h}
               </span>
             ))}
@@ -162,18 +162,18 @@ export function RangePicker({
                   aria-pressed={isEnd || isBetween}
                   aria-current={day === today ? "date" : undefined}
                   onClick={() => pick(day)}
-                  className={`group relative grid h-[46px] place-items-center rounded-lg disabled:opacity-35 min-[880px]:h-[38px] ${
+                  className={`group relative grid h-11 place-items-center rounded-lg disabled:opacity-35 min-[880px]:h-9 ${
                     day.startsWith(`${year}-${month}`) || isEnd || isBetween || day > today ? "" : "opacity-55"
                   }`}
                 >
-                  {(left || right) && <span className={`absolute inset-y-[3px] bg-popover-track ${band}`} />}
+                  {(left || right) && <span className={`absolute inset-y-1 bg-popover-track ${band}`} />}
                   <span
-                    className={`relative grid size-[42px] place-items-center rounded-full min-[880px]:size-[34px] ${
+                    className={`relative grid size-11 place-items-center rounded-full min-[880px]:size-9 ${
                       isEnd
-                        ? "bg-ink font-bold text-paper"
+                        ? "bg-ink font-medium text-paper"
                         : day === today
                           ? ring
-                          : "font-medium group-enabled:group-hover:shadow-[inset_0_0_0_1.5px_var(--outline)]"
+                          : "font-normal group-enabled:group-hover:shadow-[inset_0_0_0_1px_var(--outline)]"
                     }`}
                   >
                     {Number(day.slice(8))}
@@ -190,7 +190,7 @@ export function RangePicker({
             role="group"
             aria-label={title}
             onKeyDown={onKeyDown}
-            className="grid h-[304px] animate-[appear_180ms_ease-out] grid-cols-3 grid-rows-4 gap-2 pt-1.5 text-[14px] min-[880px]:h-[256px] min-[880px]:gap-1.5"
+            className="grid h-76 animate-[appear_180ms_var(--ease)] grid-cols-3 grid-rows-4 gap-2 pt-2 text-base min-[880px]:h-64"
           >
             {twelve.map((whole, i) => {
               const isOff = whole.from > today;
@@ -208,12 +208,12 @@ export function RangePicker({
                   aria-pressed={isEnd || isBetween}
                   aria-current={isNow ? "date" : undefined}
                   onClick={() => take(whole, day)}
-                  className={`grid place-items-center rounded-[10px] disabled:opacity-35 ${darker} ${
+                  className={`grid place-items-center rounded-lg disabled:opacity-35 ${darker} ${
                     isEnd
-                      ? "bg-ink font-bold text-paper"
+                      ? "bg-ink font-medium text-paper"
                       : isBetween
-                        ? "bg-popover-track font-medium"
-                        : `bg-surface min-[880px]:bg-paper ${isNow ? ring : "font-medium shadow-[inset_0_0_0_1px_var(--hairline)]"}`
+                        ? "bg-popover-track font-normal"
+                        : `bg-surface min-[880px]:bg-paper ${isNow ? ring : "font-normal shadow-[inset_0_0_0_1px_var(--hairline)]"}`
                   }`}
                 >
                   {pane === "years" ? whole.from.slice(0, 4) : t.dates.monthName(i + 1)}
@@ -224,15 +224,15 @@ export function RangePicker({
         )}
       </div>
       <div className="flex items-center gap-3">
-        <p aria-live="polite" className="flex flex-1 flex-col text-[12px] leading-[17px] text-ink-muted">
-          <b className="text-[14px] text-ink">{t.dates.days(daysIn(range))}</b>
+        <p aria-live="polite" className="flex flex-1 flex-col text-xs text-ink-muted">
+          <b className="text-base text-ink">{t.dates.days(daysIn(range))}</b>
           {fits ? t.stats.range.bars(unitOf(range)) : <span className="text-danger">{t.stats.range.most(MOST_YEARS)}</span>}
         </p>
         <button
           type="button"
           disabled={!fits}
           onClick={() => onPick(range)}
-          className={`h-12 rounded-[10px] bg-ink px-5 text-[14px] font-semibold text-paper disabled:opacity-50 min-[880px]:h-10 ${darker}`}
+          className={`h-11 rounded-lg bg-ink px-5 text-base font-medium text-paper disabled:opacity-50 min-[880px]:h-9 min-[880px]:px-4 min-[880px]:text-sm ${darker}`}
         >
           {t.stats.range.show}
         </button>

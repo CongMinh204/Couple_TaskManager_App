@@ -107,8 +107,8 @@ export const vi = {
       const [h, m] = [Math.floor(n / 60), n % 60];
       return h ? `${h} giờ${m ? ` ${m} phút` : ""}` : minutes(n);
     },
-    /** "1g 5p", "0g 50p" */
-    short: (n: number) => `${Math.floor(n / 60)}g ${n % 60}p`,
+    /** "1g 5p", "2g", "50p" */
+    short: (n: number) => [n >= 60 && `${Math.floor(n / 60)}g`, (n < 60 || n % 60 > 0) && `${n % 60}p`].filter(Boolean).join(" "),
     /** "50p" */
     shortMinutes: (n: number) => `${n}p`,
     /** "12g" */
@@ -122,9 +122,9 @@ export const vi = {
   /** The system messages (SRS 5.2). */
   messages: {
     MSG01: "Không đăng nhập được. Vui lòng thử lại.",
-    MSG02: { task: "Vui lòng nhập tên việc.", habit: "Vui lòng nhập tên thói quen.", label: "Vui lòng nhập tên nhãn." },
-    MSG03: "Giờ kết thúc phải sau giờ bắt đầu.",
-    MSG04: "Cần kết nối mạng để lưu.",
+    MSG02: { task: "Vui lòng nhập tên việc", habit: "Vui lòng nhập tên thói quen", label: "Vui lòng nhập tên nhãn" },
+    MSG03: "Giờ kết thúc phải sau giờ bắt đầu",
+    MSG04: "Cần kết nối mạng để lưu",
     /** When what is on the screen came, and the day if that was not today. Nothing: it is not known. */
     MSG05: (time?: string, day?: string) =>
       `Đang offline${time ? `, cập nhật lúc ${time}` : ""}${day ? ` ngày ${day}` : ""}`,
@@ -148,49 +148,49 @@ export const vi = {
     },
     MSG09: "Hết giờ tập trung",
     MSG10: "Hết giờ nghỉ",
-    MSG11: "Hết giờ! Bắt đầu nghỉ ngắn / nghỉ dài?",
-    MSG12: "Không tìm thấy kết quả.",
-    MSG13: { question: "Xóa hẳn thói quen này?", warning: "Không thể khôi phục." },
+    MSG11: "Hết giờ. Bắt đầu nghỉ ngắn / nghỉ dài?",
+    MSG12: "Không tìm thấy kết quả",
+    MSG13: { question: "Xóa hẳn thói quen này?", warning: "Không thể khôi phục" },
     MSG14: (n: number) => `Xóa ${n} việc đã hoàn thành? Không thể khôi phục.`,
     MSG15: (label: string) => `Xóa nhãn ${label}?`,
     MSG16: "Chưa bật được thông báo. Trên iPhone, hãy thêm app vào màn hình chính rồi thử lại.",
-    MSG17: (file: string) => `Đã tạo file ${file}.`,
-    MSG18: "Bạn chỉ có thể xem dữ liệu của người ấy.",
-    MSG19: "Thời lượng từ 1 đến 180 phút.",
+    MSG17: (file: string) => `Đã tạo file ${file}`,
+    MSG18: "Bạn chỉ có thể xem dữ liệu của người ấy",
+    MSG19: "Thời lượng từ 1 đến 180 phút",
     MSG20: "Chưa có việc nào",
-    MSG21: "Cần kết nối mạng để thay đổi.",
-    MSG22: "Đã sao chép mã mời.",
-    MSG23: (name: string) => `Đã ghép cặp với ${name}.`,
-    MSG24: "Mã không đúng hoặc đã hết hạn.",
-    MSG25: "Một trong hai người đã ghép cặp với người khác.",
+    MSG21: "Cần kết nối mạng để thay đổi",
+    MSG22: "Đã sao chép mã mời",
+    MSG23: (name: string) => `Đã ghép cặp với ${name}`,
+    MSG24: "Mã không đúng hoặc đã hết hạn",
+    MSG25: "Một trong hai người đã ghép cặp với người khác",
     MSG26: "Bạn nhập sai quá nhiều lần. Thử lại sau 15 phút.",
     MSG27: (name: string) => `Hủy ghép cặp với ${name}? Hai bạn sẽ không còn xem được dữ liệu của nhau.`,
   },
 
   reminders: {
     /** The first notification of a device, at once: so the person sees that it works. */
-    turnedOn: { title: "Đã bật thông báo", body: `${APP_NAME} sẽ nhắc bạn trên máy này.` },
+    turnedOn: { title: "Đã bật thông báo", body: `${APP_NAME} sẽ nhắc bạn trên máy này` },
 
     /** In Settings: the switch of this device, and why it cannot be turned on. */
     title: "Thông báo",
     device: "Nhận trên thiết bị này",
     words: `Việc sắp tới, thói quen, hết giờ. Báo cả khi ${APP_NAME} đang đóng.`,
-    iphone: { words: `iPhone chỉ nhận thông báo khi mở ${APP_NAME} từ màn hình chính.`, end: "Xong thì vào lại đây để bật." },
+    iphone: { words: `iPhone chỉ nhận thông báo khi mở ${APP_NAME} từ màn hình chính`, end: "Xong thì vào lại đây để bật" },
     /** The words on the screen of the phone, and of the browser. */
     phone: {
-      words: `Điện thoại đang chặn thông báo của ${APP_NAME}.`,
+      words: `Điện thoại đang chặn thông báo của ${APP_NAME}`,
       open: <>Mở <b>Cài đặt</b> của điện thoại</>,
       choose: <>Chọn <b>Thông báo</b>, rồi chọn <b>{SHORT_NAME}</b></>,
       allow: <>Bật <b>Cho phép thông&nbsp;báo</b></>,
-      end: "Xong thì quay lại đây để bật.",
+      end: "Xong thì quay lại đây để bật",
     },
     browser: {
-      words: `Trình duyệt đang chặn thông báo của ${APP_NAME}.`,
+      words: `Trình duyệt đang chặn thông báo của ${APP_NAME}`,
       open: "Bấm biểu tượng ở bên trái địa chỉ trang",
       allow: <>Bật <b>Thông báo</b></>,
-      end: "Xong thì quay lại đây để bật.",
+      end: "Xong thì quay lại đây để bật",
     },
-    impossible: "Trình duyệt này không nhận được thông báo.",
+    impossible: "Trình duyệt này không nhận được thông báo",
 
     /** In a form, under a reminder, while none of the person's devices would show it. */
     off: "Máy này chưa bật thông báo",
@@ -209,7 +209,7 @@ export const vi = {
   fields: {
     color: "Màu",
     findIn: (label: string) => `Tìm trong ${label}`,
-    find: "Tìm…",
+    find: "Tìm",
     noOption: "Không tìm thấy",
   },
 
@@ -227,7 +227,7 @@ export const vi = {
     dayOf: (name: string) => `Ngày của ${name}`,
     whatNow: (name: string) => `${name} đang làm gì`,
     noSession: (name: string) => `Không thấy ${name} trong phiên nào`,
-    sessionFailed: "Không tải được phiên đang chạy.",
+    sessionFailed: "Không tải được phiên đang chạy",
     sessionsDone: (n: number, time: string) => `Đã xong ${n} phiên · ${time}`,
     firstSession: "Phiên đầu tiên hôm nay",
     noFocusToday: "Hôm nay chưa có phiên tập trung nào",
@@ -248,7 +248,7 @@ export const vi = {
     views: { month: "Tháng", week: "Tuần", days: "3 ngày" },
     previous: { month: "Tháng trước", week: "Tuần trước", days: "3 ngày trước" },
     next: { month: "Tháng sau", week: "Tuần sau", days: "3 ngày sau" },
-    failed: "Không tải được lịch.",
+    failed: "Không tải được lịch",
     smallMonth: "Lịch tháng thu nhỏ",
     byHour: "Lịch theo giờ",
     /** Before the hours, where there is little room: a long word says where it may be parted. */
@@ -264,9 +264,9 @@ export const vi = {
     add: "Thêm việc",
     edit: "Sửa việc",
     details: "Chi tiết việc",
-    failed: "Không tải được danh sách việc.",
-    gone: "Việc này không còn nữa.",
-    notLoaded: "Không tải được việc này.",
+    failed: "Không tải được danh sách việc",
+    gone: "Việc này không còn nữa",
+    notLoaded: "Không tải được việc này",
     toToday: "Về Hôm nay",
     count: (n: number) => `${n} việc`,
     /** After "2/5". */
@@ -335,9 +335,9 @@ export const vi = {
       times: "Số lần lặp",
       timeWord: word("lần"),
       editRepeating: "Sửa việc lặp lại",
-      endTooEarly: (day: string) => `Ngày kết thúc phải từ ${day} trở đi.`,
-      wrongValue: "Giá trị chưa hợp lệ.",
-      wrongValues: "Giá trị chưa hợp lệ, vui lòng kiểm tra lại.",
+      endTooEarly: (day: string) => `Ngày kết thúc phải từ ${day} trở đi`,
+      wrongValue: "Giá trị chưa hợp lệ",
+      wrongValues: "Giá trị chưa hợp lệ, vui lòng kiểm tra lại",
       /** For those who hear it. */
       subtask: (n: number, isDone: boolean) => `Việc con ${n}${isDone ? ", đã xong" : ""}`,
       subtaskName: "Tên việc con",
@@ -348,13 +348,12 @@ export const vi = {
     search: {
       title: "Tìm kiếm",
       field: "Tìm việc",
-      hint: "Tìm việc, ghi chú, nhãn…",
       filter: "Lọc",
       open: "Chưa xong",
       results: "Kết quả",
       count: (n: number) => `${n} kết quả`,
       searching: "Đang tìm…",
-      failed: "Không tìm được, thử lại sau.",
+      failed: "Không tìm được, thử lại sau",
       how: 'Tìm không cần gõ dấu: "di cho" vẫn ra "Đi chợ". Tìm trong tiêu đề, ghi chú, nhãn và việc con.',
       recent: "Tìm gần đây",
       forget: (words: string) => `Xóa "${words}" khỏi tìm gần đây`,
@@ -365,8 +364,8 @@ export const vi = {
     add: "Thêm thói quen",
     edit: "Sửa thói quen",
     details: "Chi tiết thói quen",
-    failed: "Không tải được thói quen.",
-    gone: "Thói quen này không còn nữa.",
+    failed: "Không tải được thói quen",
+    gone: "Thói quen này không còn nữa",
     none: "Chưa có thói quen nào",
     moreOptions: "Thêm tùy chọn",
     archive: "Lưu trữ",
@@ -403,7 +402,7 @@ export const vi = {
     fourWeeks: "4 tuần gần nhất",
     weeks: ["3 tuần trước", "2 tuần trước", "Tuần trước", "Tuần này"],
     month: "Lịch của thói quen",
-    fillIn: "Chạm vào ngày đã qua để bổ sung.",
+    fillIn: "Chạm vào ngày đã qua để bổ sung",
 
     form: {
       name: "Tên thói quen *",
@@ -467,7 +466,7 @@ export const vi = {
     leftOf: (state: string, left: string) => `${state}, còn ${left}`,
     leftOfLink: (state: string, left: string) => `${state}, còn ${left}. Về Hẹn giờ`,
 
-    over: "Hết giờ!",
+    over: "Hết giờ",
     later: "Để sau",
     next: {
       short_break: { said: "Bạn đã xong một phiên tập trung. Bắt đầu nghỉ ngắn?", action: "Bắt đầu nghỉ ngắn" },
@@ -501,7 +500,7 @@ export const vi = {
 
   history: {
     title: "Lịch sử tập trung",
-    failed: "Không tải được lịch sử.",
+    failed: "Không tải được lịch sử",
     by: "Xem theo",
     periods: { day: "Ngày", week: "Tuần", month: "Tháng" },
     current: CURRENT,
@@ -528,7 +527,7 @@ export const vi = {
   },
 
   stats: {
-    failed: "Không tải được thống kê.",
+    failed: "Không tải được thống kê",
     /** On phones, where only the first is there. */
     compare: "So sánh",
     compareWith: "2 người",
@@ -586,9 +585,9 @@ export const vi = {
     late: (n: number) => `Trễ ${n} ngày`,
     doneAt: (time: ReactNode) => <>xong {time}</>,
     inProgress: "Đang làm",
-    listFailed: "Không tải được danh sách.",
-    noTasksLeft: "Không còn việc nào.",
-    noSessionsLeft: "Không còn phiên nào.",
+    listFailed: "Không tải được danh sách",
+    noTasksLeft: "Không còn việc nào",
+    noSessionsLeft: "Không còn phiên nào",
 
     streaks: "Chuỗi ngày",
     streaksOf: (name: string) => `Chuỗi ngày: ${name}`,
@@ -753,9 +752,9 @@ export const vi = {
       deleteDoneButton: (n: number) => `Xóa ${n} việc`,
 
       labelName: "Tên nhãn",
-      labelTaken: "Bạn đã có nhãn tên này.",
+      labelTaken: "Bạn đã có nhãn tên này",
       deleteLabel: "Xóa nhãn",
-      deleteLabelWords: "Các việc đang dùng nhãn này sẽ không còn nhãn.",
+      deleteLabelWords: "Các việc đang dùng nhãn này sẽ không còn nhãn",
 
       nicknameOf: (name: string) => `Biệt danh của ${name}`,
       nicknameWords: (name: string) => `Chỉ mình bạn thấy, hiện thay tên ${name} trong cả app`,
@@ -795,7 +794,7 @@ export const vi = {
   problem: {
     screen: { title: ["Xin lỗi,", "màn này bị lỗi"], more: ["Lỗi đã được báo về để sửa.", "Việc bạn đã lưu vẫn còn nguyên."] },
     data: { title: ["Chưa lấy được dữ liệu"], more: ["Máy chủ đang trục trặc, không phải do máy của bạn.", "Những gì đã lưu không mất."] },
-    address: { title: ["Không có trang này"], more: ["Có thể địa chỉ bị gõ nhầm hoặc trang đã đổi chỗ."] },
+    address: { title: ["Không có trang này"], more: ["Có thể địa chỉ bị gõ nhầm hoặc trang đã đổi chỗ"] },
     retry: "Thử lại",
     toStart: "Về trang chính",
   },
@@ -804,7 +803,7 @@ export const vi = {
   landing: {
     logo: `Logo ${APP_NAME}`,
     signIn: "Đăng nhập bằng Google",
-    firstTime: "Lần đầu đăng nhập là có tài khoản luôn.",
+    firstTime: "Lần đầu đăng nhập là có tài khoản luôn",
 
     /** What the page shows first, in the words of the one who made it: phones have the title alone. */
     hero: {
@@ -818,7 +817,7 @@ export const vi = {
       dots: "ba chấm ngang",
       dotsUpright: "ba chấm dọc",
       title: "Thêm vào màn hình chính",
-      words: "Mở như một app, không phải gõ\u00a0địa\u00a0chỉ.",
+      words: "Mở như một app, không phải gõ\u00a0địa\u00a0chỉ",
       install: `Cài đặt ${SHORT_NAME}`,
       /** The words on the screen of the phone, as its maker translates them. */
       iphone: {
@@ -838,13 +837,13 @@ export const vi = {
       /** Out of another app into the browser. */
       outside: {
         title: (browser: string) => `Mở bằng ${browser} để đăng nhập`,
-        words: "Google không cho đăng nhập ngay trong Zalo hay Messenger.",
+        words: "Google không cho đăng nhập ngay trong Zalo hay Messenger",
         menu: (dots: ReactNode, dotsUpright: ReactNode) => <>Bấm {dots} hoặc {dotsUpright} ở góc màn&nbsp;hình</>,
         open: <>Chọn <b>mở bằng trình duyệt</b></>,
         openOr: (browser: string) => `Hoặc: Mở trong ${browser}`,
         copyHint: (browser: string) => `Không thấy nút đó? Chép địa chỉ rồi dán vào ${browser}.`,
         copy: "Sao chép",
-        copied: "Đã chép địa chỉ.",
+        copied: "Đã chép địa chỉ",
         copyFailed: (address: ReactNode) => <>Chưa chép được. Giữ vào địa chỉ để chép: {address}</>,
       },
     },
@@ -863,7 +862,7 @@ export const vi = {
     focus: {
       title: "Biết khi nào nên nhắn",
       words: "Xiao Baoo bấm giờ làm báo cáo, máy của bạn hiện đồng hồ đang đếm và việc Xiao Baoo đang làm. Hết phiên rồi hẵng nhắn.",
-      music: "Trong phiên có nhạc không lời, hết giờ có một tiếng chuông nhẹ.",
+      music: "Trong phiên có nhạc không lời, hết giờ có một tiếng chuông nhẹ",
     },
     streaks: {
       title: "Giữ lửa mỗi ngày",
@@ -872,16 +871,16 @@ export const vi = {
     },
     week: {
       title: "Tuần này ai chăm hơn?",
-      words: "Bật So sánh là thấy số việc hai đứa làm xong mỗi ngày, cạnh nhau.",
+      words: "Bật So sánh là thấy số việc hai đứa làm xong mỗi ngày, cạnh nhau",
     },
     end: {
       title: "Hai người, một mã",
       you: "Bạn",
       partner: "Người ấy",
       steps: [
-        { title: "Đăng nhập bằng Google", words: "Lần đầu là có tài khoản luôn." },
-        { title: "Gửi mã cho người ấy", words: "Mã có 6 ký tự, dùng được 24 giờ." },
-        { title: "Người ấy nhập mã", words: "Thành một cặp, từ đó thấy ngày của nhau." },
+        { title: "Đăng nhập bằng Google", words: "Lần đầu là có tài khoản luôn" },
+        { title: "Gửi mã cho người ấy", words: "Mã có 6 ký tự, dùng được 24 giờ" },
+        { title: "Người ấy nhập mã", words: "Thành một cặp, từ đó thấy ngày của nhau" },
       ],
     },
 

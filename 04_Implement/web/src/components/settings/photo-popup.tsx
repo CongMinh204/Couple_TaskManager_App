@@ -155,9 +155,9 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
           </>
         }
       >
-        <div className="flex flex-col items-center gap-4 pt-1.5 pb-1">
+        <div className="flex flex-col items-center gap-4 pt-2 pb-1">
           <Avatar name={me.displayName} src={me.avatarUrl} size={112} plain />
-          <span role={refused ? "alert" : undefined} className={`text-[13px] ${refused ? "font-medium text-danger" : "text-ink-muted"}`}>
+          <span role={refused ? "alert" : undefined} className={`text-sm ${refused ? "font-medium text-danger" : "text-ink-muted"}`}>
             {t.settings.popups.photoTypes}
           </span>
         </div>
@@ -183,7 +183,7 @@ export function PhotoPopup({ me, onClose }: PopupProps) {
         </>
       }
     >
-      <div className="flex flex-col items-center gap-[18px]">
+      <div className="flex flex-col items-center gap-5">
         <CropBox photo={photo} crop={crop} onChange={setCrop} />
         <Slider
           label={t.settings.popups.zoom}

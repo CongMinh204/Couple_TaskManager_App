@@ -25,8 +25,8 @@ export function HabitActions({ habit: { id, isArchived } }: { habit: HabitDto })
     const size = inMenu ? 18 : 16;
     const look = `flex items-center disabled:opacity-50 ${
       inMenu
-        ? "h-11 w-full gap-3 rounded-lg px-3 text-[14px] font-medium hover:bg-track"
-        : "h-9 flex-none gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold"
+        ? "h-11 w-full gap-3 rounded-lg px-3 font-medium hover:bg-track"
+        : "h-9 flex-none gap-2 rounded-lg px-4 text-sm font-medium"
     }`;
     const filled = inMenu ? look : `${look} bg-track`;
     return (
@@ -46,7 +46,7 @@ export function HabitActions({ habit: { id, isArchived } }: { habit: HabitDto })
           <Icon name={isArchived ? "restore" : "archive"} size={size} />
           {isArchived ? t.habits.restore : t.habits.archive}
         </button>
-        {inMenu && <hr className="mx-3 my-1.5 border-hairline" />}
+        {inMenu && <hr className="mx-3 my-1 border-hairline" />}
         <button type="button" role={role} onClick={() => setAsking(true)} data-changes="" className={`${look} text-danger`}>
           <Icon name="trash" size={size} />
           {t.habits.deleteForever}

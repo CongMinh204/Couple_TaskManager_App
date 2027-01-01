@@ -14,7 +14,7 @@ import { DetailRows, FocusedTime, Subtasks, TaskNotes } from "./task-details";
 import { timeRange } from "./task-format";
 import { StartButton } from "./task-timer";
 
-const action = "flex h-[46px] items-center justify-center gap-1.5 rounded-lg font-semibold";
+const action = "flex h-11 items-center justify-center gap-2 rounded-lg font-medium";
 
 /** SC-04 Task Details (UC-09) as a page: phones, and an address that was opened directly. Read-only for the partner (BR-04). */
 export function TaskDetailScreen({ id }: { id: string }) {
@@ -31,7 +31,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
   const done = task?.status === "done";
 
   return (
-    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 px-[18px] pt-[calc(var(--clock)+4px+var(--under))] pb-9 min-[880px]:pt-7">
+    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 pt-[calc(var(--clock)+4px+var(--under))] pb-8 min-[880px]:pt-6">
       <button
         type="button"
         onClick={() => router.back()}
@@ -41,17 +41,17 @@ export function TaskDetailScreen({ id }: { id: string }) {
         <Icon name="back" />
       </button>
 
-      {isPending && <p className="late text-sm text-ink-muted">{t.common.loading}</p>}
+      {isPending && <p className="late py-6 text-center text-base text-ink-muted">{t.common.loading}</p>}
       {(error || (task && isHidden(task))) && (
-        <p className="rounded-[10px] border border-dashed border-hairline p-4 text-sm text-ink-muted">
-          {error && !isGone(error) ? t.tasks.notLoaded : t.tasks.gone} <Link href="/tasks" className="font-semibold text-ink underline">{t.tasks.toToday}</Link>
+        <p className="rounded-xl bg-sidebar p-4 text-base text-ink-muted">
+          {error && !isGone(error) ? t.tasks.notLoaded : t.tasks.gone} <Link href="/tasks" className="font-medium text-ink underline">{t.tasks.toToday}</Link>
         </p>
       )}
 
       {task && !isHidden(task) && (
-        <div className="rise flex flex-col gap-3.5">
+        <div className="rise flex flex-col gap-4">
           <div className="flex items-start gap-3">
-            <span className="mt-[7px]">
+            <span className="mt-1">
               <CheckBox
                 checked={done}
                 disabled={readOnly}
@@ -59,13 +59,13 @@ export function TaskDetailScreen({ id }: { id: string }) {
                 onChange={(checked) => setDone.mutate({ id: task.id, done: checked })}
               />
             </span>
-            <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-1">
               <h1
-                className={`text-[26px] leading-[1.2] font-bold tracking-[-0.02em] wrap-break-word ${done ? "text-ink-muted line-through" : ""}`}
+                className={`text-xl font-medium wrap-break-word ${done ? "text-ink-muted line-through" : ""}`}
               >
                 {task.title}
               </h1>
-              <div className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+              <div className="flex items-center gap-2 text-sm text-ink-muted">
                 <Icon name="calendar" size={16} />
                 {t.dates.long(task.dueDate)} · {timeRange(t, task, me?.timeZone ?? "UTC")}
               </div>
@@ -78,7 +78,7 @@ export function TaskDetailScreen({ id }: { id: string }) {
           <FocusedTime task={task} />
 
           {setDone.isError && (
-            <p role="alert" className="text-center text-sm text-danger">
+            <p role="alert" className="text-center text-base text-danger">
               {t.messages.MSG21}
             </p>
           )}

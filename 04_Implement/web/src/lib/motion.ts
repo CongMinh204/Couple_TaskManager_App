@@ -1,28 +1,23 @@
 /** Movement that CSS alone cannot make. Nothing moves for people who asked their device for less of it. */
 export const isStill = () => typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-type Curve = "ease" | "spring";
-let curves: Record<Curve, string> | undefined;
-
-/** The curves of `globals.css`: one settles, the other goes a little too far and comes back. */
-function curveOf(name: Curve): string {
-  if (!curves) {
-    const root = getComputedStyle(document.documentElement);
-    const [ease, spring] = ["--ease", "--spring"].map((token) => root.getPropertyValue(token).trim());
-    const known = CSS.supports("transition-timing-function", "linear(0, 1)");
-    curves = { ease, spring: known ? spring : "cubic-bezier(0.3, 1.5, 0.5, 1)" };
-  }
-  return curves[name];
-}
+/** The one curve, that of `globals.css`. */
+export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** Plays the frames on an element. While it waits for its `delay` it already looks as in the first one. */
 export function move(
   el: Element | null | undefined,
   frames: Keyframe[],
-  { curve = "ease", ...timing }: KeyframeAnimationOptions & { curve?: Curve },
+  timing: KeyframeAnimationOptions,
 ): Animation | undefined {
   if (!el || isStill()) return undefined;
-  return el.animate(frames, { easing: curveOf(curve), fill: "backwards", ...timing });
+  return el.animate(frames, { easing: EASE, fill: "backwards", ...timing });
+}
+
+/** What comes after an element in the same box glides to its new place, `by` pixels away from where it was. */
+export function glideAfter(el: Element, by: number, duration = 300) {
+  for (let next = el.nextElementSibling; next; next = next.nextElementSibling)
+    move(next, [{ transform: `translateY(${by}px)` }, { transform: "none" }], { duration });
 }
 
 /** Where an element is within its parent. */
@@ -41,12 +36,12 @@ export const placeOf = (el: HTMLElement): Place => ({
 });
 
 /** An element that was taken off the page fades at its old place in `parent`, and takes no room there. */
-export function leave(el: HTMLElement, parent: HTMLElement, { x, y, width, height }: Place, to: string, duration = 220) {
+export function leave(el: HTMLElement, parent: HTMLElement, { x, y, width, height }: Place, to: string, duration = 200) {
   if (isStill()) return;
   el.inert = true;
   el.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;max-height:none;margin:0`;
   parent.append(el);
-  const goodbye = el.animate([{ opacity: 1 }, { opacity: 0, transform: to }], { duration, easing: "ease-in", fill: "forwards" });
+  const goodbye = el.animate([{ opacity: 1 }, { opacity: 0, transform: to }], { duration, easing: EASE, fill: "forwards" });
   goodbye.onfinish = () => el.remove();
 }
 
@@ -77,65 +72,31 @@ export function burst(el: Element | null | undefined, kind: "paper" | "embers", 
         { transform: `translate(${0.8 * x}px, ${0.9 * y}px) rotate(${turn}deg)`, opacity: 1, offset: 0.45 },
         { transform: `translate(${x}px, ${y + (embers ? -8 : 0.6 * far)}px) rotate(${2 * turn}deg) scale(0.5)`, opacity: 0 },
       ],
-      { duration: 850 + 550 * Math.random(), delay, easing: "cubic-bezier(0.2, 0.7, 0.4, 1)", fill: "backwards" },
+      { duration: 850 + 550 * Math.random(), delay, easing: EASE, fill: "backwards" },
     ).onfinish = () => bit.remove();
   }
 }
 
-/** A long soft arrival, one that goes a little too far and back, and a way off that picks up speed. */
-const SETTLE = "cubic-bezier(0.32, 0.72, 0, 1)";
-const POP = "cubic-bezier(0.2, 0.9, 0.25, 1.12)";
-const OFF = "cubic-bezier(0.4, 0, 0.8, 0.4)";
-
-/** Where the control pressed last is: what opens next comes out of it. */
-let pressed: { x: number; y: number; at: number } | undefined;
-if (typeof document !== "undefined")
-  document.addEventListener(
-    "click",
-    (e) => {
-      const el = (e.target as Element).closest?.("button, a");
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      pressed = { x: r.x + r.width / 2, y: r.y + r.height / 2, at: Date.now() };
-    },
-    true,
-  );
-
-/** How a dialog comes and goes: a sheet from below, a window that settles, a card out of the control pressed. */
-export type Appear = "sheet" | "window" | "grow";
+/** How a dialog comes and goes: a sheet from below on phones, a window that settles on computers. */
+export type Appear = "sheet" | "window";
 
 /** The frame of a dialog that is not there yet, or that is gone. */
-function gone(dialog: HTMLElement): { transform: string; opacity?: number } {
-  const appear = dialog.dataset.appear as Appear;
-  if (appear === "sheet") return { transform: "translateY(105%)" };
-  if (appear === "window") return { transform: "translateY(14px) scale(0.95)", opacity: 0 };
-  return { transform: `${dialog.dataset.from} scale(0.25)`, opacity: 0 };
-}
+const GONE: Record<Appear, Keyframe> = {
+  sheet: { transform: "translateY(105%)", opacity: 1 },
+  window: { transform: "translateY(10px) scale(0.98)", opacity: 0 },
+};
+const HERE: Keyframe = { transform: "none", opacity: 1 };
 
 /** Plays a dialog in, right after it was opened. */
 export function arrive(dialog: HTMLElement, appear: Appear) {
-  if (appear === "grow") {
-    // Without a press just before, as from an address, it settles like a window.
-    if (pressed && Date.now() - pressed.at < 1000) {
-      const r = dialog.getBoundingClientRect();
-      dialog.dataset.from = `translate(${pressed.x - r.x - r.width / 2}px, ${pressed.y - r.y - r.height / 2}px)`;
-    } else appear = "window";
-  }
   dialog.dataset.appear = appear;
-  const { transform } = gone(dialog);
-  if (appear !== "sheet") move(dialog, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
-  move(dialog, [{ transform }, { transform: "none" }], { duration: 420, easing: appear === "grow" ? POP : SETTLE });
+  move(dialog, [GONE[appear], HERE], { duration: appear === "sheet" ? 420 : 300 });
 }
 
 /** Plays a dialog out and leaves it unseen. */
 function depart(dialog: HTMLElement): Animation | undefined {
-  dialog.dataset.appear ??= "window";
-  const to = gone(dialog);
-  const away = { fill: "forwards" } as const;
-  if (dialog.dataset.appear === "window")
-    return move(dialog, [{ transform: "none", opacity: 1 }, to], { duration: 160, easing: "ease-in", ...away });
-  if (dialog.dataset.appear === "grow") move(dialog, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, ...away });
-  return move(dialog, [{ transform: "none" }, { transform: to.transform }], { duration: 260, easing: OFF, ...away });
+  const appear = (dialog.dataset.appear ??= "window") as Appear;
+  return move(dialog, [HERE, GONE[appear]], { duration: appear === "sheet" ? 300 : 180, fill: "forwards" });
 }
 
 /** Closes a dialog after its way out. */
@@ -164,26 +125,25 @@ export function closeAway(dialog: HTMLElement) {
   shade.style.cssText =
     "position:fixed;inset:0;z-index:59;pointer-events:none;background:color-mix(in srgb,var(--shade) 38%,transparent)";
   dialog.before(shade);
-  shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).onfinish = () => shade.remove();
+  shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: EASE, fill: "forwards" }).onfinish = () => shade.remove();
   const end = () => dialog.remove();
   const going = depart(dialog);
   if (going) going.finished.then(end, end);
   else end();
 }
 
-/** The card of a menu or a picker grows out of its button. */
+/** The card of a menu or a picker comes from the side of its button. */
 export function growFrom(card: HTMLElement, button: Element) {
   const from = button.getBoundingClientRect();
   const to = card.getBoundingClientRect();
   card.style.transformOrigin = `${from.x + from.width / 2 - to.x}px ${from.y + from.height / 2 - to.y}px`;
-  move(card, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
-  move(card, [{ transform: "scale(0.86)" }, { transform: "none" }], { duration: 260, easing: POP });
+  move(card, [{ opacity: 0, transform: "scale(0.97)" }, HERE], { duration: 200 });
 }
 
 /** And goes back into it. */
 export function shrink(card: HTMLElement) {
   const end = () => card.remove();
-  const going = move(card, [{ opacity: 1 }, { opacity: 0, transform: "scale(0.86)" }], { duration: 160, easing: "ease-in", fill: "forwards" });
+  const going = move(card, [{ opacity: 1 }, { opacity: 0, transform: "scale(0.97)" }], { duration: 140, fill: "forwards" });
   if (going) going.finished.then(end, end);
   else end();
 }
@@ -196,7 +156,7 @@ export function changePane(old: HTMLElement, parent: Element) {
   const next = parent.querySelector<HTMLElement>(":scope > [data-pane]:not([inert])");
   if (!next || matchMedia("(min-width: 880px)").matches) {
     old.remove();
-    move(next, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: SETTLE });
+    move(next, [{ opacity: 0, transform: "translateY(10px)" }, HERE], { duration: 300 });
     return;
   }
   const deeper = Number(next.dataset.pane) > Number(old.dataset.pane);
@@ -205,14 +165,13 @@ export function changePane(old: HTMLElement, parent: Element) {
   old.style.position = "absolute";
   old.style.cssText = `position:absolute;top:${next.offsetTop}px;left:${next.offsetLeft}px;width:${next.offsetWidth}px;height:${next.offsetHeight}px`;
   (deeper ? next : old).style.zIndex = "1";
-  const here = { transform: "none", opacity: 1 };
   const under = { transform: "translateX(-26%)", opacity: 0.35 };
   const off = { transform: "translateX(100%)", opacity: 1 };
-  const way = { duration: 420, easing: SETTLE };
+  const way = { duration: 420 };
   const settled = () => (next.style.zIndex = "");
-  move(next, [deeper ? off : under, here], way)?.finished.then(settled, settled);
+  move(next, [deeper ? off : under, HERE], way)?.finished.then(settled, settled);
   const end = () => old.remove();
-  const going = move(old, [here, deeper ? under : off], { ...way, fill: "forwards" });
+  const going = move(old, [HERE, deeper ? under : off], { ...way, fill: "forwards" });
   if (going) going.finished.then(end, end);
   else end();
 }

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Icon } from "@/components/ui/icons";
-import { useAppear, useChange } from "@/hooks/use-motion";
+import { useAppear } from "@/hooks/use-motion";
 import { isDue } from "@/lib/habits";
 import { move } from "@/lib/motion";
 import type { HabitDto } from "@/server/dtos/habit";
@@ -64,8 +64,6 @@ export function HabitRing({ habit, today, className }: { habit: HabitDto; today:
   const off = habit.startDate > today || (!count && !isDue(habit, today));
 
   const ring = useRef<SVGSVGElement>(null);
-  const disc = useRef<SVGGElement>(null);
-  const wave = useRef<SVGCircleElement>(null);
   useAppear((wait) => {
     const lines = [...ring.current!.querySelectorAll("[data-on]")];
     lines.forEach((line, i) => {
@@ -76,16 +74,6 @@ export function HabitRing({ habit, today, className }: { habit: HabitDto; today:
         move(line, frames, { duration: parts && !done ? 400 : 700, delay: wait + 200 + (done ? 0 : 45 * i) });
       }
     });
-  });
-  useChange(count, (was) => {
-    if (count < was) return;
-    const hop = [{ transform: "none" }, { transform: "translateY(-3px) scale(1.08)", offset: 0.3 }, { transform: "none" }];
-    move(disc.current, hop, { duration: 520, easing: "ease-out" });
-  });
-  useChange(done, () => {
-    if (!done) return;
-    const spread = [{ transform: "none", opacity: 0.55 }, { transform: "scale(1.32)", opacity: 0 }];
-    move(wave.current, spread, { duration: 760, delay: 420, easing: "ease-out", fill: "none" });
   });
 
   const fade = "transition-opacity duration-300";
@@ -108,7 +96,6 @@ export function HabitRing({ habit, today, className }: { habit: HabitDto; today:
         className={`stroke-ink-muted ${fade} ${off ? "" : "opacity-0"}`}
       />
       <g className={`${fade} ${off ? "opacity-0" : ""}`}>{parts ? arcs.map((arc) => <Bed key={arc.from} {...arc} />) : <Bed />}</g>
-      <circle ref={wave} cx={28} cy={28} r={25.5} strokeWidth={3} className="origin-[28px_28px] stroke-ink opacity-0" />
       {arcs.map((arc, i) => (
         <Line key={arc.from} {...arc} on={i < count} />
       ))}
@@ -117,10 +104,8 @@ export function HabitRing({ habit, today, className }: { habit: HabitDto; today:
       ) : (
         <Line on={count > 0} from={LINE / 2} after={target === 1 ? 100 : 0} length={done ? AROUND : Math.max(0.1, (AROUND * count) / target - LINE)} />
       )}
-      <g ref={disc} className="origin-[28px_28px]">
-        <circle cx={28} cy={28} r={color === "muted" ? 19.5 : 20} strokeWidth={1} className={DISC[color]} />
-        <Icon name={icon} x={16.5} y={16.5} size={23} strokeWidth={1.9} className={HABIT_ON[color]} />
-      </g>
+      <circle cx={28} cy={28} r={color === "muted" ? 19.5 : 20} strokeWidth={1} className={DISC[color]} />
+      <Icon name={icon} x={16} y={16} size={24} className={HABIT_ON[color]} />
     </svg>
   );
 }
