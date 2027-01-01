@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState, type ComponentProps, type CSSProperties } from "react";
-import { TitleSky } from "@/components/noel/night-sky";
-import { SnowCap } from "@/components/noel/ornaments";
+import { TitleNight } from "@/components/shell/title-night";
 import { ViewNote, ViewPill } from "@/components/shell/view-switch";
+import { ButtonTrim } from "@/components/ui/button-trim";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icons";
@@ -12,12 +12,12 @@ import { Rolling } from "@/components/ui/rolling";
 import { Toast } from "@/components/ui/toast";
 import { useArchiveHabit, useCheckIn, useHabits } from "@/hooks/use-habits";
 import { Turn, useCards, useLeave, useTurns, type Side } from "@/hooks/use-motion";
-import { useSnowParties } from "@/hooks/use-palette";
+import { useParty } from "@/hooks/use-palette";
 import { useViewing } from "@/hooks/use-viewing";
 import { useTexts } from "@/i18n/use-texts";
 import { isDue } from "@/lib/habits";
 import { burst } from "@/lib/motion";
-import { snowParty } from "@/lib/snow-party";
+import { cheer } from "@/lib/new-year-show";
 import type { HabitDto } from "@/server/dtos/habit";
 import { ChainDates } from "./day-chain";
 import { DeleteHabit } from "./delete-habit";
@@ -81,7 +81,7 @@ export function HabitListScreen() {
   const list = useHabits(ownerId);
   const checkIn = useCheckIn();
   const archive = useArchiveHabit();
-  const parties = useSnowParties();
+  const party = useParty();
   const [archiveOpen, setArchiveOpen] = useState(false);
   /** The habit to delete, while the dialog asks. */
   const [deleting, setDeleting] = useState<string>();
@@ -99,18 +99,19 @@ export function HabitListScreen() {
 
   function check(habit: HabitDto, delta: number, card: Element) {
     checkIn.mutate({ id: habit.id, date: today, delta });
-    const isLast = !habit.isDoneToday && habit.todayCount + delta >= habit.dailyTarget && isDue(habit, today) && doneCount + 1 === due.length;
-    if (!isLast) return;
-    // The day is done: after the flame it rains paper, or much snow.
-    if (parties) snowParty();
-    else for (const from of [summary.current, card.querySelector("button")]) burst(from, "paper", 130, 760);
+    if (habit.isDoneToday || habit.todayCount + delta < habit.dailyTarget) return;
+    const button = card.querySelector("button");
+    if (!isDue(habit, today) || doneCount + 1 < due.length) return cheer(button);
+    // The day is done: after the flame it rains paper, or there is what the palette has for that.
+    if (party) party();
+    else for (const from of [summary.current, button]) burst(from, "paper", 130, 760);
   }
 
   return (
     <main className={`flex flex-1 flex-col px-4 pt-(--top) min-[880px]:px-8 min-[880px]:py-6 ${empty ? "" : "pb-20"}`}>
       <div className="relative flex flex-1 flex-col gap-4">
         <div className="night-top relative flex items-center gap-3">
-          <TitleSky className="-inset-x-4" />
+          <TitleNight className="-inset-x-4" />
           <div className="flex-1">
             <h1 className="text-2xl font-medium">{t.nav.habits}</h1>
             {(!list.data || due.length > 0) && (
@@ -130,7 +131,7 @@ export function HabitListScreen() {
               data-changes="add"
               className="relative hidden h-9 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper min-[880px]:flex"
             >
-              <SnowCap />
+              <ButtonTrim />
               <Icon name="plus" size={16} />
               {t.habits.add}
             </Link>
@@ -211,7 +212,7 @@ export function HabitListScreen() {
           data-add=""
           className="fixed right-4 bottom-[calc(var(--tab-bar)+12px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-float min-[880px]:hidden"
         >
-          <SnowCap />
+          <ButtonTrim />
           <Icon name="plus" size={24} />
         </Link>
       )}

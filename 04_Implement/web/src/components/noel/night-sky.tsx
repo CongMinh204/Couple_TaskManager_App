@@ -128,9 +128,7 @@ const beside = (right: number): CSSProperties => ({
 });
 
 /**
- * Behind the title of a phone's tab, which must be `relative` and in the `night-top` class, `--top` under the edge of
- * the page. `className` has the way to the sides of the screen. `lonePine`: false when much is at the right of the
- * title. In the dark palette the sky is behind the whole screen instead.
+ * Behind the title of a phone's tab: see TitleNight. In the dark palette the sky is behind the whole screen instead.
  */
 export function TitleSky({ className, lonePine = true }: { className: string; lonePine?: boolean }) {
   const palette = usePalette();
@@ -178,7 +176,7 @@ const PAGE: Record<"light" | "dark", Record<"phone" | "computer", Weather>> = {
 
 /**
  * The snow behind a screen, and the colour of the browser's bar over it. `on`: Settings let it snow. `title`: phones have
- * a `TitleSky` at the top. `className` keeps it beside the sidebar.
+ * a night at the top. `className` keeps it beside the sidebar.
  */
 export function PageSky({ on, title = false, className = "" }: { on: boolean; title?: boolean; className?: string }) {
   const palette = usePalette();

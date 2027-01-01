@@ -77,6 +77,7 @@ export function Subtasks({ task, readOnly = false, dense = false }: { task: Task
         {task.subtasks.map((s) => (
           <li key={s.id} className={`flex items-center gap-3 ${dense ? "py-1" : "py-2"}`}>
             <CheckBox
+              part
               checked={s.isDone}
               disabled={readOnly}
               label={s.title}

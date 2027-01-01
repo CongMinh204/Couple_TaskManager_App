@@ -128,7 +128,8 @@ function Brand({ large = false }: { large?: boolean }) {
   return (
     <div className="flex flex-col items-center text-center">
       <Logo width={large ? 148 : 106} label={t.landing.logo} />
-      <p className={`font-semibold ${large ? "mt-3 text-xl" : "mt-2 text-lg"}`}>{APP_NAME}</p>
+      {/* The lanterns of the New Year have tassels. */}
+      <p className={`font-semibold ${large ? "mt-3 text-xl newyear:mt-8" : "mt-2 text-lg newyear:mt-6"}`}>{APP_NAME}</p>
       <h1 className={`leading-[1.08] font-medium tracking-[-0.02em] ${large ? "mt-2 text-[min(44px,12vw)]" : "mt-1 text-[min(40px,10.4vw)]"}`}>
         {title[0]}
         <br />

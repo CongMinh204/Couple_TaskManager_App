@@ -255,7 +255,7 @@ confirmation.
 
 | # | Rule | Where in code |
 |---|------|---------------|
-| N1 | For Christmas there are three palettes: "Đêm tuyết", which is the default, "Áo len" and "Đêm Noel", which is dark. "Ô liu", "Rừng xanh" and "Quán ăn" are hidden for now. Whoever has one of these saved sees "Đêm tuyết", and gets their own back once it is no longer `hidden`. The bar of the browser takes the colour of the top of the page. | `constants/palettes.ts` |
+| N1 | For Christmas there are three palettes: "Đêm tuyết", which is the default, "Áo len" and "Đêm Noel", which is dark. "Ô liu", "Rừng xanh" and "Quán ăn" are hidden for now. Whoever has one of these saved sees "Đêm tuyết", and gets their own back once it is no longer `hidden`. The bar of the browser takes the colour of the top of the page. For the New Year there is one more (Y1). | `constants/palettes.ts` |
 | N2 | It snows in the sidebar, on phones behind the title, and in the ring of a timer: the denser, the more of today's tasks are done, and fainter behind words. The page has a few large, pale crystals; that of "Đêm Noel" has white snow. All of it is behind words and cards, and windows and forms have none. In a low window the landscape of the sidebar sinks, so that it is not behind the small month. | `lib/snow.ts`, `components/noel/` |
 | N3 | "Tuyết rơi" in Settings takes all the snow away, that of N6 too. The landscape and the stars stay. On a device that asks for less motion the snow stands still. | `settings.snowfall`, `use-palette.ts` |
 | N4 | The progress of today is a string of lights with a bulb for each task, one more on with each that is done. Of more than 12 tasks a bulb stands for some; the last one is on only when all are done. | `ornaments.tsx` |
@@ -353,3 +353,22 @@ Without a connection (UC-38): on the boards from the beginning ("HomNayOffline",
 | A1 | The cookies of the session are for the server alone: no script of a page can read them, and they only travel encrypted. Nobody has to sign in again; a session from before gets such cookies when it is renewed, which is after an hour at the latest while the app is used. The cookies with which a sign-in starts are the browser's own. | `persistence/session-cookie.ts` |
 | A2 | A nickname is for one partner, and goes when the two are not a couple any more, also when the partner was taken out. | `private.forget_nickname()` |
 | A3 | The letter of the owner is on phones too, under the title. The night there is as high as its words, which need more lines in German and on a narrow phone. While coding: the button to sign in is lower now, so when that failed, the page moves until it can be read why. | `first-screen.tsx`, `sign-in.tsx` |
+
+### Added 01/01/2027
+
+Approved by the project owner, first as a clickable sample and then as it is built; the mockup shows it too (rows "Theme
+Năm mới"). Three things are not in the sample: the smaller picture of Y2, the sights of the screens under a tab and "Pháo
+hoa" in the menu of the account.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| Y1 | "Năm mới" is a fourth palette beside those of Christmas (N1), with the year 2027 in it. The default stays "Đêm tuyết". | `constants/palettes.ts` |
+| Y2 | It has New Year's Eve in Hanoi where the others have their landscape: in the sidebar, and on phones behind the title. Each tab has a sight of its own: Hồ Gươm, Khuê Văn Các, Bưu điện Hà Nội, cầu Long Biên and chùa Một Cột. Two goats, as it is their year, walk from one to the next with the balloons of the year; the screens under a tab keep its sight. Where a title has little room over or beside it, as in the browser of a phone or on a narrow one, the picture is smaller. The landing page and the pages of an error keep their snow, in the colours of the palette. | `lib/new-year/`, `components/new-year/` |
+| Y3 | The more of today's tasks are done, the more fireworks there are, and the larger. They light what is under them, and are fainter behind words. There are never more than three flashes in a second. | `fireworks.ts`, `shows.ts` |
+| Y4 | "Pháo hoa" in Settings takes all fireworks and the falling petals away, and what Y6 and Y7 bring. The city and the peach blossom stay. On a device that asks for less motion everything stands still. | `settings.fireworks`, `use-palette.ts` |
+| Y5 | The progress of today is a string of firecrackers that burns towards a rocket and leaves red paper behind. When all tasks are done the rocket goes up. | `firecrackers.tsx` |
+| Y6 | A task or a habit that is done throws sparks, and a rocket goes up over the city. A sub-task does not. | `cheer()` |
+| Y7 | The last task of today, the last habit of the day and the end of a focus session turn the whole page to night for some 6 seconds, and the last sparks write "2027", beside a window that is open. A touch ends it, and what was touched still works. | `lib/new-year/party.ts` |
+| Y8 | The ring of a timer shows the last minutes of the year by the lake: its clock has as long to midnight as the session, and more and more windows are lit. | `lib/new-year/midnight.ts` |
+| Y9 | The days of the streak that goes on are cloth with peach blossom (N7), both pictures wear a leaf hat, the logo is two lanterns, and the dark button of a screen has a sprig on its corner. | `new-year.css`, `ornaments.tsx`, `logo.tsx` |
+| Y10 | Only a device with this palette fetches the drawings. They are made there, in the colours of the palette; until then there is an empty night. It shows 60 pictures a second, and a weak device 30. | `lib/new-year-show.ts`, `loop.ts` |

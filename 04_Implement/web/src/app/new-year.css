@@ -1,0 +1,324 @@
+/*
+ * New Year's Eve in Hanoi (lib/new-year, components/new-year): where its pictures lie, and what in them moves by itself.
+ * What moves is a picture of its own over the scenery, so that the scenery is painted only once.
+ */
+
+/* The night, and the city in front of it. */
+.scene.ny-sky {
+  --horizon: color-mix(in srgb, var(--sky) 74%, var(--accent));
+  --near: color-mix(in srgb, var(--sky) 62%, black);
+  --far: color-mix(in srgb, var(--near) 42%, var(--horizon));
+  --bank: color-mix(in srgb, var(--sky) 46%, black);
+  background-image: linear-gradient(var(--zenith), var(--sky) 52%, var(--horizon) 88%);
+}
+.scene-top.ny-sky {
+  background-image: linear-gradient(var(--zenith), var(--sky) 45%, var(--horizon));
+}
+.globe.ny-sky {
+  --near: color-mix(in srgb, var(--sky) 58%, black);
+  --far: color-mix(in srgb, var(--sky) 80%, black);
+  background: linear-gradient(color-mix(in srgb, var(--sky) 66%, black), var(--sky) 52%, color-mix(in srgb, var(--sky) 66%, var(--accent)) 90%);
+}
+.ny-sky canvas {
+  pointer-events: none;
+}
+
+/* Drawn 220 wide and shown as wide as the sidebar; on phones at the right end of the band, whose town goes on to the left. */
+.ny-side,
+.ny-band {
+  position: absolute;
+}
+.ny-side {
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: calc(100% * 220 / 240);
+  transform: scale(calc(240 / 220));
+  transform-origin: 0 0;
+}
+.ny-band {
+  right: 0;
+  bottom: 0;
+  width: 390px;
+  height: calc(100% / var(--low, 1));
+  transform: scale(var(--low, 1));
+  transform-origin: 100% 100%;
+}
+:is(.ny-side, .ny-band) > * {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+}
+:is(.ny-side, .ny-band) > canvas,
+.ny-globe > :is(canvas, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* In a small ring the words need more of the room, so that the city gets smaller, not its sky. */
+@container (max-width: 200px) {
+  .ny-globe > svg:not(:first-of-type) {
+    scale: 0.72;
+    transform-origin: 50% 100%;
+  }
+}
+.ny-side > canvas.ny-life {
+  top: auto;
+  height: 420px;
+}
+.ny-side > .ny-stars {
+  top: 0;
+  bottom: auto;
+}
+/* The branch hangs over the words of the sidebar. */
+.ny-front {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 92px;
+  height: 152px;
+  transform: scale(calc(240 / 220));
+  transform-origin: 100% 0;
+}
+
+/* Five places side by side; the sky-line behind them goes half as fast. */
+.ny-side > .ny-far {
+  width: 660px;
+}
+.ny-side > .ny-world {
+  display: flex;
+  width: 1100px;
+  height: 420px;
+}
+.ny-world svg {
+  flex: none;
+}
+.ny-prop {
+  height: 420px;
+}
+.ny-sights {
+  height: 96px;
+}
+:is(.ny-prop, .ny-drag, .ny-sights) svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ny-band svg,
+.ny-prop svg,
+.ny-drag svg,
+.ny-tree,
+.ny-herd {
+  overflow: visible;
+}
+.ny-far,
+.ny-world,
+.ny-tree,
+.ny-sights svg,
+.ny-reed,
+.ny-sway,
+.ny-drag,
+.ny-herd,
+.ny-shimmer {
+  will-change: transform;
+}
+/* Beside the words of a title the place fades away, and behind what is at its other end. */
+.ny-sights svg,
+.ny-band > .ny-life {
+  mask: linear-gradient(90deg, transparent 30%, #000 45% 78%, rgb(0 0 0 / 0.22) 86%);
+}
+.ny-sights svg:nth-child(4),
+.ny-band[data-place="3"] > .ny-life {
+  mask: linear-gradient(90deg, transparent 30%, #000 45% 64%, rgb(0 0 0 / 0.28) 71%);
+}
+
+.ny-twinkle {
+  animation: twinkle 3.4s steps(8) infinite;
+}
+.ny-beat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beat 1.8s ease-in-out infinite;
+}
+.ny-shimmer {
+  animation: ny-shimmer 4.2s ease-in-out infinite;
+}
+@keyframes ny-shimmer {
+  50% {
+    opacity: 0.35;
+    transform: translateX(1.2px);
+  }
+}
+.ny-reed {
+  animation: ny-reed 4.6s ease-in-out infinite;
+}
+@keyframes ny-reed {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3.4deg);
+  }
+}
+/* The balloons lean about the hand that holds them, and are left a little behind on the way. */
+.ny-sway {
+  transform-origin: var(--hand);
+  animation: ny-sway 6.4s ease-in-out infinite;
+}
+@keyframes ny-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+.ny-drag {
+  transform-origin: var(--hand);
+  transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ny-go .ny-drag {
+  transform: rotate(var(--lean));
+}
+/* The goats hop on the way. */
+.ny-hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ny-go .ny-hop {
+  animation: ny-hop 0.4s ease-in-out infinite;
+}
+.ny-go .ny-hop + .ny-hop {
+  animation-delay: -0.2s;
+}
+@keyframes ny-hop {
+  0%,
+  100% {
+    transform: scale(1.04, 0.95);
+  }
+  50% {
+    transform: translateY(var(--hop)) scale(0.98, 1.03);
+  }
+}
+.ny-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 60%;
+  animation: ny-wag 1.7s ease-in-out infinite;
+}
+@keyframes ny-wag {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70%,
+  90% {
+    transform: rotate(14deg);
+  }
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+.ny-ear {
+  transform-box: fill-box;
+  transform-origin: 100% 40%;
+  animation: ny-ear 5.3s ease-in-out infinite;
+}
+@keyframes ny-ear {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  88%,
+  95% {
+    transform: rotate(-13deg);
+  }
+  91% {
+    transform: rotate(5deg);
+  }
+}
+
+/* The sprig on a button, and the tassels of the lanterns. */
+@keyframes ny-bloom {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+.ny-tassel {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: ny-tassel 3.6s ease-in-out infinite;
+}
+@keyframes ny-tassel {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+/* Where the string of firecrackers burns. */
+@keyframes ny-flicker {
+  from {
+    transform: scale(0.82);
+  }
+  to {
+    transform: scale(1.12) rotate(22deg);
+  }
+}
+@keyframes ny-ember {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* The days of a streak: cloth with small blossoms, which drift slowly. */
+[data-palette="newyear"] {
+  --cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='22' fill='%23f8f5fb'%3E%3Cdefs%3E%3Cpath id='p' d='M0-1.6C-3-2.7-5-5.6-3.6-8.2-2.4-10.3 2.4-10.3 3.6-8.2 5-5.6 3-2.7 0-1.6z'/%3E%3Cg id='f'%3E%3Cuse href='%23p'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' transform='translate(9 11.5) scale(.66)'/%3E%3Cuse href='%23f' transform='translate(26.5 6.5) scale(.4)'/%3E%3Ccircle cx='29' cy='16.5' r='1.5'/%3E%3Ccircle cx='19.5' cy='17.5' r='1'/%3E%3C/svg%3E");
+}
+[data-palette="newyear"] .candy {
+  background-image: none;
+}
+[data-palette="newyear"] .candy::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -36px;
+  background: var(--cloth) 0 50% / 36px 22px repeat-x;
+  opacity: 0.5;
+  animation: ny-cloth 7s linear infinite;
+}
+@media (width < 880px) {
+  [data-palette="newyear"] .candy::before {
+    opacity: 0.32;
+  }
+}
+@keyframes ny-cloth {
+  to {
+    transform: translateX(36px);
+  }
+}
+/* The same behind a number, in the colour of `--stripe`. `--at`: so that it runs on from day to day. */
+@utility cloth {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--stripe);
+    mask: var(--cloth) var(--at, 0px) 50% / 36px 22px repeat-x;
+  }
+}

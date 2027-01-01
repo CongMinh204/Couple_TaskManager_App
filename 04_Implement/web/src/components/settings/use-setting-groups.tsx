@@ -35,7 +35,7 @@ const arrow = <Icon name="down" size={16} />;
 function PaletteCards({ value, onChange }: { value: Palette; onChange: (palette: Palette) => void }) {
   const t = useTexts();
   return (
-    <div role="radiogroup" aria-label={t.settings.palette} className="grid grid-cols-3 gap-2">
+    <div role="radiogroup" aria-label={t.settings.palette} className="grid grid-cols-2 gap-2 min-[880px]:grid-cols-4">
       {SHOWN_PALETTES.map((key) => (
         <button
           key={key}
@@ -256,6 +256,16 @@ export function useSettingGroups(
                   detail: t.settings.snowWords,
                   words: t.settings.alsoFoundBy.snow,
                   end: <Switch label={t.settings.snow} checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />,
+                },
+              ]
+            : []),
+          ...(palette === "newyear"
+            ? [
+                {
+                  title: t.settings.fireworks,
+                  detail: t.settings.fireworksWords,
+                  words: t.settings.alsoFoundBy.fireworks,
+                  end: <Switch label={t.settings.fireworks} checked={settings.fireworks} onChange={(fireworks) => update({ fireworks })} />,
                 },
               ]
             : []),

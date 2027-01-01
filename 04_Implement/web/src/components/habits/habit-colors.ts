@@ -14,7 +14,7 @@ export const HABIT_FILL: Record<HabitColor, string> = {
   brown: "bg-label-brown",
 };
 
-/** The same for the streak that goes on: at Christmas a candy cane, with a light in the colour of `--gleam` on it. */
+/** The same for the streak that goes on: at Christmas a candy cane, at New Year cloth with flowers, and a light in the colour of `--gleam` on it. */
 export const HABIT_STREAK: Record<HabitColor, string> = {
   "accent-2": "bg-accent-2 candy",
   accent: "bg-accent candy",

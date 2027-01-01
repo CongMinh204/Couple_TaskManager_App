@@ -1,16 +1,18 @@
 @import "tailwindcss";
+@import "./new-year.css";
 
 /*
  * Colour palettes (SRS 4.1.1, BR-38).
  * Each palette has exactly 4 colours; every other shade is a mix of those 4
  * (the mockup's muted text, card and track colours are mixes of ink and paper).
- * The only extra colours are the danger red (#B42318; Diner uses its own red) and those of the snow and the sky.
+ * The only extra colours are the danger red (#B42318; some have their own) and those of the snow and the sky.
  * No light/dark mode: the palette is chosen in Settings and set on <html data-palette>. One of them, Yule, is dark.
  */
 @custom-variant noel (&:where([data-palette="snowy"] *, [data-palette="knit"] *, [data-palette="yule"] *));
 @custom-variant snowy (&:where([data-palette="snowy"] *));
 @custom-variant knit (&:where([data-palette="knit"] *));
 @custom-variant yule (&:where([data-palette="yule"] *));
+@custom-variant newyear (&:where([data-palette="newyear"] *));
 /* Opened from its icon on the home screen, without the bars of a browser. */
 @custom-variant standalone (@media (display-mode: standalone));
 
@@ -175,6 +177,31 @@
   --on-label-brown: var(--sky);
 }
 
+/* New Year's Eve in Hanoi: fireworks over its sights, and peach blossom (lib/new-year). Lamps and gold are --accent-2. */
+[data-palette="newyear"] {
+  --paper: #f8f5fb;
+  --ink: #16224f;
+  --accent: #cd2c63;
+  --accent-2: #f2bd4b;
+  --danger: #c4202f;
+  --on-accent: var(--paper);
+  --fire-core: var(--accent-2);
+  --spark: var(--accent-2);
+  --sky: var(--ink);
+  --cream: color-mix(in srgb, var(--accent-2) 14%, white);
+  --zenith: color-mix(in srgb, var(--sky) 70%, black);
+  --moon: var(--accent-2);
+  --berry: var(--accent);
+  --snow: white;
+  --drift: color-mix(in srgb, var(--ink) 13%, transparent);
+  --stripe: color-mix(in srgb, var(--paper) 30%, transparent);
+  /* Further from the rose and the night than the usual ones. */
+  --label-pink: #e58ac6;
+  --label-purple: #8a4fc9;
+  --label-blue: #3a8fd0;
+  --on-label-blue: color-mix(in srgb, var(--ink) 55%, black);
+}
+
 :root {
   --base-paper: var(--paper);
   --base-ink: var(--ink);
@@ -335,7 +362,7 @@ html {
   color-scheme: light;
 }
 
-/* The night of the Christmas palettes, and what stands in it (components/noel). */
+/* The night of the Christmas palettes, and what stands in it (components/noel). That of the New Year is in new-year.css. */
 .scene {
   --horizon: color-mix(in srgb, var(--sky) 74%, var(--cream));
   --far: color-mix(in srgb, var(--sky) 86%, var(--cream));

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
+import { Firecrackers } from "@/components/new-year/firecrackers";
+import { Lights } from "@/components/noel/ornaments";
 import { AccountMenu } from "@/components/shell/account-menu";
-import { Lights, SnowCap } from "@/components/noel/ornaments";
 import { PageHeader } from "@/components/shell/page-header";
 import { useSession } from "@/hooks/use-account";
 import { useClock } from "@/hooks/use-clock";
@@ -19,6 +20,7 @@ import { usePendingDeletes } from "./pending-deletes";
 import { LabelDot } from "./task-bits";
 import { TaskDetailPane } from "./task-detail-pane";
 import { TaskRow } from "./task-row";
+import { ButtonTrim } from "@/components/ui/button-trim";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icons";
 import { PillSwitch } from "@/components/ui/pill-switch";
@@ -115,7 +117,8 @@ export function TaskListScreen() {
   const progress = (
     <>
       <Lights done={doneToday} total={todays.length} className="hidden noel:block" />
-      <div className="h-1 flex-1 overflow-hidden rounded-full bg-track noel:hidden">
+      <Firecrackers done={doneToday} total={todays.length} className="hidden newyear:block" />
+      <div className="h-1 flex-1 overflow-hidden rounded-full bg-track noel:hidden newyear:hidden">
         <div
           className="h-full origin-left animate-[fill-in_440ms_var(--ease)_backwards] rounded-full bg-ink transition-transform duration-300 ease-(--ease)"
           style={{ transform: `scaleX(${todays.length ? doneToday / todays.length : 0})` }}
@@ -139,7 +142,7 @@ export function TaskListScreen() {
       data-changes="add"
       className="relative hidden h-9 flex-none items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper min-[880px]:flex"
     >
-      <SnowCap />
+      <ButtonTrim />
       <Icon name="plus" size={16} />
       {t.tasks.add}
     </Link>
@@ -344,7 +347,7 @@ export function TaskListScreen() {
               data-add=""
               className="fixed right-4 bottom-[calc(var(--tab-bar)+12px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-float min-[880px]:hidden"
             >
-              <SnowCap />
+              <ButtonTrim />
               <Icon name="plus" size={24} />
             </Link>
           )}

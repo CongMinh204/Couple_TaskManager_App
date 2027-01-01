@@ -3,9 +3,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { CalendarDto, TaskDto, TaskGroupsDto } from "@/server/dtos/task";
 import type { Kept } from "@/lib/kept-answers";
-import { snowParty } from "@/lib/snow-party";
 import * as tasks from "@/services/tasks";
-import { useSnowParties } from "./use-palette";
+import { useParty } from "./use-palette";
 import type { CreateTaskRequest, UpdateTaskRequest } from "@/shared/task-schema";
 
 export const taskKeys = {
@@ -134,7 +133,7 @@ const refreshTasks = (client: QueryClient) =>
 /** UC-07 tick and 1a untick, shown at once and rolled back on error. */
 export function useSetTaskDone() {
   const client = useQueryClient();
-  const parties = useSnowParties();
+  const party = useParty();
   const toDo = () => {
     const progress = client.getQueryData<TaskGroupsDto>(taskKeys.groups({}))?.progress;
     return progress && progress.total - progress.done;
@@ -148,7 +147,7 @@ export function useSetTaskDone() {
       const before = toDo();
       patchCachedTask(client, id, (t) => ({ ...t, status: done ? "done" : "todo" }));
       // The last one of today.
-      if (parties && before && toDo() === 0) snowParty();
+      if (before && toDo() === 0) party?.();
       return { snapshot };
     },
     onError: (_e, _v, ctx) => ctx?.snapshot.forEach(([key, data]) => client.setQueryData(key, data)),

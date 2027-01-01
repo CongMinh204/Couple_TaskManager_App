@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Midnight } from "@/components/new-year/hanoi";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { PriorityChip } from "@/components/tasks/task-bits";
 import { clock } from "@/components/tasks/task-format";
@@ -28,7 +29,7 @@ function Arc({ size, part, className }: { size: number; part: number; className:
       className={`absolute inset-0 size-full -rotate-90 ${className}`}
     >
       <circle {...circle} className="stroke-track" />
-      <circle {...circle} strokeLinecap="round" strokeDasharray={1} strokeDashoffset={1 - part} className="stroke-ink" />
+      <circle {...circle} strokeLinecap="round" strokeDasharray={1} strokeDashoffset={1 - part} className="stroke-ink newyear:stroke-accent" />
     </svg>
   );
 }
@@ -49,6 +50,7 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
       </div>
       <div className="@container relative grid size-48 place-items-center self-center min-[880px]:size-[260px] wide:my-auto wide:size-[clamp(240px,var(--screen)-440px,440px)]">
         <SnowGlobe gone={1 - part} className="inset-[6.8%] min-[880px]:inset-[5%]" />
+        <Midnight gone={1 - part} left={left} className="inset-[6.8%] min-[880px]:inset-[5%]" />
         <Arc size={192} part={part} className={`min-[880px]:hidden ${paused ? "opacity-50" : ""}`} />
         <Arc size={260} part={part} className={`hidden min-[880px]:block ${paused ? "opacity-50" : ""}`} />
         <div className="night relative text-center">

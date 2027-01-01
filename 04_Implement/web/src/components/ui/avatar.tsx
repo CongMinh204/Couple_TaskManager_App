@@ -1,3 +1,4 @@
+import { LeafHat } from "@/components/new-year/ornaments";
 import { SantaHat } from "@/components/noel/ornaments";
 
 /** Sizes at which the initial is not 15px. */
@@ -5,7 +6,7 @@ const LETTER: Record<number, number> = { 20: 12, 32: 13, 36: 15, 48: 18, 64: 22,
 
 /**
  * The picture of a person, or the first letter of their own name in a circle, also when they have a nickname. The
- * partner's has the second accent (mockup). `plain`: without a hat at Christmas, where the picture itself matters.
+ * partner's has the second accent (mockup). `plain`: without the hat of a feast, where the picture itself matters.
  */
 export function Avatar({
   name,
@@ -34,7 +35,12 @@ export function Avatar({
         // eslint-disable-next-line @next/next/no-img-element -- already small, and only the signed-in user may read it
         <img key={src} src={src} alt="" className="absolute inset-0 size-full rounded-full object-cover" />
       )}
-      {!plain && <SantaHat />}
+      {!plain && (
+        <>
+          <SantaHat />
+          <LeafHat partner={partner} />
+        </>
+      )}
     </span>
   );
 }

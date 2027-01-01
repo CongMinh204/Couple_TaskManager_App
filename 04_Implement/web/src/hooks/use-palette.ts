@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { DEFAULT_PALETTE, isChristmas, type Palette } from "@/constants/palettes";
+import { newYearParty } from "@/lib/new-year-show";
+import { snowParty } from "@/lib/snow-party";
 import { useSettings } from "./use-account";
 
 const watchPalette = (onChange: () => void) => {
@@ -22,8 +24,14 @@ export function usePalette(): Palette {
 /** "Tuyết rơi" in Settings. It is off until these are known. */
 export const useSnowfall = () => useSettings().data?.settings.snowfall ?? false;
 
-/** Whether the end of a day's work is celebrated with snow. */
-export function useSnowParties(): boolean {
-  const on = useSnowfall();
-  return isChristmas(usePalette()) && on;
+/** "Pháo hoa" there. */
+export const useFireworks = () => useSettings().data?.settings.fireworks ?? false;
+
+/** What the palette has for the end of a day's work, if Settings let it: much snow, or fireworks that write the year. */
+export function useParty(): (() => void) | undefined {
+  const palette = usePalette();
+  const snowfall = useSnowfall();
+  const fireworks = useFireworks();
+  if (palette === "newyear") return fireworks ? newYearParty : undefined;
+  return isChristmas(palette) && snowfall ? snowParty : undefined;
 }

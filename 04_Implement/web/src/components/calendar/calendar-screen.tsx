@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { TitleSky } from "@/components/noel/night-sky";
-import { SnowCap } from "@/components/noel/ornaments";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { SidebarExtra } from "@/components/shell/sidebar-extra";
+import { TitleNight } from "@/components/shell/title-night";
 import { ViewNote, ViewPill, ViewSwitch } from "@/components/shell/view-switch";
 import { useDeleteTask } from "@/components/tasks/delete-task";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
+import { ButtonTrim } from "@/components/ui/button-trim";
 import { Icon } from "@/components/ui/icons";
 import { PillSwitch } from "@/components/ui/pill-switch";
 import { useSession, useSettings } from "@/hooks/use-account";
@@ -66,7 +66,7 @@ export function CalendarLoading() {
   return (
     <main className="px-4 pt-(--top) min-[880px]:px-8 min-[880px]:pt-6">
       <div className="night-top relative">
-        <TitleSky className="-inset-x-4" />
+        <TitleNight className="-inset-x-4" />
         <h1 className={`${title} max-[879px]:leading-[44px]`}>{t.nav.calendar}</h1>
       </div>
     </main>
@@ -199,7 +199,7 @@ export function CalendarScreen() {
     return (
       <main ref={screen} className="flex flex-col gap-4 px-4 pt-(--top) pb-8">
         <div className="night-top relative">
-          <TitleSky className="-inset-x-4" />
+          <TitleNight className="-inset-x-4" />
           <h1 className={title}>{t.nav.calendar}</h1>
         </div>
         <ViewSwitch />
@@ -274,7 +274,7 @@ export function CalendarScreen() {
               data-changes="add"
               className="relative inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper"
             >
-              <SnowCap />
+              <ButtonTrim />
               <Icon name="plus" size={16} />
               {t.tasks.add}
             </Link>
@@ -318,7 +318,7 @@ export function CalendarScreen() {
     <main ref={screen} className="flex h-[calc(var(--screen)-var(--tab-bar))] flex-col">
       <div className="flex flex-col gap-3 px-4 pt-(--top) pb-2">
         <div className="night-top relative flex items-center">
-          <TitleSky className="-inset-x-4" />
+          <TitleNight className="-inset-x-4" />
           <h1 className={`${title} flex-1`}>{t.nav.calendar}</h1>
           <AccountMenu className="grid size-11 flex-none place-items-center" />
         </div>
@@ -360,7 +360,7 @@ export function CalendarScreen() {
             data-add=""
             className="fixed right-4 bottom-[calc(var(--tab-bar)+12px)] z-10 grid size-14 place-items-center rounded-2xl bg-ink text-paper shadow-float"
           >
-            <SnowCap />
+            <ButtonTrim />
             <Icon name="plus" size={24} />
           </Link>
         )

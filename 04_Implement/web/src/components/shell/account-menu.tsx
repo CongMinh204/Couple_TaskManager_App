@@ -174,6 +174,14 @@ export function AccountMenu({ sidebar = false, className, children }: { sidebar?
               {isChristmas(palette) && (
                 <Toggle icon="snow" label={t.settings.snow} checked={settings.snowfall} onChange={(snowfall) => update({ snowfall })} />
               )}
+              {palette === "newyear" && (
+                <Toggle
+                  icon="fireworks"
+                  label={t.settings.fireworks}
+                  checked={settings.fireworks}
+                  onChange={(fireworks) => update({ fireworks })}
+                />
+              )}
               {me.partner && (
                 <Toggle
                   icon="eye"

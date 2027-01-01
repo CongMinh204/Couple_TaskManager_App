@@ -24,6 +24,7 @@ export const updateSettingsSchema = z
   .object({
     palette: z.enum(Object.keys(PALETTES) as [keyof typeof PALETTES, ...(keyof typeof PALETTES)[]]),
     snowfall: z.boolean(),
+    fireworks: z.boolean(),
     language: z.enum(LANGUAGE_KEYS),
     weekStart: z.number().int().min(1).max(7),
     defaultLeadMinutes: z.union([z.literal(LEAD_MINUTES), z.null()]),

@@ -218,12 +218,13 @@ export const en: Texts = {
     turnOn: "Turn on",
   },
 
-  palettes: { snowy: "Snowy night", knit: "Jumper", yule: "Christmas", olive: "Olive", jungle: "Jungle", diner: "Diner" },
+  palettes: { snowy: "Snowy night", knit: "Jumper", yule: "Christmas", newyear: "New Year", olive: "Olive", jungle: "Jungle", diner: "Diner" },
 
   colors: {
     snowy: { "accent-2": "Yellow", accent: "Red", ink: "Pine green", ...COLORS },
     knit: { "accent-2": "Yellow", accent: "Pine green", ink: "Wine red", ...COLORS },
     yule: { "accent-2": "Coral", accent: "Yellow", ink: "Cream", ...COLORS },
+    newyear: { "accent-2": "Yellow", accent: "Blossom pink", ink: "Night blue", ...COLORS },
   },
 
   fields: {
@@ -644,6 +645,7 @@ export const en: Texts = {
       shareTimer: "timer focus",
       palette: "theme colours colors christmas noel",
       snow: "christmas noel snowflakes effect",
+      fireworks: "new year peach blossom petals effect",
       language: vi.settings.alsoFoundBy.language,
       reminders: "notifications",
       music: "songs",
@@ -687,6 +689,8 @@ export const en: Texts = {
     paletteWords: "Used on all your devices",
     snow: "Snowfall",
     snowWords: "The more you finish, the heavier it snows",
+    fireworks: "Fireworks",
+    fireworksWords: "The more you finish, the brighter they get",
     language: "Language",
     languageWords: (name) => `${name ?? "Your partner"} keeps their own language`,
     dateAndTime: "Date and time",

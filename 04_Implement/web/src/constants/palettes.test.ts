@@ -107,8 +107,8 @@ describe.each(SHOWN_PALETTES)("palette %s, which can be chosen", (palette) => {
 });
 
 describe("the palettes that are hidden for now", () => {
-  it("cannot be chosen, and only those of Christmas can", () => {
-    expect(SHOWN_PALETTES).toEqual(ALL.filter(isChristmas));
+  it("cannot be chosen, and only those of Christmas and the New Year can", () => {
+    expect(SHOWN_PALETTES).toEqual([...ALL.filter(isChristmas), "newyear"]);
   });
 
   it("are shown as the usual one, for who has saved them", () => {

@@ -197,13 +197,14 @@ export const vi = {
     turnOn: "Bật",
   },
 
-  palettes: { snowy: "Đêm tuyết", knit: "Áo len", yule: "Đêm Noel", olive: "Ô liu", jungle: "Rừng xanh", diner: "Quán ăn" },
+  palettes: { snowy: "Đêm tuyết", knit: "Áo len", yule: "Đêm Noel", newyear: "Năm mới", olive: "Ô liu", jungle: "Rừng xanh", diner: "Quán ăn" },
 
   /** What the label colours are called: some are another colour in another palette. */
   colors: {
     snowy: { "accent-2": "Vàng", accent: "Đỏ", ink: "Xanh thông", ...COLORS },
     knit: { "accent-2": "Vàng", accent: "Xanh thông", ink: "Đỏ rượu", ...COLORS },
     yule: { "accent-2": "Đỏ san hô", accent: "Vàng", ink: "Kem", ...COLORS },
+    newyear: { "accent-2": "Vàng", accent: "Hồng đào", ink: "Xanh đêm", ...COLORS },
   },
 
   fields: {
@@ -647,8 +648,9 @@ export const vi = {
       signOut: "đăng xuất thoát",
       nickname: "tên",
       shareTimer: "hẹn giờ tập trung",
-      palette: "theme noel giáng sinh",
+      palette: "theme noel giáng sinh tết",
       snow: "noel giáng sinh bông tuyết hiệu ứng",
+      fireworks: "năm mới tết hoa đào hiệu ứng",
       /** The same in all languages, for those who do not understand the one that is on. */
       language: "ngôn ngữ tiếng language sprache việt vietnamese vietnamesisch english anh englisch deutsch đức german",
       reminders: "thông báo",
@@ -695,6 +697,8 @@ export const vi = {
     paletteWords: "Áp dụng trên mọi thiết bị của bạn",
     snow: "Tuyết rơi",
     snowWords: "Xong càng nhiều việc, tuyết rơi càng dày",
+    fireworks: "Pháo hoa",
+    fireworksWords: "Xong càng nhiều việc, pháo hoa càng rực rỡ",
     language: "Ngôn ngữ",
     languageWords: (name?: string) => `${name ?? "Người ấy"} vẫn dùng ngôn ngữ của mình`,
     dateAndTime: "Ngày giờ",

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSelectedLayoutSegments } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { HanoiPage, HanoiSidebar } from "@/components/new-year/hanoi";
 import { PageSky, SidebarSky } from "@/components/noel/night-sky";
 import { ProblemPage } from "@/components/problem/problem-page";
 import { Avatar } from "@/components/ui/avatar";
@@ -49,9 +50,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <PartnerCacheGuard />
         {/* On phones the days over the calendar are in the colour of the page: the night ends above them. */}
         <PageSky on={snowfall} title={onTab && !isCovered} className={`min-[880px]:left-60 ${isActive("/calendar") ? "[--dusk:186px]" : ""}`} />
+        <HanoiPage tab={NAV_ITEMS.findIndex((item) => isActive(item.href))} className="min-[880px]:left-60" />
         {/* Over the screen beside it, for the menu that is wider than this. */}
-        <aside className="night sticky top-(--banner) z-20 hidden h-(--screen) w-60 flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-3 py-4 noel:border-0 min-[880px]:flex [--words:276px] has-[[data-weeks='5']]:[--words:498px] has-[[data-weeks='6']]:[--words:526px]">
+        <aside className="night sticky top-(--banner) z-20 hidden h-(--screen) w-60 flex-none flex-col gap-0.5 border-r border-hairline bg-sidebar px-3 py-4 noel:border-0 newyear:border-0 min-[880px]:flex [--words:276px] has-[[data-weeks='5']]:[--words:498px] has-[[data-weeks='6']]:[--words:526px]">
           <SidebarSky month={isActive("/calendar") || isActive("/tasks")} />
+          <HanoiSidebar />
           <div className="flex items-center gap-3 px-3 pb-6 text-lg font-semibold">
             <Logo width={32} />
             {/* In one line it has no room. */}

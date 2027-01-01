@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TitleSky } from "@/components/noel/night-sky";
+import { TitleNight } from "@/components/shell/title-night";
 import { ViewNote, ViewPill } from "@/components/shell/view-switch";
 import { Switch } from "@/components/ui/switch";
 import { useSession } from "@/hooks/use-account";
@@ -58,7 +58,7 @@ export function StatsScreen() {
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 min-[880px]:grid-cols-[minmax(0,1fr)_auto_auto] min-[880px]:items-start">
           {/* Behind the first row, with the title and the switch. */}
-          <TitleSky lonePine={false} className="-inset-x-4 row-[1/2]" />
+          <TitleNight lonePine={false} className="-inset-x-4 row-[1/2]" />
           <h1 className="night-top text-2xl font-medium min-[880px]:col-span-3">{t.nav.stats}</h1>
           <div className="order-1 col-span-2 flex min-w-0 flex-col gap-4 empty:hidden min-[880px]:gap-3 min-[1100px]:col-span-1">
             <ViewPill />

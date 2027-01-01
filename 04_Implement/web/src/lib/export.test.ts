@@ -48,6 +48,7 @@ const data: ExportDataDto = {
     settings: {
       palette: "snowy",
       snowfall: true,
+      fireworks: true,
       language: "vi",
       weekStart: 1,
       defaultLeadMinutes: 15,

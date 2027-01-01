@@ -1,4 +1,5 @@
 import { useTexts } from "@/i18n/use-texts";
+import { cheer } from "@/lib/new-year-show";
 import type { LabelDto, Priority } from "@/server/dtos/task";
 import { labelStroke } from "./task-format";
 
@@ -78,16 +79,18 @@ export function CheckMark({ checked }: { checked: boolean }) {
   );
 }
 
-/** Checkbox of a task or sub-task. */
+/** Checkbox of a task, or of a `part` of one. */
 export function CheckBox({
   checked,
   label,
   disabled,
+  part = false,
   onChange,
 }: {
   checked: boolean;
   label: string;
   disabled?: boolean;
+  part?: boolean;
   onChange?: (checked: boolean) => void;
 }) {
   return (
@@ -101,6 +104,7 @@ export function CheckBox({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (!checked && !part) cheer(e.currentTarget);
         onChange?.(!checked);
       }}
       className="-m-3 grid size-11 flex-none place-items-center disabled:cursor-default"

@@ -8,6 +8,7 @@ import { NotFoundError } from "@/shared/errors/app-errors";
 const COLUMN: Record<keyof Settings, string> = {
   palette: "palette",
   snowfall: "snowfall",
+  fireworks: "fireworks",
   language: "language",
   weekStart: "week_start",
   defaultLeadMinutes: "default_lead_minutes",

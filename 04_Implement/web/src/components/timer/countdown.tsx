@@ -2,6 +2,7 @@
 
 import { wholeValue } from "@/lib/whole-value";
 import { useState, type ReactNode } from "react";
+import { Midnight } from "@/components/new-year/hanoi";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
 import { TaskLink } from "@/components/tasks/task-link";
@@ -74,6 +75,7 @@ function Ring({
   return (
     <div className="@container relative grid size-[260px] place-items-center self-center min-[880px]:size-[300px] wide:size-[clamp(240px,var(--screen)-464px,440px)]">
       <SnowGlobe gone={gone} className="inset-[5.4%]" />
+      <Midnight gone={gone} left={left} className="inset-[5.4%]" />
       <TimeRing gone={gone} />
       <div className="night relative text-center">
         <div className="text-sm text-ink-muted">{t.timer.types[type]}</div>

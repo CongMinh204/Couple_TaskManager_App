@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Icon } from "@/components/ui/icons";
 import { useChange } from "@/hooks/use-motion";
 import { useTexts } from "@/i18n/use-texts";
@@ -10,15 +10,15 @@ import type { HabitColor } from "@/shared/habit-schema";
 import { HABIT_FILL, HABIT_ON, HABIT_PALE, HABIT_RING } from "./habit-colors";
 import { TodayRow } from "./habit-today";
 
-/** Those of the candy canes in the list, weaker and away from the colour of the number: it stays easy to read. */
-const STRIPES = "noel:candy noel:[--stripe:oklch(from_currentColor_calc(1.2-l)_0_0/0.15)]";
+/** As on the streaks in the list, weaker and away from the colour of the number: it stays easy to read. */
+const PATTERN = "[--stripe:oklch(from_currentColor_calc(1.2-l)_0_0/0.15)] noel:candy newyear:cloth [background-position-x:var(--at)]";
 
 /** A done day, of the current streak or an earlier one. The neutral colour is nearly that of the card: it gets a line. */
 const doneLook = (color: HabitColor, current: boolean) =>
   color === "muted"
     ? `bg-track text-ink border ${current ? "border-ink" : "border-ink-muted"}`
     : current
-      ? `${HABIT_FILL[color]} ${HABIT_ON[color]} ${color === "ink" ? "" : STRIPES}`
+      ? `${HABIT_FILL[color]} ${HABIT_ON[color]} ${color === "ink" ? "" : PATTERN}`
       : `${HABIT_PALE[color]} text-ink`;
 
 /**
@@ -117,8 +117,8 @@ export function HabitMonth({
                 ? `font-medium ${doneLook(habit.color, date >= since)}`
                 : `font-normal ${!isPassed(date) ? "bg-sidebar opacity-45" : isDue(habit, date) ? "bg-sidebar" : "text-ink-muted"}`
             }`;
-            // The stripes run on from day to day.
-            const style = { backgroundPositionX: `calc(${i % 7} * -100cqw / 7${before ? "" : " - var(--side)"})` };
+            // The pattern runs on from day to day.
+            const style = { "--at": `calc(${i % 7} * -100cqw / 7${before ? "" : " - var(--side)"})` } as CSSProperties;
             const day = Number(date.slice(8));
             if (date === today) {
               const ring = done ? HABIT_RING[habit.color] : "shadow-[inset_0_0_0_2px_var(--ink)]";

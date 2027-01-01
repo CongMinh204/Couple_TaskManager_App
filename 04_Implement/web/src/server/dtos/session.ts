@@ -32,6 +32,8 @@ export interface Settings {
   palette: Palette;
   /** It snows in the Christmas palettes. */
   snowfall: boolean;
+  /** There are fireworks, and petals fall, in that of the New Year. */
+  fireworks: boolean;
   language: Language;
   weekStart: number;
   defaultLeadMinutes: number | null;

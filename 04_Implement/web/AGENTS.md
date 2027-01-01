@@ -30,9 +30,10 @@ Rule from the project owner (23/12/2026): a screen is coded exactly as its board
   the content (README, C5).
 - Dates, times and lists use the pickers in `src/components/ui`, never those of the browser: they do not follow the
   palette (README, C6).
-- Use the palette tokens in `src/app/globals.css` for colours, never fixed hex values. The app has six palettes and
-  shows the three for Christmas for now (README, N1). Most boards still have the hidden "olive": take the layout from
-  them, and what Christmas adds from the rows "Theme Noel". Look at a changed screen in all three; "Đêm Noel" is dark.
+- Use the palette tokens in `src/app/globals.css` for colours, never fixed hex values. The app has seven palettes and
+  shows four for now: three for Christmas and "Năm mới" (README, N1 and Y1). Most boards still have the hidden "olive":
+  take the layout from them, and what the others add from the rows "Theme Noel" and "Theme Năm mới". Look at a changed
+  screen in all four; "Đêm Noel" is dark.
 - When done, compare the screen with the board side by side at the same size, on web and phone, and fix every difference.
 
 ## No feature goes without the owner's word

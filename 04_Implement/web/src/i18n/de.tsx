@@ -227,12 +227,13 @@ export const de: Texts = {
     turnOn: "Einschalten",
   },
 
-  palettes: { snowy: "Schneenacht", knit: "Strickpulli", yule: "Heiligabend", olive: "Olive", jungle: "Dschungel", diner: "Diner" },
+  palettes: { snowy: "Schneenacht", knit: "Strickpulli", yule: "Heiligabend", newyear: "Neujahr", olive: "Olive", jungle: "Dschungel", diner: "Diner" },
 
   colors: {
     snowy: { "accent-2": "Gelb", accent: "Rot", ink: "Tannengrün", ...COLORS },
     knit: { "accent-2": "Gelb", accent: "Tannengrün", ink: "Weinrot", ...COLORS },
     yule: { "accent-2": "Koralle", accent: "Gelb", ink: "Creme", ...COLORS },
+    newyear: { "accent-2": "Gelb", accent: "Blütenrosa", ink: "Nachtblau", ...COLORS },
   },
 
   fields: {
@@ -654,6 +655,7 @@ export const de: Texts = {
       shareTimer: "timer fokus",
       palette: "theme farben weihnachten",
       snow: "weihnachten schneeflocken effekt",
+      fireworks: "neujahr silvester pfirsichblüten effekt",
       language: vi.settings.alsoFoundBy.language,
       reminders: "mitteilungen benachrichtigungen",
       music: "songs lieder",
@@ -697,6 +699,8 @@ export const de: Texts = {
     paletteWords: "Gilt auf allen deinen Geräten",
     snow: "Schneefall",
     snowWords: "Je mehr du schaffst, desto dichter schneit es",
+    fireworks: "Feuerwerk",
+    fireworksWords: "Je mehr du schaffst, desto prächtiger wird es",
     language: "Sprache",
     languageWords: (name) => `${name ?? "Dein Lieblingsmensch"} behält die eigene Sprache`,
     dateAndTime: "Datum und Uhrzeit",
