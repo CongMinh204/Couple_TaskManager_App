@@ -99,7 +99,7 @@ export type Lies = [scaleX: number, scaleY: number, moveX: number, moveY: number
  */
 class Film {
   private canvas!: HTMLCanvasElement;
-  private sets = new Map<string, Layers>();
+  private sets = new Map<string, Layers | null>();
   private marks = listOf(12, 16000);
   private airs = listOf(12, 400);
   private puffs = listOf(8, 160);
@@ -227,32 +227,40 @@ class Film {
       gl.texParameteri(gl.TEXTURE_2D, k, v);
     return t;
   }
-  /** The films for one size of picture: the full one, one of half its size for what has no edges, and smaller and smaller ones for what spreads. */
-  private layers(gl: WebGL2RenderingContext, w: number, h: number): Layers {
+  /**
+   * The films for one size of picture: the full one, one of half its size for what has no edges, and smaller and smaller ones for
+   * what spreads. None where the device has no room for them.
+   */
+  private layers(gl: WebGL2RenderingContext, w: number, h: number) {
     const { sets } = this;
     const key = `${w} ${h}`;
     const known = sets.get(key);
-    if (known) return known;
+    if (known !== undefined) return known;
+    let room = true;
     const one = (n: number): Layer => {
       const t = { w: max(1, ceil(w / n)), h: max(1, ceil(h / n)), skin: this.skin(gl), book: gl.createFramebuffer() };
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, t.w, t.h, 0, gl.RGBA, gl.HALF_FLOAT, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.book);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.skin, 0);
+      room &&= gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
       return t;
     };
     const made = { full: one(1), soft: one(2), small: [2, 4, 8, 16, 32].map(one) };
     sets.set(key, made);
     if (sets.size > 7) this.drop([...sets.keys()][0]);
-    return made;
+    if (room) return made;
+    this.drop(key);
+    sets.set(key, null);
+    return null;
   }
   private drop(key: string) {
     const s = this.sets.get(key);
+    this.sets.delete(key);
     if (!s) return;
     for (const t of [s.full, s.soft, ...s.small]) {
       this.gl?.deleteTexture(t.skin);
       this.gl?.deleteFramebuffer(t.book);
     }
-    this.sets.delete(key);
   }
   /** After something large the film gets small again. */
   rest(w: number, h: number) {
@@ -310,14 +318,15 @@ class Film {
   /** Paints what was collected on a canvas of `w` by `h` pixels; `at` says how it lies there: [scale x, scale y, move x, move y]. */
   paint(pen: CanvasRenderingContext2D, w: number, h: number, at: Lies, how: GlobalCompositeOperation, spread = 1) {
     const { gl, kit, canvas, marks, airs, puffs, lamps } = this;
-    if (gl && w && h) {
+    const films = gl && w && h ? this.layers(gl, w, h) : null;
+    if (gl && films) {
       if (canvas.width < w || canvas.height < h) {
         const a = max(canvas.width, w);
         const b = max(canvas.height, h);
         canvas.width = a;
         canvas.height = b;
       }
-      const { full, soft, small } = this.layers(gl, w, h);
+      const { full, soft, small } = films;
       const onto = (t: Layer) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, t.book);
         gl.viewport(0, 0, t.w, t.h);
