@@ -70,6 +70,8 @@ export function TimerScreen() {
   const [picked, setPicked] = useState<Mode>();
   /** What was picked before: the switch is inside what it switches, and comes anew with it. */
   const [before, setBefore] = useState<Mode>();
+  const isJoined = timer.data?.together?.state === "joined";
+  const [wasJoined, setWasJoined] = useState(isJoined);
 
   if (readOnly) {
     return (
@@ -85,6 +87,10 @@ export function TimerScreen() {
   const watching = watch.startedAt !== null && !askedTaskId && !timer.data?.session;
   const mode = picked ?? (watching ? "stopwatch" : "countdown");
   if (!picked) setPicked(mode);
+  if (isJoined !== wasJoined) {
+    setWasJoined(isJoined);
+    if (isJoined) setPicked("countdown");
+  }
   const modePill = (
     <PillSwitch
       label={t.timer.mode}

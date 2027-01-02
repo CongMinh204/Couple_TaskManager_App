@@ -36,8 +36,48 @@ export interface TimerStateDto {
   session: TimerSessionDto | null;
   /** Completed sessions of the last day and a half, newest first: today's list and the place in the cycle. */
   recent: TimerSessionDto[];
+  /** The session that is shared with the partner, or the invitation to one. */
+  together: TogetherDto | null;
+  /** The last thing that the partner did in it. */
+  news: TogetherNewsDto | null;
+  /** Another one as soon as `together` or `news` is another; null if the two have never had one. */
+  stamp: string | null;
   /** The server's clock, so that a wrong clock on the device does not shift the countdown. */
   now: string;
+}
+
+/** What the two have of each other's session: of the partner's task its name, unless it is private (BR-05). */
+type PartnerTask = { task: PartnerSessionDto["task"]; isPrivate: boolean };
+
+/** A session of the two at once, as one of them sees it. Each has a session of their own in it, with their own task. */
+export type TogetherDto = {
+  id: string;
+  type: SessionType;
+  /** Of the whole session, also for who came into it later. */
+  minutes: number;
+} & (
+  | { state: "asking"; until: string }
+  /** `running`: the partner has begun already. */
+  | { state: "asked"; until: string; running: Pick<TimerSessionDto, "minutes" | "endsAt" | "pausedAt"> | null }
+  /** `position`: the place in the cycle of who invited. */
+  | ({ state: "joined"; pausedBy: "me" | "partner" | null; position: number } & PartnerTask)
+  /** `shared`: how many minutes both were in it. */
+  | { state: "over"; shared: number; next: { type: Exclude<SessionType, "custom">; minutes: number } }
+);
+
+/** ask: also for another task. first: not to wait for the answer. join: also without an invitation. */
+export type TogetherAction = "ask" | "first" | "cancel" | "join" | "decline" | "leave" | "next";
+
+export interface TogetherNewsDto {
+  /** `missed` and `expired`: an invitation that nobody has answered, for who sent it and for who got it. */
+  what: "cancelled" | "declined" | "joined" | "paused" | "resumed" | "left" | "next" | "missed" | "expired";
+  at: string;
+}
+
+/** What an open app asks for again and again. */
+export interface TimerLookDto {
+  /** Null while there is nothing new. */
+  state: TimerStateDto | null;
 }
 
 export type HistoryPeriod = "day" | "week" | "month";

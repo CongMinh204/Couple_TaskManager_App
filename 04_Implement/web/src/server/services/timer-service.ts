@@ -9,20 +9,28 @@ import type { Priority, RepeatType } from "@/server/dtos/task";
 import type {
   FocusHistoryDto,
   HistorySessionDto,
+  PartnerSessionDto,
   PartnerTimerDto,
   SessionStatus,
   SessionType,
   TimerAction,
+  TimerLookDto,
   TimerSessionDto,
   TimerStateDto,
+  TogetherAction,
+  TogetherDto,
+  TogetherNewsDto,
 } from "@/server/dtos/timer";
+import type { PartnerNotice } from "@/server/push/partner-message";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/shared/errors/app-errors";
-import type { FocusHistoryQuery, StartTimerRequest } from "@/shared/timer-schema";
+import type { FocusHistoryQuery, StartTimerRequest, TogetherRequest } from "@/shared/timer-schema";
 
 interface SessionRow {
   id: string;
   session_type: SessionType;
   duration_minutes: number;
+  /** The whole length, for who came into the partner's session later. */
+  full_minutes: number | null;
   started_at: string;
   ends_at: string;
   paused_at: string | null;
@@ -30,7 +38,7 @@ interface SessionRow {
   task: { id: string; title: string; status: "todo" | "done"; priority: Priority; series_id: string | null } | null;
 }
 
-const COLUMNS = `id, session_type, duration_minutes, started_at, ends_at, paused_at, status,
+const COLUMNS = `id, session_type, duration_minutes, full_minutes, started_at, ends_at, paused_at, status,
   task:tasks(id, title, status, priority, series_id)`;
 
 interface HistoryRow {
@@ -61,7 +69,32 @@ interface PartnerSessionRow {
   ends_at: string;
   paused_at: string | null;
   is_private: boolean;
-  task: { id: string; title: string; priority: Priority } | null;
+  task: PartnerSessionDto["task"];
+}
+
+/** What `shared_session` returns. */
+interface SharedRow {
+  stamp: string;
+  news: TogetherNewsDto | null;
+  session: {
+    id: string;
+    session_type: SessionType;
+    /** Of the whole session, and for how long both are in it. */
+    duration_minutes: number;
+    shared_minutes: number;
+    cycle_position: number;
+    paused_by_me: boolean | null;
+    is_host: boolean;
+    /** Of the partner's session in it, once there is one. */
+    ends_at: string | null;
+    paused_at: string | null;
+    is_private: boolean;
+    task: PartnerSessionDto["task"];
+  } & (
+    | { state: "asking"; expires_at: string }
+    | { state: "joined" }
+    | { state: "over"; next_type: Exclude<SessionType, "custom">; next_minutes: number }
+  );
 }
 
 const RECENT_MS = 36 * 3_600_000;
@@ -72,7 +105,8 @@ function toDto({ task, ...row }: SessionRow): TimerSessionDto {
   return {
     id: row.id,
     type: row.session_type,
-    minutes: row.duration_minutes,
+    // While it runs the ring needs all of it; what counts once it is over is the part that the user was in it.
+    minutes: (row.status === "running" && row.full_minutes) || row.duration_minutes,
     startedAt: iso(row.started_at),
     endsAt: iso(row.ends_at),
     pausedAt: row.paused_at && iso(row.paused_at),
@@ -85,6 +119,30 @@ function toDto({ task, ...row }: SessionRow): TimerSessionDto {
       isDone: task.status === "done",
     },
   };
+}
+
+function toTogetherDto(row: NonNullable<SharedRow["session"]>): TogetherDto {
+  const both = { id: row.id, type: row.session_type, minutes: row.duration_minutes };
+  switch (row.state) {
+    case "asking": {
+      const until = iso(row.expires_at);
+      if (row.is_host) return { ...both, state: "asking", until };
+      const pausedAt = row.paused_at && iso(row.paused_at);
+      const running = row.ends_at ? { minutes: row.duration_minutes, endsAt: iso(row.ends_at), pausedAt } : null;
+      return { ...both, state: "asked", until, running };
+    }
+    case "joined":
+      return {
+        ...both,
+        state: "joined",
+        pausedBy: row.paused_by_me === null ? null : row.paused_by_me ? "me" : "partner",
+        position: row.cycle_position,
+        task: row.task,
+        isPrivate: row.is_private,
+      };
+    case "over":
+      return { ...both, state: "over", shared: row.shared_minutes, next: { type: row.next_type, minutes: row.next_minutes } };
+  }
 }
 
 function toHistoryDto({ task, ...row }: HistoryRow): HistorySessionDto {
@@ -112,6 +170,8 @@ export class TimerService {
 
   /** The running session and what led to it. */
   async getState(userId: string): Promise<TimerStateDto> {
+    // Before the sessions: if the partner does something in between, the stamp is an old one, and the next look tells.
+    const shared = await this.getShared();
     const [running, recent] = await Promise.all([
       this.db.from("timer_sessions").select(COLUMNS).eq("owner_id", userId).eq("status", "running").maybeSingle<SessionRow>(),
       this.db
@@ -128,8 +188,42 @@ export class TimerService {
     return {
       session: running.data && toDto(running.data),
       recent: recent.data.map(toDto),
+      together: shared?.session ? toTogetherDto(shared.session) : null,
+      news: shared?.news ? { what: shared.news.what, at: iso(shared.news.at) } : null,
+      stamp: shared?.stamp ?? null,
       now: new Date().toISOString(),
     };
+  }
+
+  /** What the two have with each other. */
+  private async getShared(): Promise<SharedRow | null> {
+    const { data, error } = await this.db.rpc("shared_session");
+    if (error) throw error;
+    return data as SharedRow | null;
+  }
+
+  /** The state, if the partner has done something since the app got `stamp`. An app that is open asks every few seconds. */
+  async look(userId: string, stamp: string | null): Promise<TimerLookDto> {
+    const shared = await this.getShared();
+    return { state: (shared?.stamp ?? null) === stamp ? null : await this.getState(userId) };
+  }
+
+  /**
+   * A session of both at once (README, J1 to J9). As with `change`, what no longer applies changes nothing. `notice` is
+   * for the devices of the partner.
+   */
+  async together(userId: string, action: TogetherAction, req: TogetherRequest): Promise<{ state: TimerStateDto; notice: PartnerNotice | null }> {
+    const { data, error } = await this.db.rpc("change_shared_session", {
+      p_action: action,
+      p_type: req.type,
+      p_minutes: req.minutes,
+      p_task_id: req.taskId,
+    });
+    if (error?.code === "23514") throw new ValidationError({ minutes: "MSG19" });
+    if (error) throw error;
+    const { status, tell } = data as { status: string; tell?: PartnerNotice | null };
+    if (status === "not_found") throw new NotFoundError();
+    return { state: await this.getState(userId), notice: tell ?? null };
   }
 
   /** The partner's focus session while it runs or is paused, unless they do not share it. */

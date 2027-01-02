@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Midnight } from "@/components/new-year/hanoi";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { PriorityChip } from "@/components/tasks/task-bits";
@@ -8,12 +9,13 @@ import { clock } from "@/components/tasks/task-format";
 import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
 import { historyAddress, useShownHistory } from "@/hooks/use-shown-history";
-import { usePartnerSession } from "@/hooks/use-timer";
+import { usePartnerSession, useTimerState } from "@/hooks/use-timer";
 import { useViewing } from "@/hooks/use-viewing";
 import { useTexts } from "@/i18n/use-texts";
 import { countdownText } from "@/lib/timer";
 import type { PartnerSessionDto } from "@/server/dtos/timer";
 import { FocusBars, PeriodPills, PeriodStepper } from "./focus-bars";
+import { JoinDialog } from "./together";
 
 const STROKE = 10;
 
@@ -34,12 +36,15 @@ function Arc({ size, part, className }: { size: number; part: number; className:
   );
 }
 
-/** Their session: the time counts on this device, and nothing can be pressed. */
+/** Their session: the time counts on this device, and the user can come into it. */
 function LiveSession({ session, left, name, timeZone }: { session: PartnerSessionDto; left: number; name: string; timeZone: string }) {
   const t = useTexts();
   const paused = !!session.pausedAt;
   const part = left / (session.minutes * 60_000);
   const { task } = session;
+  const words = t.timer.together;
+  const isIn = useTimerState().data?.together?.state === "joined";
+  const [joining, setJoining] = useState(false);
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-hairline bg-surface p-4 wide:h-full wide:p-6">
       <div className="flex items-center gap-2 text-base">
@@ -69,6 +74,18 @@ function LiveSession({ session, left, name, timeZone }: { session: PartnerSessio
         </span>
         {task && <PriorityChip priority={task.priority} />}
       </div>
+      {!isIn && (
+        <button
+          type="button"
+          data-changes=""
+          onClick={() => setJoining(true)}
+          className="flex h-11 items-center justify-center gap-2 self-center rounded-lg bg-ink px-6 font-medium text-paper max-[879px]:self-stretch"
+        >
+          <Icon name="people" size={16} />
+          {words.join}
+        </button>
+      )}
+      <JoinDialog open={joining} title={words.joinTitle(name)} onClose={() => setJoining(false)} onLater={() => setJoining(false)} />
     </div>
   );
 }

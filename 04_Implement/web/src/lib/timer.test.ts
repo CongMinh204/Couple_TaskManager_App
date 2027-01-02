@@ -101,7 +101,7 @@ describe("cycle (BR-25)", () => {
 describe("applyCommand", () => {
   const at = (time: string) => Date.parse(`2026-12-12T${time}+07:00`);
   const running = { ...session("focus", "2026-12-12T13:00:00+07:00"), id: "s1", status: "running" as const };
-  const state: TimerStateDto = { session: running, recent: [], now: running.startedAt };
+  const state: TimerStateDto = { session: running, recent: [], together: null, news: null, stamp: null, now: running.startedAt };
   it("starts a session at its full length", () => {
     const next = applyCommand({ ...state, session: null }, { action: "start", type: "custom", minutes: 40, task: null }, at("13:00:00"));
     expect(next.session).toMatchObject({ type: "custom", status: "running", pausedAt: null, task: null });
@@ -122,6 +122,28 @@ describe("applyCommand", () => {
   });
   it("leaves another session alone", () => {
     expect(applyCommand(state, { action: "stop", id: "other" }, at("13:10:00"))).toBe(state);
+  });
+
+  const both = { id: "b", type: "focus" as const, minutes: 25 };
+  it("says at once who has paused the session of both", () => {
+    const shared = { ...both, state: "joined" as const, pausedBy: null, position: 1, task: null, isPrivate: false };
+    const paused = applyCommand({ ...state, together: shared }, { action: "pause", id: "s1" }, at("13:10:00"));
+    expect(paused.together).toMatchObject({ state: "joined", pausedBy: "me" });
+    expect(applyCommand(paused, { action: "resume", id: "s1" }, at("13:20:00")).together).toEqual(shared);
+    expect(applyCommand(paused, { action: "stop", id: "s1" }, at("13:20:00")).together).toBeNull();
+  });
+  it("keeps an invitation open while the user is in a session alone", () => {
+    const asking = { ...both, state: "asking" as const, until: "2026-12-12T06:20:00.000Z" };
+    const begun = applyCommand({ ...state, session: null, together: asking }, { action: "start", type: "focus", minutes: 25, task: null }, at("13:00:00"));
+    expect(begun.together).toBe(asking);
+    for (const action of ["pause", "resume", "stop"] as const) {
+      expect(applyCommand({ ...state, together: asking }, { action, id: "s1" }, at("13:10:00")).together).toBe(asking);
+    }
+  });
+  it("goes on alone after a session of both", () => {
+    const over = { ...both, state: "over" as const, shared: 25, next: { type: "short_break" as const, minutes: 5 } };
+    const alone = applyCommand({ ...state, session: null, together: over }, { action: "start", type: "short_break", minutes: 5, task: null }, at("13:26:00"));
+    expect(alone.together).toBeNull();
   });
 });
 

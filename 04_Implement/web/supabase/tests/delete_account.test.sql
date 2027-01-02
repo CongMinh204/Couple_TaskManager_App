@@ -20,8 +20,8 @@ create function pg_temp.login(p_name text) returns void language sql as $$
   from people where name = p_name;
 $$;
 
--- The two pair and fill every table: labels, tasks with steps, a private series, habits, sessions, a device, a picture,
--- a wrong code and a nickname.
+-- The two pair and fill every table: labels, tasks with steps, a private series, habits, sessions, one of them together,
+-- a device, a picture, a wrong code and a nickname.
 do $$
 declare
   p record;
@@ -47,6 +47,9 @@ begin
       values ('habit', 'cup', 'blue', '{1,2,3,4,5,6,7}', 2, p.today) returning id into v_habit;
     perform public.check_in_habit(v_habit, p.today, 1);
     perform public.start_timer_session('focus', 25, v_task);
+    if p.name = 'stays' then
+      perform public.change_shared_session('join');
+    end if;
     perform public.save_push_subscription('https://push.test/' || p.name, 'key', 'auth');
     insert into public.avatars (mime_type, image) values ('image/webp', '\x01');
     update public.settings set partner_nickname = 'my dear' where user_id = p.id;
@@ -74,7 +77,7 @@ create temp table ids as select name, pg_temp.ids_of(name) || (name || '@test.lo
 create temp table before as select i.name, r.* from ids i, lateral pg_temp.rows_with(i.words) r;
 
 select is((select string_agg(distinct place, ' ' order by place) from before where name = 'leaves'),
-  'avatars habit_logs habits labels pair_attempts pair_invites push_subscriptions recurrences settings subtasks tasks timer_sessions users',
+  'avatars habit_logs habits labels pair_attempts pair_invites push_subscriptions recurrences settings shared_sessions subtasks tasks timer_sessions users',
   'the person who leaves has something in every table');
 select is((select string_agg(distinct place, ' ' order by place) from before where name = 'stays'),
   (select string_agg(distinct place, ' ' order by place) from before where name = 'leaves'), 'and so has the partner');
@@ -92,7 +95,7 @@ select is((select string_agg(distinct r.place, ' ') from ids i, lateral pg_temp.
 create temp table after as select r.* from ids i, lateral pg_temp.rows_with(i.words) r where i.name = 'stays';
 select is((select string_agg(distinct b.place, ' ' order by b.place) from before b where b.name = 'stays'
     and not exists (select 1 from after a where a.place = b.place and a.line = b.line)),
-  'pair_invites settings users', 'the partner''s tasks, habits, sessions, device and picture are as they were');
+  'pair_invites settings shared_sessions users', 'the partner''s tasks, habits, sessions, device and picture are as they were');
 select is((select partner_id from public.users where email = 'stays@test.local'), null, 'the partner is alone');
 select is((select partner_nickname from public.settings s join people p on p.id = s.user_id where p.name = 'stays'), null,
   'the nickname went with the person');

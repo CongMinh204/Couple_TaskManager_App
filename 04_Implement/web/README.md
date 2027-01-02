@@ -372,3 +372,20 @@ hoa" in the menu of the account.
 | Y8 | The ring of a timer shows the last minutes of the year by the lake: its clock has as long to midnight as the session, and more and more windows are lit. | `lib/new-year/midnight.ts` |
 | Y9 | The days of the streak that goes on are cloth with peach blossom (N7), both pictures wear a leaf hat, the logo is two lanterns, and the dark button of a screen has a sprig on its corner. | `new-year.css`, `ornaments.tsx`, `logo.tsx` |
 | Y10 | Only a device with this palette fetches the drawings. They are made there, in the colours of the palette; until then there is an empty night. It shows 60 pictures a second, and a weak device 30. Where the graphics chip has no room for the glow, the fireworks are drawn without it. | `lib/new-year-show.ts`, `loop.ts`, `light.ts` |
+
+### Added 02/01/2027
+
+"Học cùng", a focus session of both at once. Approved by the project owner as a clickable sample; the mockup shows it too
+(rows "Học cùng nhau"). In the sample only an invitation sent a notification; the two others of J8, and J9, came while coding.
+
+| # | Rule | Where in code |
+|---|------|---------------|
+| J1 | Beside "Bắt đầu" of a Pomodoro or "Tùy chỉnh" is "Học cùng". It invites the partner for 10 minutes, and can be taken back. Once the partner comes in, both count 3, 2, 1 and begin. Each has their own task, music and statistics. There is one session of both at a time; if both invite, that is a yes. | `change_shared_session()`, `timer/together.tsx` |
+| J2 | The invitation opens on every screen. "Để sau" says no; a touch beside it only closes it, and it can be opened again on the timer. With "Học trước" the one who invited begins alone, and the partner can still come in. | `Invitation`, `countdown.tsx` |
+| J3 | Who already studies can invite too, and the partner can come into a session they see (T5) without being asked. It ends for both at once. Only the minutes from then on count for who came later; a session of their own stops, and is not counted. | `timer_sessions.full_minutes` |
+| J4 | Who pauses it, pauses it for both, and either of them can go on. The timer says who it was. | `change_timer_session()` |
+| J5 | At its end both are asked, and whoever presses begins what follows for both: a break at once, focus after 3, 2, 1. Who says "Để sau" is out, and the other can go on alone. After an hour it is too late. "Tự chạy phiên kế tiếp" is for sessions alone. | `session-end.tsx` |
+| J6 | Who leaves, leaves alone: for the other the clock goes on. As with "Dừng" it is not counted for who left, which is why the app asks first. It does not ask in a break. | `LeaveDialog`, `private.close_shared()` |
+| J7 | The minutes of focus and rest and "Phiên n/4" are those of the one who invited. A private task is "Việc riêng tư" for the partner. | `private.cycle_position()`, `shared_session()` |
+| J8 | The devices of the partner get a notification when they are invited, when their invitation is accepted and when what follows has begun. The last one takes the place of the one before. An open app also says in a line what the partner has done. | `push/partner-message.ts`, `partner-notice-service.ts`, `TogetherNews` |
+| J9 | An open app asks what the partner has done: every 1.5 s while it waits for an answer, every 5 s in a session of both (15 s if nobody looks at it), and otherwise every 15 s as long as it is seen. Until something changes the answer is empty. A notification makes it ask at once. The free plan of Vercel has a million calls a month and counts one that goes through the proxy twice, so this one goes past it. | `lib/together.ts`, `GET /api/timer/together`, `proxy.ts` |

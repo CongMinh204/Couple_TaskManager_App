@@ -487,6 +487,55 @@ export const en: Texts = {
       focus: { said: "Your break is over. Start a focus session?", action: "Start Pomodoro" },
     },
 
+    together: {
+      start: "Focus together",
+      join: "Join in",
+      ask: "Invite along",
+      first: "Start now",
+      cancel: "Cancel invite",
+      leave: "Leave",
+
+      waiting: (name) => `Waiting for ${name}`,
+      begins: "Starting together",
+      focusWith: (name) => `Focusing with ${name}`,
+      restWith: (name) => `Resting with ${name}`,
+      pausedBy: (name) => `Paused by ${name}`,
+      pausedByMe: "Paused by you",
+
+      myTask: "Your task",
+      taskOf: (name) => `${of(name)} task`,
+      openUntil: (time) => `Invite open until ${time}`,
+      until: (time) => `Until ${time}`,
+      focusing: (name) => `${name} is focusing`,
+      waitsForYou: (name) => `${name} is waiting for you`,
+      see: "View invite",
+
+      asksYou: (name) => `${name} invites you to focus together`,
+      joinTitle: (name) => `Focus together with ${name}`,
+      enter: "Join",
+      stopsOwn: "Your own session will stop and won’t count",
+
+      leaveTitle: "Leave this session?",
+      leaveSaid: (name) => `${name} will keep going. This session won’t count towards your focus time.`,
+      stay: "Stay",
+
+      over: (time) => `You two have just focused together for ${time}`,
+      restOver: "Your break together is over",
+      next: { short_break: "Short break together", long_break: "Long break together", focus: "Keep focusing together" },
+
+      news: {
+        cancelled: (name) => `${name} cancelled the invite`,
+        declined: (name) => `${name} will join another time`,
+        missed: (name) => `${name} hasn’t answered your invite`,
+        expired: (name) => `${of(name)} invite has expired`,
+        joined: (name) => `${name} has joined you`,
+        paused: (name) => `${name} paused the session`,
+        resumed: (name) => `${name} resumed the session`,
+        left: (name) => `${name} left the session`,
+        next: (name) => `${name} started the next one for you both`,
+      },
+    },
+
     lap: "Lap",
     laps: "Laps",
     lapCount: counted("lap"),

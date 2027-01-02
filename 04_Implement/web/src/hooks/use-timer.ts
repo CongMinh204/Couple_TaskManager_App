@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { applyCommand, timeLeft, type TimerCommand } from "@/lib/timer";
 import type { FocusHistoryDto, HistoryPeriod, HistoryTaskDto, TimerSessionDto, TimerStateDto } from "@/server/dtos/timer";
@@ -16,6 +16,7 @@ export const timerKeys = {
   all: ["timer"] as const,
   state: ["timer", "state"] as const,
   partner: ["timer", "partner"] as const,
+  look: ["timer", "look"] as const,
   histories: ["timer", "history"] as const,
   history: (q: HistoryQuery) => ["timer", "history", q.ownerId ?? "me", q.period, q.date ?? "latest"] as const,
 };
@@ -23,7 +24,7 @@ export const timerKeys = {
 /** `skew` is the server's clock minus this device's, in ms. */
 export type TimerState = TimerStateDto & { skew: number };
 
-const withSkew = <T extends { now: string }>(state: T) => ({ ...state, skew: Date.parse(state.now) - Date.now() });
+export const withSkew = <T extends { now: string }>(state: T) => ({ ...state, skew: Date.parse(state.now) - Date.now() });
 
 const stateQuery = { queryKey: timerKeys.state, queryFn: () => timer.getTimerState().then(withSkew) };
 
@@ -44,11 +45,30 @@ export function useTaskTimer(taskId: string) {
   return { running, canStart: !session, isPending };
 }
 
+/** What the server has just said of the timer, in place of `before`. */
+export function takeState(client: QueryClient, state: TimerState, before: TimerState | undefined) {
+  client.setQueryData(timerKeys.state, state);
+  // In a session of both, the partner's is another one now too.
+  if (state.stamp !== before?.stamp) {
+    // Who has left it is in none, and is not shown in it until that is read.
+    if (before?.together && state.news?.what === "left") {
+      client.setQueryData(timerKeys.partner, (known: object | undefined) => known && { ...known, session: null });
+    }
+    void client.invalidateQueries({ queryKey: timerKeys.partner });
+  }
+  if (state.recent[0]?.id === before?.recent[0]?.id) return;
+  // A session was completed: it is in the history and the statistics, and its time on the task.
+  for (const queryKey of [timerKeys.histories, taskKeys.all, statKeys.all]) void client.invalidateQueries({ queryKey });
+}
+
+/** One after the other, in the order of the taps. */
+export const TIMER_SCOPE = { id: "timer" };
+
 /** UC-21, UC-22: start, pause, resume, stop and complete. Shown at once and taken back on error. */
 export function useTimerCommand() {
   const client = useQueryClient();
   return useMutation({
-    scope: { id: "timer" },
+    scope: TIMER_SCOPE,
     mutationFn: (command: TimerCommand) => {
       if (command.action !== "start") return timer.changeSession(command.id, command.action).then(withSkew);
       const { type, minutes, task } = command;
@@ -64,12 +84,7 @@ export function useTimerCommand() {
       // An ended session stays ended: the server saves it with the next request, or its own job does.
       if (command.action !== "complete") client.setQueryData(timerKeys.state, context?.before);
     },
-    onSuccess: (state, _command, { before }) => {
-      client.setQueryData(timerKeys.state, state);
-      if (state.recent[0]?.id === before?.recent[0]?.id) return;
-      // A session was completed: it is in the history and the statistics, and its time on the task.
-      for (const queryKey of [timerKeys.histories, taskKeys.all, statKeys.all]) void client.invalidateQueries({ queryKey });
-    },
+    onSuccess: (state, _command, { before }) => takeState(client, state, before),
   });
 }
 

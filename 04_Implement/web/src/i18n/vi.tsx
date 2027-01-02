@@ -475,6 +475,58 @@ export const vi = {
       focus: { said: "Bạn đã nghỉ xong. Bắt đầu phiên tập trung?", action: "Bắt đầu Pomodoro" },
     },
 
+    /** A session of both at once. */
+    together: {
+      start: "Học cùng",
+      join: "Vào học cùng",
+      ask: "Rủ vào học",
+      first: "Học trước",
+      cancel: "Hủy mời",
+      leave: "Rời phiên",
+
+      /** In the ring, in place of the kind of session. */
+      waiting: (name: string) => `Đang chờ ${name}`,
+      begins: "Cùng bắt đầu",
+      focusWith: (name: string) => `Học cùng ${name}`,
+      restWith: (name: string) => `Nghỉ cùng ${name}`,
+      pausedBy: (name: string) => `${name} đã tạm dừng`,
+      pausedByMe: "Bạn đã tạm dừng",
+
+      myTask: "Việc của bạn",
+      taskOf: (name: string) => `Việc của ${name}`,
+      openUntil: (time: string) => `Lời mời đến ${time}`,
+      until: (time: string) => `Đến ${time}`,
+      focusing: (name: string) => `${name} đang học`,
+      waitsForYou: (name: string) => `${name} đang chờ bạn`,
+      see: "Xem lời mời",
+
+      asksYou: (name: string) => `${name} rủ bạn học cùng`,
+      joinTitle: (name: string) => `Vào học cùng ${name}`,
+      enter: "Vào học",
+      stopsOwn: "Phiên đang chạy của bạn sẽ dừng và không được tính",
+
+      leaveTitle: "Rời phiên học cùng?",
+      leaveSaid: (name: string) => `${name} vẫn học tiếp. Phiên này không tính vào giờ học của bạn.`,
+      stay: "Ở lại",
+
+      over: (time: string) => `Hai bạn vừa học cùng nhau ${time}`,
+      restOver: "Hai bạn đã nghỉ xong",
+      next: { short_break: "Nghỉ ngắn cùng nhau", long_break: "Nghỉ dài cùng nhau", focus: "Học tiếp cùng nhau" },
+
+      /** What the partner has just done. */
+      news: {
+        cancelled: (name: string) => `${name} đã hủy lời mời`,
+        declined: (name: string) => `${name} để lần sau`,
+        missed: (name: string) => `${name} chưa trả lời lời mời`,
+        expired: (name: string) => `Lời mời của ${name} đã hết hạn`,
+        joined: (name: string) => `${name} đã vào học cùng`,
+        paused: (name: string) => `${name} đã tạm dừng`,
+        resumed: (name: string) => `${name} đã bấm tiếp tục`,
+        left: (name: string) => `${name} đã rời phiên`,
+        next: (name: string) => `${name} đã bấm tiếp cho cả hai`,
+      },
+    },
+
     lap: "Vòng",
     laps: "Các vòng",
     lapCount: (n: number) => `${n} vòng`,

@@ -13,7 +13,10 @@ export interface PushMessage {
   title: string;
   body?: string;
   url?: string;
+  /** Takes the place of the one before it with the same. */
   tag?: string;
+  /** Is heard although it does. */
+  renotify?: boolean;
 }
 
 export type PushResult = "sent" | "gone" | "failed";

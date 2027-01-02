@@ -2,7 +2,7 @@
 import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, RouteHandlerCallbackOptions, SerwistGlobalConfig } from "serwist";
 import { Serwist } from "serwist";
-import { APP_NAME } from "../constants/app";
+import { APP_NAME, PUSHED } from "../constants/app";
 import { isReached } from "../lib/connection";
 import { ANY_ID, KEEP_PAGES, KEPT_PAGES, keptPageOf, PAGES } from "../lib/kept-pages";
 
@@ -119,6 +119,12 @@ interface PushPayload {
   body?: string;
   url?: string;
   tag?: string;
+  renotify?: boolean;
+}
+
+async function tellPages() {
+  const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  for (const page of pages) page.postMessage({ type: PUSHED });
 }
 
 self.addEventListener("push", (event) => {
@@ -128,16 +134,16 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { title: APP_NAME, body: event.data?.text() };
   }
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: "/icons/icon-192.png",
-      // Android has it at the top of the screen, and shows only its shape.
-      badge: "/icons/badge-96.png",
-      tag: payload.tag,
-      data: { url: payload.url ?? "/" },
-    }),
-  );
+  const options: NotificationOptions & { renotify?: boolean } = {
+    body: payload.body,
+    icon: "/icons/icon-192.png",
+    // Android has it at the top of the screen, and shows only its shape.
+    badge: "/icons/badge-96.png",
+    tag: payload.tag,
+    renotify: payload.renotify,
+    data: { url: payload.url ?? "/" },
+  };
+  event.waitUntil(Promise.all([self.registration.showNotification(payload.title, options), tellPages()]));
 });
 
 self.addEventListener("notificationclick", (event) => {

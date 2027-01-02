@@ -15,7 +15,7 @@ export const CYCLE = 4;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A custom session is focus time too; breaks are not. */
-export function isFocus(type: SessionType): boolean {
+export function isFocus(type: SessionType): type is "focus" | "custom" {
   return type === "focus" || type === "custom";
 }
 
@@ -80,17 +80,24 @@ export function applyCommand<T extends TimerStateDto>(state: T, command: TimerCo
   if (command.action === "start") {
     const { type, minutes, task } = command;
     const endsAt = iso(now + minutes * 60_000);
-    return { ...state, session: { id: "", type, minutes, startedAt: iso(now), endsAt, pausedAt: null, status: "running", task } };
+    // An invitation stays open meanwhile. What both could have gone on with does not.
+    const together = state.together?.state === "over" ? null : state.together;
+    return { ...state, together, session: { id: "", type, minutes, startedAt: iso(now), endsAt, pausedAt: null, status: "running", task } };
   }
   const { session } = state;
   if (session?.id !== command.id) return state;
+  const shared = state.together?.state === "joined" ? state.together : null;
   switch (command.action) {
     case "pause":
-      return { ...state, session: { ...session, pausedAt: iso(now) } };
+      return { ...state, session: { ...session, pausedAt: iso(now) }, together: shared ? { ...shared, pausedBy: "me" } : state.together };
     case "resume":
-      return { ...state, session: { ...session, endsAt: iso(now + timeLeft(session, now)), pausedAt: null } };
+      return {
+        ...state,
+        session: { ...session, endsAt: iso(now + timeLeft(session, now)), pausedAt: null },
+        together: shared ? { ...shared, pausedBy: null } : state.together,
+      };
     case "stop":
-      return { ...state, session: null };
+      return { ...state, session: null, together: shared ? null : state.together };
     case "complete":
       return { ...state, session: null, recent: [{ ...session, status: "completed" }, ...state.recent] };
   }

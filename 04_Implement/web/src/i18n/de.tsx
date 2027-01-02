@@ -497,6 +497,55 @@ export const de: Texts = {
       focus: { said: "Deine Pause ist um. Fokusphase starten?", action: "Pomodoro starten" },
     },
 
+    together: {
+      start: "Zu zweit",
+      join: "Mitmachen",
+      ask: "Dazuholen",
+      first: "Schon starten",
+      cancel: "Zurückziehen",
+      leave: "Verlassen",
+
+      waiting: (name) => `Warten auf ${name}`,
+      begins: "Gemeinsamer Start",
+      focusWith: (name) => `Im Fokus mit ${name}`,
+      restWith: (name) => `Pause mit ${name}`,
+      pausedBy: (name) => `${name} hat pausiert`,
+      pausedByMe: "Du hast pausiert",
+
+      myTask: "Deine Aufgabe",
+      taskOf: (name) => `${of(name)} Aufgabe`,
+      openUntil: (time) => `Einladung bis ${time}`,
+      until: (time) => `Bis ${time}`,
+      focusing: (name) => `${name} ist im Fokus`,
+      waitsForYou: (name) => `${name} wartet auf dich`,
+      see: "Einladung ansehen",
+
+      asksYou: (name) => `${name} lädt dich zu einer Fokusphase ein`,
+      joinTitle: (name) => `Fokusphase mit ${name}`,
+      enter: "Mitmachen",
+      stopsOwn: "Deine eigene Phase wird gestoppt und zählt nicht",
+
+      leaveTitle: "Diese Phase verlassen?",
+      leaveSaid: (name) => `${name} macht weiter. Diese Phase zählt nicht zu deiner Fokuszeit.`,
+      stay: "Bleiben",
+
+      over: (time) => `Ihr wart gerade ${time} zusammen im Fokus`,
+      restOver: "Eure gemeinsame Pause ist um",
+      next: { short_break: "Kurze Pause zu zweit", long_break: "Lange Pause zu zweit", focus: "Zu zweit weiter" },
+
+      news: {
+        cancelled: (name) => `${name} hat die Einladung zurückgezogen`,
+        declined: (name) => `${name} ist ein andermal dabei`,
+        missed: (name) => `${name} hat noch nicht geantwortet`,
+        expired: (name) => `${of(name)} Einladung ist abgelaufen`,
+        joined: (name) => `${name} ist jetzt dabei`,
+        paused: (name) => `${name} hat pausiert`,
+        resumed: (name) => `${name} hat die Phase fortgesetzt`,
+        left: (name) => `${name} hat die Phase verlassen`,
+        next: (name) => `${name} hat für euch beide weitergemacht`,
+      },
+    },
+
     lap: "Runde",
     laps: "Runden",
     lapCount: counted("Runde", "Runden"),

@@ -5,26 +5,29 @@ import { useState, type ReactNode } from "react";
 import { Midnight } from "@/components/new-year/hanoi";
 import { SnowGlobe } from "@/components/noel/snow-globe";
 import { usePendingDeletes } from "@/components/tasks/pending-deletes";
+import { clock } from "@/components/tasks/task-format";
 import { TaskLink } from "@/components/tasks/task-link";
+import { Avatar } from "@/components/ui/avatar";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { Digits } from "@/components/ui/digits";
 import { Icon } from "@/components/ui/icons";
-import { SelectField } from "@/components/ui/select-field";
 import { useFocusMusic } from "@/hooks/use-focus-music";
-import { useTaskGroups } from "@/hooks/use-tasks";
-import { useTimeLeft, useTimerCommand, type TimerState } from "@/hooks/use-timer";
+import { usePartnerSession, useTimeLeft, useTimerCommand, type TimerState } from "@/hooks/use-timer";
+import { useCountIn, useCouple, useTogetherCommand } from "@/hooks/use-together";
 import { useTexts } from "@/i18n/use-texts";
 import { unlockEndSound } from "@/lib/end-sound";
 import { musicHere, musicNotHere } from "@/lib/focus-music";
 import { localDate } from "@/lib/task-groups";
-import { countdownText, CYCLE, cyclePosition, focusDone, isFocus, startedOn, taskToContinue } from "@/lib/timer";
+import { countdownText, CYCLE, cyclePosition, focusDone, isFocus, startedOn } from "@/lib/timer";
 import type { TaskDto } from "@/server/dtos/task";
 import type { SessionType, TaskRefDto, TimerSessionDto } from "@/server/dtos/timer";
+import { card, FocusTaskField, Half, half, TaskCard, useFocusTask } from "./session-task";
 import { MusicVolume } from "./music-volume";
 import { TimeRing } from "./rings";
 import { columns, TimerCard } from "./timer-card";
 import { usualMinutes, type TimerSettings } from "./timer-format";
 import { TodayPanel } from "./today-panel";
+import { LeaveDialog, RingPair, usePartnerCard } from "./together";
 
 const TYPES: SessionType[] = ["focus", "short_break", "long_break", "custom"];
 const BARS = [8, 14, 18, 11, 16, 9, 13];
@@ -53,21 +56,28 @@ function NowPlaying({ title, playing }: { title: string; playing: boolean }) {
 /** SC-07 field 4: the time left, as a ring that empties. Without a session it is full. */
 function Ring({
   session,
-  type,
   minutes,
   skew,
-  position,
+  over,
+  under,
+  count,
+  pair,
   children,
 }: {
   session: TimerSessionDto | null;
-  type: SessionType;
   minutes: number;
   skew: number;
-  position: number;
+  /** What it is, and with whom. */
+  over: string;
+  /** The place in the cycle. */
+  under: string;
+  /** 3, 2, 1 before both begin, in place of the time. */
+  count: number;
+  /** The pictures of both, on the line. */
+  pair: ReactNode;
   /** Under the place in the cycle. */
   children?: ReactNode;
 }) {
-  const t = useTexts();
   const total = minutes * 60_000;
   const counted = useTimeLeft({ session, skew });
   const left = session ? counted : total;
@@ -78,32 +88,23 @@ function Ring({
       <Midnight gone={gone} left={left} className="inset-[5.4%]" />
       <TimeRing gone={gone} />
       <div className="night relative text-center">
-        <div className="text-sm text-ink-muted">{t.timer.types[type]}</div>
+        <div key={over} className="fade-in mx-auto max-w-[74cqw] truncate text-sm text-ink-muted">
+          {over}
+        </div>
         <div role="timer" className="text-[20cqw] leading-none font-medium tracking-[-0.03em]">
-          <Digits>{countdownText(left)}</Digits>
+          {count ? (
+            <span key={count} className="rise inline-block">
+              {count}
+            </span>
+          ) : (
+            <Digits>{countdownText(left)}</Digits>
+          )}
         </div>
-        <div className="text-sm text-ink-muted">
-          {t.timer.position(position, CYCLE)}
-        </div>
+        <div className="text-sm text-ink-muted">{under}</div>
         {children}
       </div>
+      {pair}
     </div>
-  );
-}
-
-function TaskCard({ title }: { title: string }) {
-  const t = useTexts();
-  return (
-    <>
-      <span className="text-ink-muted">
-        <Icon name="today" />
-      </span>
-      <span className="min-w-0 flex-1 break-words">
-        <span className="block text-xs text-ink-muted">{t.timer.task}</span>
-        {title}
-      </span>
-      <Icon name="chevron" size={16} />
-    </>
   );
 }
 
@@ -115,9 +116,8 @@ const taskRef = ({ id, title, priority, seriesId, status }: TaskDto): TaskRefDto
   isDone: status === "done",
 });
 
-const card = "flex items-center gap-3 rounded-xl border border-hairline bg-surface p-3 wide:w-full wide:max-w-130";
 const button =
-  "flex h-11 min-w-24 flex-[0_1_128px] items-center justify-center gap-2 rounded-lg font-medium disabled:opacity-50";
+  "flex h-11 min-w-fit flex-[0_1_128px] items-center justify-center gap-2 rounded-lg px-3 font-medium disabled:opacity-50 max-[359px]:min-w-24 max-[359px]:px-0";
 
 /** UC-21, SC-07 "Hẹn giờ", with today's sessions beside it on computers. */
 export function Countdown({
@@ -135,43 +135,45 @@ export function Countdown({
   modePill: ReactNode;
 }) {
   const t = useTexts();
+  const words = t.timer.together;
+  const me = useCouple();
   const command = useTimerCommand();
+  const both = useTogetherCommand();
   const music = useFocusMusic();
   const { isHidden } = usePendingDeletes();
-  const taskGroups = useTaskGroups({});
-  const groups = taskGroups.data;
+  const live = usePartnerSession(me?.partner.id).session;
   const [choice, setChoice] = useState<SessionType>("focus");
   const [custom, setCustom] = useState("45");
-  // undefined: nothing was picked here; "": no task.
-  const [picked, setPicked] = useState(askedTaskId);
+  const [leaving, setLeaving] = useState(false);
 
-  const { session, skew } = state;
+  const { session, skew, together } = state;
   const recent = state.recent.filter((s) => !isHidden(s));
   const today = startedOn(recent, localDate(new Date(), timeZone), timeZone);
   const usual = usualMinutes(settings);
+  const task = useFocusTask(recent, askedTaskId);
+  const name = me?.partner.displayName ?? "";
 
-  const type = session?.type ?? choice;
-  const minutes = session?.minutes ?? (choice === "custom" ? Number(custom) : usual[choice]);
-  const invalid = !session && (minutes < 1 || minutes > 180);
+  const joined = session && together?.state === "joined" ? together : null;
+  /** The user waits for the answer to their invitation, and has not begun alone. */
+  const waiting = !session && together?.state === "asking" ? together : null;
+  /** The partner waits for the user, or is in a session that the user can come into. */
+  const open = !session && (together?.state === "asked" || (!together && !!live));
+  const count = useCountIn(joined && session, skew);
+  const partnerCard = usePartnerCard(together, session);
+  /** Of the user, once there is a card of the partner beside theirs. */
+  const picture = me && partnerCard && <Avatar name={me.displayName} src={me.avatarUrl} size={20} plain />;
 
-  const todo: [string, TaskDto[]][] = groups
-    ? [
-        [t.tasks.groups.overdue, groups.overdue],
-        [t.tasks.groups.today, groups.today.filter((task) => task.status === "todo")],
-        [t.tasks.groups.upcoming, groups.upcoming],
-      ]
-    : [];
-  const tasks = todo.flatMap(([group, list]) =>
-    list.filter((task) => !isHidden(task)).map((task) => ({ ...task, group })),
-  );
-  const wanted = picked ?? taskToContinue(recent)?.id;
-  const chosen = tasks.find((task) => task.id === wanted);
+  const type = session?.type ?? waiting?.type ?? choice;
+  const minutes = joined?.minutes ?? session?.minutes ?? waiting?.minutes ?? (choice === "custom" ? Number(custom) : usual[choice]);
+  const invalid = !session && !waiting && (minutes < 1 || minutes > 180);
+  const busy = command.isPending || both.isPending;
+  const songs = settings.focusMusic ? settings.skippedSongs : null;
 
   const start = () => {
     void unlockEndSound();
-    musicHere(null, isFocus(choice) && settings.focusMusic ? settings.skippedSongs : null);
+    musicHere(null, isFocus(choice) ? songs : null);
     command.mutate(
-      { action: "start", type: choice, minutes, task: isFocus(choice) && chosen ? taskRef(chosen) : null },
+      { action: "start", type: choice, minutes, task: isFocus(choice) && task.chosen ? taskRef(task.chosen) : null },
       // After a break comes a focus session again.
       { onSuccess: () => !isFocus(choice) && setChoice("focus"), onError: musicNotHere },
     );
@@ -179,10 +181,50 @@ export function Countdown({
   const change = (action: "pause" | "resume" | "stop") => {
     if (!session) return;
     // The same task stays picked for the next start.
-    if (action === "stop" && isFocus(session.type)) setPicked(session.task?.id ?? "");
-    if (action === "resume") musicHere(session.id, isFocus(session.type) && settings.focusMusic ? settings.skippedSongs : null);
+    if (action === "stop" && isFocus(session.type)) task.pick(session.task?.id ?? "");
+    if (action === "resume") musicHere(session.id, isFocus(session.type) ? songs : null);
     command.mutate({ action, id: session.id });
   };
+  const taskId = task.chosen?.id ?? null;
+  const invite = () => {
+    if (!isFocus(choice)) return;
+    // The tap of now lets the bell and the music sound once the partner is there.
+    void unlockEndSound();
+    musicHere(null, null);
+    both.mutate({ action: "ask", type: choice, minutes, taskId }, { onError: musicNotHere });
+  };
+  const join = () => {
+    void unlockEndSound();
+    musicHere(null, songs);
+    // It may have ended just now.
+    const onSuccess = ({ session }: TimerState) => session || musicNotHere();
+    both.mutate({ action: "join", taskId }, { onSuccess, onError: musicNotHere });
+  };
+  const leave = () => {
+    setLeaving(false);
+    if (!session) return;
+    if (isFocus(session.type)) task.pick(session.task?.id ?? "");
+    // The partner may have left a moment ago. Then it is the user's alone, and stops as well.
+    const onSuccess = (now: TimerState) => now.session?.id === session.id && command.mutate({ action: "stop", id: session.id });
+    both.mutate({ action: "leave" }, { onSuccess });
+  };
+
+  const over = waiting
+    ? words.waiting(name)
+    : !joined
+      ? t.timer.types[type]
+      : count
+        ? words.begins
+        : joined.pausedBy
+          ? joined.pausedBy === "me"
+            ? words.pausedByMe
+            : words.pausedBy(name)
+          : isFocus(type)
+            ? words.focusWith(name)
+            : words.restWith(name);
+  const under = waiting
+    ? words.openUntil(clock(waiting.until, timeZone))
+    : t.timer.position(joined?.position ?? cyclePosition(type, focusDone(today)), CYCLE);
 
   return (
     <div className={columns}>
@@ -197,10 +239,10 @@ export function Countdown({
             value={type}
             options={TYPES.map((kind) => ({ value: kind, label: kind === "custom" ? t.timer.types[kind] : `${t.timer.types[kind]} ${usual[kind]}` }))}
             onChange={setChoice}
-            disabled={!!session}
+            disabled={!!session || !!waiting}
             className="max-[879px]:grid max-[879px]:grid-cols-2 max-[879px]:*:justify-center"
           />
-          {!session && choice === "custom" && (
+          {!session && !waiting && choice === "custom" && (
             <div className="flex flex-col items-center gap-1 text-sm min-[880px]:items-start">
               <label className="flex items-center gap-2">
                 {t.timer.length}
@@ -217,25 +259,61 @@ export function Countdown({
             </div>
           )}
         </div>
-        <Ring session={session} type={type} minutes={minutes} skew={skew} position={cyclePosition(type, focusDone(today))}>
+        <Ring session={session} minutes={minutes} skew={skew} over={over} under={under} count={count} pair={<RingPair shared={together} />}>
           {music.on && music.song && <NowPlaying title={music.song.title} playing={music.playing} />}
         </Ring>
         <div className="flex w-full justify-center gap-3">
-          {session ? (
+          {waiting ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  musicHere(null, songs);
+                  both.mutate({ action: "first" });
+                }}
+                data-changes=""
+                disabled={busy}
+                className={`${button} bg-track`}
+              >
+                <Icon name="play" size={16} />
+                {words.first}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  musicNotHere();
+                  both.mutate({ action: "cancel" });
+                }}
+                data-changes=""
+                disabled={busy}
+                className={`${button} bg-track`}
+              >
+                <Icon name="close" size={16} />
+                {words.cancel}
+              </button>
+            </>
+          ) : session ? (
             <>
               <button
                 type="button"
                 onClick={() => change(session.pausedAt ? "resume" : "pause")}
                 data-changes=""
-                disabled={command.isPending}
+                disabled={busy || count > 0}
                 className={`${button} bg-track`}
               >
                 <Icon name={session.pausedAt ? "play" : "pause"} size={16} />
                 {session.pausedAt ? t.timer.resume : t.timer.pause}
               </button>
-              <button type="button" onClick={() => change("stop")} data-changes="" disabled={command.isPending} className={`${button} bg-track`}>
-                <Icon name="stop" size={16} />
-                {t.timer.stop}
+              <button
+                type="button"
+                // A break is not counted: nothing is lost by leaving it.
+                onClick={() => (!joined ? change("stop") : isFocus(session.type) ? setLeaving(true) : leave())}
+                data-changes=""
+                disabled={busy}
+                className={`${button} bg-track`}
+              >
+                <Icon name={joined ? "signOut" : "stop"} size={16} />
+                {joined ? words.leave : t.timer.stop}
               </button>
               {isFocus(session.type) && (
                 <button
@@ -253,43 +331,75 @@ export function Countdown({
               )}
             </>
           ) : (
-            <button
-              type="button"
-              onClick={start}
-              data-changes=""
-              disabled={invalid || command.isPending || (!!wanted && taskGroups.isPending)}
-              className={`${button} bg-ink text-paper`}
-            >
-              <Icon name="play" size={16} />
-              {t.timer.start}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={start}
+                data-changes=""
+                disabled={invalid || busy || task.isLoading}
+                className={`${button} ${open ? "bg-track" : "bg-ink text-paper"}`}
+              >
+                <Icon name="play" size={16} />
+                {t.timer.start}
+              </button>
+              {me && isFocus(choice) && (
+                <button
+                  type="button"
+                  onClick={open ? join : invite}
+                  data-changes=""
+                  disabled={(invalid && !open) || busy || task.isLoading}
+                  className={`${button} ${open ? "flex-[0_1_160px] bg-ink text-paper" : "bg-track"}`}
+                >
+                  <Icon name="people" size={16} />
+                  {open ? words.join : words.start}
+                </button>
+              )}
+            </>
           )}
         </div>
-        {command.isError && (
+        {(command.isError || both.isError) && (
           <p role="alert" className="text-center text-sm text-danger">
             {t.messages.MSG04}
           </p>
         )}
-        {session
-          ? session.task && (
-              <TaskLink popup id={session.task.id} className={card}>
-                <TaskCard title={session.task.title} />
-              </TaskLink>
+        {/* Alone it is as wide as the timer; beside the partner's each has a half. */}
+        <div
+          className={`grid empty:hidden wide:w-full ${picture ? "grid-cols-2 gap-3 wide:max-w-160" : "wide:max-w-130"}`}
+        >
+          {session ? (
+            picture ? (
+              session.task ? (
+                <TaskLink popup id={session.task.id} className={half}>
+                  <Half picture={picture} label={words.myTask}>
+                    {session.task.title}
+                  </Half>
+                </TaskLink>
+              ) : (
+                <div className={half}>
+                  <Half picture={picture} label={words.myTask}>
+                    {t.timer.noTask}
+                  </Half>
+                </div>
+              )
+            ) : (
+              session.task && (
+                <TaskLink popup id={session.task.id} className={card}>
+                  <TaskCard label={t.timer.task} title={session.task.title} />
+                </TaskLink>
+              )
             )
-          : isFocus(choice) && (
-              <SelectField
-                label={t.timer.task}
-                value={chosen?.id ?? ""}
-                options={[
-                  { value: "", label: t.timer.noTask },
-                  ...tasks.map((task) => ({ value: task.id, label: task.title, group: task.group })),
-                ]}
-                onChange={setPicked}
-                className={`${card} text-left`}
-              >
-                <TaskCard title={chosen?.title ?? t.timer.noTask} />
-              </SelectField>
-            )}
+          ) : (
+            isFocus(type) && (
+              <FocusTaskField
+                task={task}
+                picture={picture}
+                onPick={waiting ? (id) => both.mutate({ action: "ask", taskId: id || null }) : undefined}
+              />
+            )
+          )}
+          {partnerCard}
+        </div>
+        <LeaveDialog open={leaving && !!joined} onLeave={leave} onClose={() => setLeaving(false)} />
       </TimerCard>
 
       <TodayPanel sessions={today} timeZone={timeZone} />

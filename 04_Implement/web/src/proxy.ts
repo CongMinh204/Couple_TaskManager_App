@@ -52,6 +52,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static files, the service worker and the manifest.
-  matcher: ["/((?!_next/static|_next/image|serwist/|icons/|music/|favicon.ico|manifest.webmanifest).*)"],
+  // Skip static files, the service worker and the manifest. Also what an open app asks every few seconds (README, J9):
+  // Vercel counts a request that comes through here as two, and the route refreshes the session by itself.
+  matcher: [
+    "/((?!_next/static|_next/image|serwist/|icons/|music/|favicon.ico|manifest.webmanifest|api/timer/together$).*)",
+  ],
 };

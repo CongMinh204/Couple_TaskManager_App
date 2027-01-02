@@ -13,8 +13,8 @@ const MOST = 60;
 /** Several answers and quick taps are written together. */
 const WAIT_MS = 500;
 
-/** What was looked for once, a code to pair with, and what belongs to the device itself. */
-const PASSING = [["tasks", "search"], ["tasks", "completed"], ["pairing"], ["device"]];
+/** What was looked for once, a code to pair with, what belongs to the device itself, and what only asks for news. */
+const PASSING = [["tasks", "search"], ["tasks", "completed"], ["pairing"], ["device"], ["timer", "look"]];
 
 export interface Kept<T = unknown> {
   data: T;

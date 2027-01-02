@@ -72,7 +72,8 @@ describe("TaskSummary", () => {
   /** `session` is what the timer does. */
   const summary = (readOnly: boolean, session: TimerSessionDto | null = null, status: TaskDto["status"] = "todo") => {
     const client = new QueryClient();
-    client.setQueryData<TimerState>(timerKeys.state, { session, recent: [], now: "2026-12-12T03:27:56.000Z", skew: 0 });
+    const nothing = { recent: [], together: null, news: null, stamp: null };
+    client.setQueryData<TimerState>(timerKeys.state, { ...nothing, session, now: "2026-12-12T03:27:56.000Z", skew: 0 });
     return renderToStaticMarkup(
       <QueryClientProvider client={client}>
         <TaskSummary task={{ ...task, status }} timeZone="Asia/Saigon" readOnly={readOnly} onClose={noop} onDelete={noop} />
